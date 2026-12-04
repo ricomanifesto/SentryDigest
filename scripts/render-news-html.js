@@ -1,246 +1,218 @@
-const {
-  DASHBOARD_RSS_LINK_CONTRACT,
-  DIGEST_LEGEND_CONTRACT,
-  FEED_INFO_CONTRACT,
-  formatSourceShortcutStatus,
-  HANDOFF_DESTINATION_CONTRACT,
-  ISSUE_TRAIL_CONTRACT,
-  OPERATOR_LANE_CONTRACT,
-  SITE_METADATA_CONTRACT,
-  SOURCE_COVERAGE_CONTRACT,
-} = require('./generated-artifact-contracts');
-const { collectSourceHealth, describeSourceHealth } = require('./source-health');
-const { articleFragment } = require('./reporting-identity');
-const { INSIGHT_REPORT_URL } = require('./current-insight-findings');
+"use strict";
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
+// src/render-news-html.ts
+var render_news_html_exports = {};
+__export(render_news_html_exports, {
+  collectFacetFilterOptions: () => collectFacetFilterOptions,
+  collectOperatorLanes: () => collectOperatorLanes,
+  collectSourceCoverage: () => collectSourceCoverage,
+  deriveAgeBucket: () => deriveAgeBucket,
+  deriveArticleFacets: () => deriveArticleFacets,
+  deriveHandoffCues: () => deriveHandoffCues,
+  describeHandoffDestination: () => describeHandoffDestination,
+  escapeHtml: () => escapeHtml,
+  extractArticleCves: () => extractArticleCves,
+  formatArticleDate: () => formatArticleDate,
+  generateHTML: () => generateHTML,
+  getHandoffDestination: () => getHandoffDestination,
+  getSummaryPreview: () => getSummaryPreview,
+  renderArticleCard: () => renderArticleCard,
+  renderInsightContext: () => renderInsightContext,
+  safeArticleLink: () => safeArticleLink
+});
+module.exports = __toCommonJS(render_news_html_exports);
+var import_generated_artifact_contracts = require("./generated-artifact-contracts");
+var import_source_health = require("./source-health");
+var import_reporting_identity = require("./reporting-identity");
+var import_current_insight_findings = require("./current-insight-findings");
+var import_feed_content_policy = require("./feed-content-policy");
+var import_effect_runtime = require("./effect-runtime");
 function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-
 function escapeAttribute(value) {
-  return escapeHtml(value).replace(/`/g, '&#96;');
+  return escapeHtml(value).replace(/`/g, "&#96;");
 }
-
 function safeArticleLink(value) {
   try {
-    const url = new URL(value);
-    if (url.protocol === 'http:' || url.protocol === 'https:') {
+    const url = new URL(String(value));
+    if (url.protocol === "http:" || url.protocol === "https:") {
       return url.toString();
     }
   } catch {
-    // Invalid feed links render as inert anchors.
   }
-  return '#';
+  return "#";
 }
-
-const TOPIC_RULES = [
-  { label: 'Ransomware', pattern: /\b(ransomware|extortion|encryptor)\b/i },
-  { label: 'Vulnerability', pattern: /\b(cve-\d{4}-\d+|vulnerabilities|vulnerability|zero-day|0-day|flaw|patch|patched|critical bug)\b/i },
-  { label: 'Exploitation', pattern: /\b(exploit|exploited|exploiting|exploitation|in the wild|active attacks?)\b/i },
-  { label: 'Data Breach', pattern: /\b(data breach|data[- ]theft|breach|leaks?|leaked data|stolen (?:customer )?(?:data|records|credentials?)|steal credentials?|stealing credentials?|exposed data|credential theft)\b/i },
-  { label: 'Identity', pattern: /\b(identity|credentials?|passwords?|oauth|sso|mfa|phishing)\b/i },
-  { label: 'Cloud', pattern: /\b(cloud|aws|azure|gcp|kubernetes|container)\b/i },
-  { label: 'Malware', pattern: /\b(malware|trojan|backdoor|loader|spyware|botnet)\b/i },
-  { label: 'Supply Chain', pattern: /\b(supply chain|dependency confusion|dependency hijacking|dependency attack|dependency compromise|malicious packages?|backdoored packages?|compromised packages?|tampered packages?|npm|pypi|github actions?)\b/i },
-  { label: 'Compliance', pattern: /\b(compliance|regulator|regulation|privacy|gdpr|sec\b|audit)\b/i },
-  { label: 'AI Security', pattern: /\b(ai|llm|machine learning|prompt injection|model)\b/i },
+var TOPIC_RULES = [
+  { label: "Ransomware", pattern: /\b(ransomware|extortion|encryptor)\b/i },
+  { label: "Vulnerability", pattern: /\b(cve-\d{4}-\d+|vulnerabilities|vulnerability|zero-day|0-day|flaw|patch|patched|critical bug)\b/i },
+  { label: "Exploitation", pattern: /\b(exploit|exploited|exploiting|exploitation|in the wild|active attacks?)\b/i },
+  { label: "Data Breach", pattern: /\b(data breach|data[- ]theft|breach|leaks?|leaked data|stolen (?:customer )?(?:data|records|credentials?)|steal credentials?|stealing credentials?|exposed data|credential theft)\b/i },
+  { label: "Identity", pattern: /\b(identity|credentials?|passwords?|oauth|sso|mfa|phishing)\b/i },
+  { label: "Cloud", pattern: /\b(cloud|aws|azure|gcp|kubernetes|container)\b/i },
+  { label: "Malware", pattern: /\b(malware|trojan|backdoor|loader|spyware|botnet)\b/i },
+  { label: "Supply Chain", pattern: /\b(supply chain|dependency confusion|dependency hijacking|dependency attack|dependency compromise|malicious packages?|backdoored packages?|compromised packages?|tampered packages?|npm|pypi|github actions?)\b/i },
+  { label: "Compliance", pattern: /\b(compliance|regulator|regulation|privacy|gdpr|sec\b|audit)\b/i },
+  { label: "AI Security", pattern: /\b(ai|llm|machine learning|prompt injection|model)\b/i }
 ];
-
-const VENDOR_RULES = [
-  { label: 'Microsoft', pattern: /\b(microsoft|windows|microsoft exchange|azure|entra|office 365|m365)\b/i },
-  { label: 'Google', pattern: /\b(google|android|chrome|gmail|workspace|gcp)\b/i },
-  { label: 'Apple', pattern: /\b(apple|macos|safari|iphone|ipad)\b/i },
-  { label: 'Cisco', pattern: /\b(cisco|ios xe|asa|ftd|duo)\b/i },
-  { label: 'Fortinet', pattern: /\b(fortinet|fortigate|fortios)\b/i },
-  { label: 'Palo Alto', pattern: /\b(palo alto|pan-os|globalprotect)\b/i },
-  { label: 'Okta', pattern: /\b(okta|auth0)\b/i },
-  { label: 'AWS', pattern: /\b(aws|amazon web services)\b/i },
-  { label: 'Kubernetes', pattern: /\b(kubernetes|k8s)\b/i },
-  { label: 'VMware', pattern: /\b(vmware|vcenter|esxi)\b/i },
-  { label: 'Ivanti', pattern: /\b(ivanti|connect secure|pulse secure)\b/i },
-  { label: 'Atlassian', pattern: /\b(atlassian|confluence|jira|bitbucket)\b/i },
-  { label: 'GitHub', pattern: /\b(github|gitlab actions?)\b/i },
-  { label: 'OpenAI', pattern: /\b(openai|chatgpt)\b/i },
+var VENDOR_RULES = [
+  { label: "Microsoft", pattern: /\b(microsoft|windows|microsoft exchange|azure|entra|office 365|m365)\b/i },
+  { label: "Google", pattern: /\b(google|android|chrome|gmail|workspace|gcp)\b/i },
+  { label: "Apple", pattern: /\b(apple|macos|safari|iphone|ipad)\b/i },
+  { label: "Cisco", pattern: /\b(cisco|ios xe|asa|ftd|duo)\b/i },
+  { label: "Fortinet", pattern: /\b(fortinet|fortigate|fortios)\b/i },
+  { label: "Palo Alto", pattern: /\b(palo alto|pan-os|globalprotect)\b/i },
+  { label: "Okta", pattern: /\b(okta|auth0)\b/i },
+  { label: "AWS", pattern: /\b(aws|amazon web services)\b/i },
+  { label: "Kubernetes", pattern: /\b(kubernetes|k8s)\b/i },
+  { label: "VMware", pattern: /\b(vmware|vcenter|esxi)\b/i },
+  { label: "Ivanti", pattern: /\b(ivanti|connect secure|pulse secure)\b/i },
+  { label: "Atlassian", pattern: /\b(atlassian|confluence|jira|bitbucket)\b/i },
+  { label: "GitHub", pattern: /\b(github|gitlab actions?)\b/i },
+  { label: "OpenAI", pattern: /\b(openai|chatgpt)\b/i }
 ];
-
-const SOURCE_SIGNAL_RULES = [
-  { label: 'Vendor advisory', pattern: /\b(microsoft|google|apple|cisco|fortinet|palo alto|okta|aws|amazon|github|atlassian|vmware|ivanti|openai)\b/i },
-  { label: 'Research team', pattern: /\b(unit 42|talos|mandiant|threat intelligence|research|labs|team)\b/i },
-  { label: 'Industry media', pattern: /\b(securityweek|bleepingcomputer|the hacker news|dark reading|krebsonsecurity|threatpost|wired|therecord)\b/i },
+var SOURCE_SIGNAL_RULES = [
+  { label: "Vendor advisory", pattern: /\b(microsoft|google|apple|cisco|fortinet|palo alto|okta|aws|amazon|github|atlassian|vmware|ivanti|openai)\b/i },
+  { label: "Research team", pattern: /\b(unit 42|talos|mandiant|threat intelligence|research|labs|team)\b/i },
+  { label: "Industry media", pattern: /\b(securityweek|bleepingcomputer|the hacker news|dark reading|krebsonsecurity|threatpost|wired|therecord)\b/i }
 ];
-const SOURCE_SIGNAL_DETAILS = DIGEST_LEGEND_CONTRACT.sourceSignalDetails;
-
-const HANDOFF_CUE_RULES = [
+var SOURCE_SIGNAL_DETAILS = import_generated_artifact_contracts.DIGEST_LEGEND_CONTRACT.sourceSignalDetails;
+var HANDOFF_CUE_RULES = [
   {
-    label: 'SentryInsight: incident watch',
-    matches: ({ facets, text }) => (
-      facets.severity === 'Critical'
-      || facets.tags.some((tag) => ['Ransomware', 'Data Breach', 'Identity'].includes(tag))
-      || /\b(incident response|intrusion|compromise|stolen credentials?|credential theft)\b/i.test(text)
-    ),
+    label: "SentryInsight: incident watch",
+    matches: ({ facets, text }) => facets.severity === "Critical" || facets.tags.some((tag) => ["Ransomware", "Data Breach", "Identity"].includes(tag)) || /\b(incident response|intrusion|compromise|stolen credentials?|credential theft)\b/i.test(text)
   },
   {
-    label: 'SentryInsight: vuln triage',
-    matches: ({ facets, text }) => (
-      facets.tags.some((tag) => ['Vulnerability', 'Exploitation'].includes(tag))
-      || /\bcve-\d{4}-\d+\b/i.test(text)
-    ),
+    label: "SentryInsight: vuln triage",
+    matches: ({ facets, text }) => facets.tags.some((tag) => ["Vulnerability", "Exploitation"].includes(tag)) || /\bcve-\d{4}-\d+\b/i.test(text)
   },
   {
-    label: 'SentryInsight: vendor watch',
-    matches: ({ facets }) => facets.vendors.length > 0 || facets.sourceSignal === 'Vendor advisory',
+    label: "SentryInsight: vendor watch",
+    matches: ({ facets }) => facets.vendors.length > 0 || facets.sourceSignal === "Vendor advisory"
   },
   {
-    label: 'GRCInsight: governance watch',
-    matches: ({ facets, text }) => (
-      facets.tags.includes('Compliance')
-      || /\b(grc|governance|compliance|regulator|regulatory|privacy|gdpr|sec\b|filings?|audit)\b/i.test(text)
-    ),
-  },
+    label: "GRCInsight: governance watch",
+    matches: ({ facets, text }) => facets.tags.includes("Compliance") || /\b(grc|governance|compliance|regulator|regulatory|privacy|gdpr|sec\b|filings?|audit)\b/i.test(text)
+  }
 ];
-
-const AGE_BUCKET_ORDER = ['Fresh', 'Recent', 'Older', 'Undated'];
-const HANDOFF_CUE_ORDER = HANDOFF_CUE_RULES.map((rule) => rule.label).concat('SentryInsight: monitor');
-const HANDOFF_CUE_DETAILS = DIGEST_LEGEND_CONTRACT.handoffCueDetails;
-const INVALID_FEED_DATE_FALLBACK_TIME = new Date('1970-01-01T00:00:00.000Z').getTime();
-const OPERATOR_LANE_RULES = OPERATOR_LANE_CONTRACT.lanes;
-
+var AGE_BUCKET_ORDER = ["Fresh", "Recent", "Older", "Undated"];
+var HANDOFF_CUE_ORDER = HANDOFF_CUE_RULES.map((rule) => rule.label).concat("SentryInsight: monitor");
+var HANDOFF_CUE_DETAILS = import_generated_artifact_contracts.DIGEST_LEGEND_CONTRACT.handoffCueDetails;
+var INVALID_FEED_DATE_FALLBACK_TIME = (/* @__PURE__ */ new Date("1970-01-01T00:00:00.000Z")).getTime();
+var OPERATOR_LANE_RULES = import_generated_artifact_contracts.OPERATOR_LANE_CONTRACT.lanes;
 function matchesRule(text, rule) {
   return rule.pattern.test(text);
 }
-
 function deriveSeverity(text, tags) {
   const criticalPattern = /\b(ransomware|zero-day|0-day|actively exploited|active exploitation|in the wild|critical bug|critical vulnerability|critical vulnerabilities|data breach|data[- ]theft|mass compromise|breach)\b/i;
-  if (criticalPattern.test(text) || tags.includes('Ransomware') || tags.includes('Data Breach')) {
-    return 'Critical';
+  if (criticalPattern.test(text) || tags.includes("Ransomware") || tags.includes("Data Breach")) {
+    return "Critical";
   }
-
-  const elevatedTags = ['Vulnerability', 'Exploitation', 'Identity', 'Malware', 'Supply Chain'];
+  const elevatedTags = ["Vulnerability", "Exploitation", "Identity", "Malware", "Supply Chain"];
   if (tags.some((tag) => elevatedTags.includes(tag))) {
-    return 'Elevated';
+    return "Elevated";
   }
-
-  return 'Monitor';
+  return "Monitor";
 }
-
 function deriveArticleFacets(article) {
   const safeLink = safeArticleLink(article.link);
-  const host = safeLink === '#' ? '' : new URL(safeLink).hostname.replace(/^www\./, '');
-  const text = `${article.title || ''} ${article.summary || ''} ${article.source || ''} ${host}`;
+  const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
+  const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
   const tags = TOPIC_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label).slice(0, 4);
   const vendors = VENDOR_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label).slice(0, 3);
-  const sourceSignal = SOURCE_SIGNAL_RULES.find((rule) => matchesRule(`${article.source || ''} ${host}`, rule))?.label || 'General source';
+  const sourceSignal = SOURCE_SIGNAL_RULES.find((rule) => matchesRule(`${article.source || ""} ${host}`, rule))?.label || "General source";
   const severity = deriveSeverity(text, tags);
-
   return {
     severity,
     tags,
     vendors,
-    sourceSignal,
+    sourceSignal
   };
 }
-
 function deriveHandoffCues(article) {
   const safeLink = safeArticleLink(article.link);
-  const host = safeLink === '#' ? '' : new URL(safeLink).hostname.replace(/^www\./, '');
-  const text = `${article.title || ''} ${article.summary || ''} ${article.source || ''} ${host}`;
+  const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
+  const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
   const facets = deriveArticleFacets(article);
-  const cues = HANDOFF_CUE_RULES
-    .filter((rule) => rule.matches({ article, facets, text }))
-    .map((rule) => rule.label);
-
-  return cues.length > 0 ? cues : ['SentryInsight: monitor'];
+  const cues = HANDOFF_CUE_RULES.filter((rule) => rule.matches({ article, facets, text })).map((rule) => rule.label);
+  return cues.length > 0 ? cues : ["SentryInsight: monitor"];
 }
-
 function extractArticleCves(article) {
-  const text = `${article?.title || ''} ${article?.summary || ''} ${article?.link || ''}`;
+  const text = `${article?.title || ""} ${article?.summary || ""} ${article?.link || ""}`;
   return Array.from(new Set(
     (text.match(/\bCVE-\d{4}-\d{4,}\b/gi) || []).map((cve) => cve.toUpperCase())
   ));
 }
-
 function getHandoffDestination(cue, article, currentInsightCves = null) {
-  const destination = HANDOFF_DESTINATION_CONTRACT.destinations[cue];
-  if (!destination || cue !== HANDOFF_DESTINATION_CONTRACT.cveContextCue) {
+  const destination = import_generated_artifact_contracts.HANDOFF_DESTINATION_CONTRACT.destinations[cue];
+  if (!destination || cue !== import_generated_artifact_contracts.HANDOFF_DESTINATION_CONTRACT.cveContextCue) {
     return destination;
   }
-
   const cves = extractArticleCves(article);
-  const knownCves = currentInsightCves === null || currentInsightCves === undefined
-    ? null
-    : currentInsightCves instanceof Set
-      ? currentInsightCves
-      : new Set(currentInsightCves);
-  const cve = knownCves === null
-    ? cves[0]
-    : cves.find((candidate) => knownCves.has(candidate));
+  const knownCves = currentInsightCves === null || currentInsightCves === void 0 ? null : currentInsightCves instanceof Set ? currentInsightCves : new Set(currentInsightCves);
+  const cve = knownCves === null ? cves[0] : cves.find((candidate) => knownCves.has(candidate));
   return cve ? `${destination}#${cve.toLowerCase()}` : destination;
 }
-
 function describeHandoffDestination(destination, currentInsightCves = null) {
   const fragment = destination && new URL(destination).hash;
-  if (!fragment) return 'general report';
+  if (!fragment) return "general report";
   const cve = fragment.slice(1).toUpperCase();
   return currentInsightCves == null ? `CVE reference: ${cve}` : `CVE analysis: ${cve}`;
 }
-
-function deriveAgeBucket(articleDate, generatedAt = new Date()) {
-  const date = new Date(articleDate);
-  const now = new Date(generatedAt);
-  const dateTime = getArticleTime(articleDate);
-  if (!Number.isFinite(dateTime) || dateTime === INVALID_FEED_DATE_FALLBACK_TIME || !Number.isFinite(now.getTime())) {
-    return {
-      label: 'Undated',
-      detail: 'date unavailable',
-    };
-  }
-
-  const ageMs = Math.max(0, now.getTime() - dateTime);
-  const ageMinutes = Math.floor(ageMs / (60 * 1000));
-  const ageHours = Math.floor(ageMs / (60 * 60 * 1000));
-  const ageDays = Math.floor(ageMs / (24 * 60 * 60 * 1000));
-
-  const detail = ageHours < 1
-    ? `${ageMinutes}m old`
-    : ageHours < 24
-      ? `${ageHours}h old`
-      : `${ageDays}d old`;
-
-  if (ageHours < 6) {
-    return { label: 'Fresh', detail };
-  }
-
-  if (ageDays < 4) {
-    return { label: 'Recent', detail };
-  }
-
-  return { label: 'Older', detail };
-}
-
 function getArticleTime(articleDate) {
   return new Date(articleDate).getTime();
 }
-
 function getSortableArticleTime(articleDate) {
   const articleTime = getArticleTime(articleDate);
   if (!Number.isFinite(articleTime) || articleTime === INVALID_FEED_DATE_FALLBACK_TIME) {
     return Number.NEGATIVE_INFINITY;
   }
-
   return articleTime;
 }
-
-function collectFacetFilterOptions(newsItems, generatedAt = new Date()) {
-  const severities = new Set();
-  const tags = new Set();
-  const vendors = new Set();
-  const ageBuckets = new Set();
-
+function deriveAgeBucket(articleDate, generatedAt = /* @__PURE__ */ new Date()) {
+  const now = new Date(generatedAt);
+  const dateTime = getArticleTime(articleDate);
+  if (!Number.isFinite(dateTime) || dateTime === INVALID_FEED_DATE_FALLBACK_TIME || !Number.isFinite(now.getTime())) {
+    return {
+      label: "Undated",
+      detail: "date unavailable"
+    };
+  }
+  const ageMs = Math.max(0, now.getTime() - dateTime);
+  const ageMinutes = Math.floor(ageMs / (60 * 1e3));
+  const ageHours = Math.floor(ageMs / (60 * 60 * 1e3));
+  const ageDays = Math.floor(ageMs / (24 * 60 * 60 * 1e3));
+  const detail = ageHours < 1 ? `${ageMinutes}m old` : ageHours < 24 ? `${ageHours}h old` : `${ageDays}d old`;
+  if (ageHours < 6) {
+    return { label: "Fresh", detail };
+  }
+  if (ageDays < 4) {
+    return { label: "Recent", detail };
+  }
+  return { label: "Older", detail };
+}
+function collectFacetFilterOptions(newsItems, generatedAt = /* @__PURE__ */ new Date()) {
+  const severities = /* @__PURE__ */ new Set();
+  const tags = /* @__PURE__ */ new Set();
+  const vendors = /* @__PURE__ */ new Set();
+  const ageBuckets = /* @__PURE__ */ new Set();
   newsItems.forEach((article) => {
     const facets = deriveArticleFacets(article);
     severities.add(facets.severity);
@@ -248,184 +220,139 @@ function collectFacetFilterOptions(newsItems, generatedAt = new Date()) {
     facets.vendors.forEach((vendor) => vendors.add(vendor));
     ageBuckets.add(deriveAgeBucket(article.date, generatedAt).label);
   });
-
-  const severityOrder = ['Critical', 'Elevated', 'Monitor'];
+  const severityOrder = ["Critical", "Elevated", "Monitor"];
   return {
     severities: severityOrder.filter((severity) => severities.has(severity)),
     tags: Array.from(tags).sort((left, right) => left.localeCompare(right)),
     vendors: Array.from(vendors).sort((left, right) => left.localeCompare(right)),
     ageBuckets: AGE_BUCKET_ORDER.filter((bucket) => ageBuckets.has(bucket)),
-    handoffCues: HANDOFF_CUE_ORDER,
+    handoffCues: HANDOFF_CUE_ORDER
   };
 }
-
 function collectSourceCoverage(newsItems, sourceNames = []) {
-  const counts = new Map();
+  const counts = /* @__PURE__ */ new Map();
   sourceNames.forEach((source) => {
     if (source) {
       counts.set(source, 0);
     }
   });
   newsItems.forEach((article) => {
-    if (!article || typeof article !== 'object' || Array.isArray(article)) {
+    if (!(0, import_effect_runtime.isPlainObject)(article)) {
       return;
     }
-
-    const source = typeof article.source === 'string' && article.source
-      ? article.source
-      : 'Unknown source';
+    const source = import_effect_runtime.Predicate.isString(article.source) && article.source ? article.source : "Unknown source";
     counts.set(source, (counts.get(source) || 0) + 1);
   });
-
-  return Array.from(counts.entries())
-    .map(([source, count]) => ({ source, count }))
-    .sort((left, right) => right.count - left.count || left.source.localeCompare(right.source));
+  return Array.from(counts.entries()).map(([source, count]) => ({ source, count })).sort((left, right) => right.count - left.count || left.source.localeCompare(right.source));
 }
-
 function collectSourceSignalLegend(newsItems) {
   const presentSignals = new Set(newsItems.map((article) => deriveArticleFacets(article).sourceSignal));
-  const signalOrder = SOURCE_SIGNAL_RULES.map((rule) => rule.label).concat('General source');
-
-  return signalOrder
-    .filter((label) => presentSignals.has(label))
-    .map((label) => ({
-      label,
-      detail: SOURCE_SIGNAL_DETAILS[label],
-    }));
+  const signalOrder = SOURCE_SIGNAL_RULES.map((rule) => rule.label).concat("General source");
+  return signalOrder.filter((label) => presentSignals.has(label)).map((label) => ({
+    label,
+    detail: SOURCE_SIGNAL_DETAILS[label]
+  }));
 }
-
-function collectHandoffCueLegend(newsItems) {
-  return HANDOFF_CUE_ORDER
-    .map((label) => ({
-      label,
-      detail: HANDOFF_CUE_DETAILS[label],
-    }));
+function collectHandoffCueLegend() {
+  return HANDOFF_CUE_ORDER.map((label) => ({
+    label,
+    detail: HANDOFF_CUE_DETAILS[label]
+  }));
 }
-
 function collectOperatorLanes(newsItems, currentInsightCves = null) {
   return OPERATOR_LANE_RULES.map((lane) => {
-    const matchingArticles = newsItems
-      .filter((article) => deriveHandoffCues(article).includes(lane.cue))
-      .sort((left, right) => getSortableArticleTime(right.date) - getSortableArticleTime(left.date));
+    const matchingArticles = newsItems.filter((article) => deriveHandoffCues(article).includes(lane.cue)).sort((left, right) => getSortableArticleTime(right.date) - getSortableArticleTime(left.date));
     const latestArticle = matchingArticles[0];
-    const destination = getHandoffDestination(lane.cue, latestArticle, currentInsightCves);
-
+    const destination = getHandoffDestination(lane.cue, latestArticle, currentInsightCves) || "";
     return {
       cue: lane.cue,
       label: lane.label,
       count: matchingArticles.length,
-      latestTitle: latestArticle ? latestArticle.title : '',
-      latestLink: latestArticle ? safeArticleLink(latestArticle.link) : '#',
+      latestTitle: latestArticle ? latestArticle.title || "" : "",
+      latestLink: latestArticle ? safeArticleLink(latestArticle.link) : "#",
       destination,
-      destinationLabel: describeHandoffDestination(destination, currentInsightCves),
+      destinationLabel: describeHandoffDestination(destination, currentInsightCves)
     };
   }).filter((lane) => lane.count > 0);
 }
-
 function renderSelectOptions(values) {
-  return values
-    .map((value) => `<option value="${escapeAttribute(value)}">${escapeHtml(value)}</option>`)
-    .join('');
+  return values.map((value) => `<option value="${escapeAttribute(value)}">${escapeHtml(value)}</option>`).join("");
 }
-
-function renderSourceCoverage(newsItems, sourceHealth = [], digestLegend = '', generatedAt = new Date()) {
-  const describedSourceHealth = describeSourceHealth(sourceHealth, generatedAt);
-  const activeSources = describedSourceHealth.filter(({ status }) => status === 'active');
-  const quietSources = describedSourceHealth.filter(({ status }) => status !== 'active');
+function renderSourceCoverage(newsItems, sourceHealth = [], digestLegend = "", generatedAt = /* @__PURE__ */ new Date()) {
+  const describedSourceHealth = (0, import_source_health.describeSourceHealth)(sourceHealth, generatedAt);
+  const activeSources = describedSourceHealth.filter(({ status }) => status === "active");
+  const quietSources = describedSourceHealth.filter(({ status }) => status !== "active");
   if (activeSources.length === 0 && quietSources.length === 0) {
-    return '';
+    return "";
   }
-
-  const feedItemLabel = newsItems.length === 1 ? '1 item' : `${newsItems.length} items`;
-  const feedArticleLabel = newsItems.length === 1 ? '1 latest article' : `${newsItems.length} latest articles`;
+  const feedItemLabel = newsItems.length === 1 ? "1 item" : `${newsItems.length} items`;
+  const feedArticleLabel = newsItems.length === 1 ? "1 latest article" : `${newsItems.length} latest articles`;
   const activeSourceCount = activeSources.length;
   const quietSourceCount = quietSources.length;
-  const activeFeedLabel = activeSourceCount === 1 ? 'active feed' : 'active feeds';
-  const quietFeedLabel = quietSourceCount === 1 ? 'quiet feed' : 'quiet feeds';
-  const sourceCountItems = activeSources
-    .map(({ name: source, itemCount: count }) => {
-      const articleLabel = count === 1 ? 'article' : 'articles';
-      const sourceLabel = `Filter to ${source} source, ${count} ${articleLabel}`;
-      return `<button class="source-count" type="button" ${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}="${escapeAttribute(source)}" aria-label="${escapeAttribute(sourceLabel)}" aria-pressed="false">${escapeHtml(source)} <strong>${count}</strong></button>`;
-    })
-    .join('');
-  const quietSourceItems = quietSources
-    .map(({ name, lastContributedAt, status, quietForDays }) => {
-      const safeName = escapeHtml(name);
-      const safeNameAttr = escapeAttribute(name);
-      const safeLastContributedAt = lastContributedAt ? escapeAttribute(lastContributedAt) : '';
-      const contributionLabel = status === 'stale'
-        ? `no items in ${quietForDays} days; feed may have moved · last contribution <time datetime="${safeLastContributedAt}">${escapeHtml(formatArticleDate(lastContributedAt))}</time>`
-        : lastContributedAt
-          ? `quiet since <time datetime="${safeLastContributedAt}">${escapeHtml(formatArticleDate(lastContributedAt))}</time>`
-          : 'quiet · no contribution recorded; feed status unknown';
-      const safeQuietForDays = quietForDays === null ? '' : String(quietForDays);
-      return `<span class="${SOURCE_COVERAGE_CONTRACT.healthNoteSelector.slice(1)}" ${SOURCE_COVERAGE_CONTRACT.quietSourceAttribute}="${safeNameAttr}" ${SOURCE_COVERAGE_CONTRACT.quietSourceLastContributedAttribute}="${safeLastContributedAt}" ${SOURCE_COVERAGE_CONTRACT.healthStatusAttribute}="${status}" ${SOURCE_COVERAGE_CONTRACT.quietSourceDaysAttribute}="${safeQuietForDays}">${safeName} ${contributionLabel}</span>`;
-    })
-    .join('');
-
-  const defaultStatus = formatSourceShortcutStatus(SOURCE_COVERAGE_CONTRACT.statusAllSourcesText, newsItems.length);
-
-  return `<section class="${SOURCE_COVERAGE_CONTRACT.sectionClass}" aria-label="RSS source coverage">
+  const activeFeedLabel = activeSourceCount === 1 ? "active feed" : "active feeds";
+  const quietFeedLabel = quietSourceCount === 1 ? "quiet feed" : "quiet feeds";
+  const sourceCountItems = activeSources.map(({ name: source, itemCount: count }) => {
+    const articleLabel = count === 1 ? "article" : "articles";
+    const sourceLabel = `Filter to ${source} source, ${count} ${articleLabel}`;
+    return `<button class="source-count" type="button" ${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}="${escapeAttribute(source)}" aria-label="${escapeAttribute(sourceLabel)}" aria-pressed="false">${escapeHtml(source)} <strong>${count}</strong></button>`;
+  }).join("");
+  const quietSourceItems = quietSources.map(({ name, lastContributedAt, status, quietForDays }) => {
+    const safeName = escapeHtml(name);
+    const safeNameAttr = escapeAttribute(name);
+    const safeLastContributedAt = lastContributedAt ? escapeAttribute(lastContributedAt) : "";
+    const contributionLabel = status === "stale" ? `no items in ${quietForDays} days; feed may have moved · last contribution <time datetime="${safeLastContributedAt}">${escapeHtml(formatArticleDate(lastContributedAt))}</time>` : lastContributedAt ? `quiet since <time datetime="${safeLastContributedAt}">${escapeHtml(formatArticleDate(lastContributedAt))}</time>` : "quiet · no contribution recorded; feed status unknown";
+    const safeQuietForDays = quietForDays === null ? "" : String(quietForDays);
+    return `<span class="${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.healthNoteSelector.slice(1)}" ${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.quietSourceAttribute}="${safeNameAttr}" ${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.quietSourceLastContributedAttribute}="${safeLastContributedAt}" ${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.healthStatusAttribute}="${status}" ${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.quietSourceDaysAttribute}="${safeQuietForDays}">${safeName} ${contributionLabel}</span>`;
+  }).join("");
+  const defaultStatus = (0, import_generated_artifact_contracts.formatSourceShortcutStatus)(import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.statusAllSourcesText, newsItems.length);
+  return `<section class="${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.sectionClass}" aria-label="RSS source coverage">
       <details class="source-coverage-details">
-        <summary class="source-coverage-summary">Source coverage <span>${activeSourceCount} ${activeFeedLabel} · ${newsItems.length} ${newsItems.length === 1 ? 'article' : 'articles'}</span></summary>
+        <summary class="source-coverage-summary">Source coverage <span>${activeSourceCount} ${activeFeedLabel} · ${newsItems.length} ${newsItems.length === 1 ? "article" : "articles"}</span></summary>
         <div class="source-coverage-body">
           <div class="source-counts">${sourceCountItems}</div>
-          <div class="source-health-summary" ${SOURCE_COVERAGE_CONTRACT.activeSourcesAttribute}="${activeSourceCount}" ${SOURCE_COVERAGE_CONTRACT.quietSourcesAttribute}="${quietSourceCount}">
+          <div class="source-health-summary" ${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.activeSourcesAttribute}="${activeSourceCount}" ${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.quietSourcesAttribute}="${quietSourceCount}">
             <span><strong>${activeSourceCount}</strong> ${activeFeedLabel}</span>
             <span><strong>${quietSourceCount}</strong> ${quietFeedLabel}</span>
           </div>
           <div class="source-quiet-feeds" aria-label="Quiet RSS sources">${quietSourceItems}</div>
           <div class="source-filter-status" data-source-filter-status role="status" aria-live="polite" aria-atomic="true">${defaultStatus}</div>
           <div class="source-coverage-actions">
-            <a class="feed-link" href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open RSS feed with ${feedArticleLabel}">RSS feed <span class="feed-link-count">${feedItemLabel}</span></a>
+            <a class="feed-link" href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open RSS feed with ${feedArticleLabel}">RSS feed <span class="feed-link-count">${feedItemLabel}</span></a>
             ${digestLegend}
           </div>
         </div>
       </details>
     </section>`;
 }
-
 function renderSourceSignalLegend(newsItems) {
   const signalItems = collectSourceSignalLegend(newsItems);
   if (signalItems.length === 0) {
-    return '';
+    return "";
   }
-
-  const signalChips = signalItems
-    .map(({ label, detail }) => `<span class="source-signal-chip"><span class="source-signal-name">${escapeHtml(label)}</span><span class="source-signal-detail">${escapeHtml(detail)}</span></span>`)
-    .join('');
-
+  const signalChips = signalItems.map(({ label, detail }) => `<span class="source-signal-chip"><span class="source-signal-name">${escapeHtml(label)}</span><span class="source-signal-detail">${escapeHtml(detail)}</span></span>`).join("");
   return `<div class="digest-legend-group source-signal-legend" aria-label="Source signal legend">
       <div class="digest-legend-heading">Source signals</div>
       <div class="source-signal-items">${signalChips}</div>
     </div>`;
 }
-
-function renderHandoffCueLegend(newsItems) {
-  const cueItems = collectHandoffCueLegend(newsItems);
+function renderHandoffCueLegend() {
+  const cueItems = collectHandoffCueLegend();
   if (cueItems.length === 0) {
-    return '';
+    return "";
   }
-
-  const cueChips = cueItems
-    .map(({ label, detail }) => `<a class="handoff-cue-legend-chip" href="${escapeAttribute(HANDOFF_DESTINATION_CONTRACT.destinations[label])}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeAttribute(label.split(':')[0])} general report"><span class="handoff-cue-name">${escapeHtml(label)}</span><span class="handoff-destination-label"> · general report</span><span class="handoff-cue-detail">${escapeHtml(detail)}</span></a>`)
-    .join('');
-
+  const cueChips = cueItems.map(({ label, detail }) => `<a class="handoff-cue-legend-chip" href="${escapeAttribute(import_generated_artifact_contracts.HANDOFF_DESTINATION_CONTRACT.destinations[label])}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeAttribute(label.split(":")[0])} general report"><span class="handoff-cue-name">${escapeHtml(label)}</span><span class="handoff-destination-label"> · general report</span><span class="handoff-cue-detail">${escapeHtml(detail)}</span></a>`).join("");
   return `<div class="digest-legend-group handoff-cue-legend" aria-label="Handoff cue legend">
       <div class="digest-legend-heading">Handoff cues</div>
       <div class="handoff-cue-legend-items">${cueChips}</div>
     </div>`;
 }
-
 function renderDigestLegend(newsItems) {
   const sourceSignalLegend = renderSourceSignalLegend(newsItems);
-  const handoffCueLegend = renderHandoffCueLegend(newsItems);
-  const groups = [sourceSignalLegend, handoffCueLegend].filter(Boolean).join('');
+  const handoffCueLegend = renderHandoffCueLegend();
+  const groups = [sourceSignalLegend, handoffCueLegend].filter(Boolean).join("");
   if (!groups) {
-    return '';
+    return "";
   }
-
   return `<details class="digest-legend" aria-label="Digest legend">
       <summary class="digest-legend-summary">Digest legend: source signals and handoff cues</summary>
       <div class="digest-legend-body">
@@ -433,13 +360,11 @@ function renderDigestLegend(newsItems) {
       </div>
     </details>`;
 }
-
 function renderOperatorLanes(newsItems, currentInsightCves = null) {
   const lanes = collectOperatorLanes(newsItems, currentInsightCves);
   if (lanes.length === 0) {
-    return '';
+    return "";
   }
-
   const laneCards = lanes.map((lane) => {
     const safeLabel = escapeHtml(lane.label);
     const safeLabelAttr = escapeAttribute(lane.label);
@@ -447,19 +372,15 @@ function renderOperatorLanes(newsItems, currentInsightCves = null) {
     const safeLatestTitle = escapeHtml(lane.latestTitle);
     const safeLatestLink = escapeAttribute(lane.latestLink);
     const safeDestination = escapeAttribute(lane.destination);
-    const itemLabel = lane.count === 1 ? 'item' : 'items';
-    const latestStory = lane.latestLink === '#'
-      ? `<span class="operator-lane-story">${safeLatestTitle}</span>`
-      : `<a href="${safeLatestLink}" class="operator-lane-link" data-lane-link>${safeLatestTitle}</a>`;
-
+    const itemLabel = lane.count === 1 ? "item" : "items";
+    const latestStory = lane.latestLink === "#" ? `<span class="operator-lane-story">${safeLatestTitle}</span>` : `<a href="${safeLatestLink}" class="operator-lane-link" data-lane-link>${safeLatestTitle}</a>`;
     return `<article class="operator-lane" data-lane="${safeLabelAttr}" data-lane-cue="${safeCueAttr}">
         <a class="operator-lane-heading" data-lane-destination href="${safeDestination}" target="_blank" rel="noopener noreferrer">${safeLabel} <span data-lane-destination-label>· ${escapeHtml(lane.destinationLabel)}</span></a>
         <span class="operator-lane-count" data-lane-count><strong>${lane.count}</strong> ${itemLabel}</span>
         ${latestStory}
         <span class="operator-lane-empty" data-lane-empty hidden>No current match</span>
       </article>`;
-  }).join('');
-
+  }).join("");
   return `<details id="operatorScan" class="operator-scan">
       <summary class="operator-scan-summary">Operator scan lanes</summary>
       <section class="operator-lanes" aria-label="Operator scan lanes">
@@ -467,76 +388,54 @@ function renderOperatorLanes(newsItems, currentInsightCves = null) {
       </section>
     </details>`;
 }
-
-const SUMMARY_PREVIEW_LENGTH = 160;
-const SUMMARY_WORD_BOUNDARY_MIN = 120;
-const SUMMARY_REMAINDER_MIN_LENGTH = 48;
-const SUMMARY_REMAINDER_MIN_WORDS = 6;
-const COMPLETE_SUMMARY_ENDING_PATTERN = /[.!?](?:["'’”)\]}]*)$/;
-
+var SUMMARY_PREVIEW_LENGTH = 160;
+var SUMMARY_WORD_BOUNDARY_MIN = 120;
+var SUMMARY_REMAINDER_MIN_LENGTH = 48;
+var SUMMARY_REMAINDER_MIN_WORDS = 6;
+var COMPLETE_SUMMARY_ENDING_PATTERN = /[.!?](?:["'’”)\]}]*)$/;
+function getSummaryParts(summary) {
+  if (summary.length <= SUMMARY_PREVIEW_LENGTH || !COMPLETE_SUMMARY_ENDING_PATTERN.test(summary.trim())) {
+    return null;
+  }
+  const preview = summary.slice(0, SUMMARY_PREVIEW_LENGTH);
+  const lastSpace = preview.lastIndexOf(" ");
+  const previewEnd = lastSpace > SUMMARY_WORD_BOUNDARY_MIN ? lastSpace : SUMMARY_PREVIEW_LENGTH;
+  const previewText = preview.slice(0, previewEnd).trim();
+  const remainder = summary.slice(previewText.length).trimStart();
+  if (remainder.length < SUMMARY_REMAINDER_MIN_LENGTH || remainder.split(/\s+/).filter(Boolean).length < SUMMARY_REMAINDER_MIN_WORDS || /^(?:hacked\s*)?(?:\[(?:\.{3}|…)]|\.{3}|…)+[.!?]*$/i.test(remainder)) {
+    return null;
+  }
+  return {
+    preview: previewText,
+    remainder
+  };
+}
 function getSummaryPreview(summary) {
   const parts = getSummaryParts(summary);
   return parts ? `${parts.preview}...` : summary;
 }
-
-function getSummaryParts(summary) {
-  if (
-    summary.length <= SUMMARY_PREVIEW_LENGTH
-    || !COMPLETE_SUMMARY_ENDING_PATTERN.test(summary.trim())
-  ) {
-    return null;
-  }
-
-  const preview = summary.slice(0, SUMMARY_PREVIEW_LENGTH);
-  const lastSpace = preview.lastIndexOf(' ');
-  const previewEnd = lastSpace > SUMMARY_WORD_BOUNDARY_MIN ? lastSpace : SUMMARY_PREVIEW_LENGTH;
-  const previewText = preview.slice(0, previewEnd).trim();
-  const remainder = summary.slice(previewText.length).trimStart();
-
-  if (
-    remainder.length < SUMMARY_REMAINDER_MIN_LENGTH
-    || remainder.split(/\s+/).filter(Boolean).length < SUMMARY_REMAINDER_MIN_WORDS
-    || /^(?:hacked\s*)?(?:\[(?:\.{3}|…)]|\.{3}|…)+[.!?]*$/i.test(remainder)
-  ) {
-    return null;
-  }
-
-  return {
-    preview: previewText,
-    remainder,
-  };
-}
-
 function formatArticleDate(value) {
-  const formatted = new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'UTC',
+  const formatted = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC"
   }).format(new Date(value));
   return `${formatted} UTC`;
 }
-
 function renderSummary(summary, index, options = {}) {
   if (!summary) {
-    return '';
+    return "";
   }
-
   const summaryParts = getSummaryParts(summary);
   if (!summaryParts) {
-    const visibleSummary = summary.length > SUMMARY_PREVIEW_LENGTH
-      && !/[.!?…](?:["'’”)\]}]*)$/.test(summary.trim())
-      ? `${summary.trim().replace(/[.,;:!?]+$/g, '')}…`
-      : summary;
-    const isTruncated = visibleSummary.trim().endsWith('…');
-    const continuation = isTruncated && options.articleLink && options.articleLink !== '#'
-      ? `<a class="summary-continuation" href="${escapeAttribute(options.articleLink)}" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at ${escapeAttribute(options.source)}">Continues at ${escapeHtml(options.source)} <span aria-hidden="true">→</span></a>`
-      : '';
+    const visibleSummary = summary.length > SUMMARY_PREVIEW_LENGTH && !/[.!?…](?:["'’”)\]}]*)$/.test(summary.trim()) ? `${summary.trim().replace(/[.,;:!?]+$/g, "")}…` : summary;
+    const isTruncated = visibleSummary.trim().endsWith("…");
+    const continuation = isTruncated && options.articleLink && options.articleLink !== "#" ? `<a class="summary-continuation" href="${escapeAttribute(options.articleLink)}" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at ${escapeAttribute(options.source)}">Continues at ${escapeHtml(options.source)} <span aria-hidden="true">→</span></a>` : "";
     return `<p class="news-summary">${escapeHtml(visibleSummary)}</p>${continuation}`;
   }
-
   const safePreview = escapeHtml(summaryParts.preview);
   const safeRemainder = escapeHtml(summaryParts.remainder);
   return `<details class="summary-disclosure">
@@ -547,28 +446,23 @@ function renderSummary(summary, index, options = {}) {
             <p class="news-summary summary-full" id="summary-full-${index}">${safeRemainder}</p>
           </details>`;
 }
-
-function renderArticleCard(article, index = 0, generatedAt = new Date(), options = {}) {
+function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new Date(), options = {}) {
   const articleLink = safeArticleLink(article.link);
-  const stableFragment = articleLink === '#' ? `article-${index}` : articleFragment(articleLink);
+  const stableFragment = articleLink === "#" ? `article-${index}` : (0, import_reporting_identity.articleFragment)(articleLink);
   const facets = deriveArticleFacets(article);
   const handoffCues = deriveHandoffCues(article);
   const ageBucket = deriveAgeBucket(article.date, generatedAt);
   const hostname = (() => {
     try {
-      return new URL(articleLink).hostname.replace(/^www\./, '');
+      return new URL(articleLink).hostname.replace(/^www\./, "");
     } catch {
-      return '';
+      return "";
     }
   })();
-  const articleTime = getArticleTime(article.date);
   const firstSeenTime = getArticleTime(article.firstSeen);
   const generatedAtTime = getArticleTime(generatedAt);
   const ageFromGeneratedAt = generatedAtTime - firstSeenTime;
-  const isNew = !options.retained && Number.isFinite(firstSeenTime)
-    && Number.isFinite(generatedAtTime)
-    && ageFromGeneratedAt >= 0
-    && ageFromGeneratedAt < (5 * 60 * 1000);
+  const isNew = !options.retained && Number.isFinite(firstSeenTime) && Number.isFinite(generatedAtTime) && ageFromGeneratedAt >= 0 && ageFromGeneratedAt < 5 * 60 * 1e3;
   const dateText = formatArticleDate(article.date);
   const dateIso = new Date(article.date).toISOString();
   const safeSource = escapeHtml(article.source);
@@ -583,36 +477,35 @@ function renderArticleCard(article, index = 0, generatedAt = new Date(), options
   const safeSeverityClass = escapeAttribute(facets.severity.toLowerCase());
   const safeSourceSignal = escapeHtml(facets.sourceSignal);
   const safeSourceSignalAttr = escapeAttribute(facets.sourceSignal);
-  const safeTagsAttr = escapeAttribute(facets.tags.join(','));
-  const safeVendorsAttr = escapeAttribute(facets.vendors.join(','));
-  const safeHandoffCuesAttr = escapeAttribute(handoffCues.join(','));
+  const safeTagsAttr = escapeAttribute(facets.tags.join(","));
+  const safeVendorsAttr = escapeAttribute(facets.vendors.join(","));
+  const safeHandoffCuesAttr = escapeAttribute(handoffCues.join(","));
   const safeAgeBucket = escapeHtml(ageBucket.label);
   const safeAgeBucketAttr = escapeAttribute(ageBucket.label);
   const safeAgeDetail = escapeHtml(ageBucket.detail);
-  const vendorChips = facets.vendors.map((vendor) => `<span class="chip">${escapeHtml(vendor)}</span>`).join('');
-  const tagChips = facets.tags.map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join('');
+  const vendorChips = facets.vendors.map((vendor) => `<span class="chip">${escapeHtml(vendor)}</span>`).join("");
+  const tagChips = facets.tags.map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join("");
   const handoffCueChips = handoffCues.map((cue) => {
     const destination = getHandoffDestination(cue, article, options.currentInsightCves);
     const label = describeHandoffDestination(destination, options.currentInsightCves);
     return `<a class="handoff-cue" href="${escapeAttribute(destination)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}">${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
-  }).join('');
-  const sourceSignalChip = options.showSourceSignal
-    ? `\n            <span class="chip">${safeSourceSignal}</span>`
-    : '';
-  const newBadge = isNew ? `\n            <span class="badge-new">NEW</span>` : '';
-  const facetRow = (vendorChips || tagChips) ? `\n          <div class="facet-row">${vendorChips}${tagChips}</div>` : '';
-  const handoffRow = `\n          <div class="handoff-row" aria-label="Downstream handoff cues">${handoffCueChips}</div>`;
+  }).join("");
+  const sourceSignalChip = options.showSourceSignal ? `
+            <span class="chip">${safeSourceSignal}</span>` : "";
+  const newBadge = isNew ? `
+            <span class="badge-new">NEW</span>` : "";
+  const facetRow = vendorChips || tagChips ? `
+          <div class="facet-row">${vendorChips}${tagChips}</div>` : "";
+  const handoffRow = `
+          <div class="handoff-row" aria-label="Downstream handoff cues">${handoffCueChips}</div>`;
   const summary = renderSummary(article.summary, index, {
     articleLink,
-    source: article.source,
+    source: article.source
   });
-  const renderedTitle = articleLink === '#'
-    ? `<span>${safeTitle}</span>`
-    : `<a href="${safeLink}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`;
+  const renderedTitle = articleLink === "#" ? `<span>${safeTitle}</span>` : `<a href="${safeLink}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`;
   const permalink = `<a class="item-permalink" href="#${stableFragment}" aria-label="Permalink to this reporting item">Permalink</a>`;
-
   return `
-        <article class="news-item${options.retained ? ' reporting-item' : ''}" id="${stableFragment}" data-source="${safeSourceAttr}" data-host="${safeHostAttr}" data-title="${safeTitleAttr}" data-summary="${safeSummaryAttr}" data-severity="${safeSeverityAttr}" data-tags="${safeTagsAttr}" data-vendors="${safeVendorsAttr}" data-source-signal="${safeSourceSignalAttr}" data-handoff-cues="${safeHandoffCuesAttr}" data-age-bucket="${safeAgeBucketAttr}" data-published-at="${dateIso}">
+        <article class="news-item${options.retained ? " reporting-item" : ""}" id="${stableFragment}" data-source="${safeSourceAttr}" data-host="${safeHostAttr}" data-title="${safeTitleAttr}" data-summary="${safeSummaryAttr}" data-severity="${safeSeverityAttr}" data-tags="${safeTagsAttr}" data-vendors="${safeVendorsAttr}" data-source-signal="${safeSourceSignalAttr}" data-handoff-cues="${safeHandoffCuesAttr}" data-age-bucket="${safeAgeBucketAttr}" data-published-at="${dateIso}">
           <div class="chips">
             <span class="severity severity-${safeSeverityClass}">${safeSeverity}</span>
             <span class="chip source-chip">${safeSource}</span>${sourceSignalChip}
@@ -625,7 +518,6 @@ function renderArticleCard(article, index = 0, generatedAt = new Date(), options
           ${summary}
         </article>`;
 }
-
 function renderEmptyState() {
   return `
         <div class="news-item" style="grid-column: 1 / -1; text-align: center;">
@@ -634,72 +526,59 @@ function renderEmptyState() {
         </div>
       `;
 }
-
 function formatIssueDate(date) {
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC"
   }).format(new Date(date));
 }
-
 function formatUtcTime(date) {
   const value = new Date(date);
-  const hours = String(value.getUTCHours()).padStart(2, '0');
-  const minutes = String(value.getUTCMinutes()).padStart(2, '0');
-  const issueDay = new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
+  const hours = String(value.getUTCHours()).padStart(2, "0");
+  const minutes = String(value.getUTCMinutes()).padStart(2, "0");
+  const issueDay = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC"
   }).format(value);
   return `${hours}:${minutes} UTC · ${issueDay}`;
 }
-
 function formatIssueShortDate(issueDate) {
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${issueDate}T00:00:00.000Z`));
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC"
+  }).format(/* @__PURE__ */ new Date(`${issueDate}T00:00:00.000Z`));
 }
-
 function renderIssueStrip(totalItems, sourceCount, generatedAt, retained = false) {
   const issueDate = new Date(generatedAt);
-  const articleLabel = totalItems === 1 ? 'article' : 'articles';
-  const sourceLabel = sourceCount === 1 ? 'source' : 'sources';
-
+  const articleLabel = totalItems === 1 ? "article" : "articles";
+  const sourceLabel = sourceCount === 1 ? "source" : "sources";
   return `<section class="issue-strip" aria-label="Digest issue metadata">
-      <span class="issue-label">${retained ? 'Retained issue' : 'Current issue'}</span>
+      <span class="issue-label">${retained ? "Retained issue" : "Current issue"}</span>
       <time datetime="${issueDate.toISOString()}">${formatIssueDate(issueDate)}</time>
       <span class="issue-stat"><strong>${totalItems}</strong> ${articleLabel}</span>
       <span class="issue-stat"><strong>${sourceCount}</strong> ${sourceLabel}</span>
-      <a class="issue-link" href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open rolling RSS feed">Rolling RSS feed</a>
+      <a class="issue-link" href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open rolling RSS feed">Rolling RSS feed</a>
     </section>`;
 }
-
 function renderIssueTrail(generatedAt, retainedIssueDates = []) {
   const issueDate = new Date(generatedAt);
   const currentIssueDate = issueDate.toISOString().slice(0, 10);
-  const previousIssueDate = retainedIssueDates
-    .filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && value < currentIssueDate)
-    .sort()
-    .at(-1);
-  const archiveLinks = previousIssueDate
-    ? `
-      <a class="previous-issues" href="${ISSUE_TRAIL_CONTRACT.archiveHref}" aria-label="Open previous digest issues">Previous issues</a>
-      <a class="previous-issue" href="./archive/${previousIssueDate}/" aria-label="Open digest issue for ${formatIssueDate(new Date(`${previousIssueDate}T00:00:00.000Z`))}"><time datetime="${previousIssueDate}T00:00:00.000Z">${formatIssueShortDate(previousIssueDate)}</time></a>`
-    : '';
-
-  return `<nav class="${ISSUE_TRAIL_CONTRACT.navClass}" aria-label="Digest navigation">
+  const previousIssueDate = retainedIssueDates.filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && value < currentIssueDate).sort().at(-1);
+  const archiveLinks = previousIssueDate ? `
+      <a class="previous-issues" href="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.archiveHref}" aria-label="Open previous digest issues">Previous issues</a>
+      <a class="previous-issue" href="./archive/${previousIssueDate}/" aria-label="Open digest issue for ${formatIssueDate(/* @__PURE__ */ new Date(`${previousIssueDate}T00:00:00.000Z`))}"><time datetime="${previousIssueDate}T00:00:00.000Z">${formatIssueShortDate(previousIssueDate)}</time></a>` : "";
+  return `<nav class="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.navClass}" aria-label="Digest navigation">
       <span class="issue-trail-current" aria-current="page">Current digest</span>${archiveLinks}
-      <a href="${ISSUE_TRAIL_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS feed</a>
-      <a href="${ISSUE_TRAIL_CONTRACT.sourceCoverageHref}">Source coverage</a>
+      <a href="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS feed</a>
+      <a href="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.sourceCoverageHref}">Source coverage</a>
       <span class="issue-trail-meta">Updated <time class="issue-trail-updated" datetime="${issueDate.toISOString()}">${formatUtcTime(issueDate)}</time></span>
-      <span class="issue-trail-meta issue-trail-cadence" data-cadence-hours="${ISSUE_TRAIL_CONTRACT.cadenceHours}" data-cadence-state="${ISSUE_TRAIL_CONTRACT.cadenceScheduledState}" role="status" aria-live="polite" aria-atomic="true"><span data-cadence-label>${ISSUE_TRAIL_CONTRACT.cadenceText}</span></span>
+      <span class="issue-trail-meta issue-trail-cadence" data-cadence-hours="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceHours}" data-cadence-state="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceScheduledState}" role="status" aria-live="polite" aria-atomic="true"><span data-cadence-label>${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceText}</span></span>
     </nav>`;
 }
-
 function renderRetainedNavigation(issueDate, retainedIssueDates = []) {
   const dates = retainedIssueDates.filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date)).sort();
   const previous = dates.filter((date) => date < issueDate).at(-1);
@@ -707,58 +586,44 @@ function renderRetainedNavigation(issueDate, retainedIssueDates = []) {
   return `<nav class="issue-trail" aria-label="Digest navigation">
     <a href="../../">Current digest</a>
     <a class="previous-issues" href="../">Previous issues</a>
-    ${previous ? `<a rel="prev" href="../${previous}/">Previous issue · ${formatIssueShortDate(previous)}</a>` : ''}
+    ${previous ? `<a rel="prev" href="../${previous}/">Previous issue · ${formatIssueShortDate(previous)}</a>` : ""}
     <span aria-current="page">${formatIssueShortDate(issueDate)}</span>
-    ${next ? `<a rel="next" href="../${next}/">Next issue · ${formatIssueShortDate(next)}</a>` : ''}
+    ${next ? `<a rel="next" href="../${next}/">Next issue · ${formatIssueShortDate(next)}</a>` : ""}
   </nav>`;
 }
-
 function renderInsightContext(context) {
-  if (!context || context.mode === 'current') {
-    return '';
+  if (!context || context.mode === "current") {
+    return "";
   }
   const reference = context.manifest_generated_at || context.checked_at;
   const safeMode = escapeAttribute(context.mode);
-  // Snapshot URLs record provenance; reader links follow the current public origin.
-  const reportUrl = escapeAttribute(INSIGHT_REPORT_URL);
+  const reportUrl = escapeAttribute(import_current_insight_findings.INSIGHT_REPORT_URL);
   const contextLink = `<a class="insight-context-link" href="${reportUrl}" target="_blank" rel="noopener noreferrer">SentryInsight context</a>`;
   const renderedTime = `<time datetime="${escapeAttribute(reference)}">${escapeHtml(formatArticleDate(reference))}</time>`;
-  const message = context.mode === 'retained'
-    ? `${contextLink} retained as of ${renderedTime}.`
-    : context.mode === 'stale'
-      ? `${contextLink} as of ${renderedTime} is stale; CVE handoffs use the first-mentioned CVE.`
-      : `${contextLink} unavailable as of ${renderedTime}; CVE handoffs use the first-mentioned CVE.`;
+  const message = context.mode === "retained" ? `${contextLink} retained as of ${renderedTime}.` : context.mode === "stale" ? `${contextLink} as of ${renderedTime} is stale; CVE handoffs use the first-mentioned CVE.` : `${contextLink} unavailable as of ${renderedTime}; CVE handoffs use the first-mentioned CVE.`;
   return `<p class="insight-context" data-context-mode="${safeMode}" role="status">${message}</p>`;
 }
-
-/**
- * Shared reader for the rolling digest, a retained issue, or the issue index.
- * options.view: { kind: 'current' } | { kind: 'issue', issueDate: string }
- *   | { kind: 'archive', issues: Array<{ issue_date: string, article_count: number }> }
- * Retained callers supply the manifest generation time; no article data is fetched.
- */
 function generateHTML(newsItems, options = {}) {
-  const { assertNoVirtualEventPromotions } = require('./feed-content-policy');
-  assertNoVirtualEventPromotions(newsItems);
-  const view = options.view || { kind: 'current' };
-  const retained = view.kind === 'issue';
-  const archiveIndex = view.kind === 'archive';
-  const rootPrefix = retained ? '../../' : archiveIndex ? '../' : './';
-  const generatedAt = options.generatedAt || (archiveIndex ? new Date(0) : new Date());
-  const pageTitle = retained ? `SentryDigest for ${formatIssueDate(new Date(`${view.issueDate}T00:00:00Z`))}`
-    : archiveIndex ? 'Previous Issues | SentryDigest' : SITE_METADATA_CONTRACT.title;
-  const canonical = SITE_METADATA_CONTRACT.publicSiteUrl + (retained ? `archive/${view.issueDate}/` : archiveIndex ? 'archive/' : '');
-  const description = retained ? `Reporting retained by SentryDigest on ${formatIssueDate(new Date(`${view.issueDate}T00:00:00Z`))}.`
-    : archiveIndex ? 'Dated SentryDigest issues retained for reader and downstream context.' : SITE_METADATA_CONTRACT.description;
-  const subtitle = retained ? `Digest for ${formatIssueDate(new Date(`${view.issueDate}T00:00:00Z`))}`
-    : archiveIndex ? 'SentryDigest · retained daily context' : 'Cybersecurity morning brief';
+  (0, import_feed_content_policy.assertNoVirtualEventPromotions)(newsItems);
+  const view = options.view || { kind: "current" };
+  const retained = view.kind === "issue";
+  const archiveIndex = view.kind === "archive";
+  const rootPrefix = retained ? "../../" : archiveIndex ? "../" : "./";
+  const generatedAt = options.generatedAt || (archiveIndex ? /* @__PURE__ */ new Date(0) : /* @__PURE__ */ new Date());
+  const pageTitle = retained ? `SentryDigest for ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}` : archiveIndex ? "Previous Issues | SentryDigest" : import_generated_artifact_contracts.SITE_METADATA_CONTRACT.title;
+  const canonical = import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl + (retained ? `archive/${view.issueDate}/` : archiveIndex ? "archive/" : "");
+  const description = retained ? `Reporting retained by SentryDigest on ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}.` : archiveIndex ? "Dated SentryDigest issues retained for reader and downstream context." : import_generated_artifact_contracts.SITE_METADATA_CONTRACT.description;
+  const subtitle = retained ? `Digest for ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}` : archiveIndex ? "SentryDigest · retained daily context" : "Cybersecurity morning brief";
   const issueList = archiveIndex ? `<nav class="issue-trail" aria-label="Digest navigation"><a href="../">Current digest</a></nav>
-    <ol class="archive-issues">${view.issues.slice().reverse().map((issue) => `<li><a href="./${escapeAttribute(issue.issue_date)}/">${formatIssueDate(new Date(`${issue.issue_date}T00:00:00Z`))}</a> <span>${issue.article_count} reporting item${issue.article_count === 1 ? '' : 's'}</span></li>`).join('')}</ol>` : '';
+    <ol class="archive-issues">${view.issues.slice().reverse().map((issue) => `<li><a href="./${escapeAttribute(issue.issue_date)}/">${formatIssueDate(/* @__PURE__ */ new Date(`${issue.issue_date}T00:00:00Z`))}</a> <span>${issue.article_count} reporting item${issue.article_count === 1 ? "" : "s"}</span></li>`).join("")}</ol>` : "";
   const sourceNames = Array.isArray(options.sourceNames) ? options.sourceNames : [];
-  const sourceHealth = Array.isArray(options.sourceHealth)
-    ? options.sourceHealth
-    : collectSourceHealth(newsItems, sourceNames.length > 0 ? sourceNames : Array.from(new Set(newsItems.map((article) => article.source))));
-  const uniqueSources = Array.from(new Set(newsItems.map((article) => article.source)));
+  const uniqueSources = Array.from(
+    new Set(newsItems.map((article) => article.source || "").filter(Boolean))
+  );
+  const sourceHealth = Array.isArray(options.sourceHealth) ? options.sourceHealth : (0, import_source_health.collectSourceHealth)(
+    newsItems,
+    sourceNames.length > 0 ? sourceNames : uniqueSources
+  );
   const totalItems = newsItems.length;
   const filterOptions = collectFacetFilterOptions(newsItems, generatedAt);
   const sourceOptions = renderSelectOptions(uniqueSources);
@@ -767,45 +632,39 @@ function generateHTML(newsItems, options = {}) {
   const vendorOptions = renderSelectOptions(filterOptions.vendors);
   const ageOptions = renderSelectOptions(filterOptions.ageBuckets);
   const handoffOptions = renderSelectOptions(filterOptions.handoffCues);
-  const totalArticleLabel = totalItems === 1 ? 'article' : 'articles';
+  const totalArticleLabel = totalItems === 1 ? "article" : "articles";
   const digestLegend = renderDigestLegend(newsItems);
   const sourceCoverage = renderSourceCoverage(newsItems, sourceHealth, digestLegend, generatedAt);
-  const currentInsightCves = options.currentInsightCves === null
-    || options.currentInsightCves === undefined
-    ? null
-    : new Set(options.currentInsightCves);
+  const currentInsightCves = options.currentInsightCves === null || options.currentInsightCves === void 0 ? null : new Set(options.currentInsightCves);
   const operatorLanes = renderOperatorLanes(newsItems, currentInsightCves);
   const issueStrip = renderIssueStrip(totalItems, uniqueSources.length, generatedAt, retained);
   const issueTrail = retained ? renderRetainedNavigation(view.issueDate, options.retainedIssueDates) : renderIssueTrail(generatedAt, options.retainedIssueDates);
   const insightContext = renderInsightContext(options.insightContext);
   const structuredData = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'SentryDigest',
-    url: SITE_METADATA_CONTRACT.publicSiteUrl,
-    description: SITE_METADATA_CONTRACT.description,
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "SentryDigest",
+    url: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl,
+    description: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.description,
     author: {
-      '@type': 'Person',
-      name: SITE_METADATA_CONTRACT.authorName,
-      url: SITE_METADATA_CONTRACT.authorUrl,
+      "@type": "Person",
+      name: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorName,
+      url: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl
     },
     publisher: {
-      '@type': 'Organization',
-      name: 'Rico Manifesto',
-      url: SITE_METADATA_CONTRACT.authorUrl,
+      "@type": "Organization",
+      name: "Rico Manifesto",
+      url: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl
     },
-    sameAs: SITE_METADATA_CONTRACT.githubUrl,
-  }).replace(/</g, '\\u003c');
+    sameAs: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.githubUrl
+  }).replace(/</g, "\\u003c");
   const sourceSignals = new Set(newsItems.map((article) => deriveArticleFacets(article).sourceSignal));
   const showSourceSignal = sourceSignals.size > 1;
-  const articleCards = newsItems.length > 0
-    ? newsItems.map((article, index) => renderArticleCard(article, index, generatedAt, {
-      currentInsightCves,
-      showSourceSignal,
-      retained,
-    })).join('')
-    : renderEmptyState();
-
+  const articleCards = newsItems.length > 0 ? newsItems.map((article, index) => renderArticleCard(article, index, generatedAt, {
+    currentInsightCves,
+    showSourceSignal,
+    retained
+  })).join("") : renderEmptyState();
   const html = `
 <!DOCTYPE html>
 <html lang="en">
@@ -819,13 +678,13 @@ function generateHTML(newsItems, options = {}) {
   <meta property="og:title" content="${escapeHtml(pageTitle)}">
   <meta property="og:description" content="${escapeAttribute(description)}">
   <meta property="og:url" content="${escapeAttribute(canonical)}">
-  <meta property="og:image" content="${SITE_METADATA_CONTRACT.imageUrl}">
+  <meta property="og:image" content="${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.imageUrl}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeHtml(pageTitle)}">
   <meta name="twitter:description" content="${escapeAttribute(description)}">
-  <meta name="twitter:image" content="${SITE_METADATA_CONTRACT.imageUrl}">
+  <meta name="twitter:image" content="${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.imageUrl}">
   <script type="application/ld+json">${structuredData}</script>
-  <link rel="alternate" type="application/rss+xml" title="${FEED_INFO_CONTRACT.title}" href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" />
+  <link rel="alternate" type="application/rss+xml" title="${import_generated_artifact_contracts.FEED_INFO_CONTRACT.title}" href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" />
   <link rel="icon" href="./assets/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -1016,12 +875,12 @@ function generateHTML(newsItems, options = {}) {
       <div class="brand">
         <img src="./assets/icon.svg" alt="SentryDigest" />
         <div>
-          <h1 class="title">${archiveIndex ? 'Previous issues' : 'SentryDigest'}</h1>
+          <h1 class="title">${archiveIndex ? "Previous issues" : "SentryDigest"}</h1>
           <div class="subtitle">${escapeHtml(subtitle)}</div>
         </div>
       </div>
       <div class="controls">
-        ${archiveIndex ? '' : `<div class="search">
+        ${archiveIndex ? "" : `<div class="search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="7.5" stroke="currentColor" stroke-width="2"/></svg>
           <input id="search" type="text" placeholder="Search title or summary..." aria-label="Search" />
         </div>
@@ -1029,7 +888,7 @@ function generateHTML(newsItems, options = {}) {
           <option value="">All sources</option>
           ${sourceOptions}
         </select>`}
-        <a class="btn" href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS</a>
+        <a class="btn" href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS</a>
         <button id="themeToggle" class="btn" aria-label="Toggle theme">Theme</button>
       </div>
     </div>
@@ -1037,7 +896,8 @@ function generateHTML(newsItems, options = {}) {
 
   <main class="container">
     ${archiveIndex ? issueList : `${issueStrip}
-    ${issueTrail}${insightContext ? `\n    ${insightContext}` : ''}
+    ${issueTrail}${insightContext ? `
+    ${insightContext}` : ""}
     <details id="advancedFilters" class="advanced-filters">
       <summary class="advanced-filters-summary">Refine digest</summary>
       <div class="filter-row" aria-label="Article filters">
@@ -1070,7 +930,7 @@ function generateHTML(newsItems, options = {}) {
     </div>
     <div class="stats" id="stats" hidden>Showing ${totalItems} of ${totalItems} articles from ${uniqueSources.length} sources</div>
     <div id="filterInsights" class="filter-insights" role="status" aria-live="polite" aria-atomic="true" hidden></div>
-    <span id="${ISSUE_TRAIL_CONTRACT.sourceCoverageAnchorId}" class="anchor-target" aria-hidden="true"></span>
+    <span id="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.sourceCoverageAnchorId}" class="anchor-target" aria-hidden="true"></span>
     ${sourceCoverage}
     ${operatorLanes}
     <div id="emptyFilteredState" class="empty-filtered" hidden>
@@ -1085,7 +945,7 @@ function generateHTML(newsItems, options = {}) {
 
   <footer>
     <div class="container">
-      A Rico Manifesto project by <a href="${SITE_METADATA_CONTRACT.authorUrl}">${SITE_METADATA_CONTRACT.authorName}</a> • ${retained ? 'Retained issue · ages at retention · <a href="index.json">Issue data</a>' : archiveIndex ? 'Retained daily issues' : 'Powered by GitHub Actions • Scheduled every 3 hours'} • <a data-rss-link href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS Feed</a>
+      A Rico Manifesto project by <a href="${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl}">${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorName}</a> • ${retained ? 'Retained issue · ages at retention · <a href="index.json">Issue data</a>' : archiveIndex ? "Retained daily issues" : "Powered by GitHub Actions • Scheduled every 3 hours"} • <a data-rss-link href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS Feed</a>
     </div>
   </footer>
 
@@ -1102,7 +962,7 @@ function generateHTML(newsItems, options = {}) {
         localStorage.setItem(themeKey, dark ? 'light' : 'dark');
       });
 
-      ${archiveIndex ? 'return;' : ''}
+      ${archiveIndex ? "return;" : ""}
       const q = (sel) => document.querySelector(sel);
       const qa = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel));
       const search = q('#search');
@@ -1120,17 +980,17 @@ function generateHTML(newsItems, options = {}) {
       const emptyResetFilters = q('#emptyResetFilters');
       const advancedFilters = q('#advancedFilters');
       const filterInsights = q('#filterInsights');
-      const sourceFilterStatus = q('${SOURCE_COVERAGE_CONTRACT.statusSelector}');
+      const sourceFilterStatus = q('${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.statusSelector}');
       const operatorLanes = qa('.operator-lane');
       const operatorScan = q('#operatorScan');
       // Start compact on mobile, including without JavaScript. Keep desktop's overview open.
       if (operatorScan && window.matchMedia('(min-width: 641px)').matches) operatorScan.open = true;
-      const sourceCoverageButtons = qa('${SOURCE_COVERAGE_CONTRACT.buttonSelector}');
+      const sourceCoverageButtons = qa('${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.buttonSelector}');
       const stats = q('#stats');
       const cards = qa('article.news-item');
-      const cadenceStatus = q('${ISSUE_TRAIL_CONTRACT.cadenceSelector}');
-      const cadenceLabel = cadenceStatus && cadenceStatus.querySelector('${ISSUE_TRAIL_CONTRACT.cadenceLabelSelector}');
-      const digestUpdatedTime = q('${ISSUE_TRAIL_CONTRACT.updatedTimeSelector}');
+      const cadenceStatus = q('${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceSelector}');
+      const cadenceLabel = cadenceStatus && cadenceStatus.querySelector('${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceLabelSelector}');
+      const digestUpdatedTime = q('${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.updatedTimeSelector}');
       const filterParams = {
         search: 'q',
         sourceFilter: 'source',
@@ -1311,7 +1171,7 @@ function generateHTML(newsItems, options = {}) {
 
       function focusSourceShortcutRecoveryTarget(source){
         const targetButton = sourceCoverageButtons.find(function(button){
-          return button.getAttribute('${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') === source;
+          return button.getAttribute('${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') === source;
         });
         if (targetButton && typeof targetButton.focus === 'function') {
           targetButton.focus();
@@ -1369,12 +1229,12 @@ function generateHTML(newsItems, options = {}) {
       function updateCadenceHealth(){
         if (!cadenceStatus || !cadenceLabel || !digestUpdatedTime) return;
         const updatedAt = Date.parse(digestUpdatedTime.getAttribute('datetime') || '');
-        const cadenceHours = Number(cadenceStatus.getAttribute('${ISSUE_TRAIL_CONTRACT.cadenceHoursAttribute}'));
+        const cadenceHours = Number(cadenceStatus.getAttribute('${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceHoursAttribute}'));
         if (!Number.isFinite(updatedAt) || !Number.isFinite(cadenceHours) || cadenceHours <= 0) return;
         const cadenceDeadlineMs = cadenceHours * 60 * 60 * 1000;
         const isOverdue = Date.now() - updatedAt > cadenceDeadlineMs;
-        cadenceStatus.setAttribute('${ISSUE_TRAIL_CONTRACT.cadenceStateAttribute}', isOverdue ? '${ISSUE_TRAIL_CONTRACT.cadenceOverdueState}' : '${ISSUE_TRAIL_CONTRACT.cadenceCurrentState}');
-        cadenceLabel.textContent = isOverdue ? '${ISSUE_TRAIL_CONTRACT.cadenceOverdueText}' : '${ISSUE_TRAIL_CONTRACT.cadenceText}';
+        cadenceStatus.setAttribute('${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceStateAttribute}', isOverdue ? '${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceOverdueState}' : '${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceCurrentState}');
+        cadenceLabel.textContent = isOverdue ? '${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceOverdueText}' : '${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceText}';
       }
 
       function getAgeState(publishedAt){
@@ -1382,7 +1242,7 @@ function generateHTML(newsItems, options = {}) {
         if (!Number.isFinite(publishedTime) || publishedTime === ${INVALID_FEED_DATE_FALLBACK_TIME}) {
           return { label: 'Undated', detail: 'date unavailable' };
         }
-        const ageMs = Math.max(0, ${retained ? new Date(generatedAt).getTime() : 'Date.now()'} - publishedTime);
+        const ageMs = Math.max(0, ${retained ? new Date(generatedAt).getTime() : "Date.now()"} - publishedTime);
         const ageMinutes = Math.floor(ageMs / (60 * 1000));
         const ageHours = Math.floor(ageMs / (60 * 60 * 1000));
         const ageDays = Math.floor(ageMs / (24 * 60 * 60 * 1000));
@@ -1443,11 +1303,11 @@ function generateHTML(newsItems, options = {}) {
         if (filterStatusAnnouncement) filterStatusAnnouncement.textContent = getFilterStatusText(visible, total, safeStatusActionLabel, emptyFilteredStatusText);
         renderEmptyFilteredState(visible, src, hasComposedFilters);
         sourceCoverageButtons.forEach(function(button){
-          button.setAttribute('aria-pressed', button.getAttribute('${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') === src ? 'true' : 'false');
+          button.setAttribute('aria-pressed', button.getAttribute('${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') === src ? 'true' : 'false');
         });
         if (sourceFilterStatus) {
           const countLabel = hasComposedFilters ? (articleLabel === 'article' ? 'filtered article' : 'filtered articles') : articleLabel;
-          sourceFilterStatus.textContent = (src ? '${SOURCE_COVERAGE_CONTRACT.statusTextPrefix}' + getControlLabel(sourceFilter) : '${SOURCE_COVERAGE_CONTRACT.statusAllSourcesText}') + ' (' + visible + ' ' + countLabel + ')';
+          sourceFilterStatus.textContent = (src ? '${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.statusTextPrefix}' + getControlLabel(sourceFilter) : '${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.statusAllSourcesText}') + ' (' + visible + ' ' + countLabel + ')';
         }
         renderActiveFilters();
         renderFilterInsights(visibleCards, hasAnyFilter);
@@ -1461,7 +1321,7 @@ function generateHTML(newsItems, options = {}) {
       sourceCoverageButtons.forEach(function(button){
         button.addEventListener('click', function(){
           if (!sourceFilter) return;
-          const source = button.getAttribute('${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') || '';
+          const source = button.getAttribute('${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') || '';
           const nextSource = sourceFilter.value === source ? '' : source;
           sourceFilter.value = nextSource;
           const sourceFilterAction = nextSource ? 'Source filter: ' + getControlLabel(sourceFilter) + '.' : 'Source filter cleared.';
@@ -1513,12 +1373,13 @@ function generateHTML(newsItems, options = {}) {
 </body>
 </html>
 `;
-  // Resolve shared root assets/feed URLs without changing local fragments or dated navigation.
-  return html.replace(/[ \t]+$/gm, '').replace(/(href|src)="\.\/(assets\/[^"]+|site\.webmanifest|feed\.xml)"/g,
-    (_, attribute, target) => `${attribute}="${rootPrefix}${target}"`);
+  return html.replace(/[ \t]+$/gm, "").replace(
+    /(href|src)="\.\/(assets\/[^"]+|site\.webmanifest|feed\.xml)"/g,
+    (_, attribute, target) => `${attribute}="${rootPrefix}${target}"`
+  );
 }
-
-module.exports = {
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {
   collectFacetFilterOptions,
   collectOperatorLanes,
   collectSourceCoverage,
@@ -1534,5 +1395,5 @@ module.exports = {
   getSummaryPreview,
   renderArticleCard,
   renderInsightContext,
-  safeArticleLink,
-};
+  safeArticleLink
+});

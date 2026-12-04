@@ -1,132 +1,196 @@
-const fs = require('node:fs');
-const path = require('node:path');
-const { isVirtualEventPromotion } = require('./feed-content-policy');
-const { assertNewsDataContract } = require('./news-data-contract');
-const { assertSourceConfigContract } = require('./source-config-contract');
-const { newestContributionTimestamp, normalizeContributionTimestamp } = require('./source-health');
-const { listDigestIssueDates, renderArchiveIndex, renderArchivePage } = require('./digest-archive');
-const { generateRSSFeed } = require('./generate-rss');
-const { generateHTML } = require('./render-news-html');
-const { getCurrentInsightCves, loadCurrentInsightFindings } = require('./current-insight-findings');
-const { loadInsightSyncContext } = require('./insight-sync-context');
-const { validateArtifacts } = require('./validate-artifacts');
+"use strict";
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-function cleanVirtualEventArtifacts({ outputRoot = path.resolve(__dirname, '..') } = {}) {
-  const readJson = (relative) => JSON.parse(fs.readFileSync(path.join(outputRoot, relative), 'utf8'));
-  const config = readJson('config/news-sources.json');
-  const { enabledRssSources, maxNewsItems } = assertSourceConfigContract(config);
-  const previousNews = readJson('news-data.json');
-  if (!Array.isArray(previousNews)) throw new Error('news-data.json must be an array');
-  const news = previousNews.filter((article) => !isVirtualEventPromotion(article));
-  assertNewsDataContract(news, enabledRssSources, maxNewsItems);
-  const removed = previousNews.filter(isVirtualEventPromotion);
+// src/clean-virtual-event-artifacts.ts
+var clean_virtual_event_artifacts_exports = {};
+__export(clean_virtual_event_artifacts_exports, {
+  cleanVirtualEventArtifacts: () => cleanVirtualEventArtifacts
+});
+module.exports = __toCommonJS(clean_virtual_event_artifacts_exports);
+var import_node_fs = __toESM(require("node:fs"));
+var import_node_path = __toESM(require("node:path"));
+var import_effect_runtime = require("./effect-runtime");
+var import_feed_content_policy = require("./feed-content-policy");
+var import_news_data_contract = require("./news-data-contract");
+var import_source_config_contract = require("./source-config-contract");
+var import_source_health = require("./source-health");
+var import_digest_archive = require("./digest-archive");
+var import_generate_rss = require("./generate-rss");
+var import_render_news_html = require("./render-news-html");
+var import_current_insight_findings = require("./current-insight-findings");
+var import_insight_sync_context = require("./insight-sync-context");
+var import_validate_artifacts = require("./validate-artifacts");
+function cleanVirtualEventArtifacts(options = {}) {
+  const { outputRoot = import_node_path.default.resolve(__dirname, "..") } = options;
+  const readJson = (relative) => JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, relative), "utf8"));
+  const config = readJson("config/news-sources.json");
+  const { enabledRssSources, maxNewsItems } = (0, import_source_config_contract.assertSourceConfigContract)(config);
+  const previousNews = readJson("news-data.json");
+  if (!Array.isArray(previousNews)) {
+    throw new Error("news-data.json must be an array");
+  }
+  const typedPreviousNews = previousNews;
+  const news = typedPreviousNews.filter((article) => !(0, import_feed_content_policy.isVirtualEventPromotion)(article));
+  (0, import_news_data_contract.assertNewsDataContract)(news, enabledRssSources, maxNewsItems);
+  const removed = typedPreviousNews.filter(import_feed_content_policy.isVirtualEventPromotion);
   const retained = [...news];
-  const issueDates = listDigestIssueDates(outputRoot);
+  const issueDates = (0, import_digest_archive.listDigestIssueDates)(outputRoot);
   const archiveChanges = [];
   const issues = issueDates.map((issueDate) => {
     const relative = `archive/${issueDate}/index.json`;
     const manifest = readJson(relative);
-    const articles = manifest.articles.filter((article) => !isVirtualEventPromotion(article));
-    const excluded = manifest.articles.filter(isVirtualEventPromotion);
+    const articles = manifest.articles.filter((article) => !(0, import_feed_content_policy.isVirtualEventPromotion)(article));
+    const excluded = manifest.articles.filter(import_feed_content_policy.isVirtualEventPromotion);
     if (excluded.length && articles.length === 0) {
       throw new Error(`archive/${issueDate} has no publishable articles; preserve a non-empty issue`);
     }
     retained.push(...articles);
     removed.push(...excluded);
     if (excluded.length) {
-      archiveChanges.push({ relative, manifest: { ...manifest, articles }, removed: excluded.length });
+      archiveChanges.push({
+        relative,
+        manifest: { ...manifest, articles },
+        removed: excluded.length
+      });
     }
     return { issue_date: issueDate, article_count: articles.length };
   });
-
-  // Only repair history proven to reference excluded records, using retained evidence.
   for (const source of config.sources) {
-    const previousTimestamp = normalizeContributionTimestamp(source.lastContributedAt);
-    if (previousTimestamp && removed.some((article) => article.source === source.name
-        && normalizeContributionTimestamp(article.date) === previousTimestamp)) {
-      source.lastContributedAt = newestContributionTimestamp(
-        retained.filter((article) => article.source === source.name).map((article) => article.date),
+    const previousTimestamp = (0, import_source_health.normalizeContributionTimestamp)(source.lastContributedAt);
+    if (previousTimestamp && removed.some(
+      (article) => article.source === source.name && (0, import_source_health.normalizeContributionTimestamp)(article.date) === previousTimestamp
+    )) {
+      source.lastContributedAt = (0, import_source_health.newestContributionTimestamp)(
+        retained.filter((article) => article.source === source.name).map((article) => article.date)
       );
     }
   }
-
   const result = {
-    removedCurrent: previousNews.length - news.length,
+    removedCurrent: typedPreviousNews.length - news.length,
     currentCount: news.length,
     archives: archiveChanges.map(({ manifest, removed: count }) => ({
-      issueDate: manifest.issue_date, removed: count, remaining: manifest.articles.length,
+      issueDate: manifest.issue_date,
+      removed: count,
+      remaining: manifest.articles.length
     })),
-    changedFiles: [],
+    changedFiles: []
   };
   if (!removed.length) {
-    const validation = validateArtifacts(outputRoot);
-    if (!validation.valid) throw new Error(validation.failures.join('; '));
+    const validation = (0, import_validate_artifacts.validateArtifacts)(outputRoot);
+    if (!validation.valid) {
+      throw new Error(validation.failures.join("; "));
+    }
     return result;
   }
-
   const files = [
-    'news-data.json', 'index.html', 'feed.xml', 'feed-info.json', 'config/news-sources.json',
-    'sitemap.xml', 'sentryinsight-context.json', 'sentryinsight-findings.json', 'archive/index.html',
-    ...issueDates.flatMap((date) => [`archive/${date}/index.json`, `archive/${date}/index.html`]),
+    "news-data.json",
+    "index.html",
+    "feed.xml",
+    "feed-info.json",
+    "config/news-sources.json",
+    "sitemap.xml",
+    "sentryinsight-context.json",
+    "sentryinsight-findings.json",
+    "archive/index.html",
+    ...issueDates.flatMap((date) => [`archive/${date}/index.json`, `archive/${date}/index.html`])
   ];
-  const original = new Map(files.map((file) => [file, fs.readFileSync(path.join(outputRoot, file))]));
-  const stage = fs.mkdtempSync(path.join(outputRoot, '.virtual-event-cleanup-'));
-  try {
+  const original = new Map(
+    files.map((file) => [file, import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, file))])
+  );
+  return (0, import_effect_runtime.withTempStageSync)(outputRoot, ".virtual-event-cleanup-", (stage) => {
     for (const [file, contents] of original) {
-      fs.mkdirSync(path.dirname(path.join(stage, file)), { recursive: true });
-      fs.writeFileSync(path.join(stage, file), contents);
+      import_node_fs.default.mkdirSync(import_node_path.default.dirname(import_node_path.default.join(stage, file)), { recursive: true });
+      import_node_fs.default.writeFileSync(import_node_path.default.join(stage, file), contents);
     }
-    fs.writeFileSync(path.join(stage, 'news-data.json'), JSON.stringify(news, null, 2));
-    fs.writeFileSync(path.join(stage, 'config/news-sources.json'), JSON.stringify(config, null, 2));
+    import_node_fs.default.writeFileSync(import_node_path.default.join(stage, "news-data.json"), JSON.stringify(news, null, 2));
+    import_node_fs.default.writeFileSync(import_node_path.default.join(stage, "config/news-sources.json"), JSON.stringify(config, null, 2));
     for (const { relative, manifest } of archiveChanges) {
-      fs.writeFileSync(path.join(stage, relative), `${JSON.stringify(manifest, null, 2)}\n`);
-      fs.writeFileSync(path.join(stage, path.dirname(relative), 'index.html'), renderArchivePage(manifest, issueDates));
+      import_node_fs.default.writeFileSync(import_node_path.default.join(stage, relative), `${JSON.stringify(manifest, null, 2)}
+`);
+      import_node_fs.default.writeFileSync(
+        import_node_path.default.join(stage, import_node_path.default.dirname(relative), "index.html"),
+        (0, import_digest_archive.renderArchivePage)(manifest, issueDates)
+      );
     }
-    fs.writeFileSync(path.join(stage, 'archive/index.html'), renderArchiveIndex(issues));
-    const feedInfo = readJson('feed-info.json');
+    import_node_fs.default.writeFileSync(import_node_path.default.join(stage, "archive/index.html"), (0, import_digest_archive.renderArchiveIndex)(issues));
+    const feedInfo = readJson("feed-info.json");
     const generatedAt = new Date(feedInfo.lastUpdated);
-    const rss = generateRSSFeed({
-      newsDataPath: path.join(stage, 'news-data.json'),
-      configPath: path.join(stage, 'config/news-sources.json'),
-      rssOutputPath: path.join(stage, 'feed.xml'),
-      feedInfoPath: path.join(stage, 'feed-info.json'),
+    const rss = (0, import_generate_rss.generateRSSFeed)({
+      newsDataPath: import_node_path.default.join(stage, "news-data.json"),
+      configPath: import_node_path.default.join(stage, "config/news-sources.json"),
+      rssOutputPath: import_node_path.default.join(stage, "feed.xml"),
+      feedInfoPath: import_node_path.default.join(stage, "feed-info.json"),
       now: new Date(feedInfo.lastUpdated),
-      logger: { log() {} },
+      logger: { log() {
+      } }
     });
-    fs.writeFileSync(path.join(stage, 'index.html'), generateHTML(news, {
-      generatedAt,
-      currentInsightCves: getCurrentInsightCves(
-        loadCurrentInsightFindings(path.join(stage, 'sentryinsight-findings.json')), generatedAt,
-      ),
-      insightContext: loadInsightSyncContext(path.join(stage, 'sentryinsight-context.json')),
-      retainedIssueDates: issueDates,
-      sourceHealth: rss.feedInfo.sourceHealth,
-    }));
-    const validation = validateArtifacts(stage);
-    if (!validation.valid) throw new Error(validation.failures.join('; '));
-
-    const changes = files.filter((file) => !fs.readFileSync(path.join(stage, file)).equals(original.get(file)));
-    // Detect concurrent artifact edits before replacing any validated staged output.
+    import_node_fs.default.writeFileSync(
+      import_node_path.default.join(stage, "index.html"),
+      (0, import_render_news_html.generateHTML)(news, {
+        generatedAt,
+        currentInsightCves: (0, import_current_insight_findings.getCurrentInsightCves)(
+          (0, import_current_insight_findings.loadCurrentInsightFindings)(import_node_path.default.join(stage, "sentryinsight-findings.json")),
+          generatedAt
+        ),
+        insightContext: (0, import_insight_sync_context.loadInsightSyncContext)(import_node_path.default.join(stage, "sentryinsight-context.json")),
+        retainedIssueDates: issueDates,
+        sourceHealth: rss.feedInfo.sourceHealth
+      })
+    );
+    const validation = (0, import_validate_artifacts.validateArtifacts)(stage);
+    if (!validation.valid) {
+      throw new Error(validation.failures.join("; "));
+    }
+    const changes = files.filter(
+      (file) => !import_node_fs.default.readFileSync(import_node_path.default.join(stage, file)).equals(original.get(file))
+    );
     for (const [file, contents] of original) {
-      if (!fs.readFileSync(path.join(outputRoot, file)).equals(contents)) {
+      if (!import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, file)).equals(contents)) {
         throw new Error(`Artifact changed during cleanup: ${file}`);
       }
     }
-    for (const file of changes) fs.renameSync(path.join(stage, file), path.join(outputRoot, file));
+    for (const file of changes) {
+      import_node_fs.default.renameSync(import_node_path.default.join(stage, file), import_node_path.default.join(outputRoot, file));
+    }
     result.changedFiles = changes;
     return result;
-  } finally {
-    fs.rmSync(stage, { recursive: true, force: true });
-  }
+  });
 }
-
 if (require.main === module) {
   try {
     console.log(JSON.stringify(cleanVirtualEventArtifacts(), null, 2));
   } catch (error) {
-    console.error(`Artifact cleanup aborted: ${error.message}`);
+    console.error(`Artifact cleanup aborted: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 }
-
-module.exports = { cleanVirtualEventArtifacts };
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {
+  cleanVirtualEventArtifacts
+});

@@ -3,8 +3,8 @@
 This directory holds the publisher that moves accepted static content to the
 production artifact branch, the hosting adapter that branch carries, and the
 admission checks the report generators use for SentryDigest release events.
-The publication components share a common design with SentryInsight and
-GRCInsight. Each repository owns its component revisions and validation.
+The library, adapter and tests are identical in SentryDigest, SentryInsight
+and GRCInsight; only `site.json` differs.
 
 ## Configuration: `site.json`
 
@@ -19,20 +19,6 @@ GRCInsight. Each repository owns its component revisions and validation.
   accepted public payload from a pinned commit.
 
 ## Release flow
-
-The GitHub Actions updater and publisher run only from `main`, including
-manual and reusable-workflow invocation. Before selecting a source or running
-repository code, the publisher fetches `refs/heads/main` into a dedicated
-trusted ref and checks the full source commit against that history. Scheduled
-and push callers may publish a main ancestor: their producer can push a new
-commit after the triggering event, and main can advance again before the
-publisher starts. Manual publishes require the current fetched main commit.
-Leaving `source_sha` blank selects that commit. `resume`, `rollback`, `resolve`
-and `seed` run the publisher from current main and refuse source overrides.
-The Commands section covers the direct CLI inputs.
-
-The workflow verifies commit provenance. GitHub repository and environment
-settings govern who can write to main and who can approve a deployment.
 
 1. The publisher builds the payload for an exact source commit and writes a
    release descriptor (`_release/descriptor.json`) with the payload digest,
@@ -96,6 +82,28 @@ node publication/cli.js resolve --release <release_key> --attestation <text>
 SentryDigest also has `seed` for the activation seed. The report generators
 use `admit`, `invoked` and `complete` around each generation.
 
+## Source & Build
+
+The canonical implementation lives in `publication/src/*.ts` (TypeScript +
+Effect) and is compiled with `esbuild` into committed zero-dependency CommonJS
+runtime artifacts targeting Node 24:
+
+- `publication/kit/_runtime.js` — shared runtime bundle for `publication/cli.js`
+  and the CommonJS entry shims under `publication/kit/*.js`.
+- `publication/adapter/build.js` — standalone single-file hosting adapter copied
+  verbatim onto the `vercel-production` artifact branch as
+  `_publication/build.js`.
+
+Rebuild or verify that committed bundles match `publication/src/*.ts`
+byte-for-byte (with `effect`, `esbuild`, `typescript`, and `@types/node`
+available on `NODE_PATH` or in `node_modules`):
+
+```bash
+node publication/build.mjs
+node publication/build.mjs --check
+node publication/build.mjs --typecheck
+```
+
 ## Tests
 
 ```bash
@@ -103,4 +111,4 @@ node --test --test-concurrency=1 publication/test/*.test.js
 ```
 
 The tests use temporary local repositories and a file-transport remote; they
-make no network calls.
+make no network calls and require no runtime `node_modules`.

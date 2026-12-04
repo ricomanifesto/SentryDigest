@@ -1,147 +1,240 @@
-const net = require('node:net');
+"use strict";
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-const DEFAULT_MAX_NEWS_ITEMS = 30;
-const nonPublicIpv4 = new net.BlockList();
+// src/source-config-contract.ts
+var source_config_contract_exports = {};
+__export(source_config_contract_exports, {
+  DEFAULT_MAX_NEWS_ITEMS: () => DEFAULT_MAX_NEWS_ITEMS,
+  EnabledRssSourceSchema: () => EnabledRssSourceSchema,
+  IsoTimestampSchema: () => IsoTimestampSchema,
+  PublicFeedUrlSchema: () => PublicFeedUrlSchema,
+  SourceConfigSchema: () => SourceConfigSchema,
+  SourceConfigSettingsSchema: () => SourceConfigSettingsSchema,
+  assertPublicFeedUrl: () => assertPublicFeedUrl,
+  assertSourceConfigContract: () => assertSourceConfigContract,
+  isPublicIpAddress: () => isPublicIpAddress,
+  isValidHttpUrl: () => isValidHttpUrl,
+  normalizeHttpUrl: () => normalizeHttpUrl,
+  normalizeSourceName: () => normalizeSourceName,
+  validateSourceConfig: () => validateSourceConfig
+});
+module.exports = __toCommonJS(source_config_contract_exports);
+var import_node_net = __toESM(require("node:net"));
+var import_effect_runtime = require("./effect-runtime");
+var DEFAULT_MAX_NEWS_ITEMS = 30;
+var nonPublicIpv4 = new import_node_net.default.BlockList();
 for (const [address, prefix] of [
-  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8],
-  ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24],
-  ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15],
-  ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4],
-]) nonPublicIpv4.addSubnet(address, prefix, 'ipv4');
-const globalIpv6 = new net.BlockList();
-globalIpv6.addSubnet('2000::', 3, 'ipv6');
-const nonPublicIpv6 = new net.BlockList();
-for (const [address, prefix] of [
-  ['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['3fff::', 20],
-]) nonPublicIpv6.addSubnet(address, prefix, 'ipv6');
-
-function isPublicIpAddress(address) {
-  if (net.isIP(address) === 4) return !nonPublicIpv4.check(address, 'ipv4');
-  return net.isIP(address) === 6
-    && globalIpv6.check(address, 'ipv6')
-    && !nonPublicIpv6.check(address, 'ipv6');
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.0.2.0", 24],
+  ["192.88.99.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["198.51.100.0", 24],
+  ["203.0.113.0", 24],
+  ["224.0.0.0", 4],
+  ["240.0.0.0", 4]
+]) {
+  nonPublicIpv4.addSubnet(address, prefix, "ipv4");
 }
-
-// This is the feed transport policy, separate from article-link validation.
-// Hostnames are checked again through the socket's DNS lookup before connecting.
+var globalIpv6 = new import_node_net.default.BlockList();
+globalIpv6.addSubnet("2000::", 3, "ipv6");
+var nonPublicIpv6 = new import_node_net.default.BlockList();
+for (const [address, prefix] of [
+  ["2001::", 23],
+  ["2001:db8::", 32],
+  ["2002::", 16],
+  ["3fff::", 20]
+]) {
+  nonPublicIpv6.addSubnet(address, prefix, "ipv6");
+}
+function isPublicIpAddress(address) {
+  if (!address) {
+    return false;
+  }
+  if (import_node_net.default.isIP(address) === 4) {
+    return !nonPublicIpv4.check(address, "ipv4");
+  }
+  return import_node_net.default.isIP(address) === 6 && globalIpv6.check(address, "ipv6") && !nonPublicIpv6.check(address, "ipv6");
+}
 function assertPublicFeedUrl(value) {
   let url;
   try {
-    if (typeof value !== 'string') throw new Error('not a string');
+    if (!import_effect_runtime.Predicate.isString(value)) {
+      throw new Error("not a string");
+    }
     url = new URL(value);
   } catch {
-    throw new Error('Feed destination must be a public http(s) URL');
+    throw new Error("Feed destination must be a public http(s) URL");
   }
-  const hostname = url.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port
-      || (net.isIP(hostname) ? !isPublicIpAddress(hostname)
-        : !hostname.includes('.') || /(?:^|\.)(?:localhost|local|internal|home\.arpa)$/.test(hostname))) {
-    throw new Error('Feed destination must be a credential-free public http(s) URL');
+  const hostname = url.hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "").toLowerCase();
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.port || (import_node_net.default.isIP(hostname) ? !isPublicIpAddress(hostname) : !hostname.includes(".") || /(?:^|\.)(?:localhost|local|internal|home\.arpa)$/.test(hostname))) {
+    throw new Error("Feed destination must be a credential-free public http(s) URL");
   }
-  url.hash = '';
+  url.hash = "";
   return url;
 }
-
-function fail(failures, message) {
-  failures.push(message);
-}
-
 function isValidHttpUrl(value) {
   try {
+    if (!import_effect_runtime.Predicate.isString(value)) {
+      return false;
+    }
     const url = new URL(value);
-    return url.protocol === 'http:' || url.protocol === 'https:';
+    return url.protocol === "http:" || url.protocol === "https:";
   } catch {
     return false;
   }
 }
-
 function normalizeHttpUrl(value) {
   try {
-    const url = new URL(value);
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    if (!import_effect_runtime.Predicate.isString(value)) {
       return null;
     }
-    url.hash = '';
+    const url = new URL(value);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return null;
+    }
+    url.hash = "";
     return url.toString();
   } catch {
     return null;
   }
 }
-
 function normalizeSourceName(value) {
-  if (typeof value !== 'string') {
+  if (!import_effect_runtime.Predicate.isString(value)) {
     return null;
   }
-
-  const normalized = value.trim().replace(/\s+/g, ' ');
+  const normalized = value.trim().replace(/\s+/g, " ");
   return normalized || null;
 }
-
+var IsoTimestampSchema = import_effect_runtime.Schema.String.pipe(
+  import_effect_runtime.Schema.check(
+    import_effect_runtime.Schema.makeFilter((value) => {
+      const parsed = new Date(value);
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString() === value;
+    })
+  )
+);
+var PublicFeedUrlSchema = import_effect_runtime.Schema.String.pipe(
+  import_effect_runtime.Schema.check(
+    import_effect_runtime.Schema.makeFilter((value) => {
+      try {
+        assertPublicFeedUrl(value);
+        return true;
+      } catch (error) {
+        return error instanceof Error ? error.message : "Feed destination must be a public http(s) URL";
+      }
+    })
+  )
+);
+var EnabledRssSourceSchema = import_effect_runtime.Schema.Struct({
+  name: import_effect_runtime.Schema.String.pipe(
+    import_effect_runtime.Schema.check(import_effect_runtime.Schema.makeFilter((value) => normalizeSourceName(value) !== null))
+  ),
+  url: PublicFeedUrlSchema,
+  type: import_effect_runtime.Schema.Literal("rss"),
+  enabled: import_effect_runtime.Schema.Literal(true),
+  lastContributedAt: import_effect_runtime.Schema.optionalKey(import_effect_runtime.Schema.NullOr(IsoTimestampSchema))
+});
+var SourceConfigSettingsSchema = import_effect_runtime.Schema.Struct({
+  maxNewsItems: import_effect_runtime.Schema.optionalKey(
+    import_effect_runtime.Schema.Int.pipe(import_effect_runtime.Schema.check(import_effect_runtime.Schema.isGreaterThanOrEqualTo(1)))
+  ),
+  lastUpdated: import_effect_runtime.Schema.optionalKey(import_effect_runtime.Schema.String)
+});
+var SourceConfigSchema = import_effect_runtime.Schema.Struct({
+  sources: import_effect_runtime.Schema.NonEmptyArray(import_effect_runtime.Schema.Unknown),
+  settings: import_effect_runtime.Schema.optionalKey(SourceConfigSettingsSchema)
+});
+var decodeIsoTimestamp = import_effect_runtime.Schema.decodeUnknownResult(IsoTimestampSchema);
+var decodePositiveInt = import_effect_runtime.Schema.decodeUnknownResult(
+  import_effect_runtime.Schema.Int.pipe(import_effect_runtime.Schema.check(import_effect_runtime.Schema.isGreaterThanOrEqualTo(1)))
+);
+function fail(failures, message) {
+  failures.push(message);
+}
 function validateSourceConfig(config, failures = []) {
   const enabledRssSources = [];
-  const enabledSourceNames = new Set();
-  const enabledSourceUrls = new Set();
+  const enabledSourceNames = /* @__PURE__ */ new Set();
+  const enabledSourceUrls = /* @__PURE__ */ new Set();
   let maxNewsItems = DEFAULT_MAX_NEWS_ITEMS;
-
-  if (!config || typeof config !== 'object' || Array.isArray(config)) {
-    fail(failures, 'config/news-sources.json must be an object');
-    return { enabledRssSources, failures, maxNewsItems };
+  if (!(0, import_effect_runtime.isPlainObject)(config)) {
+    fail(failures, "config/news-sources.json must be an object");
+    return { enabledRssSources, failures, maxNewsItems: DEFAULT_MAX_NEWS_ITEMS };
   }
-
   if (!Array.isArray(config.sources) || config.sources.length === 0) {
-    fail(failures, 'config/news-sources.json must define at least one source');
+    fail(failures, "config/news-sources.json must define at least one source");
   } else {
     config.sources.forEach((source, index) => {
       const label = `config source ${index + 1}`;
-      if (!source || typeof source !== 'object' || Array.isArray(source)) {
+      if (!(0, import_effect_runtime.isPlainObject)(source)) {
         fail(failures, `${label} must be an object`);
         return;
       }
-
-      if (source.enabled !== undefined && typeof source.enabled !== 'boolean') {
+      if (source.enabled !== void 0 && !import_effect_runtime.Predicate.isBoolean(source.enabled)) {
         fail(failures, `${label} enabled must be a boolean`);
         return;
       }
-
-      if (
-        Object.hasOwn(source, 'lastContributedAt')
-        && source.lastContributedAt !== null
-        && (
-          typeof source.lastContributedAt !== 'string'
-          || Number.isNaN(new Date(source.lastContributedAt).getTime())
-          || new Date(source.lastContributedAt).toISOString() !== source.lastContributedAt
-        )
-      ) {
+      if (Object.hasOwn(source, "lastContributedAt") && source.lastContributedAt !== null && import_effect_runtime.Result.isFailure(decodeIsoTimestamp(source.lastContributedAt))) {
         fail(failures, `${label} lastContributedAt must be null or a valid ISO timestamp`);
       }
-
       if (source.enabled !== true) {
         return;
       }
-
       const normalizedName = normalizeSourceName(source.name);
-
-      if (typeof source.name !== 'string') {
+      if (!import_effect_runtime.Predicate.isString(source.name)) {
         fail(failures, `${label} must have a string name`);
       } else if (!normalizedName) {
         fail(failures, `${label} must have a non-empty string name`);
       }
-      if (!source.url || !isValidHttpUrl(source.url)) {
+      const hasHttpUrl = Boolean(source.url && isValidHttpUrl(source.url));
+      if (!hasHttpUrl) {
         fail(failures, `${label} must have an http(s) url`);
       }
       let publicFeedUrl = false;
-      if (source.url && isValidHttpUrl(source.url)) {
+      if (hasHttpUrl) {
         try {
           assertPublicFeedUrl(source.url);
           publicFeedUrl = true;
         } catch (error) {
-          fail(failures, `${label}: ${error.message}`);
+          const message = error instanceof Error ? error.message : String(error);
+          fail(failures, `${label}: ${message}`);
         }
       }
-      if (source.type !== 'rss') {
-        fail(failures, `${label} has unsupported type "${source.type}"`);
+      if (source.type !== "rss") {
+        fail(failures, `${label} has unsupported type "${String(source.type)}"`);
       }
-
       if (normalizedName) {
         const normalizedNameKey = normalizedName.toLowerCase();
         if (enabledSourceNames.has(normalizedNameKey)) {
@@ -150,7 +243,6 @@ function validateSourceConfig(config, failures = []) {
           enabledSourceNames.add(normalizedNameKey);
         }
       }
-
       const normalizedUrl = normalizeHttpUrl(source.url);
       if (normalizedUrl) {
         if (enabledSourceUrls.has(normalizedUrl)) {
@@ -159,58 +251,55 @@ function validateSourceConfig(config, failures = []) {
           enabledSourceUrls.add(normalizedUrl);
         }
       }
-
-      if (
-        normalizedName
-        && source.url
-        && publicFeedUrl
-        && source.type === 'rss'
-      ) {
+      if (normalizedName && source.url && publicFeedUrl && source.type === "rss") {
         enabledRssSources.push(source);
       }
     });
   }
-
-  if (config.settings !== undefined) {
-    if (!config.settings || typeof config.settings !== 'object' || Array.isArray(config.settings)) {
-      fail(failures, 'settings must be an object');
+  if (config.settings !== void 0) {
+    if (!(0, import_effect_runtime.isPlainObject)(config.settings)) {
+      fail(failures, "settings must be an object");
     } else {
-      if (config.settings.maxNewsItems !== undefined) {
+      if (config.settings.maxNewsItems !== void 0) {
         maxNewsItems = config.settings.maxNewsItems;
       }
-      ['testTrigger', 'manualTrigger'].forEach((field) => {
+      ["testTrigger", "manualTrigger"].forEach((field) => {
         if (Object.hasOwn(config.settings, field)) {
           fail(failures, `settings.${field} is a trigger-only field and must not be committed`);
         }
       });
     }
   }
-
-  if (!Number.isInteger(maxNewsItems) || maxNewsItems <= 0) {
-    fail(failures, 'settings.maxNewsItems must be a positive integer');
+  if (import_effect_runtime.Result.isFailure(decodePositiveInt(maxNewsItems))) {
+    fail(failures, "settings.maxNewsItems must be a positive integer");
   }
-
-  return { enabledRssSources, failures, maxNewsItems };
+  return {
+    enabledRssSources,
+    failures,
+    maxNewsItems
+  };
 }
-
 function assertSourceConfigContract(config) {
   const failures = [];
   const result = validateSourceConfig(config, failures);
-
   if (failures.length > 0) {
-    throw new Error(failures.join('; '));
+    throw new Error(failures.join("; "));
   }
-
   return result;
 }
-
-module.exports = {
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {
   DEFAULT_MAX_NEWS_ITEMS,
+  EnabledRssSourceSchema,
+  IsoTimestampSchema,
+  PublicFeedUrlSchema,
+  SourceConfigSchema,
+  SourceConfigSettingsSchema,
   assertPublicFeedUrl,
   assertSourceConfigContract,
   isPublicIpAddress,
   isValidHttpUrl,
   normalizeHttpUrl,
   normalizeSourceName,
-  validateSourceConfig,
-};
+  validateSourceConfig
+});

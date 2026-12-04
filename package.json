@@ -4,6 +4,8 @@
   "description": "Aggregates cybersecurity news from multiple sources",
   "main": "index.js",
   "scripts": {
+    "build": "node scripts/build-ts.mjs",
+    "typecheck": "tsc --noEmit",
     "fetch": "node scripts/fetch-news.js",
     "generate-rss": "node scripts/generate-rss.js",
     "generate-archive": "node scripts/digest-archive.js",
@@ -22,10 +24,14 @@
   "license": "MIT",
   "dependencies": {
     "cheerio": "^1.0.0-rc.12",
+    "effect": "4.2.0",
     "rss": "^1.2.2",
     "rss-parser": "^3.13.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.1"
+    "@playwright/test": "1.62.1",
+    "@types/node": "26.6.11",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
   }
 }

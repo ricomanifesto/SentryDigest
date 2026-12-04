@@ -45,7 +45,6 @@ The same rule applies to released SentryInsight report snapshots and GRCInsight 
 - SentryInsight: `.github/workflows/generate-report.yml`
 - GRCInsight: `.github/workflows/ci.yml`
 - GRCInsight: `.github/workflows/deploy-site.yml`
-- GRCInsight: `.github/workflows/deploy-lambda.yml`
-- GRCInsight: `.github/workflows/lambda-report-generation.yml`
+- GRCInsight: `.github/workflows/generate-report.yml`
 
 Update this list when a consumer workflow is added, renamed, or removed.

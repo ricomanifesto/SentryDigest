@@ -55,7 +55,16 @@ Each entry in `config/news-sources.json` has this shape:
 
 `settings.maxNewsItems` sets the dashboard limit. The fetch job maintains `lastContributedAt`; leave it `null` when adding a source. A source is marked stale after 30 days without a new item.
 
-Feed URLs must use HTTP or HTTPS on the default port and target public hosts. The fetcher rejects credentials and validates DNS answers used by each connection and every redirect destination. Each feed has a 15-second total fetch deadline, at most five redirects, and a 5 MiB response-body limit. A feed that exceeds a limit fails independently, so successful sources can still refresh the digest.
+Feed URLs must use HTTP or HTTPS on the default port and target public hosts. The fetcher rejects credentials and validates DNS answers used by each connection and every redirect destination. Each feed has a 10-second per-request fetch deadline, bounded exponential retries for transient transport failures, at most five redirects, and a 5 MiB response-body limit. A feed that exceeds a limit fails independently, so successful sources can still refresh the digest.
+
+## Development & Build
+
+The backend pipeline is authored in strict TypeScript with Effect-TS under `src/` and compiled deterministically with `esbuild` into CommonJS `scripts/*.js` entrypoints:
+
+```bash
+npm run typecheck
+npm run build
+```
 
 ## Automation
 
@@ -69,7 +78,7 @@ The cross-repository article-link rules live in [`contracts/README.md`](contract
 npm test
 ```
 
-This runs unit tests, JavaScript syntax checks, generated-file validation, and Chromium tests at desktop and mobile sizes. It checks counts, dates, URLs, source health, archive links, downstream handoffs, ordering, and common reader-facing regressions.
+This runs unit tests, JavaScript syntax, TypeScript typecheck, and compiled-script sync checks, generated-file validation, and Chromium tests at desktop and mobile sizes. It checks counts, dates, URLs, source health, archive links, downstream handoffs, ordering, and common reader-facing regressions.
 
 ## Static Artifact
 

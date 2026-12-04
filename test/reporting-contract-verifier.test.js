@@ -18,8 +18,7 @@ const EXPECTED_GATES = [
   'SentryInsight: `.github/workflows/generate-report.yml`',
   'GRCInsight: `.github/workflows/ci.yml`',
   'GRCInsight: `.github/workflows/deploy-site.yml`',
-  'GRCInsight: `.github/workflows/deploy-lambda.yml`',
-  'GRCInsight: `.github/workflows/lambda-report-generation.yml`',
+  'GRCInsight: `.github/workflows/generate-report.yml`',
 ];
 
 function runVerifier(args) {
