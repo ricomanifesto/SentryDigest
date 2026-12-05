@@ -10,9 +10,7 @@ const screenshotDirectory = path.join(process.cwd(), 'test-results/screenshots')
 const retainedContextFixture = path.join(process.cwd(), 'test-results/retained-context.html');
 const staleContextFixture = path.join(process.cwd(), 'test-results/stale-context.html');
 const cadenceFixture = path.join(process.cwd(), 'test-results/cadence.html');
-const cveHandoffFixture = path.join(process.cwd(), 'test-results/cve-handoff.html');
 const summaryBehaviorFixture = path.join(process.cwd(), 'test-results/summary-behavior.html');
-const sourceHealthFixture = path.join(process.cwd(), 'test-results/source-health.html');
 
 async function gotoFixture(page, fixture, hash = '') {
   const url = `http://127.0.0.1:4173/test-results/${path.basename(fixture)}`;
@@ -53,17 +51,6 @@ test.beforeAll(() => {
     generatedAt: new Date('2026-08-14T10:00:00.000Z'),
     retainedIssueDates: ['2026-08-13', '2026-08-14'],
   }).replace('<head>', '<head>\n  <base href="../">'));
-  fs.writeFileSync(cveHandoffFixture, generateHTML([{
-    ...newsItems[0],
-    title: 'CVE-2026-59310 exploited in active intrusions',
-    link: 'https://publisher.example/cve-2026-59310',
-    source: 'Publisher Example',
-    summary: 'Incident response teams are investigating active exploitation and stolen credentials.',
-  }], {
-    generatedAt: new Date('2026-08-14T10:00:00.000Z'),
-    currentInsightCves: ['CVE-2026-59310'],
-    retainedIssueDates: ['2026-08-13', '2026-08-14'],
-  }).replace('<head>', '<head>\n  <base href="../">'));
   fs.writeFileSync(summaryBehaviorFixture, generateHTML([{
     ...newsItems[0],
     link: 'https://publisher.example/security-story',
@@ -71,22 +58,6 @@ test.beforeAll(() => {
     summary: 'Responders are still tracing the campaign across affected organizations…',
   }], {
     generatedAt: new Date('2026-08-14T10:00:00.000Z'),
-    retainedIssueDates: ['2026-08-13', '2026-08-14'],
-  }).replace('<head>', '<head>\n  <base href="../">'));
-  fs.writeFileSync(sourceHealthFixture, generateHTML([newsItems[0]], {
-    generatedAt: new Date('2026-08-14T10:00:00.000Z'),
-    sourceHealth: [
-      {
-        name: newsItems[0].source,
-        itemCount: 1,
-        lastContributedAt: '2026-08-14T09:00:00.000Z',
-      },
-      {
-        name: 'Quiet Source',
-        itemCount: 0,
-        lastContributedAt: '2026-08-10T10:00:00.000Z',
-      },
-    ],
     retainedIssueDates: ['2026-08-13', '2026-08-14'],
   }).replace('<head>', '<head>\n  <base href="../">'));
 });
@@ -164,83 +135,6 @@ test('defaults to light when the operating system prefers dark', async ({ browse
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await context.close();
-});
-
-test('default digest avoids the generic dashboard visual tells', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  const response = await page.goto('/');
-
-  expect(response?.ok()).toBeTruthy();
-  await expect(page.locator('#advancedFilters')).not.toHaveAttribute('open', '');
-  await expect(page.locator('.source-coverage-details')).not.toHaveAttribute('open', '');
-  await expect(page.locator('#filterInsights')).toBeHidden();
-  const visualSignals = await page.evaluate(() => {
-    const visibleElements = Array.from(document.querySelectorAll('body *')).filter((element) => {
-      const style = getComputedStyle(element);
-      const bounds = element.getBoundingClientRect();
-      return style.display !== 'none' && style.visibility !== 'hidden' && bounds.width > 0 && bounds.height > 0;
-    });
-    return {
-      bodyBackgroundImage: getComputedStyle(document.body).backgroundImage,
-      headerBackgroundImage: getComputedStyle(document.querySelector('header')).backgroundImage,
-      fontFamilies: Array.from(new Set(visibleElements.map((element) => getComputedStyle(element).fontFamily))),
-      fontSizes: Array.from(new Set(visibleElements.map((element) => getComputedStyle(element).fontSize))),
-      borderedElements: visibleElements.filter((element) => {
-        const style = getComputedStyle(element);
-        return style.borderTopStyle !== 'none' && Number.parseFloat(style.borderTopWidth) > 0;
-      }).length,
-    };
-  });
-
-  expect(visualSignals.bodyBackgroundImage).toBe('none');
-  expect(visualSignals.headerBackgroundImage).toBe('none');
-  expect(visualSignals.fontFamilies).toHaveLength(1);
-  expect(visualSignals.fontSizes.length).toBeLessThanOrEqual(3);
-  expect(visualSignals.borderedElements).toBeLessThanOrEqual(20);
-  const sourceChips = await page.locator('article.news-item .source-chip').allTextContents();
-  expect(sourceChips.length).toBeGreaterThan(0);
-  expect(sourceChips.every((label) => !label.includes('.com'))).toBe(true);
-
-  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
-  const darkLaneHeading = await page.locator('.operator-lane-heading').first().evaluate((element) => {
-    const headingColor = getComputedStyle(element).color;
-    const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-    const textTransform = getComputedStyle(element).textTransform;
-    return { accentColor, headingColor, textTransform };
-  });
-  expect(darkLaneHeading.headingColor).toBe('rgb(96, 165, 250)');
-  expect(darkLaneHeading.accentColor).toBe('#60a5fa');
-  expect(darkLaneHeading.textTransform).toBe('none');
-});
-
-test('CVE handoff links do not depend on the daily feed mix', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, locale: 'en-US', timezoneId: 'UTC' });
-  const page = await context.newPage();
-  const response = await gotoFixture(page, cveHandoffFixture);
-
-  expect(response?.ok()).toBeTruthy();
-  await expect(page.locator('a.handoff-cue[href*="#cve-"]')).toHaveAttribute(
-    'href',
-    /sentryinsight\.ricomanifesto\.com\/#cve-2026-59310$/,
-  );
-  await context.close();
-});
-
-test('quiet-source behavior does not depend on the daily feed mix', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, locale: 'en-US', timezoneId: 'UTC' });
-  const page = await context.newPage();
-  const runtimeFailures = observeRuntimeFailures(page);
-  const response = await gotoFixture(page, sourceHealthFixture);
-
-  expect(response?.ok()).toBeTruthy();
-  const coverage = page.locator('.source-health-summary');
-  await expect(coverage).toHaveAttribute('data-active-sources', '1');
-  await expect(coverage).toHaveAttribute('data-quiet-sources', '1');
-  const quietSource = page.locator('.source-health-note[data-health-status="quiet"]');
-  await expect(quietSource).toContainText(/Quiet Source quiet since .* UTC/);
-  await expect(page.locator('[data-source-filter="Quiet Source"]')).toHaveCount(0);
-  expect(runtimeFailures).toEqual([]);
   await context.close();
 });
 

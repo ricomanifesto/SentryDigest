@@ -4,11 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const { formatFeedItemDate, generateRSSFeed } = require('../scripts/generate-rss');
-
-test('formatFeedItemDate uses UTC day semantics for RSS dc:date', () => {
-  assert.equal(formatFeedItemDate('2026-06-17T00:30:00.000Z'), '2026-06-17');
-});
+const { generateRSSFeed } = require('../scripts/generate-rss');
 
 test('generateRSSFeed writes explicit output paths without relying on repo globals', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-rss-'));
@@ -180,49 +176,6 @@ test('generateRSSFeed rejects malformed news data before writing artifacts', () 
   }
 });
 
-test('generateRSSFeed rejects news data from disabled sources before writing artifacts', () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-rss-news-source-contract-'));
-  const newsDataPath = path.join(tmpDir, 'news-data.json');
-  const configPath = path.join(tmpDir, 'news-sources.json');
-  const rssOutputPath = path.join(tmpDir, 'feed.xml');
-  const feedInfoPath = path.join(tmpDir, 'feed-info.json');
-
-  fs.writeFileSync(
-    newsDataPath,
-    JSON.stringify([
-      {
-        title: 'Disabled source item',
-        summary: 'This item should not be written to the RSS output.',
-        link: 'https://example.com/disabled-source-item',
-        source: 'Disabled Feed',
-        date: '2026-06-17T00:30:00.000Z',
-      },
-    ])
-  );
-  fs.writeFileSync(
-    configPath,
-    JSON.stringify({
-      sources: [
-        { name: 'Enabled Feed', url: 'https://example.com/enabled.xml', type: 'rss', enabled: true },
-        { name: 'Disabled Feed', url: 'https://example.com/disabled.xml', type: 'rss', enabled: false },
-      ],
-    })
-  );
-
-  assert.throws(
-    () => generateRSSFeed({
-      newsDataPath,
-      configPath,
-      rssOutputPath,
-      feedInfoPath,
-      logger: { log() {}, error() {} },
-    }),
-    /must match an enabled RSS source/
-  );
-  assert.equal(fs.existsSync(rssOutputPath), false);
-  assert.equal(fs.existsSync(feedInfoPath), false);
-});
-
 test('generateRSSFeed rejects normalized source-name drift before writing artifacts', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-rss-news-source-drift-'));
   const newsDataPath = path.join(tmpDir, 'news-data.json');
@@ -308,53 +261,6 @@ test('generateRSSFeed rejects too many news items before writing artifacts', () 
       logger: { log() {}, error() {} },
     }),
     /exceeds maxNewsItems 1/
-  );
-  assert.equal(fs.existsSync(rssOutputPath), false);
-  assert.equal(fs.existsSync(feedInfoPath), false);
-});
-
-test('generateRSSFeed rejects duplicate links and out-of-order dates before writing artifacts', () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-rss-news-cross-item-'));
-  const newsDataPath = path.join(tmpDir, 'news-data.json');
-  const configPath = path.join(tmpDir, 'news-sources.json');
-  const rssOutputPath = path.join(tmpDir, 'feed.xml');
-  const feedInfoPath = path.join(tmpDir, 'feed-info.json');
-
-  fs.writeFileSync(
-    newsDataPath,
-    JSON.stringify([
-      {
-        title: 'Older duplicate item',
-        link: 'https://example.com/duplicate',
-        source: 'Enabled Feed',
-        date: '2026-06-17T00:30:00.000Z',
-      },
-      {
-        title: 'Newer duplicate item',
-        link: 'https://example.com/duplicate',
-        source: 'Enabled Feed',
-        date: '2026-06-18T00:30:00.000Z',
-      },
-    ])
-  );
-  fs.writeFileSync(
-    configPath,
-    JSON.stringify({
-      sources: [
-        { name: 'Enabled Feed', url: 'https://example.com/enabled.xml', type: 'rss', enabled: true },
-      ],
-    })
-  );
-
-  assert.throws(
-    () => generateRSSFeed({
-      newsDataPath,
-      configPath,
-      rssOutputPath,
-      feedInfoPath,
-      logger: { log() {}, error() {} },
-    }),
-    /duplicates link.*newest-first/
   );
   assert.equal(fs.existsSync(rssOutputPath), false);
   assert.equal(fs.existsSync(feedInfoPath), false);

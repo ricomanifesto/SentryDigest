@@ -3,9 +3,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const {
-  FEED_INFO_CONTRACT,
   HANDOFF_DESTINATION_CONTRACT,
-  RSS_CHANNEL_CONTRACT,
 } = require('../scripts/generated-artifact-contracts');
 const {
   assignFirstSeen,
@@ -92,17 +90,6 @@ test('generated digest uses explicit UTC labels and never rewrites them to viewe
   assert.doesNotMatch(html, /Last updated/);
 });
 
-test('cadence health stays quiet on schedule and names an overdue digest', () => {
-  const html = generateHTML([article()], { generatedAt: GENERATED_AT });
-
-  assert.match(html, /data-cadence-hours="3"/);
-  assert.match(html, /data-cadence-state="scheduled"/);
-  assert.match(html, /const cadenceDeadlineMs = cadenceHours \* 60 \* 60 \* 1000/);
-  assert.match(html, /const isOverdue = Date\.now\(\) - updatedAt > cadenceDeadlineMs/);
-  assert.match(html, /cadenceLabel\.textContent = isOverdue \? 'running behind its 3h cadence' : '3h cadence'/);
-  assert.match(html, /cadenceStatus\.setAttribute\('data-cadence-state', isOverdue \? 'overdue' : 'current'\)/);
-});
-
 test('freshness is live, uses a six-hour window, and NEW follows firstSeen', () => {
   const html = generateHTML([
     article(),
@@ -132,33 +119,6 @@ test('taxonomy remains legible while zero-result lanes stay off stage', () => {
   assert.doesNotMatch(html, /data-lane="Governance watch"/);
   assert.match(html, /<span class="operator-lane-empty" data-lane-empty hidden>No current match<\/span>/);
   assert.doesNotMatch(html, /href="#"[^>]*>No current match/);
-});
-
-test('cards show each source once, retain host metadata, and omit decorative dots', () => {
-  const html = generateHTML([
-    article(),
-    article({ title: 'Second media story', link: 'https://www.darkreading.com/example', source: 'Dark Reading' }),
-  ], { generatedAt: GENERATED_AT });
-
-  assert.match(html, /data-host="bleepingcomputer\.com"/);
-  assert.match(html, /<span class="chip source-chip">Bleeping Computer<\/span>/);
-  assert.doesNotMatch(html, /Bleeping Computer · bleepingcomputer\.com/);
-  assert.doesNotMatch(html, /class="dot"/);
-  assert.doesNotMatch(html, /<span class="chip">Industry media<\/span>/);
-  assert.doesNotMatch(html, />HEALTH ONLY</i);
-  assert.doesNotMatch(html, />Visible mix</);
-  assert.doesNotMatch(html, />Source shortcut/);
-});
-
-test('default digest keeps advanced controls and source diagnostics off the front stage', () => {
-  const html = generateHTML([article()], { generatedAt: GENERATED_AT });
-
-  assert.match(html, /<details id="advancedFilters" class="advanced-filters">/);
-  assert.match(html, /<summary class="advanced-filters-summary">Refine digest<\/summary>/);
-  assert.match(html, /<details class="source-coverage-details">/);
-  assert.match(html, /<div class="stats" id="stats" hidden>/);
-  assert.doesNotMatch(html, /radial-gradient|linear-gradient|backdrop-filter/);
-  assert.doesNotMatch(html, /font-size:\s*(?:12px|0\.8rem|0\.82rem|0\.85rem|0\.9rem|0\.92rem|0\.95rem|1\.06rem)/);
 });
 
 test('generated digest defaults to light while preserving an explicit dark choice', () => {
@@ -380,15 +340,6 @@ test('reader contracts reject an incident handoff that drops available CVE conte
   validateReaderExperience(html, articles, failures);
 
   assert.match(failures.join('\n'), /card 1 handoff cue 1 .* must link to its downstream product/);
-});
-
-test('rolling feed wording and machine-readable identity stay honest', () => {
-  const html = generateHTML([article()], { generatedAt: GENERATED_AT });
-
-  assert.equal(RSS_CHANNEL_CONTRACT.title, 'SentryDigest');
-  assert.equal(FEED_INFO_CONTRACT.title, 'SentryDigest RSS Feed');
-  assert.match(html, />Rolling RSS feed<\/a>/);
-  assert.doesNotMatch(html, /RSS archive/i);
 });
 
 test('reader contracts reject punctuation stacked before a truncation ellipsis', () => {

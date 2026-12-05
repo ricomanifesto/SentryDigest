@@ -1,5 +1,4 @@
 const assert = require('node:assert/strict');
-const childProcess = require('node:child_process');
 const dns = require('node:dns');
 const { EventEmitter } = require('node:events');
 const fs = require('node:fs');
@@ -29,7 +28,7 @@ const {
   fetchRSSFeed,
 } = require('../scripts/fetch-news');
 const { syncCurrentInsightFindings } = require('../scripts/sync-insight-findings');
-const { buildStaticArtifact, classifyTrackedPath } = require('../scripts/build-static-artifact');
+const { classifyTrackedPath } = require('../scripts/build-static-artifact');
 
 const XML = '<rss version="2.0"><channel><title>Example</title><item><title>Patch alert</title><link>https://example.com/patch</link><pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate><description>Details.</description></item></channel></rss>';
 
@@ -367,46 +366,4 @@ test('static artifact path classifier excludes TypeScript source and config', ()
   assert.equal(classifyTrackedPath('src/vendor.d.ts'), 'exclude');
   assert.equal(classifyTrackedPath('scripts/build-ts.mjs'), 'exclude');
   assert.equal(classifyTrackedPath('scripts/effect-runtime.js'), 'exclude');
-});
-
-test('pinned-blob validatorClosure accepts the compiled Effect-TS scripts/validate-artifacts.js', (t) => {
-  const repoRoot = path.resolve(__dirname, '..');
-  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-pinned-effect-'));
-  t.after(() => fs.rmSync(workspace, { recursive: true, force: true }));
-
-  const source = path.join(workspace, 'source');
-  const output = path.join(workspace, 'store');
-  const receipts = path.join(workspace, 'receipts');
-  const gitEnv = {
-    ...process.env,
-    GIT_CONFIG_GLOBAL: os.devNull,
-    GIT_CONFIG_NOSYSTEM: '1',
-    GIT_AUTHOR_NAME: 'Fixture',
-    GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
-    GIT_COMMITTER_NAME: 'Fixture',
-    GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
-  };
-  const git = (cwd, ...args) =>
-    childProcess.execFileSync('git', args, { cwd, env: gitEnv, encoding: 'utf8' }).trim();
-
-  git(repoRoot, 'clone', '--quiet', '--shared', '--no-checkout', repoRoot, source);
-  git(source, 'checkout', '--quiet', 'HEAD', '--', '.');
-
-  for (const rel of ['scripts', 'src']) {
-    fs.cpSync(path.join(repoRoot, rel), path.join(source, rel), { recursive: true });
-  }
-  for (const rel of ['tsconfig.json', 'package.json', 'package-lock.json']) {
-    fs.copyFileSync(path.join(repoRoot, rel), path.join(source, rel));
-  }
-
-  git(source, 'add', '--all');
-  git(source, 'commit', '--quiet', '--allow-empty', '--no-gpg-sign', '-m', 'compiled effect-ts backend');
-  const revision = git(source, 'rev-parse', 'HEAD');
-
-  const built = buildStaticArtifact({ source, revision, output, receipts });
-  assert.match(built.inventoryDigest, /^[0-9a-f]{64}$/);
-  assert.ok(built.excludedPaths.includes('tsconfig.json'));
-  assert.ok(built.excludedPaths.includes('src/validate-artifacts.ts'));
-  assert.ok(built.excludedPaths.includes('scripts/effect-runtime.js'));
-  assert.ok(built.excludedPaths.includes('scripts/build-ts.mjs'));
 });

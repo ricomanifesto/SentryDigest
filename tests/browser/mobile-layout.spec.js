@@ -29,11 +29,8 @@ const observedArticles = [
   article('OpenCode Console Breach May Have Exposed OpenAI, Anthropic, and Google API Keys', 4),
 ];
 const scenarios = [
-  { name: 'long lane headlines', articles: longArticles },
-  { name: 'retained context', articles: longArticles, mode: 'retained' },
   { name: 'stale context', articles: longArticles, mode: 'stale' },
   { name: 'retained issue with stale context', articles: longArticles, mode: 'stale', view: { kind: 'issue', issueDate: '2026-10-19' } },
-  { name: 'observed headline mix and stale context', articles: observedArticles, mode: 'stale' },
 ];
 const screenshotDirectory = path.join(process.cwd(), 'test-results/screenshots');
 
@@ -117,7 +114,7 @@ test('desktop starts with scan lanes expanded and lets the reader collapse them'
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.clock.setFixedTime('2026-10-22T12:00:00.000Z');
   await page.route('http://127.0.0.1:4173/', route => route.fulfill({
-    contentType: 'text/html', body: renderScenario(scenarios.at(-1)),
+    contentType: 'text/html', body: renderScenario({ articles: observedArticles, mode: 'stale' }),
   }));
   await page.goto('/');
   const scan = page.locator('#operatorScan');

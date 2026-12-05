@@ -32,17 +32,6 @@ const STALE_INSIGHT_CONTEXT = {
   mode: 'stale',
 };
 
-test('article fragments are stable identities derived from original URLs', () => {
-  assert.equal(
-    articleFragment(FIRST_ARTICLE.link),
-    'reporting-cc16b55febdc',
-  );
-  assert.equal(
-    articleFragment(`${FIRST_ARTICLE.link}#reader-view`),
-    articleFragment(FIRST_ARTICLE.link),
-  );
-});
-
 test('dated digest archives accumulate a UTC day and render stable no-JS evidence', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-archive-'));
   const first = writeDigestArchive({

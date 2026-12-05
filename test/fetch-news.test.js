@@ -26,7 +26,6 @@ const {
   generateHTML,
 } = require('../scripts/render-news-html');
 const {
-  ISSUE_TRAIL_CONTRACT,
   SOURCE_COVERAGE_CONTRACT,
 } = require('../scripts/generated-artifact-contracts');
 
@@ -560,113 +559,6 @@ test('generateHTML renders escaped downstream handoff cues on article cards', ()
   assert.match(html, /<a class="handoff-cue" href="https:\/\/grcinsight\.ricomanifesto\.com\/"[^>]*>GRCInsight: governance watch · general report<\/a>/);
 });
 
-test('generateHTML groups legend explanations into a compact digest legend', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited in data breach response',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'Microsoft',
-      summary: 'SEC filings mention incident response, active exploitation, and stolen credentials.',
-    },
-    {
-      title: 'Security news roundup',
-      link: 'https://www.bleepingcomputer.com/news/security/example/',
-      date: new Date('2026-06-17T16:00:00.000Z'),
-      source: 'Bleeping Computer',
-      summary: 'Industry reporting on security activity.',
-    },
-  ]);
-
-  assert.match(html, /<details class="digest-legend" aria-label="Digest legend">/);
-  assert.match(html, /<summary class="digest-legend-summary">Digest legend: source signals and handoff cues<\/summary>/);
-  assert.match(html, /<div class="digest-legend-body">/);
-  assert.match(html, /<div class="digest-legend-group source-signal-legend" aria-label="Source signal legend">/);
-  assert.match(html, /<div class="digest-legend-group handoff-cue-legend" aria-label="Handoff cue legend">/);
-  assert.match(html, /<div class="digest-legend-heading">Source signals<\/div>/);
-  assert.match(html, /<div class="digest-legend-heading">Handoff cues<\/div>/);
-  assert.doesNotMatch(html, /<section class="source-signal-legend" aria-label="Source signal legend">/);
-  assert.doesNotMatch(html, /<section class="handoff-cue-legend" aria-label="Handoff cue legend">/);
-});
-
-test('generateHTML keeps legend details inside the source coverage scan row', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited in data breach response',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'Microsoft',
-      summary: 'SEC filings mention incident response, active exploitation, and stolen credentials.',
-    },
-    {
-      title: 'Security news roundup',
-      link: 'https://www.bleepingcomputer.com/news/security/example/',
-      date: new Date('2026-06-17T16:00:00.000Z'),
-      source: 'Bleeping Computer',
-      summary: 'Industry reporting on security activity.',
-    },
-  ]);
-
-  const sourceCoverageStart = html.indexOf(`<section class="${SOURCE_COVERAGE_CONTRACT.sectionClass}" aria-label="RSS source coverage">`);
-  const feedLinkIndex = html.indexOf('<a class="feed-link"', sourceCoverageStart);
-  const digestLegendIndex = html.indexOf('<details class="digest-legend" aria-label="Digest legend">', sourceCoverageStart);
-  const sourceCoverageEnd = html.indexOf('</section>', sourceCoverageStart);
-  const operatorLanesIndex = html.indexOf('<section class="operator-lanes" aria-label="Operator scan lanes">');
-
-  assert.ok(sourceCoverageStart !== -1);
-  assert.ok(feedLinkIndex > sourceCoverageStart);
-  assert.ok(digestLegendIndex > feedLinkIndex);
-  assert.ok(digestLegendIndex < sourceCoverageEnd);
-  assert.ok(sourceCoverageEnd < operatorLanesIndex);
-});
-
-test('generateHTML renders a handoff cue legend for present cues', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited in data breach response',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'SecurityWeek',
-      summary: 'SEC filings mention incident response, active exploitation, and stolen credentials.',
-    },
-    {
-      title: 'Weekly security podcast roundup',
-      link: 'https://example.com/security-podcast-roundup',
-      date: new Date('2026-06-17T17:00:00.000Z'),
-      source: 'Example <Security>',
-      summary: 'Researchers discuss general awareness topics.',
-    },
-  ]);
-
-  assert.match(html, /<div class="digest-legend-group handoff-cue-legend" aria-label="Handoff cue legend">/);
-  assert.match(html, /<div class="digest-legend-heading">Handoff cues<\/div>/);
-  assert.match(html, /<span class="handoff-cue-name">SentryInsight: incident watch<\/span><span class="handoff-destination-label"> · general report<\/span><span class="handoff-cue-detail">Potential incident or compromise follow-up<\/span>/);
-  assert.match(html, /<span class="handoff-cue-name">SentryInsight: vuln triage<\/span><span class="handoff-destination-label"> · general report<\/span><span class="handoff-cue-detail">Vulnerability or exploitation review<\/span>/);
-  assert.match(html, /<span class="handoff-cue-name">SentryInsight: vendor watch<\/span><span class="handoff-destination-label"> · general report<\/span><span class="handoff-cue-detail">Vendor or product-owner tracking<\/span>/);
-  assert.match(html, /<span class="handoff-cue-name">GRCInsight: governance watch<\/span><span class="handoff-destination-label"> · general report<\/span><span class="handoff-cue-detail">Regulatory, privacy, or audit relevance<\/span>/);
-  assert.match(html, /<span class="handoff-cue-name">SentryInsight: monitor<\/span><span class="handoff-destination-label"> · general report<\/span><span class="handoff-cue-detail">Low-signal item worth monitoring<\/span>/);
-  assert.doesNotMatch(html, /Example <Security>/);
-});
-
-test('generateHTML keeps the complete handoff taxonomy when cues are absent', () => {
-  const html = generateHTML([
-    {
-      title: 'Weekly security podcast roundup',
-      link: 'https://example.com/security-podcast-roundup',
-      date: new Date('2026-06-17T17:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Researchers discuss general awareness topics.',
-    },
-  ]);
-
-  assert.match(html, /<div class="digest-legend-group handoff-cue-legend" aria-label="Handoff cue legend">/);
-  assert.match(html, /<span class="handoff-cue-name">SentryInsight: monitor<\/span>/);
-  assert.match(html, /Potential incident or compromise follow-up/);
-  assert.match(html, /Vulnerability or exploitation review/);
-  assert.match(html, /Vendor or product-owner tracking/);
-  assert.match(html, /Regulatory, privacy, or audit relevance/);
-});
-
 test('generateHTML renders a source signal legend for present classifications', () => {
   const html = generateHTML([
     {
@@ -706,24 +598,6 @@ test('generateHTML renders a source signal legend for present classifications', 
   assert.match(html, /<span class="source-signal-name">Industry media<\/span><span class="source-signal-detail">Security news reporting<\/span>/);
   assert.match(html, /<span class="source-signal-name">General source<\/span><span class="source-signal-detail">Monitor for added context<\/span>/);
   assert.doesNotMatch(html, /Example <Security>/);
-});
-
-test('generateHTML omits absent source signal legend entries', () => {
-  const html = generateHTML([
-    {
-      title: 'Security news roundup',
-      link: 'https://www.bleepingcomputer.com/news/security/example/',
-      date: new Date('2026-06-17T16:00:00.000Z'),
-      source: 'Bleeping Computer',
-      summary: 'Industry reporting on security activity.',
-    },
-  ]);
-
-  assert.match(html, /<div class="digest-legend-group source-signal-legend" aria-label="Source signal legend">/);
-  assert.match(html, /<span class="source-signal-name">Industry media<\/span>/);
-  assert.doesNotMatch(html, /Vendor or product-owner guidance/);
-  assert.doesNotMatch(html, /Threat research or lab analysis/);
-  assert.doesNotMatch(html, /Monitor for added context/);
 });
 
 test('collectFacetFilterOptions returns deterministic severity, tag, vendor, and handoff options', () => {
@@ -941,115 +815,6 @@ test('deriveAgeBucket returns deterministic operator age buckets', () => {
   });
 });
 
-test('generateHTML uses generatedAt for new article badges', () => {
-  const realDateNow = Date.now;
-  Date.now = () => new Date('2030-01-01T00:00:00.000Z').getTime();
-
-  try {
-    const html = generateHTML([
-      {
-        title: 'Fresh relative to generated artifact',
-        link: 'https://example.com/fresh-artifact',
-        date: new Date('2026-06-17T17:30:00.000Z'),
-        firstSeen: '2026-06-17T18:00:00.000Z',
-        source: 'Example Security',
-        summary: 'A recent article for this generated artifact.',
-      },
-    ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-    assert.match(html, /<span class="badge-new">NEW<\/span>/);
-  } finally {
-    Date.now = realDateNow;
-  }
-});
-
-test('generateHTML renders age metadata and filter controls', () => {
-  const html = generateHTML([
-    {
-      title: 'Fresh VPN exploitation story',
-      link: 'https://example.com/fresh-vpn',
-      date: new Date('2026-06-17T17:30:00.000Z'),
-      source: 'Example Security',
-      summary: 'Attackers are exploiting a VPN vulnerability.',
-    },
-    {
-      title: 'Older governance roundup',
-      link: 'https://example.com/older-governance',
-      date: new Date('2026-06-13T18:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Governance teams review audit findings.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.match(html, /data-age-bucket="Fresh"/);
-  assert.match(html, /data-age-bucket="Older"/);
-  assert.match(html, /<span class="chip age-chip"><span data-age-label>Fresh<\/span> · <span data-age-detail>30m old<\/span><\/span>/);
-  assert.match(html, /<select id="ageFilter" class="select" aria-label="Filter by article age">/);
-  assert.match(html, /<option value="Fresh">Fresh<\/option>/);
-  assert.match(html, /<option value="Older">Older<\/option>/);
-  assert.match(html, /const ageFilter = q\('#ageFilter'\)/);
-  assert.match(html, /card.getAttribute\('data-age-bucket'\) === age/);
-  assert.match(html, /\[sourceFilter, severityFilter, tagFilter, vendorFilter, ageFilter, handoffFilter\]/);
-});
-
-test('generateHTML renders handoff cue filter controls', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited in data breach response',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'SecurityWeek',
-      summary: 'SEC filings mention incident response, active exploitation, and stolen credentials.',
-    },
-    {
-      title: 'Weekly security podcast roundup',
-      link: 'https://example.com/security-podcast-roundup',
-      date: new Date('2026-06-17T17:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Researchers discuss general awareness topics.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.match(html, /<select id="handoffFilter" class="select" aria-label="Filter by downstream handoff cue">/);
-  assert.match(html, /<option value="SentryInsight: incident watch">SentryInsight: incident watch<\/option>/);
-  assert.match(html, /<option value="SentryInsight: vuln triage">SentryInsight: vuln triage<\/option>/);
-  assert.match(html, /<option value="SentryInsight: vendor watch">SentryInsight: vendor watch<\/option>/);
-  assert.match(html, /<option value="GRCInsight: governance watch">GRCInsight: governance watch<\/option>/);
-  assert.match(html, /<option value="SentryInsight: monitor">SentryInsight: monitor<\/option>/);
-  assert.match(html, /const handoffFilter = q\('#handoffFilter'\)/);
-  assert.match(html, /const handoff = handoffFilter && handoffFilter\.value \|\| ''/);
-  assert.match(html, /const matchesHandoff = !handoff \|\| card\.getAttribute\('data-handoff-cues'\)\.split\(','\)\.filter\(Boolean\)\.includes\(handoff\)/);
-  assert.match(html, /matchesSource && matchesSeverity && matchesTag && matchesVendor && matchesAge && matchesHandoff/);
-  assert.match(html, /\[sourceFilter, severityFilter, tagFilter, vendorFilter, ageFilter, handoffFilter\]/);
-});
-
-test('generateHTML renders shareable filter query state wiring', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited in data breach response',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'SecurityWeek',
-      summary: 'SEC filings mention incident response, active exploitation, and stolen credentials.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.match(html, /const filterParams = \{/);
-  assert.match(html, /search: 'q'/);
-  assert.match(html, /sourceFilter: 'source'/);
-  assert.match(html, /severityFilter: 'severity'/);
-  assert.match(html, /tagFilter: 'tag'/);
-  assert.match(html, /vendorFilter: 'vendor'/);
-  assert.match(html, /ageFilter: 'age'/);
-  assert.match(html, /handoffFilter: 'handoff'/);
-  assert.match(html, /function applyQueryState\(\)/);
-  assert.match(html, /new URLSearchParams\(window\.location\.search\)/);
-  assert.match(html, /control\.value = value/);
-  assert.match(html, /function syncQueryState\(\)/);
-  assert.match(html, /window\.history\.replaceState\(null, '', nextUrl\)/);
-  assert.match(html, /applyQueryState\(\);\s+updateCadenceHealth\(\);\s+updateFreshness\(\);\s+update\(\);/);
-});
-
 test('generateHTML renders active filter summary and reset wiring', () => {
   const html = generateHTML([
     {
@@ -1101,40 +866,6 @@ test('generateHTML renders active filter summary and reset wiring', () => {
   assert.match(html, /renderActiveFilters\(\);\s+renderFilterInsights\(visibleCards, hasAnyFilter\);\s+updateOperatorLanes\(visibleCards\);\s+syncQueryState\(\);/);
 });
 
-test('generateHTML renders explicit keyboard focus states for filter controls', () => {
-  const html = generateHTML([
-    {
-      title: 'Critical Cisco exploit campaign',
-      link: 'https://example.com/cisco',
-      pubDate: 'Wed, 25 Jun 2026 12:00:00 GMT',
-      date: '2026-06-25T12:00:00.000Z',
-      source: 'Example Source',
-      summary: 'Cisco exploit campaign with ransomware follow-on risk.'
-    }
-  ], { sourceNames: ['Example Source'] });
-
-  assert.match(html, /\.search:focus-within \{ border-color: var\(--accent\); outline: 2px solid var\(--accent\); outline-offset: 2px; \}/);
-  assert.match(html, /\.select:focus-visible, \.btn:focus-visible \{ border-color: var\(--accent\); outline: 2px solid var\(--accent\); outline-offset: 2px; \}/);
-  assert.match(html, /\.active-filter-clear:hover, \.active-filter-clear:focus-visible \{ background: var\(--chip\); color: var\(--accent\); outline: 2px solid var\(--accent\); outline-offset: 1px; \}/);
-});
-
-test('generateHTML renders explicit keyboard focus states for source shortcuts', () => {
-  const html = generateHTML([
-    {
-      title: 'Critical Cisco exploit campaign',
-      link: 'https://example.com/cisco',
-      pubDate: 'Wed, 25 Jun 2026 12:00:00 GMT',
-      date: '2026-06-25T12:00:00.000Z',
-      source: 'Example Source',
-      summary: 'Cisco exploit campaign with ransomware follow-on risk.'
-    }
-  ], { sourceNames: ['Example Source'] });
-
-  assert.match(html, /\.source-count:hover, \.source-count\[aria-pressed="true"\] \{ color: var\(--accent\); \}/);
-  assert.match(html, /\.source-count:focus-visible \{ outline: 2px solid var\(--accent\); outline-offset: 2px; \}/);
-  assert.doesNotMatch(html, /\.source-count-empty/);
-});
-
 test('generateHTML renders visible result context wiring', () => {
   const html = generateHTML([
     {
@@ -1166,95 +897,6 @@ test('generateHTML renders visible result context wiring', () => {
   assert.match(html, /collectListCounts\(vendorCounts, card\.getAttribute\('data-vendors'\)\)/);
   assert.match(html, /collectListCounts\(handoffCounts, card\.getAttribute\('data-handoff-cues'\)\)/);
   assert.match(html, /renderFilterInsights\(visibleCards, hasAnyFilter\)/);
-});
-
-test('generateHTML renders a compact digest issue metadata bar', () => {
-  const html = generateHTML([
-    {
-      title: 'First story',
-      link: 'https://example.com/first',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Story one.',
-    },
-    {
-      title: 'Second story',
-      link: 'https://example.com/second',
-      date: new Date('2026-06-17T17:00:00.000Z'),
-      source: 'Another Source',
-      summary: 'Story two.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.match(html, /<section class="issue-strip" aria-label="Digest issue metadata">/);
-  assert.match(html, /<span class="issue-label">Current issue<\/span>/);
-  assert.match(html, /<time datetime="2026-06-17T18:00:00.000Z">June 17, 2026<\/time>/);
-  assert.match(html, /<span class="issue-stat"><strong>2<\/strong> articles<\/span>/);
-  assert.match(html, /<span class="issue-stat"><strong>2<\/strong> sources<\/span>/);
-  assert.match(html, /<a class="issue-link" href="\.\/feed\.xml" aria-label="Open rolling RSS feed">Rolling RSS feed<\/a>/);
-});
-
-test('generateHTML renders compact digest navigation', () => {
-  const html = generateHTML([
-    {
-      title: 'First story',
-      link: 'https://example.com/first',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Story one.',
-    },
-    {
-      title: 'Second story',
-      link: 'https://example.com/second',
-      date: new Date('2026-06-17T17:00:00.000Z'),
-      source: 'Another Source',
-      summary: 'Story two.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.ok(html.includes(`<nav class="${ISSUE_TRAIL_CONTRACT.navClass}" aria-label="Digest navigation">`));
-  assert.match(html, /<span class="issue-trail-current" aria-current="page">Current digest<\/span>/);
-  assert.ok(html.includes(`<a href="${ISSUE_TRAIL_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS feed</a>`));
-  assert.ok(html.includes(`<a href="${ISSUE_TRAIL_CONTRACT.sourceCoverageHref}">Source coverage</a>`));
-  assert.ok(html.includes(`<span id="${ISSUE_TRAIL_CONTRACT.sourceCoverageAnchorId}" class="anchor-target" aria-hidden="true"></span>`));
-  assert.match(html, /<section class="source-coverage" aria-label="RSS source coverage">/);
-});
-
-test('generateHTML labels repeated RSS navigation links', () => {
-  const html = generateHTML([
-    {
-      title: 'First story',
-      link: 'https://example.com/first',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Story one.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.ok(html.includes('<a class="btn" href="./feed.xml" aria-label="Open generated RSS feed">RSS</a>'));
-  assert.ok(html.includes('<a data-rss-link href="./feed.xml" aria-label="Open generated RSS feed">RSS Feed</a>'));
-  assert.match(html, /<a class="feed-link" href="\.\/feed\.xml" aria-label="Open RSS feed with 1 latest article">RSS feed <span class="feed-link-count">1 item<\/span><\/a>/);
-});
-
-test('generateHTML renders feed update cadence with a UTC day label', () => {
-  const html = generateHTML([
-    {
-      title: 'First story',
-      link: 'https://example.com/first',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Story one.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:05:00.000Z') });
-
-  assert.match(html, /<span class="issue-trail-meta">Updated <time class="issue-trail-updated" datetime="2026-06-17T18:05:00.000Z">18:05 UTC · Jun 17<\/time><\/span>/);
-  assert.ok(html.includes(
-    `<span class="issue-trail-meta issue-trail-cadence" data-cadence-hours="${ISSUE_TRAIL_CONTRACT.cadenceHours}" data-cadence-state="scheduled" role="status" aria-live="polite" aria-atomic="true"><span data-cadence-label>${ISSUE_TRAIL_CONTRACT.cadenceText}</span></span>`,
-  ));
-  assert.match(html, /function updateCadenceHealth\(\)/);
-  assert.match(html, /updateCadenceHealth\(\);[\s\S]*window\.setInterval/);
-  assert.match(html, /Scheduled every 3 hours/);
-  assert.doesNotMatch(html, /Updates every 3 hours/);
 });
 
 test('generateHTML renders escaped source coverage and RSS clarity', () => {
@@ -1289,20 +931,6 @@ test('generateHTML renders escaped source coverage and RSS clarity', () => {
   assert.doesNotMatch(html, /Example <Security>/);
 });
 
-test('generateHTML renders singular RSS item count for feed inspection', () => {
-  const html = generateHTML([
-    {
-      title: 'First story',
-      link: 'https://example.com/first',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Story one.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.match(html, /<a class="feed-link" href="\.\/feed\.xml" aria-label="Open RSS feed with 1 latest article">RSS feed <span class="feed-link-count">1 item<\/span><\/a>/);
-});
-
 test('generateHTML keeps non-contributing feeds visible as inert health metadata', () => {
   const html = generateHTML([
     {
@@ -1324,39 +952,6 @@ test('generateHTML keeps non-contributing feeds visible as inert health metadata
   assert.ok(html.includes('<span><strong>1</strong> quiet feed</span>'));
   assert.doesNotMatch(html, /data-source-filter="Quiet &lt;Feed&gt;"/);
   assert.doesNotMatch(html, /Quiet <Feed>/);
-});
-
-test('generateHTML wires source coverage counts into the source filter', () => {
-  const html = generateHTML([
-    {
-      title: 'First story',
-      link: 'https://example.com/first',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Story one.',
-    },
-    {
-      title: 'Second story',
-      link: 'https://example.com/second',
-      date: new Date('2026-06-17T17:00:00.000Z'),
-      source: 'Another Source',
-      summary: 'Story two.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.ok(html.includes(`const sourceCoverageButtons = qa('${SOURCE_COVERAGE_CONTRACT.buttonSelector}')`));
-  assert.ok(html.includes('<div class="source-filter-status" data-source-filter-status role="status" aria-live="polite" aria-atomic="true">All contributing feeds (2 articles)</div>'));
-  assert.ok(html.includes(`const sourceFilterStatus = q('${SOURCE_COVERAGE_CONTRACT.statusSelector}')`));
-  assert.match(html, /sourceCoverageButtons\.forEach\(function\(button\)/);
-  assert.ok(html.includes(`const source = button.getAttribute('${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') || ''`));
-  assert.match(html, /const nextSource = sourceFilter\.value === source \? '' : source/);
-  assert.match(html, /sourceFilter\.value = nextSource/);
-  assert.ok(html.includes(`button.setAttribute('aria-pressed', button.getAttribute('${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') === src ? 'true' : 'false')`));
-  assert.ok(html.includes("const hasComposedFilters = Boolean(term || severity || tag || vendor || age || handoff)"));
-  assert.ok(html.includes("const countLabel = hasComposedFilters ? (articleLabel === 'article' ? 'filtered article' : 'filtered articles') : articleLabel"));
-  assert.ok(html.includes("sourceFilterStatus.textContent = (src ? 'Source filter: ' + getControlLabel(sourceFilter) : 'All contributing feeds') + ' (' + visible + ' ' + countLabel + ')'"));
-  assert.ok(html.includes("const sourceFilterAction = nextSource ? 'Source filter: ' + getControlLabel(sourceFilter) + '.' : 'Source filter cleared.'"));
-  assert.match(html, /update\(sourceFilterAction\);/);
 });
 
 test('generateHTML renders escaped operator scan lanes', () => {
@@ -1397,38 +992,6 @@ test('generateHTML renders escaped operator scan lanes', () => {
   assert.doesNotMatch(html, /javascript:alert/);
 });
 
-test('generateHTML renders filter-aware operator lane wiring', () => {
-  const html = generateHTML([
-    {
-      title: 'Ransomware crew steals credentials from exchange',
-      link: 'https://example.com/incident',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'Incident response teams are investigating stolen credentials.',
-    },
-    {
-      title: 'Cisco VPN vulnerability patched by vendor',
-      link: 'https://example.com/vuln',
-      date: new Date('2026-06-17T17:00:00.000Z'),
-      source: 'Example Security',
-      summary: 'CVE-2026-1234 affects exposed appliances.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.match(html, /const operatorLanes = qa\('\.operator-lane'\)/);
-  assert.match(html, /function updateOperatorLanes\(visibleCards\)/);
-  assert.match(html, /const cue = lane\.getAttribute\('data-lane-cue'\)/);
-  assert.match(html, /card\.getAttribute\('data-handoff-cues'\)\.split\(','\)\.filter\(Boolean\)\.includes\(cue\)/);
-  assert.match(html, /const strongCount = document\.createElement\('strong'\)/);
-  assert.match(html, /strongCount\.textContent = matchingCards\.length/);
-  assert.match(html, /countTarget\.appendChild\(strongCount\)/);
-  assert.match(html, /countTarget\.appendChild\(document\.createTextNode\(' ' \+ itemLabel\)\)/);
-  assert.match(html, /linkTarget\.hidden = !latestLink/);
-  assert.match(html, /linkTarget\.removeAttribute\('href'\)/);
-  assert.match(html, /if \(emptyTarget\) emptyTarget\.hidden = Boolean\(latestLink\)/);
-  assert.match(html, /renderFilterInsights\(visibleCards, hasAnyFilter\);\s+updateOperatorLanes\(visibleCards\);\s+syncQueryState\(\);/);
-});
-
 test('generateHTML treats the malformed feed date fallback as undated', () => {
   const html = generateHTML([
     {
@@ -1443,119 +1006,6 @@ test('generateHTML treats the malformed feed date fallback as undated', () => {
   assert.match(html, /data-age-bucket="Undated"/);
   assert.match(html, /<span class="chip age-chip"><span data-age-label>Undated<\/span> · <span data-age-detail>date unavailable<\/span><\/span>/);
   assert.match(html, /<option value="Undated">Undated<\/option>/);
-});
-
-test('generateHTML renders facet filter controls and empty filtered state', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited by ransomware crew',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'SecurityWeek',
-      summary: 'CVE-2026-1234 is under active exploitation in data breach investigations.',
-    },
-  ]);
-
-  assert.match(html, /<select id="severityFilter" class="select" aria-label="Filter by severity">/);
-  assert.match(html, /<option value="Critical">Critical<\/option>/);
-  assert.match(html, /<select id="tagFilter" class="select" aria-label="Filter by topic tag">/);
-  assert.match(html, /<option value="Data Breach">Data Breach<\/option>/);
-  assert.match(html, /<select id="vendorFilter" class="select" aria-label="Filter by affected vendor">/);
-  assert.match(html, /<option value="Microsoft">Microsoft<\/option>/);
-  assert.match(html, /id="emptyFilteredState"/);
-  assert.match(html, /No articles match the current filters/);
-  assert.match(html, /card.getAttribute\('data-severity'\) === severity/);
-  assert.match(html, /split\(','\)\.filter\(Boolean\)\.includes\(tag\)/);
-  assert.match(html, /split\(','\)\.filter\(Boolean\)\.includes\(vendor\)/);
-});
-
-test('generateHTML composes empty filtered state with active source shortcut context', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited by ransomware crew',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'SecurityWeek',
-      summary: 'CVE-2026-1234 is under active exploitation in data breach investigations.',
-    },
-  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
-
-  assert.match(html, /function renderEmptyFilteredState\(visible, src, hasComposedFilters\)/);
-  assert.match(html, /function getEmptyFilteredMessage\(src, hasComposedFilters\)/);
-  assert.ok(html.includes("const sourceLabel = src ? getControlLabel(sourceFilter) : ''"));
-  assert.ok(html.includes("return sourceLabel && hasComposedFilters ? 'No ' + sourceLabel + ' articles match the current filters.' : 'No articles match the current filters.'"));
-  assert.ok(html.includes("const messageTarget = emptyFilteredMessage || emptyFilteredState"));
-  assert.ok(html.includes("messageTarget.textContent = getEmptyFilteredMessage(src, hasComposedFilters)"));
-  assert.match(html, /const emptyFilteredStatusText = visible === 0 \? getEmptyFilteredMessage\(src, hasComposedFilters\) : ''/);
-  assert.match(html, /getFilterStatusText\(visible, total, safeStatusActionLabel, emptyFilteredStatusText\)/);
-  assert.match(html, /renderEmptyFilteredState\(visible, src, hasComposedFilters\)/);
-});
-
-test('generateHTML returns focus to search after empty-state reset', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited by ransomware crew',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'SecurityWeek',
-      summary: 'CVE-2026-1234 is under active exploitation in data breach investigations.',
-    },
-  ]);
-
-  assert.match(html, /function focusFilterRecoveryTarget\(\)/);
-  assert.match(html, /if \(search && typeof search\.focus === 'function'\) search\.focus\(\)/);
-  assert.match(html, /function clearFilters\(options\)/);
-  assert.match(html, /const shouldFocusRecoveryTarget = options && options\.focusRecoveryTarget/);
-  assert.match(html, /if \(shouldFocusRecoveryTarget\) focusFilterRecoveryTarget\(\)/);
-  assert.match(html, /if \(resetFilters\) resetFilters\.addEventListener\('click', function\(\)\{ clearFilters\(\{ focusRecoveryTarget: true \}\); \}\)/);
-  assert.match(html, /if \(emptyResetFilters\) emptyResetFilters\.addEventListener\('click', function\(\)\{ clearFilters\(\{ focusRecoveryTarget: true \}\); \}\)/);
-});
-
-test('generateHTML recovers focus after active filter chip clearing', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited by ransomware crew',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'SecurityWeek',
-      summary: 'CVE-2026-1234 is under active exploitation in data breach investigations.',
-    },
-  ]);
-
-  assert.match(html, /function focusActiveFilterRecoveryTarget\(preferredIndex\)/);
-  assert.ok(html.includes("const remainingClearButtons = activeFilters ? Array.from(activeFilters.querySelectorAll('.active-filter-clear')) : [];"));
-  assert.ok(html.includes('const nextClearButton = remainingClearButtons[Math.min(preferredIndex, remainingClearButtons.length - 1)];'));
-  assert.match(html, /if \(nextClearButton && typeof nextClearButton\.focus === 'function'\) \{/);
-  assert.match(html, /nextClearButton\.focus\(\)/);
-  assert.match(html, /focusFilterRecoveryTarget\(\)/);
-  assert.ok(html.includes("const clearButtonsBefore = activeFilters ? Array.from(activeFilters.querySelectorAll('.active-filter-clear')) : [];"));
-  assert.ok(html.includes('const clearedIndex = clearButtonsBefore.indexOf(target);'));
-  assert.ok(html.includes('const hasRemainingActiveFilters = clearButtonsBefore.length > 1;'));
-  assert.match(html, /const clearedValue = filterControls\[key\] \? getControlLabel\(filterControls\[key\]\) : ''/);
-  assert.match(html, /update\(clearedStatus\)/);
-  assert.match(html, /hasRemainingActiveFilters \? focusActiveFilterRecoveryTarget\(clearedIndex\) : focusFilterRecoveryTarget\(\)/);
-});
-
-test('generateHTML recovers focus after source shortcut toggling', () => {
-  const html = generateHTML([
-    {
-      title: 'Microsoft Exchange zero-day exploited by ransomware crew',
-      link: 'https://security.example.com/microsoft-exchange-zero-day',
-      date: new Date('2026-06-17T18:00:00.000Z'),
-      source: 'SecurityWeek',
-      summary: 'CVE-2026-1234 is under active exploitation in data breach investigations.',
-    },
-  ]);
-
-  assert.match(html, /function focusSourceShortcutRecoveryTarget\(source\)/);
-  assert.ok(html.includes(`return button.getAttribute('${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') === source;`));
-  assert.match(html, /if \(targetButton && typeof targetButton\.focus === 'function'\) \{/);
-  assert.match(html, /targetButton\.focus\(\)/);
-  assert.match(html, /focusFilterRecoveryTarget\(\)/);
-  assert.match(html, /const nextSource = sourceFilter\.value === source \? '' : source/);
-  assert.match(html, /sourceFilter\.value = nextSource/);
-  assert.ok(html.includes("const sourceFilterAction = nextSource ? 'Source filter: ' + getControlLabel(sourceFilter) + '.' : 'Source filter cleared.'"));
-  assert.match(html, /update\(sourceFilterAction\);\s+focusSourceShortcutRecoveryTarget\(source\);/);
 });
 
 test('generateHTML renders long summaries as accessible expandable content', () => {

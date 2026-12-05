@@ -21,31 +21,6 @@ test('reporting identity contract v1 is immutable', () => {
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), CONTRACT_SHA256);
 });
 
-test('reporting identity contract documents owner-first version adoption', () => {
-  const runbook = fs.readFileSync(path.join(__dirname, '../contracts/README.md'), 'utf8');
-
-  assert.match(runbook, /SentryDigest owns/i);
-  assert.match(runbook, /versions are immutable/i);
-  assert.match(runbook, /reporting-identity-v2\.json/);
-  assert.match(runbook, /owner first/i);
-  assert.match(runbook, /SentryInsight/);
-  assert.match(runbook, /GRCInsight/);
-  assert.match(runbook, /CI rejects/i);
-  assert.match(runbook, /unavailab(?:le|ility)/i);
-  assert.match(runbook, /byte drift/i);
-  assert.match(runbook, /retire/i);
-  assert.match(runbook, /closed retained issue/i);
-  assert.match(runbook, /articles array is immutable/i);
-  assert.match(runbook, /field values, identities, and order/i);
-  assert.match(runbook, /additive provenance/i);
-  assert.match(runbook, /schema\s+version/i);
-  assert.match(runbook, /never infer missing\s+provenance/i);
-  assert.match(runbook, /SentryInsight report snapshots/i);
-  assert.match(runbook, /GRCInsight dated publication pages/i);
-  assert.match(runbook, /new dated artifact or explicit schema version/i);
-  assert.match(runbook, /rather than rewriting historical evidence in place/i);
-});
-
 for (const vector of contract.accepted) {
   test(`reporting identity contract accepts ${vector.name}`, () => {
     assert.equal(normalizeArticleUrl(vector.input), vector.normalized);

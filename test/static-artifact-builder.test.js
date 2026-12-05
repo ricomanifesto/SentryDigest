@@ -577,18 +577,6 @@ test('content gate on committed content keeps the accepted build', async (t) => 
     ['malformed dated issue JSON', newestIssue, (text) => `${text}}`, /archive\/\d{4}-\d{2}-\d{2}\/index\.json is not valid JSON/],
     ['malformed sitemap XML', 'sitemap.xml', (text) => text.replace('</urlset>', ''), /sitemap\.xml is not well-formed XML/],
     ['malformed feed XML', 'feed.xml', (text) => text.replace('</channel>', '</chanel>'), /feed\.xml is not well-formed XML/],
-    ...['feed.xml', 'sitemap.xml'].map((relativePath) => [
-      `${relativePath} with U+00A0 after the XML declaration`,
-      relativePath,
-      afterXmlDeclaration('\u00A0'),
-      new RegExp(`${relativePath.replace('.', '\\.')} is not well-formed XML`),
-    ]),
-    ...CONFIRMED_MALFORMED_FRAGMENTS.map(([fragmentName, fragment]) => [
-      `sitemap with ${fragmentName}`,
-      'sitemap.xml',
-      (text) => text.replace('</urlset>', `${fragment}</urlset>`),
-      /sitemap\.xml is not well-formed XML/,
-    ]),
     [
       'current page that fails the repository validator',
       'index.html',

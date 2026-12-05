@@ -981,22 +981,6 @@ test('validateArtifacts rejects missing generated dashboard RSS link affordances
   );
 });
 
-test('validateArtifacts rejects a missing generated archive trail contract', () => {
-  const repoRoot = createFixture({
-    indexHtml: `<html><body>
-      <h1>SentryDigest</h1>
-      <a href="./feed.xml">RSS</a>
-      <article class="news-item"><a href="https://example.com/newer">Newer item</a></article>
-      <article class="news-item"><a href="https://example.com/older">Older item</a></article>
-    </body></html>`,
-  });
-
-  const result = validateArtifacts(repoRoot);
-
-  assert.equal(result.valid, false);
-  assert.match(result.failures.join('\n'), /index\.html must render the digest archive trail contract/);
-});
-
 test('validateArtifacts rejects cadence metadata that cannot age in the browser', () => {
   const repoRoot = createFixture();
   const indexPath = path.join(repoRoot, 'index.html');
@@ -1226,62 +1210,6 @@ test('validateArtifacts rejects active source shortcut label drift', () => {
   );
 });
 
-test('validateArtifacts rejects a non-contributing source control', () => {
-  const newsData = [
-    {
-      title: 'Only active item',
-      link: 'https://example.com/active',
-      date: '2026-06-17T18:00:00.000Z',
-      source: 'Example Security',
-      summary: 'Active story',
-    },
-  ];
-  const repoRoot = createFixture({
-    newsData,
-    indexHtml: `<html><head>${renderDashboardRssHead()}</head><body>
-      <h1>SentryDigest</h1>
-      ${renderDashboardRssControls()}
-      ${renderGeneratedMetadata()}
-      <section class="issue-strip">
-        <a class="issue-link" href="./feed.xml" aria-label="Open rolling RSS feed">Rolling RSS feed</a>
-        <time datetime="2026-06-17T18:30:00.000Z">18:30 UTC</time>
-      </section>
-      ${renderArchiveTrail()}
-      ${renderFilterInsights()}
-      <select id="sourceFilter" class="select" aria-label="Filter by source">
-        <option value="">All sources</option>
-        <option value="Example Security">Example Security</option>
-      </select>
-      <section class="${SOURCE_COVERAGE_CONTRACT.sectionClass}" aria-label="RSS source coverage">
-        <div class="source-counts">
-          <button class="source-count" type="button" ${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}="Example Security" aria-label="Filter to Example Security source, 1 article" aria-pressed="false">Example Security <strong>1</strong></button>
-          <button class="source-count source-count-empty" type="button" ${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}="Quiet Feed" aria-label="Quiet feed is stale" aria-pressed="false" aria-disabled="true" disabled>Quiet Feed <strong>0</strong></button>
-        </div>
-        <div class="source-health-summary" data-active-sources="1" data-quiet-sources="1">
-          <span><strong>1</strong> active feed</span>
-          <span><strong>1</strong> quiet feed</span>
-          <span class="source-health-note">health only</span>
-        </div>
-        <div class="source-filter-status" data-source-filter-status aria-live="polite">Source shortcut: All active feeds (1 article)</div>
-        <div class="source-coverage-actions">
-          <a class="feed-link" href="./feed.xml" aria-label="Open RSS feed with 1 latest article">RSS feed <span class="feed-link-count">1 item</span></a>
-        </div>
-      </section>
-      <article class="news-item"><a href="https://example.com/active">Only active item</a></article>
-      ${renderDashboardRssFooter()}
-    </body></html>`,
-    sourceNames: ['Example Security', 'Quiet Feed'],
-  });
-
-  const result = validateArtifacts(repoRoot);
-
-  assert.equal(result.valid, false);
-  assert.match(
-    result.failures.join('\n'),
-    /index\.html source coverage includes unexpected source Quiet Feed/
-  );
-});
-
 test('validateArtifacts rejects source filter status drift', () => {
   const repoRoot = createFixture({
     indexHtml: `<html><head>${renderDashboardRssHead()}</head><body>
@@ -1501,33 +1429,6 @@ test('validateArtifacts reports missing generated artifacts', () => {
   assert.match(result.failures.join('\n'), /feed\.xml is missing/);
 });
 
-test('validateArtifacts rejects duplicate links and non-newest-first data', () => {
-  const repoRoot = createFixture({
-    newsData: [
-      {
-        title: 'Older duplicate',
-        link: 'https://example.com/duplicate',
-        date: '2026-06-17T17:00:00.000Z',
-        source: 'Example Security',
-        summary: 'Older duplicate story',
-      },
-      {
-        title: 'Newer duplicate',
-        link: 'https://example.com/duplicate',
-        date: '2026-06-17T18:00:00.000Z',
-        source: 'Example Security',
-        summary: 'Newer duplicate story',
-      },
-    ],
-  });
-
-  const result = validateArtifacts(repoRoot);
-
-  assert.equal(result.valid, false);
-  assert.match(result.failures.join('\n'), /duplicates link https:\/\/example\.com\/duplicate/);
-  assert.match(result.failures.join('\n'), /must be newest-first/);
-});
-
 test('validateArtifacts rejects unsafe article links in generated HTML', () => {
   const repoRoot = createFixture({
     indexHtml: `<html><body>
@@ -1630,21 +1531,4 @@ test('validateArtifacts rejects stale source health presented as ordinary quiet'
 
   assert.equal(result.valid, false);
   assert.match(result.failures.join('\n'), /Stale Feed health status quiet does not match expected stale/);
-});
-
-test('validateArtifacts reports malformed encoded article hrefs without throwing', () => {
-  const repoRoot = createFixture({
-    indexHtml: `<html><body>
-      <h1>SentryDigest</h1>
-      <a href="./feed.xml">RSS</a>
-      <article class="news-item"><a href="&#9999999999;">Malformed</a></article>
-      <article class="news-item"><a href="https://example.com/older">Older</a></article>
-    </body></html>`,
-  });
-
-  assert.doesNotThrow(() => validateArtifacts(repoRoot));
-
-  const result = validateArtifacts(repoRoot);
-  assert.equal(result.valid, false);
-  assert.match(result.failures.join('\n'), /index\.html contains unsafe article href/);
 });

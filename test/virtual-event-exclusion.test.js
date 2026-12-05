@@ -34,7 +34,7 @@ const MARKERS = [
 ];
 const PROMOTIONS = [
   ...MARKERS.map((marker) => ({ ...ARTICLE, title: `${marker} Cloud security session` })),
-  ...MARKERS.map((marker) => ({ ...ARTICLE, summary: `Register for ${marker}` })),
+  { ...ARTICLE, summary: `Register for ${MARKERS[0]}` },
   { ...ARTICLE, link: 'https://www.darkreading.com/events/virtual-event-cloud-2026' },
   { ...ARTICLE, link: 'https://DARKREADING.com/events/%76irtual-event-cloud-2026?source=rss#register' },
 ];

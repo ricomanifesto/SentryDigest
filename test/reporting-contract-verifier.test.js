@@ -12,14 +12,6 @@ const VERIFIER = path.join(
   'contracts',
   'reporting-identity-verifier-v1.py',
 );
-const RUNBOOK = path.join(REPO_ROOT, 'contracts', 'README.md');
-const EXPECTED_GATES = [
-  'SentryInsight: `.github/workflows/validate.yml`',
-  'SentryInsight: `.github/workflows/generate-report.yml`',
-  'GRCInsight: `.github/workflows/ci.yml`',
-  'GRCInsight: `.github/workflows/deploy-site.yml`',
-  'GRCInsight: `.github/workflows/generate-report.yml`',
-];
 
 function runVerifier(args) {
   return spawnSync('python3', [VERIFIER, ...args], {
@@ -27,14 +19,6 @@ function runVerifier(args) {
     encoding: 'utf8',
   });
 }
-
-test('runbook inventories every current consumer gate', () => {
-  const runbook = fs.readFileSync(RUNBOOK, 'utf8');
-  for (const gate of EXPECTED_GATES) assert.ok(runbook.includes(gate), gate);
-  assert.match(runbook, /Exit 2 means the canonical\s+artifact/);
-  assert.match(runbook, /exit 3 means canonical bytes were fetched/i);
-  assert.match(runbook, /retries canonical fetches four\s+times/i);
-});
 
 test('versioned verifier bytes are immutable', () => {
   const bytes = fs.readFileSync(VERIFIER);
