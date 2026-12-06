@@ -1,6 +1,7 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { Result, Schema, writeFileAtomicSync } from "./effect-runtime";
+import { Result, Schema, isPlainObject, writeFileAtomicSync } from "./effect-runtime";
 import { articleFragment, normalizeArticleUrl } from "./reporting-identity";
 import {
   assertInsightSyncContext,
@@ -45,6 +46,123 @@ export interface DigestArchiveManifestV2 {
 export type DigestArchiveManifest = DigestArchiveManifestV1 | DigestArchiveManifestV2;
 
 const decodeArchiveManifest = Schema.decodeUnknownResult(ArchiveManifestSchema);
+
+const ARCHIVE_RENDER_CACHE_VERSION = 1;
+const ARCHIVE_RENDER_CACHE_FILENAME = "digest-archive-v1.json";
+const MAX_RENDER_CACHE_ENTRIES = 512;
+const TOOL_ROOT = path.resolve(__dirname, "..");
+const RENDERER_DIGEST_FILES = [
+  "scripts/digest-archive.js",
+  "scripts/render-news-html.js",
+  "scripts/generated-artifact-contracts.js",
+  "scripts/public-site.js",
+  "scripts/source-health.js",
+  "scripts/reporting-identity.js",
+  "scripts/current-insight-findings.js",
+  "scripts/feed-content-policy.js",
+  "scripts/insight-sync-context.js",
+  "publication/site.json",
+  "publication/kit/config.js",
+] as const;
+
+interface ArchiveRenderCacheEntry {
+  readonly htmlSha256: string;
+  readonly articleCount: number;
+}
+
+function sha256Buffer(data: string | Buffer): string {
+  return crypto.createHash("sha256").update(data).digest("hex");
+}
+
+function resolveCacheDir(): string {
+  const configured = process.env.SENTRYDIGEST_CACHE_DIR?.trim();
+  if (configured) {
+    return path.resolve(configured);
+  }
+  return path.join(TOOL_ROOT, ".cache");
+}
+
+function computeRendererDigest(): string {
+  const hash = crypto.createHash("sha256");
+  hash.update(`v${ARCHIVE_RENDER_CACHE_VERSION}\0${PUBLIC_ROOT}\0`);
+  for (const relativePath of RENDERER_DIGEST_FILES) {
+    hash.update(relativePath);
+    hash.update("\0");
+    try {
+      hash.update(fs.readFileSync(path.join(TOOL_ROOT, relativePath)));
+    } catch {
+      hash.update("<missing>");
+    }
+    hash.update("\0");
+  }
+  return hash.digest("hex");
+}
+
+function loadArchiveRenderCache(cachePath: string): Map<string, ArchiveRenderCacheEntry> {
+  const entries = new Map<string, ArchiveRenderCacheEntry>();
+  try {
+    if (!fs.existsSync(cachePath)) {
+      return entries;
+    }
+    const parsed = JSON.parse(fs.readFileSync(cachePath, "utf8")) as unknown;
+    if (
+      !isPlainObject(parsed)
+      || parsed.version !== ARCHIVE_RENDER_CACHE_VERSION
+      || !isPlainObject(parsed.entries)
+    ) {
+      return entries;
+    }
+    for (const [key, value] of Object.entries(parsed.entries)) {
+      if (
+        isPlainObject(value)
+        && typeof value.htmlSha256 === "string"
+        && typeof value.articleCount === "number"
+        && Number.isInteger(value.articleCount)
+        && value.articleCount >= 0
+      ) {
+        entries.set(key, {
+          htmlSha256: value.htmlSha256,
+          articleCount: value.articleCount,
+        });
+      }
+    }
+  } catch {
+    // Degrade silently to uncached rendering when cache is unreadable or corrupt.
+  }
+  return entries;
+}
+
+function saveArchiveRenderCache(
+  cachePath: string,
+  entries: Map<string, ArchiveRenderCacheEntry>,
+): void {
+  try {
+    while (entries.size > MAX_RENDER_CACHE_ENTRIES) {
+      const oldestKey = entries.keys().next().value;
+      if (oldestKey === undefined) break;
+      entries.delete(oldestKey);
+    }
+    const payload = {
+      version: ARCHIVE_RENDER_CACHE_VERSION,
+      entries: Object.fromEntries(entries),
+    };
+    writeFileAtomicSync(cachePath, `${JSON.stringify(payload)}\n`);
+  } catch {
+    // Degrade silently when the cache path cannot be written.
+  }
+}
+
+function writeFileIfChangedSync(filePath: string, content: string | Buffer): boolean {
+  const nextBytes = Buffer.isBuffer(content) ? content : Buffer.from(content, "utf8");
+  if (fs.existsSync(filePath)) {
+    const existingBytes = fs.readFileSync(filePath);
+    if (existingBytes.equals(nextBytes)) {
+      return false;
+    }
+  }
+  writeFileAtomicSync(filePath, nextBytes);
+  return true;
+}
 
 function escapeHtml(value: unknown): string {
   return String(value ?? "")
@@ -99,16 +217,20 @@ export function renderArchiveIndex(issues: ReadonlyArray<ArchiveIssueSummary>): 
   return generateHTML([], { view: { kind: "archive", issues } });
 }
 
-function writeArchiveIndex(outputRoot: string): string[] {
-  const issueDates = listDigestIssueDates(outputRoot);
-  const issues: ArchiveIssueSummary[] = issueDates.map((issueDate) => {
-    const manifest = JSON.parse(
-      fs.readFileSync(path.join(outputRoot, "archive", issueDate, "index.json"), "utf8"),
-    ) as { articles: unknown[] };
-    return { issue_date: issueDate, article_count: manifest.articles.length };
-  });
-  writeFileAtomicSync(path.join(outputRoot, "archive", "index.html"), renderArchiveIndex(issues));
-  return issueDates;
+function writeArchiveIndex(
+  outputRoot: string,
+  precomputedIssues?: ReadonlyArray<ArchiveIssueSummary>,
+): string[] {
+  const issues: ArchiveIssueSummary[] = precomputedIssues
+    ? [...precomputedIssues]
+    : listDigestIssueDates(outputRoot).map((issueDate) => {
+        const manifest = JSON.parse(
+          fs.readFileSync(path.join(outputRoot, "archive", issueDate, "index.json"), "utf8"),
+        ) as { articles: unknown[] };
+        return { issue_date: issueDate, article_count: manifest.articles.length };
+      });
+  writeFileIfChangedSync(path.join(outputRoot, "archive", "index.html"), renderArchiveIndex(issues));
+  return issues.map((issue) => issue.issue_date);
 }
 
 export function renderArchivePage(
@@ -133,11 +255,14 @@ export function renderArchivePage(
   });
 }
 
-function loadExistingManifest(manifestPath: string, issueDate: string): DigestArchiveManifest {
-  if (!fs.existsSync(manifestPath)) {
+function decodeExistingManifestBytes(
+  rawBytes: Buffer | null,
+  issueDate: string,
+): DigestArchiveManifest {
+  if (rawBytes === null) {
     return { schema_version: 1, issue_date: issueDate, generated_at: "", articles: [] };
   }
-  const raw = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as unknown;
+  const raw = JSON.parse(rawBytes.toString("utf8")) as unknown;
   const decoded = decodeArchiveManifest(raw);
   if (Result.isFailure(decoded) || decoded.success.issue_date !== issueDate) {
     throw new Error(`Existing digest archive ${issueDate} does not satisfy a supported schema version`);
@@ -148,25 +273,87 @@ function loadExistingManifest(manifestPath: string, issueDate: string): DigestAr
   return raw as DigestArchiveManifest;
 }
 
+function loadExistingManifest(manifestPath: string, issueDate: string): DigestArchiveManifest {
+  const rawBytes = fs.existsSync(manifestPath) ? fs.readFileSync(manifestPath) : null;
+  return decodeExistingManifestBytes(rawBytes, issueDate);
+}
+
 // Refresh presentation only. Retained manifests remain the source of truth.
 export function refreshArchivePresentation(outputRoot: string): string[] {
   const issueDates = listDigestIssueDates(outputRoot);
-  for (const issueDate of issueDates) {
-    const issueRoot = path.join(outputRoot, "archive", issueDate);
-    const manifest = loadExistingManifest(path.join(issueRoot, "index.json"), issueDate);
-    writeFileAtomicSync(path.join(issueRoot, "index.html"), renderArchivePage(manifest, issueDates));
+  if (issueDates.length === 0) {
+    return issueDates;
   }
-  if (issueDates.length > 0) {
-    writeArchiveIndex(outputRoot);
+
+  const cachePath = path.join(resolveCacheDir(), ARCHIVE_RENDER_CACHE_FILENAME);
+  const cacheEntries = loadArchiveRenderCache(cachePath);
+  const rendererDigest = computeRendererDigest();
+  const issueSummaries: ArchiveIssueSummary[] = [];
+  let cacheDirty = false;
+
+  for (let index = 0; index < issueDates.length; index += 1) {
+    const issueDate = issueDates[index];
+    const issueRoot = path.join(outputRoot, "archive", issueDate);
+    const manifestPath = path.join(issueRoot, "index.json");
+    const htmlPath = path.join(issueRoot, "index.html");
+    const manifestBytes = fs.existsSync(manifestPath) ? fs.readFileSync(manifestPath) : null;
+    const existingHtmlBytes = fs.existsSync(htmlPath) ? fs.readFileSync(htmlPath) : null;
+
+    let cacheKey: string | null = null;
+    if (manifestBytes !== null) {
+      const prevDate = index > 0 ? issueDates[index - 1] : null;
+      const nextDate = index + 1 < issueDates.length ? issueDates[index + 1] : null;
+      const hash = crypto.createHash("sha256");
+      hash.update(`v${ARCHIVE_RENDER_CACHE_VERSION}\0`);
+      hash.update(rendererDigest);
+      hash.update(`\0${issueDate}\0`);
+      hash.update(JSON.stringify([prevDate, nextDate]));
+      hash.update("\0");
+      hash.update(manifestBytes);
+      cacheKey = hash.digest("hex");
+
+      const cached = cacheEntries.get(cacheKey);
+      if (
+        cached
+        && existingHtmlBytes !== null
+        && sha256Buffer(existingHtmlBytes) === cached.htmlSha256
+      ) {
+        // Refresh insertion order for bounded LRU eviction.
+        cacheEntries.delete(cacheKey);
+        cacheEntries.set(cacheKey, cached);
+        issueSummaries.push({ issue_date: issueDate, article_count: cached.articleCount });
+        continue;
+      }
+    }
+
+    const manifest = decodeExistingManifestBytes(manifestBytes, issueDate);
+    const htmlBytes = Buffer.from(renderArchivePage(manifest, issueDates), "utf8");
+    if (existingHtmlBytes === null || !existingHtmlBytes.equals(htmlBytes)) {
+      writeFileAtomicSync(htmlPath, htmlBytes);
+    }
+    if (cacheKey !== null) {
+      cacheEntries.delete(cacheKey);
+      cacheEntries.set(cacheKey, {
+        htmlSha256: sha256Buffer(htmlBytes),
+        articleCount: manifest.articles.length,
+      });
+      cacheDirty = true;
+    }
+    issueSummaries.push({ issue_date: issueDate, article_count: manifest.articles.length });
+  }
+
+  writeArchiveIndex(outputRoot, issueSummaries);
+  if (cacheDirty) {
+    saveArchiveRenderCache(cachePath, cacheEntries);
   }
   return issueDates;
 }
 
-function writeSitemap(outputRoot: string): void {
-  const issueDates = listDigestIssueDates(outputRoot);
+function writeSitemap(outputRoot: string, precomputedIssueDates?: ReadonlyArray<string>): void {
+  const issueDates = precomputedIssueDates ? [...precomputedIssueDates] : listDigestIssueDates(outputRoot);
   const urls = [PUBLIC_ROOT, ...issueDates.map((date) => `${PUBLIC_ROOT}archive/${date}/`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url>\n    <loc>${escapeHtml(url)}</loc>\n    <changefreq>daily</changefreq>\n  </url>`).join("\n")}\n</urlset>\n`;
-  writeFileAtomicSync(path.join(outputRoot, "sitemap.xml"), xml);
+  writeFileIfChangedSync(path.join(outputRoot, "sitemap.xml"), xml);
 }
 
 export function writeDigestArchive(options: {
@@ -214,9 +401,9 @@ export function writeDigestArchive(options: {
     articles,
   };
   fs.mkdirSync(issueRoot, { recursive: true });
-  writeFileAtomicSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileIfChangedSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   const issueDates = refreshArchivePresentation(outputRoot);
-  writeSitemap(outputRoot);
+  writeSitemap(outputRoot, issueDates);
   return { issueDate, issueRoot, issueDates, articleCount: articles.length };
 }
 
@@ -239,7 +426,7 @@ function main(): void {
         insightContext,
       });
   const generatedAt = new Date(feedInfo.lastUpdated);
-  writeFileAtomicSync(
+  writeFileIfChangedSync(
     path.join(outputRoot, "index.html"),
     generateHTML(newsItems, {
       currentInsightCves: fs.existsSync(insightSnapshotPath)

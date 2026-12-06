@@ -34,6 +34,7 @@ __export(validate_artifacts_exports, {
   validateReaderExperience: () => validateReaderExperience
 });
 module.exports = __toCommonJS(validate_artifacts_exports);
+var import_node_crypto = __toESM(require("node:crypto"));
 var import_node_fs = __toESM(require("node:fs"));
 var import_node_path = __toESM(require("node:path"));
 var cheerio = __toESM(require("cheerio"));
@@ -661,6 +662,79 @@ function validateSiteMetadata(indexHtml, sitemapXml, failures) {
     }
   }
 }
+var VALIDATION_CACHE_VERSION = 1;
+var VALIDATION_CACHE_FILENAME = "validate-artifacts-v1.json";
+var MAX_VALIDATION_CACHE_ENTRIES = 512;
+var TOOL_ROOT = import_node_path.default.resolve(__dirname, "..");
+var VALIDATOR_DIGEST_FILES = [
+  "scripts/validate-artifacts.js",
+  "scripts/render-news-html.js",
+  "scripts/feed-content-policy.js",
+  "scripts/generated-artifact-contracts.js",
+  "scripts/reporting-identity.js",
+  "scripts/insight-sync-context.js",
+  "scripts/public-site.js",
+  "scripts/current-insight-findings.js",
+  "publication/site.json",
+  "publication/kit/config.js"
+];
+function resolveCacheDir() {
+  const configured = process.env.SENTRYDIGEST_CACHE_DIR?.trim();
+  if (configured) {
+    return import_node_path.default.resolve(configured);
+  }
+  return import_node_path.default.join(TOOL_ROOT, ".cache");
+}
+function computeValidatorDigest() {
+  const hash = import_node_crypto.default.createHash("sha256");
+  hash.update(`v${VALIDATION_CACHE_VERSION}\0${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}\0`);
+  for (const relativePath of VALIDATOR_DIGEST_FILES) {
+    hash.update(relativePath);
+    hash.update("\0");
+    try {
+      hash.update(import_node_fs.default.readFileSync(import_node_path.default.join(TOOL_ROOT, relativePath)));
+    } catch {
+      hash.update("<missing>");
+    }
+    hash.update("\0");
+  }
+  return hash.digest("hex");
+}
+function loadValidationCache(cachePath) {
+  const entries = /* @__PURE__ */ new Set();
+  try {
+    if (!import_node_fs.default.existsSync(cachePath)) {
+      return entries;
+    }
+    const parsed = JSON.parse(import_node_fs.default.readFileSync(cachePath, "utf8"));
+    if (!(0, import_effect_runtime.isPlainObject)(parsed) || parsed.version !== VALIDATION_CACHE_VERSION || !Array.isArray(parsed.keys)) {
+      return entries;
+    }
+    for (const key of parsed.keys) {
+      if (typeof key === "string") {
+        entries.add(key);
+      }
+    }
+  } catch {
+  }
+  return entries;
+}
+function saveValidationCache(cachePath, entries) {
+  try {
+    while (entries.size > MAX_VALIDATION_CACHE_ENTRIES) {
+      const oldestKey = entries.values().next().value;
+      if (oldestKey === void 0) break;
+      entries.delete(oldestKey);
+    }
+    const payload = {
+      version: VALIDATION_CACHE_VERSION,
+      keys: Array.from(entries)
+    };
+    (0, import_effect_runtime.writeFileAtomicSync)(cachePath, `${JSON.stringify(payload)}
+`);
+  } catch {
+  }
+}
 function validateDigestArchives(repoRoot, sitemapXml, failures, options = {}) {
   const currentInsightContext = options.currentInsightContext || null;
   const currentIssueDate = options.currentIssueDate || null;
@@ -678,91 +752,153 @@ function validateDigestArchives(repoRoot, sitemapXml, failures, options = {}) {
       fail(failures, `archive contains unexpected entry ${entry.name}`);
       continue;
     }
-    const issueDate = entry.name;
-    issueDates.push(issueDate);
-    const issueRoot = import_node_path.default.join(archiveRoot, issueDate);
-    const manifest = readJson(
-      `archive/${issueDate}/index.json`,
-      import_node_path.default.join(issueRoot, "index.json"),
-      repoRoot,
-      failures
-    );
-    const issueHtml = readText(
-      `archive/${issueDate}/index.html`,
-      import_node_path.default.join(issueRoot, "index.html"),
-      repoRoot,
-      failures
-    );
-    if (!(0, import_effect_runtime.isPlainObject)(manifest) || !issueHtml) {
-      continue;
-    }
-    const schemaVersion = manifest.schema_version;
-    const expectedKeys = schemaVersion === 1 ? ["articles", "generated_at", "issue_date", "schema_version"] : ["articles", "generated_at", "insight_context", "issue_date", "schema_version"];
-    if (schemaVersion !== 1 && schemaVersion !== 2 || JSON.stringify(Object.keys(manifest).sort()) !== JSON.stringify(expectedKeys) || manifest.issue_date !== issueDate || !import_effect_runtime.Predicate.isString(manifest.generated_at) || !(0, import_news_data_contract.isValidDate)(manifest.generated_at) || !Array.isArray(manifest.articles)) {
-      fail(failures, `archive/${issueDate}/index.json must satisfy a supported dated archive schema`);
-      continue;
-    }
-    if (!manifest.generated_at.startsWith(`${issueDate}T`)) {
-      fail(failures, `archive/${issueDate}/index.json generated_at must use its UTC issue date`);
-    }
-    const $ = cheerio.load(issueHtml);
-    validateHtmlPromotionExclusions($, `archive/${issueDate}/index.html`, failures);
-    validateArticleHrefSafety($, `archive/${issueDate}/index.html`, failures);
-    const expectedCanonical = `${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}archive/${issueDate}/`;
-    if ($('link[rel="canonical"]').attr("href") !== expectedCanonical) {
-      fail(failures, `archive/${issueDate}/index.html must publish its dated canonical URL`);
-    }
-    if (issueHtml.includes("fetch(") || $("main article h2 a").length !== manifest.articles.length) {
-      fail(failures, `archive/${issueDate}/index.html must remain meaningful without JavaScript`);
-    }
-    if (schemaVersion === 1 && issueDate === currentIssueDate) {
-      fail(failures, `archive/${issueDate}/index.json must stamp current SentryInsight context using schema version 2`);
-    }
-    if (schemaVersion === 2) {
-      try {
-        const archiveContext = (0, import_insight_sync_context.assertInsightSyncContext)(manifest.insight_context);
-        const expectedContextLine = (0, import_render_news_html.renderInsightContext)(archiveContext);
-        const hasContextLine = issueHtml.includes('class="insight-context"');
-        if (archiveContext.mode === "current" ? hasContextLine : !issueHtml.includes(expectedContextLine)) {
-          fail(failures, `archive/${issueDate}/index.html must render its stamped SentryInsight context honestly`);
+    issueDates.push(entry.name);
+  }
+  issueDates.sort();
+  if (issueDates.length > 0) {
+    const cachePath = import_node_path.default.join(resolveCacheDir(), VALIDATION_CACHE_FILENAME);
+    const cacheEntries = loadValidationCache(cachePath);
+    const validatorDigest = computeValidatorDigest();
+    let cacheDirty = false;
+    for (let issueIndex = 0; issueIndex < issueDates.length; issueIndex += 1) {
+      const issueDate = issueDates[issueIndex];
+      const issueRoot = import_node_path.default.join(archiveRoot, issueDate);
+      const manifestPath = import_node_path.default.join(issueRoot, "index.json");
+      const issueHtmlPath = import_node_path.default.join(issueRoot, "index.html");
+      const manifestBytes = import_node_fs.default.existsSync(manifestPath) ? import_node_fs.default.readFileSync(manifestPath) : null;
+      const issueHtmlBytes = import_node_fs.default.existsSync(issueHtmlPath) ? import_node_fs.default.readFileSync(issueHtmlPath) : null;
+      const isCurrentIssue = issueDate === currentIssueDate;
+      let cacheKey = null;
+      if (manifestBytes !== null && issueHtmlBytes !== null) {
+        const prevDate = issueIndex > 0 ? issueDates[issueIndex - 1] : null;
+        const nextDate = issueIndex + 1 < issueDates.length ? issueDates[issueIndex + 1] : null;
+        const hash = import_node_crypto.default.createHash("sha256");
+        hash.update(`v${VALIDATION_CACHE_VERSION}\0`);
+        hash.update(validatorDigest);
+        hash.update(`\0${issueDate}\0`);
+        hash.update(JSON.stringify([prevDate, nextDate]));
+        hash.update(`\0${isCurrentIssue ? "current" : "historical"}\0`);
+        hash.update(isCurrentIssue ? JSON.stringify(currentInsightContext) : "");
+        hash.update("\0");
+        hash.update(manifestBytes);
+        hash.update("\0");
+        hash.update(issueHtmlBytes);
+        cacheKey = hash.digest("hex");
+        if (cacheEntries.has(cacheKey)) {
+          cacheEntries.delete(cacheKey);
+          cacheEntries.add(cacheKey);
+          continue;
         }
-        if (issueDate === currentIssueDate && JSON.stringify(archiveContext) !== JSON.stringify(currentInsightContext)) {
-          fail(failures, `archive/${issueDate}/index.json context must match sentryinsight-context.json`);
+      }
+      const issueFailures = [];
+      let manifest = null;
+      if (manifestBytes === null) {
+        fail(
+          issueFailures,
+          `archive/${issueDate}/index.json is missing at ${import_node_path.default.relative(repoRoot, manifestPath)}`
+        );
+      } else {
+        try {
+          manifest = JSON.parse(manifestBytes.toString("utf8"));
+        } catch (error) {
+          fail(
+            issueFailures,
+            `archive/${issueDate}/index.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`
+          );
         }
-      } catch (error) {
-        fail(failures, `archive/${issueDate}/index.json insight context is invalid: ${error instanceof Error ? error.message : String(error)}`);
+      }
+      let issueHtml = null;
+      if (issueHtmlBytes === null) {
+        fail(
+          issueFailures,
+          `archive/${issueDate}/index.html is missing at ${import_node_path.default.relative(repoRoot, issueHtmlPath)}`
+        );
+      } else {
+        issueHtml = issueHtmlBytes.toString("utf8");
+      }
+      if (!(0, import_effect_runtime.isPlainObject)(manifest) || !issueHtml) {
+        failures.push(...issueFailures);
+        continue;
+      }
+      const schemaVersion = manifest.schema_version;
+      const expectedKeys = schemaVersion === 1 ? ["articles", "generated_at", "issue_date", "schema_version"] : ["articles", "generated_at", "insight_context", "issue_date", "schema_version"];
+      if (schemaVersion !== 1 && schemaVersion !== 2 || JSON.stringify(Object.keys(manifest).sort()) !== JSON.stringify(expectedKeys) || manifest.issue_date !== issueDate || !import_effect_runtime.Predicate.isString(manifest.generated_at) || !(0, import_news_data_contract.isValidDate)(manifest.generated_at) || !Array.isArray(manifest.articles)) {
+        fail(issueFailures, `archive/${issueDate}/index.json must satisfy a supported dated archive schema`);
+        failures.push(...issueFailures);
+        continue;
+      }
+      if (!manifest.generated_at.startsWith(`${issueDate}T`)) {
+        fail(issueFailures, `archive/${issueDate}/index.json generated_at must use its UTC issue date`);
+      }
+      const $ = cheerio.load(issueHtml);
+      validateHtmlPromotionExclusions($, `archive/${issueDate}/index.html`, issueFailures);
+      validateArticleHrefSafety($, `archive/${issueDate}/index.html`, issueFailures);
+      const expectedCanonical = `${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}archive/${issueDate}/`;
+      if ($('link[rel="canonical"]').attr("href") !== expectedCanonical) {
+        fail(issueFailures, `archive/${issueDate}/index.html must publish its dated canonical URL`);
+      }
+      if (issueHtml.includes("fetch(") || $("main article h2 a").length !== manifest.articles.length) {
+        fail(issueFailures, `archive/${issueDate}/index.html must remain meaningful without JavaScript`);
+      }
+      if (schemaVersion === 1 && isCurrentIssue) {
+        fail(issueFailures, `archive/${issueDate}/index.json must stamp current SentryInsight context using schema version 2`);
+      }
+      if (schemaVersion === 2) {
+        try {
+          const archiveContext = (0, import_insight_sync_context.assertInsightSyncContext)(manifest.insight_context);
+          const expectedContextLine = (0, import_render_news_html.renderInsightContext)(archiveContext);
+          const hasContextLine = issueHtml.includes('class="insight-context"');
+          if (archiveContext.mode === "current" ? hasContextLine : !issueHtml.includes(expectedContextLine)) {
+            fail(issueFailures, `archive/${issueDate}/index.html must render its stamped SentryInsight context honestly`);
+          }
+          if (isCurrentIssue && JSON.stringify(archiveContext) !== JSON.stringify(currentInsightContext)) {
+            fail(issueFailures, `archive/${issueDate}/index.json context must match sentryinsight-context.json`);
+          }
+        } catch (error) {
+          fail(issueFailures, `archive/${issueDate}/index.json insight context is invalid: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      if ($("article.reporting-item").length !== manifest.articles.length) {
+        fail(issueFailures, `archive/${issueDate}/index.html article count must match index.json`);
+      }
+      const seenIds = /* @__PURE__ */ new Set();
+      manifest.articles.forEach((article, index) => {
+        const label = `archive/${issueDate} article ${index + 1}`;
+        const record = article ?? {};
+        if ((0, import_feed_content_policy.isVirtualEventPromotion)(record)) {
+          fail(issueFailures, `${label} must exclude virtual event promotions as whole records`);
+        }
+        try {
+          const normalizedLink = (0, import_reporting_identity.normalizeArticleUrl)(record.link);
+          const expectedId = (0, import_reporting_identity.articleFragment)(normalizedLink);
+          if (record.id !== expectedId || seenIds.has(expectedId)) {
+            fail(issueFailures, `${label} must use a unique URL-derived reporting ID`);
+          }
+          seenIds.add(expectedId);
+          const card = $(`article#${expectedId}`);
+          if (card.length !== 1) {
+            fail(issueFailures, `${label} is missing its rendered stable fragment`);
+            return;
+          }
+          const sourceLink = card.find("h2 a").first();
+          if ((0, import_reporting_identity.normalizeArticleUrl)(sourceLink.attr("href")) !== normalizedLink || sourceLink.attr("rel") !== "noopener noreferrer") {
+            fail(issueFailures, `${label} rendered source link must match its safe original URL`);
+          }
+        } catch (error) {
+          fail(issueFailures, `${label} is invalid: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      });
+      if (issueFailures.length > 0) {
+        failures.push(...issueFailures);
+      } else if (cacheKey !== null) {
+        cacheEntries.delete(cacheKey);
+        cacheEntries.add(cacheKey);
+        cacheDirty = true;
       }
     }
-    if ($("article.reporting-item").length !== manifest.articles.length) {
-      fail(failures, `archive/${issueDate}/index.html article count must match index.json`);
+    if (cacheDirty) {
+      saveValidationCache(cachePath, cacheEntries);
     }
-    const seenIds = /* @__PURE__ */ new Set();
-    manifest.articles.forEach((article, index) => {
-      const label = `archive/${issueDate} article ${index + 1}`;
-      const record = article ?? {};
-      if ((0, import_feed_content_policy.isVirtualEventPromotion)(record)) {
-        fail(failures, `${label} must exclude virtual event promotions as whole records`);
-      }
-      try {
-        const normalizedLink = (0, import_reporting_identity.normalizeArticleUrl)(record.link);
-        const expectedId = (0, import_reporting_identity.articleFragment)(normalizedLink);
-        if (record.id !== expectedId || seenIds.has(expectedId)) {
-          fail(failures, `${label} must use a unique URL-derived reporting ID`);
-        }
-        seenIds.add(expectedId);
-        const card = $(`article#${expectedId}`);
-        if (card.length !== 1) {
-          fail(failures, `${label} is missing its rendered stable fragment`);
-          return;
-        }
-        const sourceLink = card.find("h2 a").first();
-        if ((0, import_reporting_identity.normalizeArticleUrl)(sourceLink.attr("href")) !== normalizedLink || sourceLink.attr("rel") !== "noopener noreferrer") {
-          fail(failures, `${label} rendered source link must match its safe original URL`);
-        }
-      } catch (error) {
-        fail(failures, `${label} is invalid: ${error instanceof Error ? error.message : String(error)}`);
-      }
-    });
   }
   const archiveIndex = readText(
     "archive/index.html",

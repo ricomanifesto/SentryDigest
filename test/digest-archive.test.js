@@ -6,6 +6,7 @@ const test = require('node:test');
 
 const {
   articleFragment,
+  refreshArchivePresentation,
   writeDigestArchive,
 } = require('../scripts/digest-archive');
 
@@ -142,4 +143,129 @@ test('new issues stamp actionable context without rewriting historical schema-on
     /<a class="insight-context-link" href="https:\/\/sentryinsight\.ricomanifesto\.com\/" target="_blank" rel="noopener noreferrer">SentryInsight context<\/a>/,
   );
   assert.match(html, /data-context-mode="stale"/);
+});
+
+test('incremental archive presentation skips unchanged writes, reacts to mutations, and isolates cache outside outputRoot', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-incremental-'));
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-cache-'));
+  const previousCacheDir = process.env.SENTRYDIGEST_CACHE_DIR;
+  process.env.SENTRYDIGEST_CACHE_DIR = cacheDir;
+  t.after(() => {
+    if (previousCacheDir === undefined) delete process.env.SENTRYDIGEST_CACHE_DIR;
+    else process.env.SENTRYDIGEST_CACHE_DIR = previousCacheDir;
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(cacheDir, { recursive: true, force: true });
+  });
+
+  const makeIssueArticle = (date, slug, title) => ({
+    ...FIRST_ARTICLE,
+    title,
+    link: `https://example.com/security/${slug}`,
+    date: `${date}T12:00:00.000Z`,
+    firstSeen: `${date}T12:05:00.000Z`,
+  });
+
+  const dates = ['2026-08-11', '2026-08-12', '2026-08-13'];
+  for (const date of dates) {
+    writeDigestArchive({
+      newsItems: [makeIssueArticle(date, date, `Advisory for ${date}`)],
+      outputRoot: root,
+      generatedAt: new Date(`${date}T21:00:00.000Z`),
+      insightContext: { ...CURRENT_INSIGHT_CONTEXT, checked_at: `${date}T21:00:00.000Z`, report_date: date },
+    });
+  }
+
+  assert.equal(fs.existsSync(path.join(root, '.cache')), false, 'must not create .cache inside outputRoot');
+  assert.equal(fs.existsSync(path.join(cacheDir, 'digest-archive-v1.json')), true, 'must persist render cache in configured cache dir');
+
+  const trackedPaths = [
+    ...dates.map((date) => path.join(root, 'archive', date, 'index.html')),
+    path.join(root, 'archive', 'index.html'),
+    path.join(root, 'sitemap.xml'),
+  ];
+  const backdated = new Date('2026-01-01T00:00:00.000Z');
+  const beforeBytes = new Map();
+  const beforeStats = new Map();
+  for (const filePath of trackedPaths) {
+    fs.utimesSync(filePath, backdated, backdated);
+    beforeBytes.set(filePath, fs.readFileSync(filePath));
+    const stat = fs.statSync(filePath);
+    beforeStats.set(filePath, { ino: stat.ino, mtimeMs: stat.mtimeMs });
+  }
+
+  // Warm repeat refresh must produce identical bytes and skip rewriting untouched files.
+  refreshArchivePresentation(root);
+  for (const filePath of trackedPaths) {
+    assert.deepEqual(fs.readFileSync(filePath), beforeBytes.get(filePath));
+    const stat = fs.statSync(filePath);
+    assert.equal(stat.ino, beforeStats.get(filePath).ino, `inode changed unexpectedly for ${filePath}`);
+    assert.equal(stat.mtimeMs, beforeStats.get(filePath).mtimeMs, `mtime changed unexpectedly for ${filePath}`);
+  }
+
+  // Mutating one issue manifest updates only that issue's HTML and leaves neighbors untouched.
+  const midManifestPath = path.join(root, 'archive', '2026-08-12', 'index.json');
+  const midManifest = JSON.parse(fs.readFileSync(midManifestPath, 'utf8'));
+  midManifest.articles[0].title = 'Updated advisory title for 2026-08-12';
+  fs.writeFileSync(midManifestPath, `${JSON.stringify(midManifest, null, 2)}\n`);
+
+  refreshArchivePresentation(root);
+  assert.match(
+    fs.readFileSync(path.join(root, 'archive', '2026-08-12', 'index.html'), 'utf8'),
+    /Updated advisory title for 2026-08-12/,
+  );
+  for (const untouchedDate of ['2026-08-11', '2026-08-13']) {
+    const htmlPath = path.join(root, 'archive', untouchedDate, 'index.html');
+    const stat = fs.statSync(htmlPath);
+    assert.equal(stat.ino, beforeStats.get(htmlPath).ino, `untouched issue ${untouchedDate} was rewritten`);
+    assert.equal(stat.mtimeMs, beforeStats.get(htmlPath).mtimeMs, `untouched issue ${untouchedDate} mtime changed`);
+  }
+
+  // Adding a new issue updates the new issue and its immediate predecessor's next link,
+  // while leaving earlier issues untouched.
+  const midHtmlPath = path.join(root, 'archive', '2026-08-12', 'index.html');
+  fs.utimesSync(midHtmlPath, backdated, backdated);
+  const midStatBefore = fs.statSync(midHtmlPath);
+
+  writeDigestArchive({
+    newsItems: [makeIssueArticle('2026-08-14', '2026-08-14', 'Advisory for 2026-08-14')],
+    outputRoot: root,
+    generatedAt: new Date('2026-08-14T21:00:00.000Z'),
+    insightContext: { ...CURRENT_INSIGHT_CONTEXT, checked_at: '2026-08-14T21:00:00.000Z', report_date: '2026-08-14' },
+  });
+
+  assert.match(
+    fs.readFileSync(path.join(root, 'archive', '2026-08-13', 'index.html'), 'utf8'),
+    /rel="next" href="\.\.\/2026-08-14\/"/,
+  );
+  assert.match(
+    fs.readFileSync(path.join(root, 'archive', '2026-08-14', 'index.html'), 'utf8'),
+    /rel="prev" href="\.\.\/2026-08-13\/"/,
+  );
+  assert.equal(fs.statSync(path.join(root, 'archive', '2026-08-11', 'index.html')).ino, beforeStats.get(path.join(root, 'archive', '2026-08-11', 'index.html')).ino);
+  assert.equal(fs.statSync(midHtmlPath).ino, midStatBefore.ino);
+  assert.equal(fs.statSync(midHtmlPath).mtimeMs, midStatBefore.mtimeMs);
+
+  // Repeating identical writeDigestArchive skips rewriting sitemap.xml and archive/index.html.
+  const sitemapPath = path.join(root, 'sitemap.xml');
+  const archiveIndexPath = path.join(root, 'archive', 'index.html');
+  fs.utimesSync(sitemapPath, backdated, backdated);
+  fs.utimesSync(archiveIndexPath, backdated, backdated);
+  const sitemapStatBefore = fs.statSync(sitemapPath);
+  const archiveIndexStatBefore = fs.statSync(archiveIndexPath);
+
+  writeDigestArchive({
+    newsItems: [makeIssueArticle('2026-08-14', '2026-08-14', 'Advisory for 2026-08-14')],
+    outputRoot: root,
+    generatedAt: new Date('2026-08-14T21:00:00.000Z'),
+    insightContext: { ...CURRENT_INSIGHT_CONTEXT, checked_at: '2026-08-14T21:00:00.000Z', report_date: '2026-08-14' },
+  });
+  assert.equal(fs.statSync(sitemapPath).ino, sitemapStatBefore.ino);
+  assert.equal(fs.statSync(sitemapPath).mtimeMs, sitemapStatBefore.mtimeMs);
+  assert.equal(fs.statSync(archiveIndexPath).ino, archiveIndexStatBefore.ino);
+  assert.equal(fs.statSync(archiveIndexPath).mtimeMs, archiveIndexStatBefore.mtimeMs);
+  assert.equal(fs.existsSync(path.join(root, '.cache')), false);
+
+  // Corrupt cache file degrades silently and still produces valid output.
+  fs.writeFileSync(path.join(cacheDir, 'digest-archive-v1.json'), '{not-valid-json');
+  assert.doesNotThrow(() => refreshArchivePresentation(root));
 });

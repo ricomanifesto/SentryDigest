@@ -41,6 +41,7 @@ __export(digest_archive_exports, {
   writeDigestArchive: () => writeDigestArchive
 });
 module.exports = __toCommonJS(digest_archive_exports);
+var import_node_crypto = __toESM(require("node:crypto"));
 var import_node_fs = __toESM(require("node:fs"));
 var import_node_path = __toESM(require("node:path"));
 var import_effect_runtime = require("./effect-runtime");
@@ -53,6 +54,97 @@ var import_generated_artifact_contracts = require("./generated-artifact-contract
 var import_current_insight_findings = require("./current-insight-findings");
 var PUBLIC_ROOT = (0, import_public_site.emittedOrigin)("SentryDigest");
 var decodeArchiveManifest = import_effect_runtime.Schema.decodeUnknownResult(import_generated_artifact_contracts.ArchiveManifestSchema);
+var ARCHIVE_RENDER_CACHE_VERSION = 1;
+var ARCHIVE_RENDER_CACHE_FILENAME = "digest-archive-v1.json";
+var MAX_RENDER_CACHE_ENTRIES = 512;
+var TOOL_ROOT = import_node_path.default.resolve(__dirname, "..");
+var RENDERER_DIGEST_FILES = [
+  "scripts/digest-archive.js",
+  "scripts/render-news-html.js",
+  "scripts/generated-artifact-contracts.js",
+  "scripts/public-site.js",
+  "scripts/source-health.js",
+  "scripts/reporting-identity.js",
+  "scripts/current-insight-findings.js",
+  "scripts/feed-content-policy.js",
+  "scripts/insight-sync-context.js",
+  "publication/site.json",
+  "publication/kit/config.js"
+];
+function sha256Buffer(data) {
+  return import_node_crypto.default.createHash("sha256").update(data).digest("hex");
+}
+function resolveCacheDir() {
+  const configured = process.env.SENTRYDIGEST_CACHE_DIR?.trim();
+  if (configured) {
+    return import_node_path.default.resolve(configured);
+  }
+  return import_node_path.default.join(TOOL_ROOT, ".cache");
+}
+function computeRendererDigest() {
+  const hash = import_node_crypto.default.createHash("sha256");
+  hash.update(`v${ARCHIVE_RENDER_CACHE_VERSION}\0${PUBLIC_ROOT}\0`);
+  for (const relativePath of RENDERER_DIGEST_FILES) {
+    hash.update(relativePath);
+    hash.update("\0");
+    try {
+      hash.update(import_node_fs.default.readFileSync(import_node_path.default.join(TOOL_ROOT, relativePath)));
+    } catch {
+      hash.update("<missing>");
+    }
+    hash.update("\0");
+  }
+  return hash.digest("hex");
+}
+function loadArchiveRenderCache(cachePath) {
+  const entries = /* @__PURE__ */ new Map();
+  try {
+    if (!import_node_fs.default.existsSync(cachePath)) {
+      return entries;
+    }
+    const parsed = JSON.parse(import_node_fs.default.readFileSync(cachePath, "utf8"));
+    if (!(0, import_effect_runtime.isPlainObject)(parsed) || parsed.version !== ARCHIVE_RENDER_CACHE_VERSION || !(0, import_effect_runtime.isPlainObject)(parsed.entries)) {
+      return entries;
+    }
+    for (const [key, value] of Object.entries(parsed.entries)) {
+      if ((0, import_effect_runtime.isPlainObject)(value) && typeof value.htmlSha256 === "string" && typeof value.articleCount === "number" && Number.isInteger(value.articleCount) && value.articleCount >= 0) {
+        entries.set(key, {
+          htmlSha256: value.htmlSha256,
+          articleCount: value.articleCount
+        });
+      }
+    }
+  } catch {
+  }
+  return entries;
+}
+function saveArchiveRenderCache(cachePath, entries) {
+  try {
+    while (entries.size > MAX_RENDER_CACHE_ENTRIES) {
+      const oldestKey = entries.keys().next().value;
+      if (oldestKey === void 0) break;
+      entries.delete(oldestKey);
+    }
+    const payload = {
+      version: ARCHIVE_RENDER_CACHE_VERSION,
+      entries: Object.fromEntries(entries)
+    };
+    (0, import_effect_runtime.writeFileAtomicSync)(cachePath, `${JSON.stringify(payload)}
+`);
+  } catch {
+  }
+}
+function writeFileIfChangedSync(filePath, content) {
+  const nextBytes = Buffer.isBuffer(content) ? content : Buffer.from(content, "utf8");
+  if (import_node_fs.default.existsSync(filePath)) {
+    const existingBytes = import_node_fs.default.readFileSync(filePath);
+    if (existingBytes.equals(nextBytes)) {
+      return false;
+    }
+  }
+  (0, import_effect_runtime.writeFileAtomicSync)(filePath, nextBytes);
+  return true;
+}
 function escapeHtml(value) {
   return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -88,16 +180,15 @@ function listDigestIssueDates(outputRoot) {
 function renderArchiveIndex(issues) {
   return (0, import_render_news_html.generateHTML)([], { view: { kind: "archive", issues } });
 }
-function writeArchiveIndex(outputRoot) {
-  const issueDates = listDigestIssueDates(outputRoot);
-  const issues = issueDates.map((issueDate) => {
+function writeArchiveIndex(outputRoot, precomputedIssues) {
+  const issues = precomputedIssues ? [...precomputedIssues] : listDigestIssueDates(outputRoot).map((issueDate) => {
     const manifest = JSON.parse(
       import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, "archive", issueDate, "index.json"), "utf8")
     );
     return { issue_date: issueDate, article_count: manifest.articles.length };
   });
-  (0, import_effect_runtime.writeFileAtomicSync)(import_node_path.default.join(outputRoot, "archive", "index.html"), renderArchiveIndex(issues));
-  return issueDates;
+  writeFileIfChangedSync(import_node_path.default.join(outputRoot, "archive", "index.html"), renderArchiveIndex(issues));
+  return issues.map((issue) => issue.issue_date);
 }
 function renderArchivePage(manifest, retainedIssueDates = []) {
   const insightContext = manifest.schema_version >= 2 ? (0, import_insight_sync_context.assertInsightSyncContext)(manifest.insight_context) : void 0;
@@ -110,11 +201,11 @@ function renderArchivePage(manifest, retainedIssueDates = []) {
     view: { kind: "issue", issueDate: manifest.issue_date }
   });
 }
-function loadExistingManifest(manifestPath, issueDate) {
-  if (!import_node_fs.default.existsSync(manifestPath)) {
+function decodeExistingManifestBytes(rawBytes, issueDate) {
+  if (rawBytes === null) {
     return { schema_version: 1, issue_date: issueDate, generated_at: "", articles: [] };
   }
-  const raw = JSON.parse(import_node_fs.default.readFileSync(manifestPath, "utf8"));
+  const raw = JSON.parse(rawBytes.toString("utf8"));
   const decoded = decodeArchiveManifest(raw);
   if (import_effect_runtime.Result.isFailure(decoded) || decoded.success.issue_date !== issueDate) {
     throw new Error(`Existing digest archive ${issueDate} does not satisfy a supported schema version`);
@@ -124,20 +215,70 @@ function loadExistingManifest(manifestPath, issueDate) {
   }
   return raw;
 }
+function loadExistingManifest(manifestPath, issueDate) {
+  const rawBytes = import_node_fs.default.existsSync(manifestPath) ? import_node_fs.default.readFileSync(manifestPath) : null;
+  return decodeExistingManifestBytes(rawBytes, issueDate);
+}
 function refreshArchivePresentation(outputRoot) {
   const issueDates = listDigestIssueDates(outputRoot);
-  for (const issueDate of issueDates) {
-    const issueRoot = import_node_path.default.join(outputRoot, "archive", issueDate);
-    const manifest = loadExistingManifest(import_node_path.default.join(issueRoot, "index.json"), issueDate);
-    (0, import_effect_runtime.writeFileAtomicSync)(import_node_path.default.join(issueRoot, "index.html"), renderArchivePage(manifest, issueDates));
+  if (issueDates.length === 0) {
+    return issueDates;
   }
-  if (issueDates.length > 0) {
-    writeArchiveIndex(outputRoot);
+  const cachePath = import_node_path.default.join(resolveCacheDir(), ARCHIVE_RENDER_CACHE_FILENAME);
+  const cacheEntries = loadArchiveRenderCache(cachePath);
+  const rendererDigest = computeRendererDigest();
+  const issueSummaries = [];
+  let cacheDirty = false;
+  for (let index = 0; index < issueDates.length; index += 1) {
+    const issueDate = issueDates[index];
+    const issueRoot = import_node_path.default.join(outputRoot, "archive", issueDate);
+    const manifestPath = import_node_path.default.join(issueRoot, "index.json");
+    const htmlPath = import_node_path.default.join(issueRoot, "index.html");
+    const manifestBytes = import_node_fs.default.existsSync(manifestPath) ? import_node_fs.default.readFileSync(manifestPath) : null;
+    const existingHtmlBytes = import_node_fs.default.existsSync(htmlPath) ? import_node_fs.default.readFileSync(htmlPath) : null;
+    let cacheKey = null;
+    if (manifestBytes !== null) {
+      const prevDate = index > 0 ? issueDates[index - 1] : null;
+      const nextDate = index + 1 < issueDates.length ? issueDates[index + 1] : null;
+      const hash = import_node_crypto.default.createHash("sha256");
+      hash.update(`v${ARCHIVE_RENDER_CACHE_VERSION}\0`);
+      hash.update(rendererDigest);
+      hash.update(`\0${issueDate}\0`);
+      hash.update(JSON.stringify([prevDate, nextDate]));
+      hash.update("\0");
+      hash.update(manifestBytes);
+      cacheKey = hash.digest("hex");
+      const cached = cacheEntries.get(cacheKey);
+      if (cached && existingHtmlBytes !== null && sha256Buffer(existingHtmlBytes) === cached.htmlSha256) {
+        cacheEntries.delete(cacheKey);
+        cacheEntries.set(cacheKey, cached);
+        issueSummaries.push({ issue_date: issueDate, article_count: cached.articleCount });
+        continue;
+      }
+    }
+    const manifest = decodeExistingManifestBytes(manifestBytes, issueDate);
+    const htmlBytes = Buffer.from(renderArchivePage(manifest, issueDates), "utf8");
+    if (existingHtmlBytes === null || !existingHtmlBytes.equals(htmlBytes)) {
+      (0, import_effect_runtime.writeFileAtomicSync)(htmlPath, htmlBytes);
+    }
+    if (cacheKey !== null) {
+      cacheEntries.delete(cacheKey);
+      cacheEntries.set(cacheKey, {
+        htmlSha256: sha256Buffer(htmlBytes),
+        articleCount: manifest.articles.length
+      });
+      cacheDirty = true;
+    }
+    issueSummaries.push({ issue_date: issueDate, article_count: manifest.articles.length });
+  }
+  writeArchiveIndex(outputRoot, issueSummaries);
+  if (cacheDirty) {
+    saveArchiveRenderCache(cachePath, cacheEntries);
   }
   return issueDates;
 }
-function writeSitemap(outputRoot) {
-  const issueDates = listDigestIssueDates(outputRoot);
+function writeSitemap(outputRoot, precomputedIssueDates) {
+  const issueDates = precomputedIssueDates ? [...precomputedIssueDates] : listDigestIssueDates(outputRoot);
   const urls = [PUBLIC_ROOT, ...issueDates.map((date) => `${PUBLIC_ROOT}archive/${date}/`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -147,7 +288,7 @@ ${urls.map((url) => `  <url>
   </url>`).join("\n")}
 </urlset>
 `;
-  (0, import_effect_runtime.writeFileAtomicSync)(import_node_path.default.join(outputRoot, "sitemap.xml"), xml);
+  writeFileIfChangedSync(import_node_path.default.join(outputRoot, "sitemap.xml"), xml);
 }
 function writeDigestArchive(options) {
   const { newsItems, outputRoot, generatedAt, insightContext } = options;
@@ -184,10 +325,10 @@ function writeDigestArchive(options) {
     articles
   };
   import_node_fs.default.mkdirSync(issueRoot, { recursive: true });
-  (0, import_effect_runtime.writeFileAtomicSync)(manifestPath, `${JSON.stringify(manifest, null, 2)}
+  writeFileIfChangedSync(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `);
   const issueDates = refreshArchivePresentation(outputRoot);
-  writeSitemap(outputRoot);
+  writeSitemap(outputRoot, issueDates);
   return { issueDate, issueRoot, issueDates, articleCount: articles.length };
 }
 function main() {
@@ -204,7 +345,7 @@ function main() {
     insightContext
   });
   const generatedAt = new Date(feedInfo.lastUpdated);
-  (0, import_effect_runtime.writeFileAtomicSync)(
+  writeFileIfChangedSync(
     import_node_path.default.join(outputRoot, "index.html"),
     (0, import_render_news_html.generateHTML)(newsItems, {
       currentInsightCves: import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), generatedAt) : null,

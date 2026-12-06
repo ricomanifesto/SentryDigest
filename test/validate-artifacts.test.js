@@ -1532,3 +1532,113 @@ test('validateArtifacts rejects stale source health presented as ordinary quiet'
   assert.equal(result.valid, false);
   assert.match(result.failures.join('\n'), /Stale Feed health status quiet does not match expected stale/);
 });
+
+test('validateArtifacts caches passing archive issues outside repoRoot and catches injected mutations immediately', (t) => {
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-validate-cache-'));
+  const previousCacheDir = process.env.SENTRYDIGEST_CACHE_DIR;
+  process.env.SENTRYDIGEST_CACHE_DIR = cacheDir;
+
+  const lastUpdated = '2026-06-17T18:30:00.000Z';
+  const newsData = [
+    {
+      title: 'Newer item',
+      link: 'https://example.com/newer',
+      date: '2026-06-17T18:00:00.000Z',
+      source: 'Example Security',
+      summary: 'Newest story.',
+    },
+    {
+      title: 'Older item',
+      link: 'https://example.com/older',
+      date: '2026-06-17T17:00:00.000Z',
+      source: 'Example Security',
+      summary: 'Older story.',
+    },
+  ];
+  const repoRoot = createFixture({
+    feedInfoLastUpdated: lastUpdated,
+    newsData,
+    indexHtml: generateHTML(newsData, {
+      generatedAt: new Date(lastUpdated),
+      sourceNames: ['Example Security'],
+      retainedIssueDates: ['2026-06-16', '2026-06-17'],
+      currentInsightCves: ['CVE-2026-1234'],
+    }),
+  });
+  t.after(() => {
+    if (previousCacheDir === undefined) delete process.env.SENTRYDIGEST_CACHE_DIR;
+    else process.env.SENTRYDIGEST_CACHE_DIR = previousCacheDir;
+    fs.rmSync(repoRoot, { recursive: true, force: true });
+    fs.rmSync(cacheDir, { recursive: true, force: true });
+  });
+
+  const insightContext = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, 'sentryinsight-context.json'), 'utf8'),
+  );
+  writeDigestArchive({
+    newsItems: [{
+      title: 'Historical report',
+      link: 'https://example.com/historical-report',
+      date: '2026-06-16T18:00:00.000Z',
+      source: 'Example Security',
+      summary: 'Historical evidence.',
+    }],
+    outputRoot: repoRoot,
+    generatedAt: new Date('2026-06-16T18:30:00.000Z'),
+    insightContext: { ...insightContext, checked_at: '2026-06-16T18:30:00.000Z', report_date: '2026-06-16' },
+  });
+  writeDigestArchive({
+    newsItems: newsData,
+    outputRoot: repoRoot,
+    generatedAt: new Date(lastUpdated),
+    insightContext,
+  });
+
+  const cold = validateArtifacts(repoRoot);
+  assert.equal(cold.valid, true, cold.failures.join('\n'));
+  assert.equal(fs.existsSync(path.join(repoRoot, '.cache')), false, 'must not create .cache inside repoRoot');
+  assert.equal(fs.existsSync(path.join(cacheDir, 'validate-artifacts-v1.json')), true, 'must persist validation cache in configured cache dir');
+
+  const warm = validateArtifacts(repoRoot);
+  assert.deepEqual(warm, cold);
+
+  const issueHtmlPath = path.join(repoRoot, 'archive/2026-06-16/index.html');
+  const issueJsonPath = path.join(repoRoot, 'archive/2026-06-16/index.json');
+  const originalHtml = fs.readFileSync(issueHtmlPath, 'utf8');
+  const originalJson = fs.readFileSync(issueJsonPath, 'utf8');
+
+  // 1. HTML fragment mutation caught immediately even with warm cache
+  fs.writeFileSync(issueHtmlPath, originalHtml.replace('id="reporting-', 'id="drifted-'));
+  const driftedHtml = validateArtifacts(repoRoot);
+  assert.equal(driftedHtml.valid, false);
+  assert.match(driftedHtml.failures.join('\n'), /missing its rendered stable fragment/);
+  fs.writeFileSync(issueHtmlPath, originalHtml);
+
+  // 2. Unsafe href mutation caught immediately
+  fs.writeFileSync(issueHtmlPath, originalHtml.replace('href="https://example.com/historical-report"', 'href="javascript:alert(1)"'));
+  const unsafeHref = validateArtifacts(repoRoot);
+  assert.equal(unsafeHref.valid, false);
+  assert.match(unsafeHref.failures.join('\n'), /unsafe article href/);
+  fs.writeFileSync(issueHtmlPath, originalHtml);
+
+  // 3. Promotion injection caught immediately
+  fs.writeFileSync(issueHtmlPath, originalHtml.replaceAll('Historical report', '[Virtual Event] Register now'));
+  const promoInjected = validateArtifacts(repoRoot);
+  assert.equal(promoInjected.valid, false);
+  assert.match(promoInjected.failures.join('\n'), /must exclude virtual event promotions/);
+  fs.writeFileSync(issueHtmlPath, originalHtml);
+
+  // 4. JSON manifest mutation caught immediately
+  const parsedJson = JSON.parse(originalJson);
+  parsedJson.articles[0].id = 'reporting-000000000000';
+  fs.writeFileSync(issueJsonPath, `${JSON.stringify(parsedJson, null, 2)}\n`);
+  const driftedJson = validateArtifacts(repoRoot);
+  assert.equal(driftedJson.valid, false);
+  assert.match(driftedJson.failures.join('\n'), /unique URL-derived reporting ID/);
+  fs.writeFileSync(issueJsonPath, originalJson);
+
+  // 5. Corrupt cache degrades silently to full validation
+  fs.writeFileSync(path.join(cacheDir, 'validate-artifacts-v1.json'), '{corrupt-cache');
+  const afterCorrupt = validateArtifacts(repoRoot);
+  assert.equal(afterCorrupt.valid, true, afterCorrupt.failures.join('\n'));
+});
