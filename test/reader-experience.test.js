@@ -547,3 +547,51 @@ test('operator lanes use responsive auto-fit grid, calm card footer order, and r
   assert.ok(summaryIndex > 0 && footerIndex > summaryIndex, 'card-footer must render below summary');
   assert.ok(facetIndex > footerIndex && handoffIndex > facetIndex, 'facet-row and handoff-row must render inside card-footer');
 });
+
+test('mobile layout unsticks the masthead, aligns anchor clearance, and keeps button parity', () => {
+  const html = generateHTML([article()], { generatedAt: GENERATED_AT });
+  const mobileMediaMatch = html.match(/@media\s*\(max-width:\s*640px\)\s*\{([\s\S]*?)\n\s*\}/);
+
+  assert.ok(mobileMediaMatch, 'expected a max-width: 640px media query');
+  const mobileCss = mobileMediaMatch[1];
+
+  assert.match(html, /header\.site-header\s*\{[^}]*position:\s*sticky;/);
+  assert.match(html, /\.anchor-target\s*\{[^}]*scroll-margin-top:\s*96px;/);
+  assert.match(mobileCss, /header\.site-header\s*\{[^}]*position:\s*static;/);
+  assert.match(mobileCss, /\.anchor-target\s*\{[^}]*scroll-margin-top:\s*16px;/);
+
+  const btnRuleMatch = html.match(/\.btn\s*\{([^}]+)\}/);
+  assert.ok(btnRuleMatch, 'expected a .btn CSS rule');
+  const btnRule = btnRuleMatch[1];
+  assert.match(btnRule, /display:\s*inline-flex;/);
+  assert.match(btnRule, /align-items:\s*center;/);
+  assert.match(btnRule, /justify-content:\s*center;/);
+  assert.match(btnRule, /min-height:\s*38px;/);
+  assert.match(btnRule, /text-align:\s*center;/);
+  assert.match(btnRule, /text-decoration:\s*none;/);
+  assert.match(html, /\.btn\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
+});
+
+test('compact filter clear buttons and disclosure summaries expose forgiving tap targets', () => {
+  const html = generateHTML([article()], { generatedAt: GENERATED_AT });
+
+  const clearRuleMatch = html.match(/\.active-filter-clear\s*\{([^}]+)\}/);
+  assert.ok(clearRuleMatch, 'expected an .active-filter-clear CSS rule');
+  const clearRule = clearRuleMatch[1];
+  assert.match(clearRule, /min-height:\s*28px;/);
+  assert.match(clearRule, /min-width:\s*28px;/);
+  assert.match(clearRule, /position:\s*relative;/);
+  assert.match(html, /\.active-filter-clear::after\s*\{[^}]*content:\s*"";[^}]*inset:\s*-4px;[^}]*position:\s*absolute;/);
+
+  const summaryGroupMatch = html.match(/\.advanced-filters-summary,\s*\.source-coverage-summary,\s*\.operator-scan-summary\s*\{([^}]+)\}/);
+  assert.ok(summaryGroupMatch, 'expected a grouped disclosure summary CSS rule');
+  assert.match(summaryGroupMatch[1], /min-height:\s*32px;/);
+  assert.match(summaryGroupMatch[1], /padding:\s*6px 0;/);
+  assert.doesNotMatch(summaryGroupMatch[1], /display:\s*inline-flex/);
+
+  const legendSummaryMatch = html.match(/\.digest-legend-summary\s*\{([^}]+)\}/);
+  assert.ok(legendSummaryMatch, 'expected a .digest-legend-summary CSS rule');
+  assert.match(legendSummaryMatch[1], /min-height:\s*32px;/);
+  assert.match(legendSummaryMatch[1], /padding:\s*6px 0;/);
+  assert.doesNotMatch(legendSummaryMatch[1], /display:\s*inline-flex/);
+});
