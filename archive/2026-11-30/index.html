@@ -118,7 +118,9 @@
     .source-filter-status { color: var(--muted); flex: 0 1 auto; font-size: var(--text-small); font-weight: 700; }
     .source-coverage a { color: var(--accent); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
     .source-coverage a:hover { text-decoration: underline; }
+    .source-coverage a:focus-visible, footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .feed-link { align-items: center; display: inline-flex; gap: 6px; }
+    .newsletter-link { align-items: center; display: inline-flex; min-height: 32px; }
     .feed-link-count { background: var(--chip); border-radius: 999px; color: var(--muted); font-size: var(--text-small); padding: 2px 8px; }
     .digest-legend { background: var(--card); border: 0; margin-top: 12px; padding: 0; }
     .digest-legend-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; min-height: 32px; padding: 6px 0; }
@@ -279,7 +281,7 @@
         </select>
         <select id="tagFilter" class="select" aria-label="Filter by topic tag">
           <option value="">All topics</option>
-          <option value="AI Security">AI Security</option><option value="Cloud">Cloud</option><option value="Data Breach">Data Breach</option><option value="Exploitation">Exploitation</option><option value="Identity">Identity</option><option value="Malware">Malware</option><option value="Supply Chain">Supply Chain</option><option value="Vulnerability">Vulnerability</option>
+          <option value="AI Security">AI Security</option><option value="Cloud">Cloud</option><option value="Cryptography">Cryptography</option><option value="Data Breach">Data Breach</option><option value="Exploitation">Exploitation</option><option value="Identity">Identity</option><option value="Malware">Malware</option><option value="Supply Chain">Supply Chain</option><option value="Vulnerability">Vulnerability</option>
         </select>
         <select id="vendorFilter" class="select" aria-label="Filter by affected vendor">
           <option value="">All vendors</option>
@@ -316,6 +318,7 @@
           <div class="source-filter-status" data-source-filter-status role="status" aria-live="polite" aria-atomic="true">All contributing feeds (50 articles)</div>
           <div class="source-coverage-actions">
             <a class="feed-link" href="../../feed.xml" aria-label="Open RSS feed with 50 latest articles">RSS feed <span class="feed-link-count">50 items</span></a>
+            <a class="newsletter-link" href="https://newsletter.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
             <details class="digest-legend" aria-label="Digest legend">
       <summary class="digest-legend-summary">Digest legend: source signals and handoff cues</summary>
       <div class="digest-legend-body">
@@ -657,7 +660,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-bb42441983ef" data-source="The Hacker News" data-host="thehackernews.com" data-title="Critical Erlang/OTP TLS Flaw Could Let Attackers Impersonate Servers and Intercept Encrypted Traffic" data-summary="A critical security flaw has been disclosed in the Erlang/Open Telecom Platform (OTP) TLS client implementation that an attacker could exploit to impersonate a legitimate HTTPS/TLS server and intercept encrypted communication. The vulnerability, tracked as CVE-2026-124286, carries a CVSS score of 9.1 out of 10.0. &quot;An Erlang/OTP TLS client configured with full server authentication completes a…" data-severity="Elevated" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-11-30T05:46:07.000Z">
+        <article class="news-item reporting-item" id="reporting-bb42441983ef" data-source="The Hacker News" data-host="thehackernews.com" data-title="Critical Erlang/OTP TLS Flaw Could Let Attackers Impersonate Servers and Intercept Encrypted Traffic" data-summary="A critical security flaw has been disclosed in the Erlang/Open Telecom Platform (OTP) TLS client implementation that an attacker could exploit to impersonate a legitimate HTTPS/TLS server and intercept encrypted communication. The vulnerability, tracked as CVE-2026-124286, carries a CVSS score of 9.1 out of 10.0. &quot;An Erlang/OTP TLS client configured with full server authentication completes a…" data-severity="Elevated" data-tags="Vulnerability,Exploitation,Cryptography" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-11-30T05:46:07.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -669,7 +672,7 @@
           </div>
           <p class="news-summary">A critical security flaw has been disclosed in the Erlang/Open Telecom Platform (OTP) TLS client implementation that an attacker could exploit to impersonate a legitimate HTTPS/TLS server and intercept encrypted communication. The vulnerability, tracked as CVE-2026-124286, carries a CVSS score of 9.1 out of 10.0. &quot;An Erlang/OTP TLS client configured with full server authentication completes a…</p><a class="summary-continuation" href="https://thehackernews.com/2026/11/critical-erlangotp-tls-flaw-could-let.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
           <div class="card-footer">
-            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span><span class="chip">Cryptography</span></div>
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
@@ -1160,7 +1163,7 @@
 
   <footer>
     <div class="container">
-      A Rico Manifesto project by <a href="https://ricomanifesto.com/">Michael Rico</a> • Retained issue · ages at retention · <a href="index.json">Issue data</a> • <a data-rss-link href="../../feed.xml" aria-label="Open generated RSS feed">RSS Feed</a>
+      A Rico Manifesto project by <a href="https://ricomanifesto.com/">Michael Rico</a> • Retained issue · ages at retention · <a href="index.json">Issue data</a> • <a data-rss-link href="../../feed.xml" aria-label="Open generated RSS feed">RSS Feed</a> • <a data-newsletter-link href="https://newsletter.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" aria-label="Read Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
     </div>
   </footer>
 
@@ -1446,7 +1449,7 @@
         const cadenceDeadlineMs = cadenceHours * 60 * 60 * 1000;
         const isOverdue = Date.now() - updatedAt > cadenceDeadlineMs;
         cadenceStatus.setAttribute('data-cadence-state', isOverdue ? 'overdue' : 'current');
-        cadenceLabel.textContent = isOverdue ? 'running behind its 3h cadence' : '3h cadence';
+        cadenceLabel.textContent = isOverdue ? 'running behind its 6h cadence' : '6h cadence';
       }
 
       function getAgeState(publishedAt){

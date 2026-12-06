@@ -118,7 +118,9 @@
     .source-filter-status { color: var(--muted); flex: 0 1 auto; font-size: var(--text-small); font-weight: 700; }
     .source-coverage a { color: var(--accent); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
     .source-coverage a:hover { text-decoration: underline; }
+    .source-coverage a:focus-visible, footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .feed-link { align-items: center; display: inline-flex; gap: 6px; }
+    .newsletter-link { align-items: center; display: inline-flex; min-height: 32px; }
     .feed-link-count { background: var(--chip); border-radius: 999px; color: var(--muted); font-size: var(--text-small); padding: 2px 8px; }
     .digest-legend { background: var(--card); border: 0; margin-top: 12px; padding: 0; }
     .digest-legend-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; min-height: 32px; padding: 6px 0; }
@@ -317,6 +319,7 @@
           <div class="source-filter-status" data-source-filter-status role="status" aria-live="polite" aria-atomic="true">All contributing feeds (39 articles)</div>
           <div class="source-coverage-actions">
             <a class="feed-link" href="../../feed.xml" aria-label="Open RSS feed with 39 latest articles">RSS feed <span class="feed-link-count">39 items</span></a>
+            <a class="newsletter-link" href="https://newsletter.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
             <details class="digest-legend" aria-label="Digest legend">
       <summary class="digest-legend-summary">Digest legend: source signals and handoff cues</summary>
       <div class="digest-legend-body">
@@ -982,7 +985,7 @@
 
   <footer>
     <div class="container">
-      A Rico Manifesto project by <a href="https://ricomanifesto.com/">Michael Rico</a> • Retained issue · ages at retention · <a href="index.json">Issue data</a> • <a data-rss-link href="../../feed.xml" aria-label="Open generated RSS feed">RSS Feed</a>
+      A Rico Manifesto project by <a href="https://ricomanifesto.com/">Michael Rico</a> • Retained issue · ages at retention · <a href="index.json">Issue data</a> • <a data-rss-link href="../../feed.xml" aria-label="Open generated RSS feed">RSS Feed</a> • <a data-newsletter-link href="https://newsletter.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" aria-label="Read Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
     </div>
   </footer>
 
@@ -1268,7 +1271,7 @@
         const cadenceDeadlineMs = cadenceHours * 60 * 60 * 1000;
         const isOverdue = Date.now() - updatedAt > cadenceDeadlineMs;
         cadenceStatus.setAttribute('data-cadence-state', isOverdue ? 'overdue' : 'current');
-        cadenceLabel.textContent = isOverdue ? 'running behind its 3h cadence' : '3h cadence';
+        cadenceLabel.textContent = isOverdue ? 'running behind its 6h cadence' : '6h cadence';
       }
 
       function getAgeState(publishedAt){
