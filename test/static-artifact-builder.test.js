@@ -44,6 +44,7 @@ const PUBLIC_FILES = {
   'assets/icon.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>\n',
   'assets/favicon.ico': 'ico',
   'config/news-sources.json': '{"sources":[]}\n',
+  'contracts/portfolio-primitives-v1.json': '{"schema_version":1,"contract":"portfolio-primitives","version":1}\n',
   'contracts/reporting-identity-v1.json': '{"version":1}\n',
   LICENSE: 'MIT License\n',
 };
@@ -53,6 +54,7 @@ const PRIVATE_OR_SOURCE_FILES = {
   '.gitignore': 'node_modules/\n',
   '.github/workflows/update-news.yml': 'name: Update\n',
   'contracts/README.md': '# Contracts\n',
+  'contracts/portfolio-primitives-verifier-v1.py': 'print("verify")\n',
   'contracts/reporting-identity-verifier-v1.py': 'print("verify")\n',
   'package.json': '{"name":"fixture"}\n',
   'package-lock.json': '{}\n',
@@ -523,6 +525,14 @@ test('content gate on committed content keeps the accepted build', async (t) => 
   const template = path.join(workspace, 'template');
   git(root, 'clone', '--quiet', '--shared', '--no-checkout', root, template);
   git(template, 'checkout', '--quiet', 'HEAD', '--', '.');
+  if (!fs.existsSync(path.join(template, 'contracts', 'portfolio-primitives-v1.json'))) {
+    writeFile(
+      template,
+      'contracts/portfolio-primitives-v1.json',
+      fs.readFileSync(path.join(root, 'contracts', 'portfolio-primitives-v1.json')),
+    );
+    commitAll(template, 'stage portfolio-primitives contract for uncommitted tree');
+  }
   const issueDates = git(template, 'ls-files', 'archive')
     .split('\n')
     .map((name) => name.match(/^archive\/(\d{4}-\d{2}-\d{2})\/index\.json$/)?.[1])

@@ -28,6 +28,7 @@ const REQUIRED_FILES = Object.freeze([
   "LICENSE",
   "archive/index.html",
   "config/news-sources.json",
+  "contracts/portfolio-primitives-v1.json",
   "contracts/reporting-identity-v1.json",
   "feed-info.json",
   "feed.xml",
@@ -47,6 +48,7 @@ const EXCLUDED_FILES = Object.freeze(
     ".gitignore",
     "README.md",
     "contracts/README.md",
+    "contracts/portfolio-primitives-verifier-v1.py",
     "contracts/reporting-identity-verifier-v1.py",
     "package-lock.json",
     "package.json",
@@ -113,7 +115,11 @@ export function classifyTrackedPath(relativePath: string): "include" | "exclude"
   return null;
 }
 
-export function assertPublicPath(relativePath: string): void {
+export function assertPublicPath(
+  relativePath: string,
+  options?: { readonly allowedDotFiles?: ReadonlySet<string> },
+): void {
+  const allowedDotFiles = options?.allowedDotFiles;
   const segments = relativePath.split("/");
   if (path.isAbsolute(relativePath) || relativePath.includes("\\") || relativePath.includes("\0")) {
     fail(`${relativePath} is not a safe relative path`);
@@ -122,7 +128,7 @@ export function assertPublicPath(relativePath: string): void {
     if (!segment || segment === "." || segment === "..") {
       fail(`${relativePath} escapes the artifact root`);
     }
-    if (segment.startsWith(".")) {
+    if (segment.startsWith(".") && !allowedDotFiles?.has(relativePath)) {
       fail(`${relativePath} is a dot path and must not be published`);
     }
     if (PRIVATE_NAMES.has(segment.toLowerCase())) {

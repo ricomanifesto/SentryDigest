@@ -48,3 +48,16 @@ The same rule applies to released SentryInsight report snapshots and GRCInsight 
 - GRCInsight: `.github/workflows/generate-report.yml`
 
 Update this list when a consumer workflow is added, renamed, or removed.
+
+## Portfolio Primitives Contract
+
+SentryDigest also owns the cross-portfolio version-1 primitives contract shared across `SentryDigest`, `SentryInsight`, `GRCInsight`, `SentrySearch`, and `rico`:
+
+- `portfolio-primitives-v1.json` defines the canonical public artifact path boundary, excluded content markers, public fetch policy vectors, JEV decision protocol test vectors, model route provenance vectors, epistemic surface contract identifiers, and SHA-256 digests for the shared `publication/` kit files (excluding `publication/site.json`).
+- `portfolio-primitives-verifier-v1.py` verifies exact byte parity against the canonical owner (`ricomanifesto/SentryDigest`) and checks shared `publication/` kit files against `publication_kit_files`.
+
+Subcommands:
+
+- `fetch --artifact <contract|verifier> --canonical-output <path> [--canonical-url <url>] [--timeout-seconds 15]` exits `0` on success or `2` when the canonical artifact is unavailable or exceeds the size ceiling.
+- `compare --artifact <contract|verifier> --local-artifact <path> --canonical-artifact <path>` exits `0` on exact byte match, `2` when the canonical artifact is missing or unreadable, or `3` on local missing file or byte drift.
+- `verify-publication-kit --repo-root <path> [--contract-path <path>]` checks every file under `publication/` except `publication/site.json` against `publication_kit_files` in the contract, exiting `0` on exact parity or `3` on missing, modified, or unexpected files.
