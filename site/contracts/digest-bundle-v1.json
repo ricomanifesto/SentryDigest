@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "contract": "digest-bundle",
+  "version": 1,
+  "canonical_owner": "ricomanifesto/SentryDigest",
+  "snapshot_path": "digest-bundle.json",
+  "public_site_url": "https://sentrydigest.ricomanifesto.com/",
+  "reporting_identity_contract": "contracts/reporting-identity-v1.json",
+  "schema": {
+    "required_top_level_fields": [
+      "schema_version",
+      "issue_date",
+      "issue_url",
+      "generated_at",
+      "source_health_summary",
+      "items"
+    ],
+    "source_health_summary_fields": [
+      "configured_sources",
+      "enabled_sources",
+      "contributing_sources"
+    ],
+    "required_item_fields": [
+      "url",
+      "canonical_url_sha256",
+      "reporting_fragment",
+      "digest_item_url",
+      "title",
+      "summary",
+      "source_name",
+      "published_at",
+      "categories",
+      "cves"
+    ],
+    "issue_date_pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+    "issue_url_template": "https://sentrydigest.ricomanifesto.com/archive/{issue_date}/",
+    "canonical_url_sha256_pattern": "^[0-9a-f]{64}$",
+    "reporting_fragment_pattern": "^#reporting-[0-9a-f]{12}$",
+    "digest_item_url_template": "https://sentrydigest.ricomanifesto.com/archive/{issue_date}/#reporting-{hash12}",
+    "cve_pattern": "^CVE-\\d{4}-\\d{4,}$",
+    "item_ordering": "exact_news_data_order",
+    "cve_ordering": "first_seen_unique_uppercase",
+    "category_ordering": "deterministic_sorted_unique",
+    "excluded_content_policy": "zero_virtual_event_promotions"
+  },
+  "test_vectors": {
+    "accepted": [
+      {
+        "name": "canonical",
+        "input_url": "https://example.com/security/advisory",
+        "issue_date": "2026-12-06",
+        "url": "https://example.com/security/advisory",
+        "canonical_url_sha256": "cc16b55febdc14b1e3b23574cbba04bc7d6aeda44fd0cbe9cdcf5ac66401b42b",
+        "reporting_fragment": "#reporting-cc16b55febdc",
+        "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-cc16b55febdc",
+        "title": "Critical flaw CVE-2026-44001 patched in gateway",
+        "summary": "Review CVE-2026-44001 and cve-2026-12005 advisories.",
+        "cves": [
+          "CVE-2026-44001",
+          "CVE-2026-12005"
+        ]
+      },
+      {
+        "name": "case-default-port-fragment",
+        "input_url": " HTTPS://EXAMPLE.COM:443/security/advisory#reader ",
+        "issue_date": "2026-12-06",
+        "url": "https://example.com/security/advisory",
+        "canonical_url_sha256": "cc16b55febdc14b1e3b23574cbba04bc7d6aeda44fd0cbe9cdcf5ac66401b42b",
+        "reporting_fragment": "#reporting-cc16b55febdc",
+        "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-cc16b55febdc",
+        "title": "Advisory update without identifiers",
+        "summary": "General security update.",
+        "cves": []
+      },
+      {
+        "name": "unicode-idn-path",
+        "input_url": "https://bücher.example/über",
+        "issue_date": "2026-12-06",
+        "url": "https://xn--bcher-kva.example/%C3%BCber",
+        "canonical_url_sha256": "97b2f6ea6a399fe4b3448cc404aedc4aee8201bd83c246cafab07bbaaf2d321a",
+        "reporting_fragment": "#reporting-97b2f6ea6a39",
+        "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-97b2f6ea6a39",
+        "title": "Internationalized domain advisory",
+        "summary": "Tracks cve-2026-999999 and CVE-2026-999999.",
+        "cves": [
+          "CVE-2026-999999"
+        ]
+      },
+      {
+        "name": "dot-segments-with-cves",
+        "input_url": "https://example.com/a/../b",
+        "issue_date": "2026-12-06",
+        "url": "https://example.com/b",
+        "canonical_url_sha256": "d7fe568b31ae0fb9ee8a1311409b521aeb6a1b50f459bdf15c6f4a3f29dde53b",
+        "reporting_fragment": "#reporting-d7fe568b31ae",
+        "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-d7fe568b31ae",
+        "title": "Multiple flaws CVE-2026-50002 and CVE-2026-50001",
+        "summary": "First-seen order preserves CVE-2026-50002 before CVE-2026-50001.",
+        "cves": [
+          "CVE-2026-50002",
+          "CVE-2026-50001"
+        ]
+      },
+      {
+        "name": "query-fragment",
+        "input_url": "https://example.com/search?q=cve#section",
+        "issue_date": "2026-12-06",
+        "url": "https://example.com/search?q=cve",
+        "canonical_url_sha256": "8fc41882c3e75be0aef80de6e418cbdab72a25531feec771ca9dc7acf80b175c",
+        "reporting_fragment": "#reporting-8fc41882c3e7",
+        "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-8fc41882c3e7",
+        "title": "Query string canonicalization",
+        "summary": "No CVEs referenced.",
+        "cves": []
+      }
+    ],
+    "rejected": [
+      {
+        "name": "unsafe-scheme",
+        "input_url": "javascript:alert(1)",
+        "reason": "non_http_scheme"
+      },
+      {
+        "name": "credentials-in-url",
+        "input_url": "https://user:secret@example.com/advisory",
+        "reason": "userinfo_forbidden"
+      },
+      {
+        "name": "virtual-event-promotion",
+        "input_url": "https://example.com/security/summit",
+        "title": "[Virtual Event] Zero Trust Summit",
+        "summary": "Register today.",
+        "reason": "excluded_content_marker"
+      }
+    ]
+  }
+}
