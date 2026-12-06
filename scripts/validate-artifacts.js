@@ -47,6 +47,8 @@ var import_source_health = require("./source-health");
 var import_reporting_identity = require("./reporting-identity");
 var import_current_insight_findings = require("./current-insight-findings");
 var import_insight_sync_context = require("./insight-sync-context");
+var import_current_grc_findings = require("./current-grc-findings");
+var import_grc_sync_context = require("./grc-sync-context");
 var import_feed_content_policy = require("./feed-content-policy");
 function fail(failures, message) {
   failures.push(message);
@@ -344,11 +346,11 @@ function validateDigestLegendContract(indexHtml, newsData, failures) {
     nameSelector: import_generated_artifact_contracts.DIGEST_LEGEND_CONTRACT.handoffCueNameSelector
   }, failures);
 }
-function validateOperatorLaneContract(indexHtml, newsData, failures, currentInsightCves = null) {
+function validateOperatorLaneContract(indexHtml, newsData, failures, currentInsightCves = null, currentGrcFragments = null) {
   const validArticles = newsData.filter(
     (article) => (0, import_effect_runtime.isPlainObject)(article)
   );
-  const expectedLanes = (0, import_render_news_html.collectOperatorLanes)(validArticles, currentInsightCves);
+  const expectedLanes = (0, import_render_news_html.collectOperatorLanes)(validArticles, currentInsightCves, currentGrcFragments);
   const shouldRenderLanes = expectedLanes.length > 0;
   const $ = cheerio.load(indexHtml);
   const section = $(import_generated_artifact_contracts.OPERATOR_LANE_CONTRACT.sectionSelector).first();
@@ -948,6 +950,7 @@ function validateInsightContextContract(indexHtml, context, findings, failures) 
 var ENCODED_HTML_ENTITY_PATTERN = /&(?:amp|quot|apos|lt|gt|#\d+|#x[0-9a-f]+);/i;
 var FEED_TRUNCATION_PATTERN = /\[(?:\.{3}|…)]/;
 function validateReaderExperience(indexHtml, newsData = [], failures = [], options = {}) {
+  const effectiveGrcFragments = options.grcSyncContext?.mode === "unavailable" || options.grcSyncContext?.mode === "stale" ? null : options.currentGrcFragments ?? null;
   if (indexHtml) {
     validateHtmlPromotionExclusions(cheerio.load(indexHtml), "index.html", failures);
   }
@@ -1030,14 +1033,21 @@ function validateReaderExperience(indexHtml, newsData = [], failures = [], optio
     } else if (continuation.length > 0) {
       fail(failures, `index.html complete summary ${cardIndex + 1} must not render a continuation link`);
     }
+    const articleRecord = (0, import_effect_runtime.isPlainObject)(article) ? article : void 0;
+    const cardCues = /* @__PURE__ */ new Set();
     card.find(".handoff-cue").each((cueIndex, element) => {
       const cue = $(element).attr("data-handoff-cue") || $(element).text().trim();
+      cardCues.add(cue);
       const destination = (0, import_render_news_html.getHandoffDestination)(
         cue,
-        (0, import_effect_runtime.isPlainObject)(article) ? article : void 0,
+        articleRecord,
         options.currentInsightCves
       );
-      const expectedLabel = `${cue} · ${(0, import_render_news_html.describeHandoffDestination)(destination, options.currentInsightCves)}`;
+      const expectedLabel = `${cue} · ${(0, import_render_news_html.describeHandoffDestination)(destination, options.currentInsightCves, {
+        cue,
+        article: articleRecord,
+        currentGrcFragments: effectiveGrcFragments
+      })}`;
       if ($(element).text().trim() !== expectedLabel) {
         fail(failures, `card ${cardIndex + 1} handoff label must distinguish general reports and CVE destinations`);
       }
@@ -1048,6 +1058,9 @@ function validateReaderExperience(indexHtml, newsData = [], failures = [], optio
         destination
       );
     });
+    if ((0, import_render_news_html.isGrcCitedArticle)(articleRecord, effectiveGrcFragments) && !cardCues.has("GRCInsight: governance watch")) {
+      fail(failures, `card ${cardIndex + 1} cited in current GRCInsight findings must include the GRCInsight governance handoff cue`);
+    }
   });
   $(".handoff-cue-legend-chip").each((index, element) => {
     const cue = $(element).find(".handoff-cue-name").first().text().trim();
@@ -1056,7 +1069,8 @@ function validateReaderExperience(indexHtml, newsData = [], failures = [], optio
   const expectedLaneDestinations = new Map(
     (0, import_render_news_html.collectOperatorLanes)(
       newsData.filter((article) => (0, import_effect_runtime.isPlainObject)(article)),
-      options.currentInsightCves
+      options.currentInsightCves,
+      effectiveGrcFragments
     ).map((lane) => [lane.cue, lane.destination])
   );
   $(".operator-lane-heading").each((index, element) => {
@@ -1112,6 +1126,8 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
     indexHtml: import_node_path.default.join(repoRoot, "index.html"),
     insightFindings: import_node_path.default.join(repoRoot, "sentryinsight-findings.json"),
     insightContext: import_node_path.default.join(repoRoot, "sentryinsight-context.json"),
+    grcFindings: import_node_path.default.join(repoRoot, "grcinsight-findings.json"),
+    grcContext: import_node_path.default.join(repoRoot, "grcinsight-context.json"),
     sitemapXml: import_node_path.default.join(repoRoot, "sitemap.xml")
   };
   const failures = [];
@@ -1132,28 +1148,72 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
     repoRoot,
     failures
   );
+  const grcContext = readJson(
+    "grcinsight-context.json",
+    artifacts.grcContext,
+    repoRoot,
+    failures
+  );
+  const grcFindings = import_node_fs.default.existsSync(artifacts.grcFindings) ? readJson(
+    "grcinsight-findings.json",
+    artifacts.grcFindings,
+    repoRoot,
+    failures
+  ) : null;
   const sitemapXml = readText("sitemap.xml", artifacts.sitemapXml, repoRoot, failures);
   if (feedXml) {
     validateRssPromotionExclusions(feedXml, failures);
   }
   let currentInsightCves = null;
+  let currentGrcFragments = null;
+  let validatedGrcContext = null;
+  let validatedGrcFindings = null;
   const feedInfoRecord = (0, import_effect_runtime.isPlainObject)(feedInfo) ? feedInfo : null;
   const configRecord = (0, import_effect_runtime.isPlainObject)(config) ? config : null;
   const configSettings = configRecord && (0, import_effect_runtime.isPlainObject)(configRecord.settings) ? configRecord.settings : null;
+  const artifactGeneratedAt = feedInfoRecord?.lastUpdated || configSettings?.lastUpdated || /* @__PURE__ */ new Date(0);
   if (insightFindings) {
     try {
       const manifest = (0, import_current_insight_findings.assertCurrentInsightFindings)(insightFindings);
-      const generatedAt = feedInfoRecord?.lastUpdated || configSettings?.lastUpdated || /* @__PURE__ */ new Date(0);
-      currentInsightCves = (0, import_current_insight_findings.getCurrentInsightCves)(manifest, generatedAt);
+      currentInsightCves = (0, import_current_insight_findings.getCurrentInsightCves)(manifest, artifactGeneratedAt);
     } catch (error) {
       fail(failures, `sentryinsight-findings.json is invalid: ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+  if (grcContext) {
+    try {
+      validatedGrcContext = (0, import_grc_sync_context.assertGrcSyncContext)(grcContext);
+    } catch (error) {
+      fail(failures, `grcinsight-context.json is invalid: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  if (grcFindings) {
+    try {
+      validatedGrcFindings = (0, import_current_grc_findings.assertCurrentGrcFindings)(grcFindings);
+    } catch (error) {
+      fail(failures, `grcinsight-findings.json is invalid: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  } else if (validatedGrcContext && validatedGrcContext.mode !== "unavailable") {
+    fail(failures, "grcinsight-findings.json is missing at grcinsight-findings.json");
+  }
+  if (validatedGrcContext && validatedGrcContext.mode !== "unavailable" && validatedGrcFindings) {
+    if (validatedGrcContext.report_date !== validatedGrcFindings.report_date || validatedGrcContext.manifest_generated_at !== validatedGrcFindings.generated_at || validatedGrcContext.report_url !== validatedGrcFindings.report_url) {
+      fail(failures, "grcinsight-context.json provenance must match the retained findings snapshot");
+    }
+  }
+  if (validatedGrcFindings && (!validatedGrcContext || validatedGrcContext.mode !== "unavailable" && validatedGrcContext.mode !== "stale")) {
+    currentGrcFragments = (0, import_current_grc_findings.getCurrentGrcFragments)(validatedGrcFindings, artifactGeneratedAt);
   }
   validateReaderExperience(
     indexHtml,
     Array.isArray(newsData) ? newsData : [],
     failures,
-    { currentInsightCves, insightContext }
+    {
+      currentInsightCves,
+      insightContext,
+      currentGrcFragments,
+      grcSyncContext: validatedGrcContext
+    }
   );
   validateInsightContextContract(indexHtml, insightContext, insightFindings, failures);
   validateSiteMetadata(indexHtml, sitemapXml, failures);
@@ -1239,7 +1299,7 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
     validateIssueTrailContract(indexHtml, failures, issueDates, feedInfoRecord?.lastUpdated);
     validateFilterInsightsContract(indexHtml, failures);
     validateDigestLegendContract(indexHtml, newsData, failures);
-    validateOperatorLaneContract(indexHtml, newsData, failures, currentInsightCves);
+    validateOperatorLaneContract(indexHtml, newsData, failures, currentInsightCves, currentGrcFragments);
     validateSourceCoverageContract(indexHtml, newsData, enabledSources, failures);
     const $ = cheerio.load(indexHtml);
     const articleCount = $("article.news-item").length;

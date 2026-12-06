@@ -24,6 +24,8 @@ const PUBLISHED_FILES = new Set([
   'contracts/reporting-identity-v1.json',
   'feed-info.json',
   'feed.xml',
+  'grcinsight-context.json',
+  'grcinsight-findings.json',
   'index.html',
   'news-data.json',
   'sentryinsight-context.json',

@@ -52,6 +52,8 @@ var import_feed_content_policy = require("./feed-content-policy");
 var import_public_site = require("./public-site");
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
 var import_current_insight_findings = require("./current-insight-findings");
+var import_current_grc_findings = require("./current-grc-findings");
+var import_grc_sync_context = require("./grc-sync-context");
 var PUBLIC_ROOT = (0, import_public_site.emittedOrigin)("SentryDigest");
 var decodeArchiveManifest = import_effect_runtime.Schema.decodeUnknownResult(import_generated_artifact_contracts.ArchiveManifestSchema);
 var ARCHIVE_RENDER_CACHE_VERSION = 1;
@@ -337,7 +339,10 @@ function main() {
   const feedInfo = JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, "feed-info.json"), "utf8"));
   const insightSnapshotPath = import_node_path.default.join(outputRoot, "sentryinsight-findings.json");
   const insightContextPath = import_node_path.default.join(outputRoot, "sentryinsight-context.json");
+  const grcSnapshotPath = import_node_path.default.join(outputRoot, "grcinsight-findings.json");
+  const grcContextPath = import_node_path.default.join(outputRoot, "grcinsight-context.json");
   const insightContext = (0, import_insight_sync_context.loadInsightSyncContext)(insightContextPath);
+  const grcSyncContext = import_node_fs.default.existsSync(grcContextPath) ? (0, import_grc_sync_context.loadGrcSyncContext)(grcContextPath) : null;
   const result = process.argv.includes("--presentation-only") ? { issueDates: refreshArchivePresentation(outputRoot) } : writeDigestArchive({
     newsItems,
     outputRoot,
@@ -349,8 +354,10 @@ function main() {
     import_node_path.default.join(outputRoot, "index.html"),
     (0, import_render_news_html.generateHTML)(newsItems, {
       currentInsightCves: import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), generatedAt) : null,
+      currentGrcFragments: import_node_fs.default.existsSync(grcSnapshotPath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcSnapshotPath), generatedAt) : null,
       generatedAt,
       insightContext,
+      grcSyncContext,
       retainedIssueDates: result.issueDates,
       sourceHealth: feedInfo.sourceHealth
     })

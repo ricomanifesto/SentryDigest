@@ -45,6 +45,8 @@ var import_generate_rss = require("./generate-rss");
 var import_render_news_html = require("./render-news-html");
 var import_current_insight_findings = require("./current-insight-findings");
 var import_insight_sync_context = require("./insight-sync-context");
+var import_current_grc_findings = require("./current-grc-findings");
+var import_grc_sync_context = require("./grc-sync-context");
 var import_validate_artifacts = require("./validate-artifacts");
 function cleanVirtualEventArtifacts(options = {}) {
   const { outputRoot = import_node_path.default.resolve(__dirname, "..") } = options;
@@ -117,6 +119,8 @@ function cleanVirtualEventArtifacts(options = {}) {
     "sitemap.xml",
     "sentryinsight-context.json",
     "sentryinsight-findings.json",
+    "grcinsight-context.json",
+    ...import_node_fs.default.existsSync(import_node_path.default.join(outputRoot, "grcinsight-findings.json")) ? ["grcinsight-findings.json"] : [],
     "archive/index.html",
     ...issueDates.flatMap((date) => [`archive/${date}/index.json`, `archive/${date}/index.html`])
   ];
@@ -150,6 +154,9 @@ function cleanVirtualEventArtifacts(options = {}) {
       logger: { log() {
       } }
     });
+    const grcFindingsStagePath = import_node_path.default.join(stage, "grcinsight-findings.json");
+    const grcSyncContext = (0, import_grc_sync_context.loadGrcSyncContext)(import_node_path.default.join(stage, "grcinsight-context.json"));
+    const currentGrcFragments = import_node_fs.default.existsSync(grcFindingsStagePath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcFindingsStagePath), generatedAt) : null;
     import_node_fs.default.writeFileSync(
       import_node_path.default.join(stage, "index.html"),
       (0, import_render_news_html.generateHTML)(news, {
@@ -158,7 +165,9 @@ function cleanVirtualEventArtifacts(options = {}) {
           (0, import_current_insight_findings.loadCurrentInsightFindings)(import_node_path.default.join(stage, "sentryinsight-findings.json")),
           generatedAt
         ),
+        currentGrcFragments,
         insightContext: (0, import_insight_sync_context.loadInsightSyncContext)(import_node_path.default.join(stage, "sentryinsight-context.json")),
+        grcSyncContext,
         retainedIssueDates: issueDates,
         sourceHealth: rss.feedInfo.sourceHealth
       })

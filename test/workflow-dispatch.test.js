@@ -41,6 +41,7 @@ test('update workflow only stages generated artifacts and config metadata', () =
     'feed-info.json',
     'sentryinsight-findings.json',
     'sentryinsight-context.json',
+    'grcinsight-context.json',
     'config/news-sources.json',
     'archive',
     'sitemap.xml',
@@ -48,14 +49,18 @@ test('update workflow only stages generated artifacts and config metadata', () =
 
   assert.doesNotMatch(workflow, /^\s*git add \.\s*$/m);
   assert.match(workflow, new RegExp(`^\\s*git add ${generatedFiles.join(' ')}\\s*$`, 'm'));
+  assert.match(
+    workflow,
+    /^\s*if \[ -f grcinsight-findings\.json \]; then\n\s+git add grcinsight-findings\.json\n\s+fi\s*$/m,
+  );
 });
 
-test('update workflow refreshes current Insight membership before rendering', () => {
+test('update workflow refreshes current Insight and GRCInsight membership before rendering', () => {
   const workflow = readWorkflow();
 
   assert.match(
     workflow,
-    /- name: Refresh current SentryInsight findings\n\s+run: node scripts\/sync-insight-findings\.js[\s\S]*?- name: Fetch news and build site/,
+    /- name: Refresh current SentryInsight findings\n\s+run: node scripts\/sync-insight-findings\.js[\s\S]*?- name: Refresh current GRCInsight findings\n\s+run: node scripts\/sync-grc-findings\.js[\s\S]*?- name: Fetch news and build site/,
   );
 });
 

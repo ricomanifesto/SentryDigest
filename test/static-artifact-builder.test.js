@@ -36,6 +36,7 @@ const PUBLIC_FILES = {
   'archive/2026-01-02/index.json': '{"schema_version":1,"issue_date":"2026-01-02","articles":[]}\n',
   'feed.xml': '<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>\n',
   'feed-info.json': '{"lastUpdated":"2026-01-02T00:00:00Z"}\n',
+  'grcinsight-context.json': '{"schema_version":1,"mode":"unavailable"}\n',
   'news-data.json': '[]\n',
   'sentryinsight-findings.json': '{"schema_version":1}\n',
   'sentryinsight-context.json': '{"schema_version":2}\n',
@@ -275,6 +276,16 @@ test('fails when the pinned revision lacks a required public file', (t) => {
   const revision = commitAll(fixture.source, 'drop context');
 
   assert.throws(() => build({ ...fixture, revision }), /sentryinsight-context\.json.*required/);
+});
+
+test('includes grcinsight-findings.json when tracked and does not require it when absent', (t) => {
+  const fixture = createSource(t);
+  writeFile(fixture.source, 'grcinsight-findings.json', '{"schema_version":1}\n');
+  const revision = commitAll(fixture.source, 'add optional grc findings');
+
+  const result = build({ ...fixture, revision });
+
+  assert.ok(listFiles(result.artifactDir).includes('grcinsight-findings.json'));
 });
 
 test('fails on a dated issue without its JSON companion', (t) => {
@@ -532,6 +543,16 @@ test('content gate on committed content keeps the accepted build', async (t) => 
       fs.readFileSync(path.join(root, 'contracts', 'portfolio-primitives-v1.json')),
     );
     commitAll(template, 'stage portfolio-primitives contract for uncommitted tree');
+  }
+  if (
+    !fs.existsSync(path.join(template, 'grcinsight-context.json'))
+    && fs.existsSync(path.join(root, 'grcinsight-context.json'))
+  ) {
+    fs.copyFileSync(
+      path.join(root, 'grcinsight-context.json'),
+      path.join(template, 'grcinsight-context.json'),
+    );
+    commitAll(template, 'include uncommitted grcinsight-context.json');
   }
   const issueDates = git(template, 'ls-files', 'archive')
     .split('\n')

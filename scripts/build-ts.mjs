@@ -69,6 +69,7 @@ export async function compileEntry(entryName, srcDir = SRC_DIR) {
     legalComments: "none",
     sourcemap: false,
     minify: false,
+    preserveSymlinks: true,
     external: isBundledRuntime ? [] : EXTERNAL_PACKAGES,
     plugins: isBundledRuntime ? [] : [createSiblingExternalPlugin()],
     banner: hasShebang ? { js: "#!/usr/bin/env node" } : undefined,

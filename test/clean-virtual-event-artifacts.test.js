@@ -9,7 +9,7 @@ const { isVirtualEventPromotion } = require('../scripts/feed-content-policy');
 
 const repoRoot = path.resolve(__dirname, '..');
 const paths = ['news-data.json', 'index.html', 'feed.xml', 'feed-info.json', 'config', 'archive',
-  'sitemap.xml', 'sentryinsight-context.json', 'sentryinsight-findings.json'];
+  'sitemap.xml', 'sentryinsight-context.json', 'sentryinsight-findings.json', 'grcinsight-context.json'];
 
 function snapshot(root) {
   const files = {};
@@ -65,7 +65,7 @@ test('offline cleanup removes whole records, preserves evidence and refresh time
       const actual = read(file);
       assert.deepEqual(actual, { ...previous, articles: previous.articles.filter((item) => !isVirtualEventPromotion(item)) });
     }
-    if (/sentryinsight|sitemap/.test(file)) assert.deepEqual(fs.readFileSync(path.join(root, file)), contents);
+    if (/sentryinsight|grcinsight|sitemap/.test(file)) assert.deepEqual(fs.readFileSync(path.join(root, file)), contents);
   }
   const config = read('config/news-sources.json');
   assert.ok(config.sources.every((source) => source.lastContributedAt !== '2027-01-01T12:00:00.000Z'));

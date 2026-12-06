@@ -65,6 +65,7 @@ var REQUIRED_FILES = Object.freeze([
   "contracts/reporting-identity-v1.json",
   "feed-info.json",
   "feed.xml",
+  "grcinsight-context.json",
   "index.html",
   "news-data.json",
   "sentryinsight-context.json",
@@ -72,6 +73,7 @@ var REQUIRED_FILES = Object.freeze([
   "site.webmanifest",
   "sitemap.xml"
 ]);
+var OPTIONAL_PUBLIC_FILES = Object.freeze(/* @__PURE__ */ new Set(["grcinsight-findings.json"]));
 var DATED_ISSUE_FILE = /^archive\/(\d{4}-\d{2}-\d{2})\/index\.(html|json)$/;
 var PUBLIC_PREFIXES = Object.freeze(["assets/"]);
 var EXCLUDED_FILES = Object.freeze(
@@ -129,7 +131,7 @@ function classifyTrackedPath(relativePath) {
   if (EXCLUDED_FILES.has(relativePath) || EXCLUDED_PREFIXES.some((prefix) => relativePath.startsWith(prefix))) {
     return "exclude";
   }
-  if (REQUIRED_FILES.includes(relativePath) || DATED_ISSUE_FILE.test(relativePath) || PUBLIC_PREFIXES.some((prefix) => relativePath.startsWith(prefix))) {
+  if (REQUIRED_FILES.includes(relativePath) || OPTIONAL_PUBLIC_FILES.has(relativePath) || DATED_ISSUE_FILE.test(relativePath) || PUBLIC_PREFIXES.some((prefix) => relativePath.startsWith(prefix))) {
     return "include";
   }
   return null;

@@ -23,6 +23,11 @@ import {
   getCurrentInsightCves,
   loadCurrentInsightFindings,
 } from "./current-insight-findings";
+import {
+  getCurrentGrcFragments,
+  loadCurrentGrcFindings,
+} from "./current-grc-findings";
+import { loadGrcSyncContext } from "./grc-sync-context";
 
 export { articleFragment, normalizeArticleUrl };
 
@@ -416,7 +421,12 @@ function main(): void {
   };
   const insightSnapshotPath = path.join(outputRoot, "sentryinsight-findings.json");
   const insightContextPath = path.join(outputRoot, "sentryinsight-context.json");
+  const grcSnapshotPath = path.join(outputRoot, "grcinsight-findings.json");
+  const grcContextPath = path.join(outputRoot, "grcinsight-context.json");
   const insightContext = loadInsightSyncContext(insightContextPath);
+  const grcSyncContext = fs.existsSync(grcContextPath)
+    ? loadGrcSyncContext(grcContextPath)
+    : null;
   const result = process.argv.includes("--presentation-only")
     ? { issueDates: refreshArchivePresentation(outputRoot) }
     : writeDigestArchive({
@@ -432,8 +442,12 @@ function main(): void {
       currentInsightCves: fs.existsSync(insightSnapshotPath)
         ? getCurrentInsightCves(loadCurrentInsightFindings(insightSnapshotPath), generatedAt)
         : null,
+      currentGrcFragments: fs.existsSync(grcSnapshotPath)
+        ? getCurrentGrcFragments(loadCurrentGrcFindings(grcSnapshotPath), generatedAt)
+        : null,
       generatedAt,
       insightContext,
+      grcSyncContext,
       retainedIssueDates: result.issueDates,
       sourceHealth: feedInfo.sourceHealth,
     }),

@@ -274,6 +274,20 @@ function createFixture(overrides = {}) {
       report_url: insightFindings.report_url,
     },
   );
+  if (overrides.grcFindings) {
+    writeJson(path.join(repoRoot, 'grcinsight-findings.json'), overrides.grcFindings);
+  }
+  writeJson(
+    path.join(repoRoot, 'grcinsight-context.json'),
+    overrides.grcContext || {
+      schema_version: 1,
+      mode: 'unavailable',
+      checked_at: feedInfoLastUpdated,
+      report_date: null,
+      manifest_generated_at: null,
+      report_url: null,
+    },
+  );
   writeJson(path.join(repoRoot, 'feed-info.json'), {
     title: FEED_INFO_CONTRACT.title,
     url: FEED_INFO_CONTRACT.publicFeedUrl,

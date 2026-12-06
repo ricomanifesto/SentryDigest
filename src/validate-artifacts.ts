@@ -22,6 +22,7 @@ import {
   deriveArticleFacets,
   getHandoffDestination,
   describeHandoffDestination,
+  isGrcCitedArticle,
   renderInsightContext,
   type RenderableArticle,
 } from "./render-news-html";
@@ -42,6 +43,12 @@ import {
   type CurrentInsightFindings,
 } from "./current-insight-findings";
 import { assertInsightSyncContext, type InsightSyncContext } from "./insight-sync-context";
+import {
+  assertCurrentGrcFindings,
+  getCurrentGrcFragments,
+  type CurrentGrcFindings,
+} from "./current-grc-findings";
+import { assertGrcSyncContext, type GrcSyncContext } from "./grc-sync-context";
 import { isVirtualEventPromotion } from "./feed-content-policy";
 
 type CheerioApi = ReturnType<typeof cheerio.load>;
@@ -489,11 +496,12 @@ function validateOperatorLaneContract(
   newsData: ReadonlyArray<unknown>,
   failures: string[],
   currentInsightCves: Iterable<string> | null = null,
+  currentGrcFragments: Iterable<string> | null = null,
 ): void {
   const validArticles = newsData.filter((article): article is RenderableArticle =>
     isPlainObject(article),
   );
-  const expectedLanes = collectOperatorLanes(validArticles, currentInsightCves);
+  const expectedLanes = collectOperatorLanes(validArticles, currentInsightCves, currentGrcFragments);
   const shouldRenderLanes = expectedLanes.length > 0;
   const $ = cheerio.load(indexHtml);
   const section = $(OPERATOR_LANE_CONTRACT.sectionSelector).first();
@@ -1283,8 +1291,14 @@ export function validateReaderExperience(
   options: {
     readonly currentInsightCves?: Iterable<string> | null;
     readonly insightContext?: InsightSyncContext | null;
+    readonly currentGrcFragments?: Iterable<string> | null;
+    readonly grcSyncContext?: GrcSyncContext | null;
   } = {},
 ): string[] {
+  const effectiveGrcFragments =
+    options.grcSyncContext?.mode === "unavailable" || options.grcSyncContext?.mode === "stale"
+      ? null
+      : (options.currentGrcFragments ?? null);
   if (indexHtml) {
     validateHtmlPromotionExclusions(cheerio.load(indexHtml), "index.html", failures);
   }
@@ -1382,14 +1396,21 @@ export function validateReaderExperience(
       fail(failures, `index.html complete summary ${cardIndex + 1} must not render a continuation link`);
     }
 
+    const articleRecord = isPlainObject(article) ? (article as RenderableArticle) : undefined;
+    const cardCues = new Set<string>();
     card.find(".handoff-cue").each((cueIndex, element) => {
       const cue = $(element).attr("data-handoff-cue") || $(element).text().trim();
+      cardCues.add(cue);
       const destination = getHandoffDestination(
         cue,
-        isPlainObject(article) ? (article as RenderableArticle) : undefined,
+        articleRecord,
         options.currentInsightCves,
       );
-      const expectedLabel = `${cue} · ${describeHandoffDestination(destination, options.currentInsightCves)}`;
+      const expectedLabel = `${cue} · ${describeHandoffDestination(destination, options.currentInsightCves, {
+        cue,
+        article: articleRecord,
+        currentGrcFragments: effectiveGrcFragments,
+      })}`;
       if ($(element).text().trim() !== expectedLabel) {
         fail(failures, `card ${cardIndex + 1} handoff label must distinguish general reports and CVE destinations`);
       }
@@ -1400,6 +1421,12 @@ export function validateReaderExperience(
         destination,
       );
     });
+    if (
+      isGrcCitedArticle(articleRecord, effectiveGrcFragments)
+      && !cardCues.has("GRCInsight: governance watch")
+    ) {
+      fail(failures, `card ${cardIndex + 1} cited in current GRCInsight findings must include the GRCInsight governance handoff cue`);
+    }
   });
 
   $(".handoff-cue-legend-chip").each((index, element) => {
@@ -1411,6 +1438,7 @@ export function validateReaderExperience(
     collectOperatorLanes(
       newsData.filter((article): article is RenderableArticle => isPlainObject(article)),
       options.currentInsightCves,
+      effectiveGrcFragments,
     ).map((lane) => [lane.cue, lane.destination]),
   );
 
@@ -1492,6 +1520,8 @@ export function validateArtifacts(
     indexHtml: path.join(repoRoot, "index.html"),
     insightFindings: path.join(repoRoot, "sentryinsight-findings.json"),
     insightContext: path.join(repoRoot, "sentryinsight-context.json"),
+    grcFindings: path.join(repoRoot, "grcinsight-findings.json"),
+    grcContext: path.join(repoRoot, "grcinsight-context.json"),
     sitemapXml: path.join(repoRoot, "sitemap.xml"),
   };
   const failures: string[] = [];
@@ -1512,34 +1542,92 @@ export function validateArtifacts(
     repoRoot,
     failures,
   );
+  const grcContext = readJson(
+    "grcinsight-context.json",
+    artifacts.grcContext,
+    repoRoot,
+    failures,
+  );
+  const grcFindings = fs.existsSync(artifacts.grcFindings)
+    ? readJson(
+        "grcinsight-findings.json",
+        artifacts.grcFindings,
+        repoRoot,
+        failures,
+      )
+    : null;
   const sitemapXml = readText("sitemap.xml", artifacts.sitemapXml, repoRoot, failures);
   if (feedXml) {
     validateRssPromotionExclusions(feedXml, failures);
   }
 
   let currentInsightCves: Set<string> | null = null;
+  let currentGrcFragments: Set<string> | null = null;
+  let validatedGrcContext: GrcSyncContext | null = null;
+  let validatedGrcFindings: CurrentGrcFindings | null = null;
   const feedInfoRecord = isPlainObject(feedInfo) ? feedInfo : null;
   const configRecord = isPlainObject(config) ? config : null;
   const configSettings = configRecord && isPlainObject(configRecord.settings) ? configRecord.settings : null;
+  const artifactGeneratedAt = (feedInfoRecord?.lastUpdated || configSettings?.lastUpdated || new Date(0)) as
+    | string
+    | Date
+    | number;
 
   if (insightFindings) {
     try {
       const manifest: CurrentInsightFindings = assertCurrentInsightFindings(insightFindings);
-      const generatedAt = (feedInfoRecord?.lastUpdated || configSettings?.lastUpdated || new Date(0)) as
-        | string
-        | Date
-        | number;
-      currentInsightCves = getCurrentInsightCves(manifest, generatedAt);
+      currentInsightCves = getCurrentInsightCves(manifest, artifactGeneratedAt);
     } catch (error) {
       fail(failures, `sentryinsight-findings.json is invalid: ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+
+  if (grcContext) {
+    try {
+      validatedGrcContext = assertGrcSyncContext(grcContext);
+    } catch (error) {
+      fail(failures, `grcinsight-context.json is invalid: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  if (grcFindings) {
+    try {
+      validatedGrcFindings = assertCurrentGrcFindings(grcFindings);
+    } catch (error) {
+      fail(failures, `grcinsight-findings.json is invalid: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  } else if (validatedGrcContext && validatedGrcContext.mode !== "unavailable") {
+    fail(failures, "grcinsight-findings.json is missing at grcinsight-findings.json");
+  }
+
+  if (validatedGrcContext && validatedGrcContext.mode !== "unavailable" && validatedGrcFindings) {
+    if (
+      validatedGrcContext.report_date !== validatedGrcFindings.report_date
+      || validatedGrcContext.manifest_generated_at !== validatedGrcFindings.generated_at
+      || validatedGrcContext.report_url !== validatedGrcFindings.report_url
+    ) {
+      fail(failures, "grcinsight-context.json provenance must match the retained findings snapshot");
+    }
+  }
+
+  if (
+    validatedGrcFindings
+    && (!validatedGrcContext
+      || (validatedGrcContext.mode !== "unavailable" && validatedGrcContext.mode !== "stale"))
+  ) {
+    currentGrcFragments = getCurrentGrcFragments(validatedGrcFindings, artifactGeneratedAt);
   }
 
   validateReaderExperience(
     indexHtml,
     Array.isArray(newsData) ? newsData : [],
     failures,
-    { currentInsightCves, insightContext: insightContext as InsightSyncContext | null },
+    {
+      currentInsightCves,
+      insightContext: insightContext as InsightSyncContext | null,
+      currentGrcFragments,
+      grcSyncContext: validatedGrcContext,
+    },
   );
   validateInsightContextContract(indexHtml, insightContext, insightFindings, failures);
   validateSiteMetadata(indexHtml, sitemapXml, failures);
@@ -1646,7 +1734,7 @@ export function validateArtifacts(
     validateIssueTrailContract(indexHtml, failures, issueDates, feedInfoRecord?.lastUpdated);
     validateFilterInsightsContract(indexHtml, failures);
     validateDigestLegendContract(indexHtml, newsData, failures);
-    validateOperatorLaneContract(indexHtml, newsData, failures, currentInsightCves);
+    validateOperatorLaneContract(indexHtml, newsData, failures, currentInsightCves, currentGrcFragments);
     validateSourceCoverageContract(indexHtml, newsData, enabledSources, failures);
 
     const $ = cheerio.load(indexHtml);

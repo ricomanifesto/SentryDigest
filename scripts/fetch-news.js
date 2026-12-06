@@ -64,6 +64,8 @@ var import_news_data_contract = require("./news-data-contract");
 var import_source_config_contract = require("./source-config-contract");
 var import_current_insight_findings = require("./current-insight-findings");
 var import_insight_sync_context = require("./insight-sync-context");
+var import_current_grc_findings = require("./current-grc-findings");
+var import_grc_sync_context = require("./grc-sync-context");
 var import_digest_archive = require("./digest-archive");
 var import_source_health = require("./source-health");
 var indexHtmlPath = import_node_path.default.join(__dirname, "../index.html");
@@ -585,6 +587,8 @@ function writeGeneratedNewsArtifacts(options) {
     sourceContributions = [],
     currentInsightCves = null,
     insightContext = null,
+    currentGrcFragments = null,
+    grcSyncContext = null,
     retainedIssueDates = []
   } = options;
   const config = sourceConfig.config;
@@ -607,8 +611,10 @@ function writeGeneratedNewsArtifacts(options) {
   const sourceHealth = (0, import_source_health.collectSourceHealth)(generatedNewsItems, sources);
   const html = (0, import_render_news_html.generateHTML)(generatedNewsItems, {
     currentInsightCves,
+    currentGrcFragments,
     generatedAt: now,
     insightContext,
+    grcSyncContext,
     retainedIssueDates,
     sourceHealth
   });
@@ -631,10 +637,16 @@ async function main() {
     console.log(`Fetched ${snapshot.newsItems.length} news items from ${sources.length} active sources`);
     const insightSnapshotPath = import_node_path.default.join(__dirname, "../sentryinsight-findings.json");
     const insightContextPath = import_node_path.default.join(__dirname, "../sentryinsight-context.json");
+    const grcSnapshotPath = import_node_path.default.join(__dirname, "../grcinsight-findings.json");
+    const grcContextPath = import_node_path.default.join(__dirname, "../grcinsight-context.json");
     const currentInsightCves = import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), now) : null;
+    const grcSyncContext = import_node_fs.default.existsSync(grcContextPath) ? (0, import_grc_sync_context.loadGrcSyncContext)(grcContextPath) : null;
+    const currentGrcFragments = import_node_fs.default.existsSync(grcSnapshotPath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcSnapshotPath), now) : null;
     writeGeneratedNewsArtifacts({
       currentInsightCves,
+      currentGrcFragments,
       insightContext: import_node_fs.default.existsSync(insightContextPath) ? (0, import_insight_sync_context.loadInsightSyncContext)(insightContextPath) : null,
+      grcSyncContext,
       newsItems: snapshot.newsItems,
       now,
       retainedIssueDates: (0, import_digest_archive.listDigestIssueDates)(import_node_path.default.resolve(__dirname, "..")),

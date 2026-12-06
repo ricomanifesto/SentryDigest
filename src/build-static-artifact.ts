@@ -32,6 +32,7 @@ const REQUIRED_FILES = Object.freeze([
   "contracts/reporting-identity-v1.json",
   "feed-info.json",
   "feed.xml",
+  "grcinsight-context.json",
   "index.html",
   "news-data.json",
   "sentryinsight-context.json",
@@ -39,6 +40,7 @@ const REQUIRED_FILES = Object.freeze([
   "site.webmanifest",
   "sitemap.xml",
 ]);
+const OPTIONAL_PUBLIC_FILES = Object.freeze(new Set(["grcinsight-findings.json"]));
 const DATED_ISSUE_FILE = /^archive\/(\d{4}-\d{2}-\d{2})\/index\.(html|json)$/;
 const PUBLIC_PREFIXES = Object.freeze(["assets/"]);
 // Public on the legacy Pages origin today but never referenced by pages; the
@@ -107,6 +109,7 @@ export function classifyTrackedPath(relativePath: string): "include" | "exclude"
   }
   if (
     REQUIRED_FILES.includes(relativePath)
+    || OPTIONAL_PUBLIC_FILES.has(relativePath)
     || DATED_ISSUE_FILE.test(relativePath)
     || PUBLIC_PREFIXES.some((prefix) => relativePath.startsWith(prefix))
   ) {

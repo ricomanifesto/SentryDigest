@@ -31,6 +31,11 @@ import {
   loadCurrentInsightFindings,
 } from "./current-insight-findings";
 import { loadInsightSyncContext, type InsightSyncContext } from "./insight-sync-context";
+import {
+  getCurrentGrcFragments,
+  loadCurrentGrcFindings,
+} from "./current-grc-findings";
+import { loadGrcSyncContext, type GrcSyncContext } from "./grc-sync-context";
 import { listDigestIssueDates } from "./digest-archive";
 import {
   newestContributionTimestamp,
@@ -741,6 +746,8 @@ export function writeGeneratedNewsArtifacts(options: {
   readonly sourceContributions?: ReadonlyArray<SourceContribution>;
   readonly currentInsightCves?: Iterable<string> | null;
   readonly insightContext?: InsightSyncContext | null;
+  readonly currentGrcFragments?: Iterable<string> | null;
+  readonly grcSyncContext?: GrcSyncContext | null;
   readonly retainedIssueDates?: ReadonlyArray<string>;
 }): void {
   const {
@@ -755,6 +762,8 @@ export function writeGeneratedNewsArtifacts(options: {
     sourceContributions = [],
     currentInsightCves = null,
     insightContext = null,
+    currentGrcFragments = null,
+    grcSyncContext = null,
     retainedIssueDates = [],
   } = options;
   const config = sourceConfig.config;
@@ -784,8 +793,10 @@ export function writeGeneratedNewsArtifacts(options: {
 
   const html = generateHTML(generatedNewsItems, {
     currentInsightCves,
+    currentGrcFragments,
     generatedAt: now,
     insightContext,
+    grcSyncContext,
     retainedIssueDates,
     sourceHealth,
   });
@@ -814,14 +825,24 @@ async function main(): Promise<void> {
 
     const insightSnapshotPath = path.join(__dirname, "../sentryinsight-findings.json");
     const insightContextPath = path.join(__dirname, "../sentryinsight-context.json");
+    const grcSnapshotPath = path.join(__dirname, "../grcinsight-findings.json");
+    const grcContextPath = path.join(__dirname, "../grcinsight-context.json");
     const currentInsightCves = fs.existsSync(insightSnapshotPath)
       ? getCurrentInsightCves(loadCurrentInsightFindings(insightSnapshotPath), now)
       : null;
+    const grcSyncContext = fs.existsSync(grcContextPath)
+      ? loadGrcSyncContext(grcContextPath)
+      : null;
+    const currentGrcFragments = fs.existsSync(grcSnapshotPath)
+      ? getCurrentGrcFragments(loadCurrentGrcFindings(grcSnapshotPath), now)
+      : null;
     writeGeneratedNewsArtifacts({
       currentInsightCves,
+      currentGrcFragments,
       insightContext: fs.existsSync(insightContextPath)
         ? loadInsightSyncContext(insightContextPath)
         : null,
+      grcSyncContext,
       newsItems: snapshot.newsItems,
       now,
       retainedIssueDates: listDigestIssueDates(path.resolve(__dirname, "..")),

@@ -33,6 +33,7 @@ __export(render_news_html_exports, {
   generateHTML: () => generateHTML,
   getHandoffDestination: () => getHandoffDestination,
   getSummaryPreview: () => getSummaryPreview,
+  isGrcCitedArticle: () => isGrcCitedArticle,
   renderArticleCard: () => renderArticleCard,
   renderInsightContext: () => renderInsightContext,
   safeArticleLink: () => safeArticleLink
@@ -42,6 +43,7 @@ var import_generated_artifact_contracts = require("./generated-artifact-contract
 var import_source_health = require("./source-health");
 var import_reporting_identity = require("./reporting-identity");
 var import_current_insight_findings = require("./current-insight-findings");
+var import_current_grc_findings = require("./current-grc-findings");
 var import_feed_content_policy = require("./feed-content-policy");
 var import_effect_runtime = require("./effect-runtime");
 function escapeHtml(value) {
@@ -146,12 +148,38 @@ function deriveArticleFacets(article) {
     sourceSignal
   };
 }
-function deriveHandoffCues(article) {
+var GRC_HANDOFF_CUE = "GRCInsight: governance watch";
+var GRC_CITED_DESTINATION_LABEL = "cited in current report";
+function toFragmentSet(fragments) {
+  if (fragments === null || fragments === void 0) {
+    return null;
+  }
+  return fragments instanceof Set ? fragments : new Set(fragments);
+}
+function isGrcCitedArticle(article, currentGrcFragments = null) {
+  const knownFragments = toFragmentSet(currentGrcFragments);
+  if (!knownFragments || knownFragments.size === 0 || !article?.link) {
+    return false;
+  }
+  const safeLink = safeArticleLink(article.link);
+  if (safeLink === "#") {
+    return false;
+  }
+  try {
+    return knownFragments.has((0, import_reporting_identity.articleFragment)(safeLink));
+  } catch {
+    return false;
+  }
+}
+function deriveHandoffCues(article, currentGrcFragments = null) {
   const safeLink = safeArticleLink(article.link);
   const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
   const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
   const facets = deriveArticleFacets(article);
-  const cues = HANDOFF_CUE_RULES.filter((rule) => rule.matches({ article, facets, text })).map((rule) => rule.label);
+  const groundedGrc = isGrcCitedArticle(article, currentGrcFragments);
+  const cues = HANDOFF_CUE_RULES.filter(
+    (rule) => rule.matches({ article, facets, text }) || groundedGrc && rule.label === GRC_HANDOFF_CUE
+  ).map((rule) => rule.label);
   return cues.length > 0 ? cues : ["SentryInsight: monitor"];
 }
 function extractArticleCves(article) {
@@ -161,6 +189,9 @@ function extractArticleCves(article) {
   ));
 }
 function getHandoffDestination(cue, article, currentInsightCves = null) {
+  if (cue === GRC_HANDOFF_CUE) {
+    return import_current_grc_findings.GRC_REPORT_URL;
+  }
   const destination = import_generated_artifact_contracts.HANDOFF_DESTINATION_CONTRACT.destinations[cue];
   if (!destination || cue !== import_generated_artifact_contracts.HANDOFF_DESTINATION_CONTRACT.cveContextCue) {
     return destination;
@@ -170,7 +201,10 @@ function getHandoffDestination(cue, article, currentInsightCves = null) {
   const cve = knownCves === null ? cves[0] : cves.find((candidate) => knownCves.has(candidate));
   return cve ? `${destination}#${cve.toLowerCase()}` : destination;
 }
-function describeHandoffDestination(destination, currentInsightCves = null) {
+function describeHandoffDestination(destination, currentInsightCves = null, options = {}) {
+  if (options.cue === GRC_HANDOFF_CUE && isGrcCitedArticle(options.article, options.currentGrcFragments)) {
+    return GRC_CITED_DESTINATION_LABEL;
+  }
   const fragment = destination && new URL(destination).hash;
   if (!fragment) return "general report";
   const cve = fragment.slice(1).toUpperCase();
@@ -259,9 +293,9 @@ function collectHandoffCueLegend() {
     detail: HANDOFF_CUE_DETAILS[label]
   }));
 }
-function collectOperatorLanes(newsItems, currentInsightCves = null) {
+function collectOperatorLanes(newsItems, currentInsightCves = null, currentGrcFragments = null) {
   return OPERATOR_LANE_RULES.map((lane) => {
-    const matchingArticles = newsItems.filter((article) => deriveHandoffCues(article).includes(lane.cue)).sort((left, right) => getSortableArticleTime(right.date) - getSortableArticleTime(left.date));
+    const matchingArticles = newsItems.filter((article) => deriveHandoffCues(article, currentGrcFragments).includes(lane.cue)).sort((left, right) => getSortableArticleTime(right.date) - getSortableArticleTime(left.date));
     const latestArticle = matchingArticles[0];
     const destination = getHandoffDestination(lane.cue, latestArticle, currentInsightCves) || "";
     return {
@@ -271,7 +305,11 @@ function collectOperatorLanes(newsItems, currentInsightCves = null) {
       latestTitle: latestArticle ? latestArticle.title || "" : "",
       latestLink: latestArticle ? safeArticleLink(latestArticle.link) : "#",
       destination,
-      destinationLabel: describeHandoffDestination(destination, currentInsightCves)
+      destinationLabel: describeHandoffDestination(destination, currentInsightCves, {
+        cue: lane.cue,
+        article: latestArticle,
+        currentGrcFragments
+      })
     };
   }).filter((lane) => lane.count > 0);
 }
@@ -360,8 +398,8 @@ function renderDigestLegend(newsItems) {
       </div>
     </details>`;
 }
-function renderOperatorLanes(newsItems, currentInsightCves = null) {
-  const lanes = collectOperatorLanes(newsItems, currentInsightCves);
+function renderOperatorLanes(newsItems, currentInsightCves = null, currentGrcFragments = null) {
+  const lanes = collectOperatorLanes(newsItems, currentInsightCves, currentGrcFragments);
   if (lanes.length === 0) {
     return "";
   }
@@ -450,7 +488,7 @@ function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new
   const articleLink = safeArticleLink(article.link);
   const stableFragment = articleLink === "#" ? `article-${index}` : (0, import_reporting_identity.articleFragment)(articleLink);
   const facets = deriveArticleFacets(article);
-  const handoffCues = deriveHandoffCues(article);
+  const handoffCues = deriveHandoffCues(article, options.currentGrcFragments);
   const ageBucket = deriveAgeBucket(article.date, generatedAt);
   const hostname = (() => {
     try {
@@ -487,8 +525,14 @@ function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new
   const tagChips = facets.tags.map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join("");
   const handoffCueChips = handoffCues.map((cue) => {
     const destination = getHandoffDestination(cue, article, options.currentInsightCves);
-    const label = describeHandoffDestination(destination, options.currentInsightCves);
-    return `<a class="handoff-cue" href="${escapeAttribute(destination)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}">${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
+    const label = describeHandoffDestination(destination, options.currentInsightCves, {
+      cue,
+      article,
+      currentGrcFragments: options.currentGrcFragments
+    });
+    const grcCited = cue === GRC_HANDOFF_CUE && isGrcCitedArticle(article, options.currentGrcFragments);
+    const ariaAttr = grcCited ? ` aria-label="${escapeAttribute(`${cue} · ${label} — open current GRCInsight report`)}"` : "";
+    return `<a class="handoff-cue" href="${escapeAttribute(destination)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}"${ariaAttr}>${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
   }).join("");
   const sourceSignalChip = options.showSourceSignal ? `
             <span class="chip">${safeSourceSignal}</span>` : "";
@@ -636,7 +680,9 @@ function generateHTML(newsItems, options = {}) {
   const digestLegend = renderDigestLegend(newsItems);
   const sourceCoverage = renderSourceCoverage(newsItems, sourceHealth, digestLegend, generatedAt);
   const currentInsightCves = options.currentInsightCves === null || options.currentInsightCves === void 0 ? null : new Set(options.currentInsightCves);
-  const operatorLanes = renderOperatorLanes(newsItems, currentInsightCves);
+  const grcSyncInactive = options.grcSyncContext?.mode === "unavailable" || options.grcSyncContext?.mode === "stale";
+  const currentGrcFragments = grcSyncInactive ? null : options.currentGrcFragments !== void 0 ? toFragmentSet(options.currentGrcFragments) : options.currentGrcFindings ? (0, import_current_grc_findings.getCurrentGrcFragments)(options.currentGrcFindings, generatedAt) : null;
+  const operatorLanes = renderOperatorLanes(newsItems, currentInsightCves, currentGrcFragments);
   const issueStrip = renderIssueStrip(totalItems, uniqueSources.length, generatedAt, retained);
   const issueTrail = retained ? renderRetainedNavigation(view.issueDate, options.retainedIssueDates) : renderIssueTrail(generatedAt, options.retainedIssueDates);
   const insightContext = renderInsightContext(options.insightContext);
@@ -662,6 +708,7 @@ function generateHTML(newsItems, options = {}) {
   const showSourceSignal = sourceSignals.size > 1;
   const articleCards = newsItems.length > 0 ? newsItems.map((article, index) => renderArticleCard(article, index, generatedAt, {
     currentInsightCves,
+    currentGrcFragments,
     showSourceSignal,
     retained
   })).join("") : renderEmptyState();
@@ -1393,6 +1440,7 @@ function generateHTML(newsItems, options = {}) {
   generateHTML,
   getHandoffDestination,
   getSummaryPreview,
+  isGrcCitedArticle,
   renderArticleCard,
   renderInsightContext,
   safeArticleLink

@@ -50,6 +50,9 @@ jobs:
 
       - name: Refresh current SentryInsight findings
         run: node scripts/sync-insight-findings.js
+
+      - name: Refresh current GRCInsight findings
+        run: node scripts/sync-grc-findings.js
       
       - name: Fetch news and build site
         run: node scripts/fetch-news.js
@@ -80,7 +83,10 @@ jobs:
       - name: Commit and push if changes
         id: commit
         run: |
-          git add index.html news-data.json feed.xml feed-info.json sentryinsight-findings.json sentryinsight-context.json config/news-sources.json archive sitemap.xml
+          git add index.html news-data.json feed.xml feed-info.json sentryinsight-findings.json sentryinsight-context.json grcinsight-context.json config/news-sources.json archive sitemap.xml
+          if [ -f grcinsight-findings.json ]; then
+            git add grcinsight-findings.json
+          fi
           if git diff --quiet && git diff --staged --quiet; then
             echo "No changes to commit"
             echo "changes_made=false" >> "$GITHUB_OUTPUT"

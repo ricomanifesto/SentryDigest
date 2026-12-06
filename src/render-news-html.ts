@@ -16,9 +16,15 @@ import {
 } from "./source-health";
 import { articleFragment } from "./reporting-identity";
 import { INSIGHT_REPORT_URL } from "./current-insight-findings";
+import {
+  GRC_REPORT_URL,
+  getCurrentGrcFragments,
+  type CurrentGrcFindings,
+} from "./current-grc-findings";
 import { assertNoVirtualEventPromotions } from "./feed-content-policy";
 import { Predicate, isPlainObject } from "./effect-runtime";
 import type { InsightSyncContext } from "./insight-sync-context";
+import type { GrcSyncContext } from "./grc-sync-context";
 
 export interface RenderableArticle {
   readonly title?: string;
@@ -80,8 +86,11 @@ export interface GenerateHtmlOptions {
   readonly sourceNames?: ReadonlyArray<string>;
   readonly sourceHealth?: ReadonlyArray<SourceHealthEntry>;
   readonly currentInsightCves?: Iterable<string> | null;
+  readonly currentGrcFragments?: Iterable<string> | null;
+  readonly currentGrcFindings?: CurrentGrcFindings | null;
   readonly retainedIssueDates?: ReadonlyArray<string>;
   readonly insightContext?: InsightSyncContext | null;
+  readonly grcSyncContext?: GrcSyncContext | null;
 }
 
 interface PatternRule {
@@ -230,13 +239,51 @@ export function deriveArticleFacets(article: RenderableArticle): ArticleFacets {
   };
 }
 
-export function deriveHandoffCues(article: RenderableArticle): string[] {
+const GRC_HANDOFF_CUE = "GRCInsight: governance watch";
+const GRC_CITED_DESTINATION_LABEL = "cited in current report";
+
+function toFragmentSet(
+  fragments: Iterable<string> | null | undefined,
+): Set<string> | null {
+  if (fragments === null || fragments === undefined) {
+    return null;
+  }
+  return fragments instanceof Set ? fragments : new Set(fragments);
+}
+
+export function isGrcCitedArticle(
+  article: RenderableArticle | undefined,
+  currentGrcFragments: Iterable<string> | null | undefined = null,
+): boolean {
+  const knownFragments = toFragmentSet(currentGrcFragments);
+  if (!knownFragments || knownFragments.size === 0 || !article?.link) {
+    return false;
+  }
+  const safeLink = safeArticleLink(article.link);
+  if (safeLink === "#") {
+    return false;
+  }
+  try {
+    return knownFragments.has(articleFragment(safeLink));
+  } catch {
+    return false;
+  }
+}
+
+export function deriveHandoffCues(
+  article: RenderableArticle,
+  currentGrcFragments: Iterable<string> | null | undefined = null,
+): string[] {
   const safeLink = safeArticleLink(article.link);
   const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
   const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
   const facets = deriveArticleFacets(article);
+  const groundedGrc = isGrcCitedArticle(article, currentGrcFragments);
   const cues = HANDOFF_CUE_RULES
-    .filter((rule) => rule.matches({ article, facets, text }))
+    .filter((rule) =>
+      rule.matches({ article, facets, text })
+      || (groundedGrc && rule.label === GRC_HANDOFF_CUE),
+    )
     .map((rule) => rule.label);
 
   return cues.length > 0 ? cues : ["SentryInsight: monitor"];
@@ -254,6 +301,9 @@ export function getHandoffDestination(
   article: RenderableArticle | undefined,
   currentInsightCves: Iterable<string> | null | undefined = null,
 ): string | undefined {
+  if (cue === GRC_HANDOFF_CUE) {
+    return GRC_REPORT_URL;
+  }
   const destination = HANDOFF_DESTINATION_CONTRACT.destinations[cue];
   if (!destination || cue !== HANDOFF_DESTINATION_CONTRACT.cveContextCue) {
     return destination;
@@ -274,7 +324,18 @@ export function getHandoffDestination(
 export function describeHandoffDestination(
   destination: string | undefined,
   currentInsightCves: Iterable<string> | null | undefined = null,
+  options: {
+    readonly cue?: string;
+    readonly article?: RenderableArticle;
+    readonly currentGrcFragments?: Iterable<string> | null;
+  } = {},
 ): string {
+  if (
+    options.cue === GRC_HANDOFF_CUE
+    && isGrcCitedArticle(options.article, options.currentGrcFragments)
+  ) {
+    return GRC_CITED_DESTINATION_LABEL;
+  }
   const fragment = destination && new URL(destination).hash;
   if (!fragment) return "general report";
   const cve = fragment.slice(1).toUpperCase();
@@ -404,10 +465,11 @@ function collectHandoffCueLegend() {
 export function collectOperatorLanes(
   newsItems: ReadonlyArray<RenderableArticle>,
   currentInsightCves: Iterable<string> | null | undefined = null,
+  currentGrcFragments: Iterable<string> | null | undefined = null,
 ): OperatorLane[] {
   return OPERATOR_LANE_RULES.map((lane) => {
     const matchingArticles = newsItems
-      .filter((article) => deriveHandoffCues(article).includes(lane.cue))
+      .filter((article) => deriveHandoffCues(article, currentGrcFragments).includes(lane.cue))
       .sort((left, right) => getSortableArticleTime(right.date) - getSortableArticleTime(left.date));
     const latestArticle = matchingArticles[0];
     const destination = getHandoffDestination(lane.cue, latestArticle, currentInsightCves) || "";
@@ -419,7 +481,11 @@ export function collectOperatorLanes(
       latestTitle: latestArticle ? (latestArticle.title || "") : "",
       latestLink: latestArticle ? safeArticleLink(latestArticle.link) : "#",
       destination,
-      destinationLabel: describeHandoffDestination(destination, currentInsightCves),
+      destinationLabel: describeHandoffDestination(destination, currentInsightCves, {
+        cue: lane.cue,
+        article: latestArticle,
+        currentGrcFragments,
+      }),
     };
   }).filter((lane) => lane.count > 0);
 }
@@ -544,8 +610,9 @@ function renderDigestLegend(newsItems: ReadonlyArray<RenderableArticle>): string
 function renderOperatorLanes(
   newsItems: ReadonlyArray<RenderableArticle>,
   currentInsightCves: Iterable<string> | null = null,
+  currentGrcFragments: Iterable<string> | null = null,
 ): string {
-  const lanes = collectOperatorLanes(newsItems, currentInsightCves);
+  const lanes = collectOperatorLanes(newsItems, currentInsightCves, currentGrcFragments);
   if (lanes.length === 0) {
     return "";
   }
@@ -668,6 +735,7 @@ export function renderArticleCard(
   generatedAt: Date | string | number = new Date(),
   options: {
     readonly currentInsightCves?: Iterable<string> | null;
+    readonly currentGrcFragments?: Iterable<string> | null;
     readonly showSourceSignal?: boolean;
     readonly retained?: boolean;
   } = {},
@@ -675,7 +743,7 @@ export function renderArticleCard(
   const articleLink = safeArticleLink(article.link);
   const stableFragment = articleLink === "#" ? `article-${index}` : articleFragment(articleLink);
   const facets = deriveArticleFacets(article);
-  const handoffCues = deriveHandoffCues(article);
+  const handoffCues = deriveHandoffCues(article, options.currentGrcFragments);
   const ageBucket = deriveAgeBucket(article.date, generatedAt);
   const hostname = (() => {
     try {
@@ -716,8 +784,16 @@ export function renderArticleCard(
   const tagChips = facets.tags.map((tag) => `<span class="chip">${escapeHtml(tag)}</span>`).join("");
   const handoffCueChips = handoffCues.map((cue) => {
     const destination = getHandoffDestination(cue, article, options.currentInsightCves);
-    const label = describeHandoffDestination(destination, options.currentInsightCves);
-    return `<a class="handoff-cue" href="${escapeAttribute(destination)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}">${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
+    const label = describeHandoffDestination(destination, options.currentInsightCves, {
+      cue,
+      article,
+      currentGrcFragments: options.currentGrcFragments,
+    });
+    const grcCited = cue === GRC_HANDOFF_CUE && isGrcCitedArticle(article, options.currentGrcFragments);
+    const ariaAttr = grcCited
+      ? ` aria-label="${escapeAttribute(`${cue} · ${label} — open current GRCInsight report`)}"`
+      : "";
+    return `<a class="handoff-cue" href="${escapeAttribute(destination)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}"${ariaAttr}>${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
   }).join("");
   const sourceSignalChip = options.showSourceSignal
     ? `\n            <span class="chip">${safeSourceSignal}</span>`
@@ -927,7 +1003,17 @@ export function generateHTML(
     || options.currentInsightCves === undefined
     ? null
     : new Set(options.currentInsightCves);
-  const operatorLanes = renderOperatorLanes(newsItems, currentInsightCves);
+  const grcSyncInactive =
+    options.grcSyncContext?.mode === "unavailable"
+    || options.grcSyncContext?.mode === "stale";
+  const currentGrcFragments: Set<string> | null = grcSyncInactive
+    ? null
+    : options.currentGrcFragments !== undefined
+      ? toFragmentSet(options.currentGrcFragments)
+      : options.currentGrcFindings
+        ? getCurrentGrcFragments(options.currentGrcFindings, generatedAt)
+        : null;
+  const operatorLanes = renderOperatorLanes(newsItems, currentInsightCves, currentGrcFragments);
   const issueStrip = renderIssueStrip(totalItems, uniqueSources.length, generatedAt, retained);
   const issueTrail = retained
     ? renderRetainedNavigation(view.issueDate, options.retainedIssueDates)
@@ -956,6 +1042,7 @@ export function generateHTML(
   const articleCards = newsItems.length > 0
     ? newsItems.map((article, index) => renderArticleCard(article, index, generatedAt, {
         currentInsightCves,
+        currentGrcFragments,
         showSourceSignal,
         retained,
       })).join("")

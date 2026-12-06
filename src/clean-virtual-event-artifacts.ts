@@ -15,6 +15,8 @@ import { generateRSSFeed } from "./generate-rss";
 import { generateHTML, type RenderableArticle } from "./render-news-html";
 import { getCurrentInsightCves, loadCurrentInsightFindings } from "./current-insight-findings";
 import { loadInsightSyncContext } from "./insight-sync-context";
+import { getCurrentGrcFragments, loadCurrentGrcFindings } from "./current-grc-findings";
+import { loadGrcSyncContext } from "./grc-sync-context";
 import { validateArtifacts } from "./validate-artifacts";
 
 export interface CleanupResult {
@@ -121,6 +123,10 @@ export function cleanVirtualEventArtifacts(
     "sitemap.xml",
     "sentryinsight-context.json",
     "sentryinsight-findings.json",
+    "grcinsight-context.json",
+    ...(fs.existsSync(path.join(outputRoot, "grcinsight-findings.json"))
+      ? ["grcinsight-findings.json"]
+      : []),
     "archive/index.html",
     ...issueDates.flatMap((date) => [`archive/${date}/index.json`, `archive/${date}/index.html`]),
   ];
@@ -153,6 +159,11 @@ export function cleanVirtualEventArtifacts(
       now: new Date(feedInfo.lastUpdated),
       logger: { log() {} },
     });
+    const grcFindingsStagePath = path.join(stage, "grcinsight-findings.json");
+    const grcSyncContext = loadGrcSyncContext(path.join(stage, "grcinsight-context.json"));
+    const currentGrcFragments = fs.existsSync(grcFindingsStagePath)
+      ? getCurrentGrcFragments(loadCurrentGrcFindings(grcFindingsStagePath), generatedAt)
+      : null;
     fs.writeFileSync(
       path.join(stage, "index.html"),
       generateHTML(news, {
@@ -161,7 +172,9 @@ export function cleanVirtualEventArtifacts(
           loadCurrentInsightFindings(path.join(stage, "sentryinsight-findings.json")),
           generatedAt,
         ),
+        currentGrcFragments,
         insightContext: loadInsightSyncContext(path.join(stage, "sentryinsight-context.json")),
+        grcSyncContext,
         retainedIssueDates: issueDates,
         sourceHealth: rss.feedInfo.sourceHealth,
       }),
