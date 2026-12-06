@@ -6,10 +6,20 @@ const test = require('node:test');
 const cheerio = require('cheerio');
 const { validateArtifacts } = require('../scripts/validate-artifacts');
 const { isVirtualEventPromotion } = require('../scripts/feed-content-policy');
+const { articleFragment } = require('../scripts/reporting-identity');
+const { GRC_REPORT_URL } = require('../scripts/current-grc-findings');
 
 const repoRoot = path.resolve(__dirname, '..');
-const paths = ['news-data.json', 'index.html', 'index.md', 'llms.txt', 'digest-bundle.json', 'feed.xml', 'feed-info.json', 'config', 'archive',
+const basePaths = ['news-data.json', 'index.html', 'index.md', 'llms.txt', 'digest-bundle.json', 'feed.xml', 'feed-info.json', 'config', 'archive',
   'sitemap.xml', 'sentryinsight-context.json', 'sentryinsight-findings.json', 'grcinsight-context.json'];
+const optionalPaths = ['grcinsight-findings.json'];
+
+function fixturePaths(root) {
+  return [
+    ...basePaths,
+    ...optionalPaths.filter((relative) => fs.existsSync(path.join(root, relative))),
+  ];
+}
 
 function snapshot(root) {
   const files = {};
@@ -19,14 +29,14 @@ function snapshot(root) {
       fs.readdirSync(absolute).sort().forEach((name) => visit(path.join(relative, name)));
     } else files[relative] = fs.readFileSync(absolute);
   }
-  paths.forEach(visit);
+  fixturePaths(root).forEach(visit);
   return files;
 }
 
-function fixture(t) {
+function fixture(t, sourceRoot = repoRoot) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-cleanup-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  paths.forEach((file) => fs.cpSync(path.join(repoRoot, file), path.join(root, file), { recursive: true }));
+  fixturePaths(sourceRoot).forEach((file) => fs.cpSync(path.join(sourceRoot, file), path.join(root, file), { recursive: true }));
   const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file)));
   const write = (file, value) => fs.writeFileSync(path.join(root, file), JSON.stringify(value, null, 2));
   const cleanNews = read('news-data.json').filter((article) => !isVirtualEventPromotion(article));
@@ -105,4 +115,55 @@ test('unrelated public validation failures abort staged cleanup without replacin
   const before = snapshot(root);
   assert.throws(() => cleanVirtualEventArtifacts({ outputRoot: root }), /sitemap/);
   assert.deepEqual(snapshot(root), before);
+});
+
+test('offline cleanup and validation succeed when grcinsight-findings.json is present with current context', (t) => {
+  const { cleanVirtualEventArtifacts } = require('../scripts/clean-virtual-event-artifacts');
+  const seededSource = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-grc-source-'));
+  t.after(() => fs.rmSync(seededSource, { recursive: true, force: true }));
+  fixturePaths(repoRoot).forEach((file) => fs.cpSync(path.join(repoRoot, file), path.join(seededSource, file), { recursive: true }));
+
+  const feedInfo = JSON.parse(fs.readFileSync(path.join(seededSource, 'feed-info.json'), 'utf8'));
+  const news = JSON.parse(fs.readFileSync(path.join(seededSource, 'news-data.json'), 'utf8'));
+  const citedArticle = news.find((item) => !isVirtualEventPromotion(item));
+  const reportTimestamp = new Date(feedInfo.lastUpdated).toISOString();
+  const reportDate = reportTimestamp.slice(0, 10);
+  const grcFindings = {
+    schema_version: 1,
+    report_date: reportDate,
+    generated_at: reportTimestamp,
+    report_url: GRC_REPORT_URL,
+    finding_count: 1,
+    cited_article_count: 1,
+    controls: ['privacy_governance'],
+    reporting_fragments: [articleFragment(citedArticle.link)],
+  };
+  const grcContext = {
+    schema_version: 1,
+    mode: 'current',
+    checked_at: reportTimestamp,
+    report_date: reportDate,
+    manifest_generated_at: reportTimestamp,
+    report_url: GRC_REPORT_URL,
+  };
+  fs.writeFileSync(path.join(seededSource, 'grcinsight-findings.json'), `${JSON.stringify(grcFindings, null, 2)}\n`);
+  fs.writeFileSync(path.join(seededSource, 'grcinsight-context.json'), `${JSON.stringify(grcContext, null, 2)}\n`);
+
+  const { root } = fixture(t, seededSource);
+  assert.equal(fs.existsSync(path.join(root, 'grcinsight-findings.json')), true);
+  const before = snapshot(root);
+
+  const result = cleanVirtualEventArtifacts({ outputRoot: root });
+  assert.equal(result.removedCurrent, 1);
+  assert.deepEqual(fs.readFileSync(path.join(root, 'grcinsight-findings.json')), before['grcinsight-findings.json']);
+  assert.deepEqual(fs.readFileSync(path.join(root, 'grcinsight-context.json')), before['grcinsight-context.json']);
+
+  const validation = validateArtifacts(root);
+  assert.equal(validation.valid, true, validation.failures.join('\n'));
+  assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /cited in current report/);
+  assert.match(fs.readFileSync(path.join(root, 'index.md'), 'utf8'), /cited in current report/);
+
+  const after = snapshot(root);
+  assert.deepEqual(cleanVirtualEventArtifacts({ outputRoot: root }).changedFiles, []);
+  assert.deepEqual(snapshot(root), after);
 });

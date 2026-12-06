@@ -523,8 +523,7 @@ test('static artifact classifier includes new public artifacts and excludes dige
   assert.equal(classifyTrackedPath('contracts/digest-bundle-verifier-v1.py'), 'exclude');
 });
 
-test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainted digest-bundle, index.md, llms.txt, and alternate links', (t) => {
-  const copyRoot = makeTempDir(t, 'digest-bundle-validate-');
+function copyDigestValidationFixture(sourceRoot, copyRoot) {
   const filesToCopy = [
     'config/news-sources.json',
     'news-data.json',
@@ -537,25 +536,34 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
     'sentryinsight-findings.json',
     'sentryinsight-context.json',
     'grcinsight-context.json',
+    ...(fs.existsSync(path.join(sourceRoot, 'grcinsight-findings.json'))
+      ? ['grcinsight-findings.json']
+      : []),
     'sitemap.xml',
   ];
   for (const rel of filesToCopy) {
     const dest = path.join(copyRoot, rel);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.copyFileSync(path.join(REPO_ROOT, rel), dest);
+    fs.copyFileSync(path.join(sourceRoot, rel), dest);
   }
   // Keep sitemap valid without copying the full archive directory.
   fs.writeFileSync(
     path.join(copyRoot, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://sentrydigest.ricomanifesto.com/</loc></url>\n</urlset>\n',
   );
+}
+
+test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainted digest-bundle, index.md, llms.txt, and alternate links', (t) => {
+  const copyRoot = makeTempDir(t, 'digest-bundle-validate-');
+  copyDigestValidationFixture(REPO_ROOT, copyRoot);
   // Remove previous-issue links from index.html since archive/ is not copied into this lightweight fixture.
   const baseHtml = fs.readFileSync(path.join(copyRoot, 'index.html'), 'utf8');
   const baseBundle = fs.readFileSync(path.join(copyRoot, 'digest-bundle.json'), 'utf8');
   const baseMd = fs.readFileSync(path.join(copyRoot, 'index.md'), 'utf8');
   const baseLlms = fs.readFileSync(path.join(copyRoot, 'llms.txt'), 'utf8');
 
-  assert.equal(validateArtifacts(copyRoot).valid, true);
+  const initialValidation = validateArtifacts(copyRoot);
+  assert.equal(initialValidation.valid, true, initialValidation.failures.join('\n'));
 
   // 1. Drift in digest-bundle.json canonical_url_sha256
   const driftedBundle = JSON.parse(baseBundle);
@@ -598,6 +606,79 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
   assert.match(htmlFailures, /type="text\/markdown"/);
   assert.match(htmlFailures, /type="text\/plain"/);
   fs.writeFileSync(path.join(copyRoot, 'index.html'), baseHtml);
+});
+
+test('validateArtifacts copy fixture preserves optional grcinsight-findings.json when current GRC context is active', (t) => {
+  const { writeDigestBundleArtifacts } = require('../scripts/digest-bundle');
+  const { getCurrentInsightCves, loadCurrentInsightFindings } = require('../scripts/current-insight-findings');
+  const { loadInsightSyncContext } = require('../scripts/insight-sync-context');
+  const { GRC_REPORT_URL, getCurrentGrcFragments } = require('../scripts/current-grc-findings');
+
+  const sourceRoot = makeTempDir(t, 'digest-bundle-grc-source-');
+  copyDigestValidationFixture(REPO_ROOT, sourceRoot);
+
+  const feedInfo = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'feed-info.json'), 'utf8'));
+  const newsItems = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'news-data.json'), 'utf8'));
+  const config = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'config/news-sources.json'), 'utf8'));
+  const generatedAt = new Date(feedInfo.lastUpdated);
+  const reportTimestamp = generatedAt.toISOString();
+  const reportDate = reportTimestamp.slice(0, 10);
+  const grcFindings = {
+    schema_version: 1,
+    report_date: reportDate,
+    generated_at: reportTimestamp,
+    report_url: GRC_REPORT_URL,
+    finding_count: 1,
+    cited_article_count: 1,
+    controls: ['privacy_governance'],
+    reporting_fragments: [articleFragment(newsItems[0].link)],
+  };
+  const grcSyncContext = {
+    schema_version: 1,
+    mode: 'current',
+    checked_at: reportTimestamp,
+    report_date: reportDate,
+    manifest_generated_at: reportTimestamp,
+    report_url: GRC_REPORT_URL,
+  };
+  fs.writeFileSync(path.join(sourceRoot, 'grcinsight-findings.json'), `${JSON.stringify(grcFindings, null, 2)}\n`);
+  fs.writeFileSync(path.join(sourceRoot, 'grcinsight-context.json'), `${JSON.stringify(grcSyncContext, null, 2)}\n`);
+
+  const insightContext = loadInsightSyncContext(path.join(sourceRoot, 'sentryinsight-context.json'));
+  const currentInsightCves = getCurrentInsightCves(
+    loadCurrentInsightFindings(path.join(sourceRoot, 'sentryinsight-findings.json')),
+    generatedAt,
+  );
+  const currentGrcFragments = getCurrentGrcFragments(grcFindings, generatedAt);
+  fs.writeFileSync(
+    path.join(sourceRoot, 'index.html'),
+    generateHTML(newsItems, {
+      generatedAt,
+      currentInsightCves,
+      currentGrcFragments,
+      insightContext,
+      grcSyncContext,
+      sourceHealth: feedInfo.sourceHealth,
+    }),
+  );
+  writeDigestBundleArtifacts({
+    outputRoot: sourceRoot,
+    newsItems,
+    config,
+    feedInfo,
+    generatedAt,
+    insightContext,
+    grcSyncContext,
+    currentInsightCves,
+    currentGrcFragments,
+  });
+
+  const copyRoot = makeTempDir(t, 'digest-bundle-grc-copy-');
+  copyDigestValidationFixture(sourceRoot, copyRoot);
+  assert.equal(fs.existsSync(path.join(copyRoot, 'grcinsight-findings.json')), true);
+
+  const result = validateArtifacts(copyRoot);
+  assert.equal(result.valid, true, result.failures.join('\n'));
 });
 
 test('repository working tree passes full validateArtifacts including digest-bundle.json, index.md, and llms.txt', () => {
