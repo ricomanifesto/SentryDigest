@@ -31,8 +31,8 @@ test('generateRSSFeed writes explicit output paths without relying on repo globa
     configPath,
     JSON.stringify({
       sources: [
-        { name: 'Vendor Advisory', url: 'https://example.com/vendor-feed.xml', type: 'rss', enabled: true, lastContributedAt: '2026-06-17T00:30:00.000Z' },
-        { name: 'Quiet Feed', url: 'https://example.com/quiet.xml', type: 'rss', enabled: true, lastContributedAt: '2026-06-01T09:00:00.000Z' },
+        { name: 'Vendor Advisory', url: 'https://example.com/vendor-feed.xml', enabled: true, lastContributedAt: '2026-06-17T00:30:00.000Z' },
+        { name: 'Quiet Feed', url: 'https://example.com/quiet.xml', enabled: true, lastContributedAt: '2026-06-01T09:00:00.000Z' },
         { name: 'Disabled Feed', enabled: false },
       ],
     })
@@ -112,7 +112,6 @@ test('generateRSSFeed rejects non-boolean source enabled values', () => {
         {
           name: 'String Enabled Feed',
           url: 'https://example.com/feed.xml',
-          type: 'rss',
           enabled: 'true',
         },
       ],
@@ -142,7 +141,7 @@ test('generateRSSFeed rejects malformed news data before writing artifacts', () 
     configPath,
     JSON.stringify({
       sources: [
-        { name: 'Example Security', url: 'https://example.com/feed.xml', type: 'rss', enabled: true },
+        { name: 'Example Security', url: 'https://example.com/feed.xml', enabled: true },
       ],
     })
   );
@@ -199,7 +198,7 @@ test('generateRSSFeed rejects normalized source-name drift before writing artifa
     configPath,
     JSON.stringify({
       sources: [
-        { name: 'Enabled Feed', url: 'https://example.com/enabled.xml', type: 'rss', enabled: true },
+        { name: 'Enabled Feed', url: 'https://example.com/enabled.xml', enabled: true },
       ],
     })
   );
@@ -246,7 +245,7 @@ test('generateRSSFeed rejects too many news items before writing artifacts', () 
     configPath,
     JSON.stringify({
       sources: [
-        { name: 'Enabled Feed', url: 'https://example.com/enabled.xml', type: 'rss', enabled: true },
+        { name: 'Enabled Feed', url: 'https://example.com/enabled.xml', enabled: true },
       ],
       settings: { maxNewsItems: 1 },
     })

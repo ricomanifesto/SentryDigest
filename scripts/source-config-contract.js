@@ -163,7 +163,6 @@ var EnabledRssSourceSchema = import_effect_runtime.Schema.Struct({
     import_effect_runtime.Schema.check(import_effect_runtime.Schema.makeFilter((value) => normalizeSourceName(value) !== null))
   ),
   url: PublicFeedUrlSchema,
-  type: import_effect_runtime.Schema.Literal("rss"),
   enabled: import_effect_runtime.Schema.Literal(true),
   lastContributedAt: import_effect_runtime.Schema.optionalKey(import_effect_runtime.Schema.NullOr(IsoTimestampSchema))
 });
@@ -181,6 +180,9 @@ var decodeIsoTimestamp = import_effect_runtime.Schema.decodeUnknownResult(IsoTim
 var decodePositiveInt = import_effect_runtime.Schema.decodeUnknownResult(
   import_effect_runtime.Schema.Int.pipe(import_effect_runtime.Schema.check(import_effect_runtime.Schema.isGreaterThanOrEqualTo(1)))
 );
+var ALLOWED_SOURCE_KEYS = /* @__PURE__ */ new Set(["name", "url", "enabled", "lastContributedAt"]);
+var TRIGGER_ONLY_SETTINGS_KEYS = /* @__PURE__ */ new Set(["testTrigger", "manualTrigger"]);
+var ALLOWED_SETTINGS_KEYS = /* @__PURE__ */ new Set(["maxNewsItems", "lastUpdated"]);
 function fail(failures, message) {
   failures.push(message);
 }
@@ -201,6 +203,13 @@ function validateSourceConfig(config, failures = []) {
       if (!(0, import_effect_runtime.isPlainObject)(source)) {
         fail(failures, `${label} must be an object`);
         return;
+      }
+      let hasUnsupportedKeys = false;
+      for (const key of Object.keys(source)) {
+        if (!ALLOWED_SOURCE_KEYS.has(key)) {
+          hasUnsupportedKeys = true;
+          fail(failures, `${label} field "${key}" is not supported`);
+        }
       }
       if (source.enabled !== void 0 && !import_effect_runtime.Predicate.isBoolean(source.enabled)) {
         fail(failures, `${label} enabled must be a boolean`);
@@ -232,9 +241,6 @@ function validateSourceConfig(config, failures = []) {
           fail(failures, `${label}: ${message}`);
         }
       }
-      if (source.type !== "rss") {
-        fail(failures, `${label} has unsupported type "${String(source.type)}"`);
-      }
       if (normalizedName) {
         const normalizedNameKey = normalizedName.toLowerCase();
         if (enabledSourceNames.has(normalizedNameKey)) {
@@ -251,7 +257,7 @@ function validateSourceConfig(config, failures = []) {
           enabledSourceUrls.add(normalizedUrl);
         }
       }
-      if (normalizedName && source.url && publicFeedUrl && source.type === "rss") {
+      if (normalizedName && source.url && publicFeedUrl && !hasUnsupportedKeys) {
         enabledRssSources.push(source);
       }
     });
@@ -263,11 +269,13 @@ function validateSourceConfig(config, failures = []) {
       if (config.settings.maxNewsItems !== void 0) {
         maxNewsItems = config.settings.maxNewsItems;
       }
-      ["testTrigger", "manualTrigger"].forEach((field) => {
-        if (Object.hasOwn(config.settings, field)) {
-          fail(failures, `settings.${field} is a trigger-only field and must not be committed`);
+      for (const key of Object.keys(config.settings)) {
+        if (TRIGGER_ONLY_SETTINGS_KEYS.has(key)) {
+          fail(failures, `settings.${key} is a trigger-only field and must not be committed`);
+        } else if (!ALLOWED_SETTINGS_KEYS.has(key)) {
+          fail(failures, `settings.${key} is not supported`);
         }
-      });
+      }
     }
   }
   if (import_effect_runtime.Result.isFailure(decodePositiveInt(maxNewsItems))) {

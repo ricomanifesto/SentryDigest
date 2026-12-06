@@ -107,28 +107,24 @@ function createWorkspace(t) {
       {
         name: 'Oversized Stream Feed',
         url: 'https://oversized.example.com/feed.xml',
-        type: 'rss',
         enabled: true,
         lastContributedAt: null,
       },
       {
         name: 'Loopback Redirect Feed',
         url: 'https://redirect.example.com/feed.xml',
-        type: 'rss',
         enabled: true,
         lastContributedAt: '2026-12-02T12:00:00.000Z',
       },
       {
         name: 'Flaky Timeout Feed',
         url: 'https://flaky.example.com/feed.xml',
-        type: 'rss',
         enabled: true,
         lastContributedAt: '2026-10-31T12:00:00.000Z',
       },
       {
         name: 'Surviving Feed',
         url: 'https://healthy.example.com/feed.xml',
-        type: 'rss',
         enabled: true,
         lastContributedAt: '2026-12-04T12:00:00.000Z',
       },

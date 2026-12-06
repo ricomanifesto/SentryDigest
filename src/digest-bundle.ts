@@ -105,7 +105,6 @@ export interface BuildDigestBundleOptions {
     readonly sources?: ReadonlyArray<{
       readonly name?: unknown;
       readonly enabled?: unknown;
-      readonly type?: unknown;
       readonly url?: unknown;
       readonly lastContributedAt?: string | null;
     }>;
@@ -240,7 +239,7 @@ export function computeSourceHealthSummary(
   if (config && Array.isArray(config.sources)) {
     const configured_sources = config.sources.length;
     const enabled_sources = config.sources.filter(
-      (source) => isPlainObject(source) && source.enabled === true && source.type === "rss",
+      (source) => isPlainObject(source) && source.enabled === true,
     ).length;
     return {
       configured_sources,
@@ -836,7 +835,7 @@ export function writeDigestBundleArtifacts(options: {
             collectSourceHealth(
               options.newsItems,
               options.config.sources
-                .filter((s) => isPlainObject(s) && s.enabled === true && s.type === "rss" && Predicate.isString(s.name))
+                .filter((s) => isPlainObject(s) && s.enabled === true && Predicate.isString(s.name))
                 .map((s) => ({
                   name: s.name as string,
                   enabled: true,

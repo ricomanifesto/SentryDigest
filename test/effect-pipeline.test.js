@@ -91,7 +91,6 @@ test('Effect Schema contracts decode valid payloads and reject invalid shapes', 
       Schema.decodeUnknownResult(EnabledRssSourceSchema)({
         name: 'Example Feed',
         url: 'https://feeds.example.com/rss.xml',
-        type: 'rss',
         enabled: true,
         lastContributedAt: null,
       }),
@@ -102,7 +101,6 @@ test('Effect Schema contracts decode valid payloads and reject invalid shapes', 
       Schema.decodeUnknownResult(EnabledRssSourceSchema)({
         name: '   ',
         url: 'https://feeds.example.com/rss.xml',
-        type: 'rss',
         enabled: true,
       }),
     ),
@@ -182,7 +180,7 @@ test('Effect Schema contracts decode valid payloads and reject invalid shapes', 
   );
 
   const { failures } = validateSourceConfig({
-    sources: [{ name: 'Bad', url: 'http://localhost/feed', type: 'rss', enabled: true }],
+    sources: [{ name: 'Bad', url: 'http://localhost/feed', enabled: true }],
   });
   assert.ok(failures.length > 0);
 });
@@ -254,7 +252,6 @@ test('fetchNewsSnapshot bounds concurrent feed execution via Effect concurrency'
   const sources = Array.from({ length: 8 }, (_, index) => ({
     name: `Source ${index + 1}`,
     url: `https://feeds.example.com/s${index + 1}.xml`,
-    type: 'rss',
     enabled: true,
   }));
 

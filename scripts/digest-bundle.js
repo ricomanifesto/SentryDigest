@@ -170,7 +170,7 @@ function computeSourceHealthSummary(newsItems, config, feedInfo) {
   if (config && Array.isArray(config.sources)) {
     const configured_sources = config.sources.length;
     const enabled_sources = config.sources.filter(
-      (source) => (0, import_effect_runtime.isPlainObject)(source) && source.enabled === true && source.type === "rss"
+      (source) => (0, import_effect_runtime.isPlainObject)(source) && source.enabled === true
     ).length;
     return {
       configured_sources,
@@ -667,7 +667,7 @@ function writeDigestBundleArtifacts(options) {
     sourceHealth: (0, import_source_health.describeSourceHealth)(
       (0, import_source_health.collectSourceHealth)(
         options.newsItems,
-        options.config.sources.filter((s) => (0, import_effect_runtime.isPlainObject)(s) && s.enabled === true && s.type === "rss" && import_effect_runtime.Predicate.isString(s.name)).map((s) => ({
+        options.config.sources.filter((s) => (0, import_effect_runtime.isPlainObject)(s) && s.enabled === true && import_effect_runtime.Predicate.isString(s.name)).map((s) => ({
           name: s.name,
           enabled: true,
           lastContributedAt: s.lastContributedAt ?? null

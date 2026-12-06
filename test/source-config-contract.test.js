@@ -9,7 +9,6 @@ function enabledSource(overrides = {}) {
   return {
     name: 'Example Security',
     url: 'https://example.com/feed.xml',
-    type: 'rss',
     enabled: true,
     ...overrides,
   };
@@ -87,7 +86,6 @@ test('validateSourceConfig allows disabled duplicate source names and urls', () 
       {
         name: 'Example Security',
         url: 'https://example.com/feed.xml',
-        type: 'rss',
         enabled: false,
       },
     ],
@@ -133,6 +131,33 @@ test('validateSourceConfig rejects committed trigger-only settings', () => {
 
     assert.deepEqual(failures, [`settings.${triggerField} is a trigger-only field and must not be committed`]);
   }
+});
+
+test('validateSourceConfig rejects unknown settings keys such as sortMode', () => {
+  const { failures } = validateSourceConfig({
+    sources: [enabledSource()],
+    settings: {
+      maxNewsItems: 30,
+      lastUpdated: '2026-08-13T18:00:00.000Z',
+      sortMode: 'recent',
+    },
+  });
+
+  assert.deepEqual(failures, ['settings.sortMode is not supported']);
+});
+
+test('validateSourceConfig rejects unknown source keys including legacy type', () => {
+  const legacyType = validateSourceConfig({
+    sources: [enabledSource({ type: 'rss' })],
+  });
+  assert.deepEqual(legacyType.failures, ['config source 1 field "type" is not supported']);
+  assert.deepEqual(legacyType.enabledRssSources, []);
+
+  const unknownField = validateSourceConfig({
+    sources: [enabledSource({ region: 'us' })],
+  });
+  assert.deepEqual(unknownField.failures, ['config source 1 field "region" is not supported']);
+  assert.deepEqual(unknownField.enabledRssSources, []);
 });
 
 test('validateSourceConfig accepts null or ISO contribution history and rejects malformed values', () => {

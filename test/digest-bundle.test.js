@@ -80,28 +80,24 @@ const SAMPLE_CONFIG = {
     {
       name: 'Bleeping Computer',
       url: 'https://www.bleepingcomputer.com/feed/',
-      type: 'rss',
       enabled: true,
       lastContributedAt: '2026-12-05T20:33:30.000Z',
     },
     {
       name: 'Dark Reading',
       url: 'https://www.darkreading.com/rss.xml',
-      type: 'rss',
       enabled: true,
       lastContributedAt: '2026-12-05T18:00:00.000Z',
     },
     {
       name: 'Krebs on Security',
       url: 'https://krebsonsecurity.com/feed/',
-      type: 'rss',
       enabled: true,
       lastContributedAt: '2026-12-02T15:17:48.000Z',
     },
     {
       name: 'Disabled Source',
       url: 'https://disabled.example.com/feed.xml',
-      type: 'rss',
       enabled: false,
       lastContributedAt: null,
     },

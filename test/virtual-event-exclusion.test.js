@@ -44,7 +44,7 @@ function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-exclusion-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const config = {
-    sources: [{ name: ARTICLE.source, type: 'rss', enabled: true, url: 'https://example.com/feed.xml' }],
+    sources: [{ name: ARTICLE.source, enabled: true, url: 'https://example.com/feed.xml' }],
     settings: { maxNewsItems: 30, lastUpdated: '2026-09-08T14:00:00.000Z' },
   };
   const paths = Object.fromEntries(['index.html', 'news-data.json', 'feed.xml', 'feed-info.json', 'config.json']

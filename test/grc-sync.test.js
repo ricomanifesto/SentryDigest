@@ -482,7 +482,6 @@ test('validateArtifacts validates grcinsight-context.json, grcinsight-findings.j
     {
       name: 'Example Security',
       url: 'https://example.com/feed.xml',
-      type: 'rss',
       enabled: true,
       lastContributedAt: '2026-12-05T11:00:00.000Z',
     },

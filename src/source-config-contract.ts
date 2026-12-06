@@ -141,14 +141,12 @@ export const EnabledRssSourceSchema = Schema.Struct({
     Schema.check(Schema.makeFilter((value) => normalizeSourceName(value) !== null)),
   ),
   url: PublicFeedUrlSchema,
-  type: Schema.Literal("rss"),
   enabled: Schema.Literal(true),
   lastContributedAt: Schema.optionalKey(Schema.NullOr(IsoTimestampSchema)),
 });
 export type EnabledRssSource = {
   readonly name: string;
   readonly url: string;
-  readonly type: "rss";
   readonly enabled: true;
   lastContributedAt?: string | null;
 };
@@ -181,6 +179,10 @@ const decodePositiveInt = Schema.decodeUnknownResult(
   Schema.Int.pipe(Schema.check(Schema.isGreaterThanOrEqualTo(1))),
 );
 
+const ALLOWED_SOURCE_KEYS = new Set(["name", "url", "enabled", "lastContributedAt"]);
+const TRIGGER_ONLY_SETTINGS_KEYS = new Set(["testTrigger", "manualTrigger"]);
+const ALLOWED_SETTINGS_KEYS = new Set(["maxNewsItems", "lastUpdated"]);
+
 function fail(failures: string[], message: string): void {
   failures.push(message);
 }
@@ -207,6 +209,14 @@ export function validateSourceConfig(
       if (!isPlainObject(source)) {
         fail(failures, `${label} must be an object`);
         return;
+      }
+
+      let hasUnsupportedKeys = false;
+      for (const key of Object.keys(source)) {
+        if (!ALLOWED_SOURCE_KEYS.has(key)) {
+          hasUnsupportedKeys = true;
+          fail(failures, `${label} field "${key}" is not supported`);
+        }
       }
 
       if (source.enabled !== undefined && !Predicate.isBoolean(source.enabled)) {
@@ -250,10 +260,6 @@ export function validateSourceConfig(
         }
       }
 
-      if (source.type !== "rss") {
-        fail(failures, `${label} has unsupported type "${String(source.type)}"`);
-      }
-
       if (normalizedName) {
         const normalizedNameKey = normalizedName.toLowerCase();
         if (enabledSourceNames.has(normalizedNameKey)) {
@@ -272,7 +278,7 @@ export function validateSourceConfig(
         }
       }
 
-      if (normalizedName && source.url && publicFeedUrl && source.type === "rss") {
+      if (normalizedName && source.url && publicFeedUrl && !hasUnsupportedKeys) {
         enabledRssSources.push(source as unknown as EnabledRssSource);
       }
     });
@@ -285,11 +291,13 @@ export function validateSourceConfig(
       if (config.settings.maxNewsItems !== undefined) {
         maxNewsItems = config.settings.maxNewsItems;
       }
-      (["testTrigger", "manualTrigger"] as const).forEach((field) => {
-        if (Object.hasOwn(config.settings as Record<string, unknown>, field)) {
-          fail(failures, `settings.${field} is a trigger-only field and must not be committed`);
+      for (const key of Object.keys(config.settings)) {
+        if (TRIGGER_ONLY_SETTINGS_KEYS.has(key)) {
+          fail(failures, `settings.${key} is a trigger-only field and must not be committed`);
+        } else if (!ALLOWED_SETTINGS_KEYS.has(key)) {
+          fail(failures, `settings.${key} is not supported`);
         }
-      });
+      }
     }
   }
 

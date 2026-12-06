@@ -85,35 +85,30 @@ function createDefaultSourceConfig(now = /* @__PURE__ */ new Date()) {
       {
         name: "Krebs on Security",
         url: "https://krebsonsecurity.com/feed/",
-        type: "rss",
         enabled: true,
         lastContributedAt: null
       },
       {
         name: "The Hacker News",
         url: "https://feeds.feedburner.com/TheHackersNews",
-        type: "rss",
         enabled: true,
         lastContributedAt: null
       },
       {
         name: "Bleeping Computer",
         url: "https://www.bleepingcomputer.com/feed/",
-        type: "rss",
         enabled: true,
         lastContributedAt: null
       },
       {
         name: "Dark Reading",
         url: "https://www.darkreading.com/rss.xml",
-        type: "rss",
         enabled: true,
         lastContributedAt: null
       },
       {
         name: "ZDNet Security",
         url: "https://www.zdnet.com/topic/security/rss.xml",
-        type: "rss",
         enabled: true,
         lastContributedAt: null
       }

@@ -47,7 +47,6 @@ Each entry in `config/news-sources.json` has this shape:
 {
   "name": "Source Name",
   "url": "https://example.com/feed/",
-  "type": "rss",
   "enabled": true,
   "lastContributedAt": null
 }

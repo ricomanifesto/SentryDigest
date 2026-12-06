@@ -241,7 +241,6 @@ function createFixture(overrides = {}) {
   const fixtureSources = sourceNames.map((source) => ({
       name: source,
       url: `https://example.com/${source.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.xml`,
-      type: 'rss',
       enabled: true,
       lastContributedAt: null,
     }));

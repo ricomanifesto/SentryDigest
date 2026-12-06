@@ -58,8 +58,8 @@ test('fetch-news helpers can be imported without loading source config', () => {
 test('fetchAllNews keeps successful source results when another source fails', async () => {
   const sourceConfig = {
     enabledRssSources: [
-      { name: 'Healthy Source', type: 'rss' },
-      { name: 'Unavailable Source', type: 'rss' },
+      { name: 'Healthy Source' },
+      { name: 'Unavailable Source' },
     ],
     maxNewsItems: 30,
   };
@@ -90,8 +90,8 @@ test('fetchAllNews keeps successful source results when another source fails', a
 test('fetchAllNews rejects a total source outage before artifact generation', async () => {
   const sourceConfig = {
     enabledRssSources: [
-      { name: 'Source One', type: 'rss' },
-      { name: 'Source Two', type: 'rss' },
+      { name: 'Source One' },
+      { name: 'Source Two' },
     ],
     maxNewsItems: 30,
   };
@@ -111,8 +111,8 @@ test('fetchAllNews rejects a total source outage before artifact generation', as
 test('fetchNewsSnapshot records the newest contribution from every successful source before the rolling cap', async () => {
   const sourceConfig = {
     enabledRssSources: [
-      { name: 'Busy Source', type: 'rss' },
-      { name: 'Quiet Source', type: 'rss' },
+      { name: 'Busy Source' },
+      { name: 'Quiet Source' },
     ],
     maxNewsItems: 1,
   };
@@ -226,7 +226,7 @@ test('loadSourceConfig bootstraps missing config with canonical RSS source shape
   result.enabledRssSources.forEach((source) => {
     assert.equal(typeof source.name, 'string');
     assert.match(source.url, /^https?:\/\//);
-    assert.equal(source.type, 'rss');
+    assert.equal('type' in source, false);
     assert.equal(source.enabled, true);
   });
 });
@@ -239,7 +239,6 @@ test('updateConfigLastUpdated initializes missing settings while preserving exis
     sources: [],
     settings: {
       maxNewsItems: 10,
-      sortMode: 'recent',
     },
   };
 
@@ -251,7 +250,6 @@ test('updateConfigLastUpdated initializes missing settings while preserving exis
   });
   assert.deepEqual(configWithSettings.settings, {
     maxNewsItems: 10,
-    sortMode: 'recent',
     lastUpdated: '2026-06-25T20:00:00.000Z',
   });
 });
@@ -264,12 +262,12 @@ test('writeGeneratedNewsArtifacts rejects invalid news data before writing artif
   const sourceConfig = {
     config: {
       sources: [
-        { name: 'Example Security', url: 'https://example.com/feed.xml', type: 'rss', enabled: true },
+        { name: 'Example Security', url: 'https://example.com/feed.xml', enabled: true },
       ],
       settings: { maxNewsItems: 5 },
     },
     enabledRssSources: [
-      { name: 'Example Security', url: 'https://example.com/feed.xml', type: 'rss', enabled: true },
+      { name: 'Example Security', url: 'https://example.com/feed.xml', enabled: true },
     ],
     maxNewsItems: 5,
   };
