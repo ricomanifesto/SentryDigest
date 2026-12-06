@@ -60,3 +60,16 @@ Subcommands:
 - `fetch --artifact <contract|verifier> --canonical-output <path> [--canonical-url <url>] [--timeout-seconds 15]` exits `0` on success or `2` when the canonical artifact is unavailable or exceeds the size ceiling.
 - `compare --artifact <contract|verifier> --local-artifact <path> --canonical-artifact <path>` exits `0` on exact byte match, `2` when the canonical artifact is missing or unreadable, or `3` on local missing file or byte drift.
 - `verify-publication-kit --repo-root <path> [--contract-path <path>]` checks every file under `publication/` except `publication/site.json` against `publication_kit_files` in the contract, exiting `0` on exact parity or `3` on missing, modified, or unexpected files.
+
+### Workflows That Enforce Portfolio Primitives Version 1
+
+- SentryDigest: `.github/workflows/validate.yml`
+- SentryDigest: `.github/workflows/publish-production.yml`
+- SentryInsight: `.github/workflows/validate.yml`
+- SentryInsight: `.github/workflows/generate-report.yml`
+- GRCInsight: `.github/workflows/ci.yml`
+- GRCInsight: `.github/workflows/generate-report.yml`
+- SentrySearch: `.github/workflows/ci.yml`
+- rico: `.github/workflows/deploy.yml`
+
+Update this list when an owner or consumer workflow is added, renamed, or removed.

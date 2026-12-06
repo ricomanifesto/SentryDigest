@@ -17,7 +17,7 @@ jobs:
   unit:
     name: Unit tests and syntax
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,6 +29,14 @@ jobs:
       - run: npm ci
       - run: npm run test:unit
       - run: npm run syntax
+      - name: Typecheck and verify built publication kit
+        run: |
+          node publication/build.mjs --typecheck
+          node publication/build.mjs --check
+      - name: Verify publication kit manifest parity
+        run: python3 contracts/portfolio-primitives-verifier-v1.py verify-publication-kit --repo-root .
+      - name: Run publication kit tests
+        run: node --test --test-concurrency=1 publication/test/*.test.js
 
   artifacts:
     name: Feed and archive validation

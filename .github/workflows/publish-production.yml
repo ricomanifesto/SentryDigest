@@ -126,6 +126,12 @@ jobs:
         if: inputs.invocation == 'publish'
         run: npx playwright install chromium --with-deps
 
+      - name: Verify publication kit parity
+        if: inputs.invocation == 'publish'
+        run: |
+          node publication/build.mjs --check
+          python3 contracts/portfolio-primitives-verifier-v1.py verify-publication-kit --repo-root .
+
       - name: Run repository gate
         if: inputs.invocation == 'publish'
         run: npm test

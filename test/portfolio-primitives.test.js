@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { spawn, spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
@@ -15,6 +16,8 @@ const { assertPublicArtifactPath } = require('../publication/kit/artifact');
 const REPO_ROOT = path.join(__dirname, '..');
 const CONTRACT_PATH = path.join(REPO_ROOT, 'contracts', 'portfolio-primitives-v1.json');
 const VERIFIER_PATH = path.join(REPO_ROOT, 'contracts', 'portfolio-primitives-verifier-v1.py');
+const CONTRACT_SHA256 = '1de2780b78f021633dc704646c1a806ff0fe71d8711e87bd589695c351fc017e';
+const VERIFIER_SHA256 = '5eee8874f494d602a75dedbcd0036f5f16ecfed3e2b6acdc4e9a5fdc9f8dd3ae';
 const CONTRACT = JSON.parse(fs.readFileSync(CONTRACT_PATH, 'utf8'));
 
 function runVerifier(args) {
@@ -337,4 +340,77 @@ test('portfolio-primitives verifier supports fetch, compare, and verify-publicat
   const copyMissing = runVerifier(['verify-publication-kit', '--repo-root', copyRoot]);
   assert.equal(copyMissing.status, 3);
   assert.match(copyMissing.stderr, /missing files.*publication\/kit\/artifact\.js/);
+});
+
+test('portfolio-primitives contract and verifier v1 bytes are immutable', () => {
+  const contractDigest = crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(CONTRACT_PATH))
+    .digest('hex');
+  const verifierDigest = crypto
+    .createHash('sha256')
+    .update(fs.readFileSync(VERIFIER_PATH))
+    .digest('hex');
+
+  assert.equal(contractDigest, CONTRACT_SHA256);
+  assert.equal(verifierDigest, VERIFIER_SHA256);
+});
+
+test('contracts/README.md inventories every workflow enforcing portfolio-primitives v1', () => {
+  const readme = fs.readFileSync(path.join(REPO_ROOT, 'contracts', 'README.md'), 'utf8');
+  const heading = '### Workflows That Enforce Portfolio Primitives Version 1';
+  const headingIndex = readme.indexOf(heading);
+  assert.ok(headingIndex >= 0, `missing heading: ${heading}`);
+
+  const section = readme.slice(headingIndex);
+  const expectedBullets = [
+    '- SentryDigest: `.github/workflows/validate.yml`',
+    '- SentryDigest: `.github/workflows/publish-production.yml`',
+    '- SentryInsight: `.github/workflows/validate.yml`',
+    '- SentryInsight: `.github/workflows/generate-report.yml`',
+    '- GRCInsight: `.github/workflows/ci.yml`',
+    '- GRCInsight: `.github/workflows/generate-report.yml`',
+    '- SentrySearch: `.github/workflows/ci.yml`',
+    '- rico: `.github/workflows/deploy.yml`',
+  ];
+
+  for (const bullet of expectedBullets) {
+    assert.ok(section.includes(bullet), `missing workflow inventory bullet: ${bullet}`);
+  }
+});
+
+test('owner workflows enforce publication kit parity and verification', () => {
+  const validateWorkflow = fs.readFileSync(
+    path.join(REPO_ROOT, '.github', 'workflows', 'validate.yml'),
+    'utf8',
+  );
+  const publishWorkflow = fs.readFileSync(
+    path.join(REPO_ROOT, '.github', 'workflows', 'publish-production.yml'),
+    'utf8',
+  );
+
+  for (const [name, workflow] of [
+    ['validate.yml', validateWorkflow],
+    ['publish-production.yml', publishWorkflow],
+  ]) {
+    assert.ok(
+      workflow.includes('node publication/build.mjs --check'),
+      `${name} must run publication/build.mjs --check`,
+    );
+    assert.ok(
+      workflow.includes(
+        'python3 contracts/portfolio-primitives-verifier-v1.py verify-publication-kit --repo-root .',
+      ),
+      `${name} must run verify-publication-kit`,
+    );
+  }
+
+  assert.ok(
+    validateWorkflow.includes('node publication/build.mjs --typecheck'),
+    'validate.yml must run publication/build.mjs --typecheck',
+  );
+  assert.ok(
+    validateWorkflow.includes('publication/test/*.test.js'),
+    'validate.yml must run publication/test/*.test.js',
+  );
 });
