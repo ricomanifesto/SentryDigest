@@ -336,3 +336,114 @@ for (const provenance of ['retained', 'production']) {
     await context.close();
   });
 }
+
+test('light-theme contrast, calm card hierarchy, 375px fit, and 2-lane desktop grid hold in Chromium', async ({ page }) => {
+  const runtimeFailures = observeRuntimeFailures(page);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const response = await page.goto('/');
+  expect(response?.ok()).toBeTruthy();
+
+  await page.locator('.source-coverage-summary').click();
+  await page.locator('.digest-legend-summary').click();
+
+  const metrics = await page.evaluate(() => {
+    const parseRgb = (value) => {
+      const match = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+      if (!match) return null;
+      return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: match[4] === undefined ? 1 : Number(match[4]) };
+    };
+    const relLum = ({ r, g, b }) => {
+      const lin = [r, g, b].map((c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return (0.2126 * lin[0]) + (0.7152 * lin[1]) + (0.0722 * lin[2]);
+    };
+    const contrast = (fg, bg) => {
+      const l1 = relLum(fg);
+      const l2 = relLum(bg);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const effectiveBg = (el) => {
+      let current = el;
+      while (current) {
+        const bg = parseRgb(getComputedStyle(current).backgroundColor);
+        if (bg && bg.a > 0) return bg;
+        current = current.parentElement;
+      }
+      return { r: 255, g: 255, b: 255, a: 1 };
+    };
+    const measureContrast = (selector) => {
+      const el = document.querySelector(selector);
+      if (!el) return null;
+      const fg = parseRgb(getComputedStyle(el).color);
+      const bg = effectiveBg(el);
+      return Number(contrast(fg, bg).toFixed(2));
+    };
+
+    const firstCard = document.querySelector('article.news-item');
+    const severity = firstCard?.querySelector('.severity');
+    const sourceChip = firstCard?.querySelector('.source-chip');
+    const ageChip = firstCard?.querySelector('.age-chip');
+    const summaryEl = firstCard?.querySelector('p.news-summary, details.summary-disclosure');
+    const footerEl = firstCard?.querySelector('.card-footer');
+
+    return {
+      desktopOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      contrasts: {
+        issueStatStrong: measureContrast('.issue-stat strong'),
+        sourceCountStrong: measureContrast('.source-count strong'),
+        feedLinkCount: measureContrast('.feed-link-count'),
+        handoffCue: measureContrast('.handoff-cue'),
+        handoffDestinationLabel: measureContrast('.handoff-destination-label'),
+      },
+      severityBgAlpha: severity ? parseRgb(getComputedStyle(severity).backgroundColor)?.a : null,
+      sourceChipBgAlpha: sourceChip ? parseRgb(getComputedStyle(sourceChip).backgroundColor)?.a : null,
+      ageChipBgAlpha: ageChip ? parseRgb(getComputedStyle(ageChip).backgroundColor)?.a : null,
+      footerBelowSummary: Boolean(summaryEl && footerEl && footerEl.getBoundingClientRect().top >= summaryEl.getBoundingClientRect().bottom - 1),
+    };
+  });
+
+  expect(metrics.desktopOverflow).toBeLessThanOrEqual(1);
+  for (const [label, ratio] of Object.entries(metrics.contrasts)) {
+    expect(ratio, `${label} contrast`).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(metrics.severityBgAlpha).toBeGreaterThan(0);
+  expect(metrics.sourceChipBgAlpha).toBe(0);
+  expect(metrics.ageChipBgAlpha).toBe(0);
+  expect(metrics.footerBelowSummary).toBe(true);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const mobileOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(mobileOverflow).toBeLessThanOrEqual(1);
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const twoLaneHtml = generateHTML([
+    {
+      title: 'Ransomware breach CVE-2026-59310 exploited in active attacks',
+      link: 'https://publisher.example/story-1',
+      date: '2026-10-19T10:00:00.000Z',
+      source: 'Example',
+      summary: 'Responders investigate stolen credentials and active exploitation.',
+    },
+  ], { generatedAt: new Date('2026-10-19T12:00:00.000Z') });
+  await page.route('http://127.0.0.1:4173/two-lanes', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: twoLaneHtml,
+  }));
+  await page.goto('http://127.0.0.1:4173/two-lanes');
+  const laneFill = await page.evaluate(() => {
+    const grid = document.querySelector('.operator-lanes');
+    const lanes = Array.from(document.querySelectorAll('.operator-lane'));
+    return {
+      count: lanes.length,
+      gridWidth: grid.getBoundingClientRect().width,
+      laneWidths: lanes.map((lane) => lane.getBoundingClientRect().width),
+    };
+  });
+  expect(laneFill.count).toBe(2);
+  expect(laneFill.laneWidths[0] + laneFill.laneWidths[1]).toBeGreaterThan(laneFill.gridWidth * 0.9);
+  expect(runtimeFailures).toEqual([]);
+});

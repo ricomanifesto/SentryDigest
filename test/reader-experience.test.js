@@ -483,3 +483,67 @@ test('operator scan lanes render open by default on current digest and collapsed
   assert.match(issueHtml, /<details id="operatorScan" class="operator-scan">/);
   assert.doesNotMatch(issueHtml, /<details id="operatorScan" class="operator-scan" open>/);
 });
+
+function hexToContrastRatio(foregroundHex, backgroundHex) {
+  const toLuminance = (hex) => {
+    const clean = hex.replace('#', '');
+    const [r, g, b] = [0, 2, 4].map((offset) => parseInt(clean.slice(offset, offset + 2), 16) / 255);
+    const linear = [r, g, b].map((channel) => (
+      channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+    ));
+    return (0.2126 * linear[0]) + (0.7152 * linear[1]) + (0.0722 * linear[2]);
+  };
+  const l1 = toLuminance(foregroundHex);
+  const l2 = toLuminance(backgroundHex);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function parseCssThemeTokens(html, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = html.match(new RegExp(`${escaped}\\s*\\{([\\s\\S]*?)\\}`));
+  assert.ok(match, `missing CSS block for ${selector}`);
+  const tokens = {};
+  for (const [, name, value] of match[1].matchAll(/(--[a-z-]+)\s*:\s*(#[0-9a-f]{6})/gi)) {
+    tokens[name] = value.toLowerCase();
+  }
+  return tokens;
+}
+
+test('light and dark theme muted and accent tokens achieve WCAG AA 4.5:1 contrast on chip, bg, and card', () => {
+  const html = generateHTML([article()], { generatedAt: GENERATED_AT });
+  const light = parseCssThemeTokens(html, ':root');
+  const dark = parseCssThemeTokens(html, '[data-theme="dark"]');
+
+  for (const [themeName, tokens] of [['light', light], ['dark', dark]]) {
+    for (const foreground of ['--muted', '--accent']) {
+      for (const surface of ['--chip', '--bg', '--card']) {
+        const ratio = hexToContrastRatio(tokens[foreground], tokens[surface]);
+        assert.ok(
+          ratio >= 4.5,
+          `${themeName} ${foreground} (${tokens[foreground]}) on ${surface} (${tokens[surface]}) was ${ratio.toFixed(2)}:1, expected >= 4.5:1`,
+        );
+      }
+    }
+  }
+});
+
+test('operator lanes use responsive auto-fit grid, calm card footer order, and reduced-motion rules', () => {
+  const html = generateHTML([
+    article({
+      title: 'Cisco VPN flaw exploited in active attacks',
+      summary: 'Responders are tracking exploitation across perimeter appliances.',
+    }),
+  ], { generatedAt: GENERATED_AT });
+
+  assert.match(html, /\.operator-lanes\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(260px,\s*1fr\)\)/);
+  assert.match(html, /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[\s\S]*?\.btn:active\s*\{[^}]*transform:\s*translateY\(1px\)[^}]*transition-duration:\s*0ms/);
+  assert.match(html, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?animation-duration:\s*0\.01ms !important[\s\S]*?scroll-behavior:\s*auto !important[\s\S]*?transition-duration:\s*0\.01ms !important/);
+  assert.match(html, /\.source-chip,\s*\.age-chip\s*\{[^}]*background:\s*transparent[^}]*border-radius:\s*0[^}]*color:\s*var\(--muted\)[^}]*font-weight:\s*500[^}]*padding:\s*0/);
+
+  const summaryIndex = html.indexOf('<p class="news-summary">');
+  const footerIndex = html.indexOf('<div class="card-footer">');
+  const facetIndex = html.indexOf('<div class="facet-row">');
+  const handoffIndex = html.indexOf('<div class="handoff-row"');
+  assert.ok(summaryIndex > 0 && footerIndex > summaryIndex, 'card-footer must render below summary');
+  assert.ok(facetIndex > footerIndex && handoffIndex > facetIndex, 'facet-row and handoff-row must render inside card-footer');
+});
