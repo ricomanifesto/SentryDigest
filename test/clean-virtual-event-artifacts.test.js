@@ -9,7 +9,9 @@ const { isVirtualEventPromotion } = require('../scripts/feed-content-policy');
 
 const repoRoot = path.resolve(__dirname, '..');
 const paths = ['news-data.json', 'index.html', 'index.md', 'llms.txt', 'digest-bundle.json', 'feed.xml', 'feed-info.json', 'config', 'archive',
-  'sitemap.xml', 'sentryinsight-context.json', 'sentryinsight-findings.json', 'grcinsight-context.json'];
+  'sitemap.xml', 'sentryinsight-context.json', 'sentryinsight-findings.json', 'grcinsight-context.json',
+  ...['grcinsight-findings.json'].filter((file) => fs.existsSync(path.join(repoRoot, file))),
+];
 
 function snapshot(root) {
   const files = {};

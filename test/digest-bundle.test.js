@@ -537,6 +537,7 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
     'sentryinsight-findings.json',
     'sentryinsight-context.json',
     'grcinsight-context.json',
+    ...['grcinsight-findings.json'].filter((file) => fs.existsSync(path.join(REPO_ROOT, file))),
     'sitemap.xml',
   ];
   for (const rel of filesToCopy) {
