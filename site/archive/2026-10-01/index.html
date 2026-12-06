@@ -27,10 +27,10 @@
     :root {
       --bg: #f7f8fa;
       --fg: #1f2937;
-      --muted: #6b7280;
+      --muted: #4b5563;
       --card: #ffffff;
       --card-border: #e5e7eb;
-      --accent: #2563eb;
+      --accent: #1d4ed8;
       --accent-contrast: #ffffff;
       --chip: #e5e7eb;
       --text-small: 0.875rem;
@@ -58,7 +58,7 @@
     .brand .subtitle { color: var(--muted); font-size: var(--text-small); }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .advanced-filters { margin-top: 12px; }
-    .advanced-filters-summary, .source-coverage-summary, .operator-scan-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; width: fit-content; }
+    .advanced-filters-summary, .source-coverage-summary, .operator-scan-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; min-height: 32px; padding: 6px 0; width: fit-content; }
     .advanced-filters-summary:hover, .source-coverage-summary:hover, .operator-scan-summary:hover { color: var(--accent); }
     .advanced-filters-summary:focus-visible, .source-coverage-summary:focus-visible, .operator-scan-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
@@ -66,14 +66,16 @@
     .sr-only { clip: rect(0 0 0 0); border: 0; height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
     .active-filters { display: flex; flex-wrap: wrap; gap: 8px; }
     .active-filters[hidden] { display: none; }
-    .active-filter-chip { align-items: center; background: var(--chip); border-radius: 999px; color: var(--fg); display: inline-flex; font-size: var(--text-small); gap: 6px; min-height: 28px; padding: 4px 8px 4px 10px; }
-    .active-filter-clear { align-items: center; background: transparent; border: 0; border-radius: 999px; color: var(--muted); cursor: pointer; display: inline-flex; font: inherit; height: 18px; justify-content: center; line-height: 1; padding: 0; width: 18px; }
+    .active-filter-chip { align-items: center; background: var(--chip); border-radius: 999px; color: var(--fg); display: inline-flex; font-size: var(--text-small); gap: 4px; min-height: 32px; padding: 2px 4px 2px 10px; }
+    .active-filter-clear { align-items: center; background: transparent; border: 0; border-radius: 999px; color: var(--muted); cursor: pointer; display: inline-flex; font: inherit; justify-content: center; line-height: 1; min-height: 28px; min-width: 28px; padding: 0; position: relative; }
+    .active-filter-clear::after { content: ""; inset: -4px; position: absolute; }
     .active-filter-clear:hover, .active-filter-clear:focus-visible { background: var(--chip); color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
     .search { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--card-border); padding: 8px 10px; border-radius: 10px; }
     .search:focus-within { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
     .search input { background: transparent; border: none; color: var(--fg); font: inherit; font-size: var(--text-small); min-width: 220px; outline: none; }
     .select { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; color: var(--fg); font: inherit; font-size: var(--text-small); padding: 8px 10px; }
-    .btn { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; color: var(--fg); cursor: pointer; font: inherit; font-size: var(--text-small); padding: 8px 10px; }
+    .btn { align-items: center; background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; color: var(--fg); cursor: pointer; display: inline-flex; font: inherit; font-size: var(--text-small); justify-content: center; min-height: 38px; padding: 8px 10px; text-align: center; text-decoration: none; }
+    .btn[hidden] { display: none; }
     .btn:hover { border-color: var(--accent); }
     .select:focus-visible, .btn:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
     .stats { color: var(--muted); font-size: var(--text-small); margin-top: 8px; }
@@ -119,7 +121,7 @@
     .feed-link { align-items: center; display: inline-flex; gap: 6px; }
     .feed-link-count { background: var(--chip); border-radius: 999px; color: var(--muted); font-size: var(--text-small); padding: 2px 8px; }
     .digest-legend { background: var(--card); border: 0; margin-top: 12px; padding: 0; }
-    .digest-legend-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; }
+    .digest-legend-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; min-height: 32px; padding: 6px 0; }
     .digest-legend-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .digest-legend-body { display: grid; gap: 10px; grid-template-columns: minmax(180px, 0.6fr) minmax(0, 1.4fr); margin-top: 10px; }
     .source-coverage .digest-legend { background: transparent; border: 0; flex: 1 1 260px; margin-top: 0; padding: 0; }
@@ -135,7 +137,7 @@
     .handoff-cue-name { color: var(--fg); font-size: var(--text-small); font-weight: 700; }
     .handoff-cue-detail { color: var(--muted); font-size: var(--text-small); }
     .operator-scan { margin-top: 14px; }
-    .operator-lanes { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 10px; }
+    .operator-lanes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 10px; }
     .operator-lane, .news-item { overflow-wrap: anywhere; }
     .operator-lane { background: var(--card); border-radius: 8px; display: grid; gap: 6px; padding: 12px; }
     .operator-lane-heading { color: var(--accent); font-size: var(--text-small); font-weight: 700; text-decoration: none; }
@@ -150,18 +152,23 @@
     .empty-reset-filters { background: var(--accent); color: var(--accent-contrast); }
     .news-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; margin-top: 14px; }
     .news-item { background: var(--card); border-radius: 8px; padding: 16px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    article.news-item { display: flex; flex-direction: column; }
+    article.news-item > :not(.card-footer):nth-last-child(2) { margin-bottom: 12px; }
+    .chips { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
     .chip { align-items: center; background: var(--chip); border-radius: 999px; color: var(--fg); display: inline-flex; font-size: var(--text-small); gap: 6px; padding: 4px 10px; }
-    .severity { align-items: center; border-radius: 999px; display: inline-flex; font-size: var(--text-small); font-weight: 700; padding: 4px 10px; text-transform: uppercase; }
+    .chips .chip, .source-chip, .age-chip { background: transparent; border-radius: 0; color: var(--muted); font-weight: 500; gap: 4px; padding: 0; }
+    .severity { align-items: center; border-radius: 999px; display: inline-flex; font-size: var(--text-small); font-weight: 700; padding: 3px 10px; text-transform: uppercase; }
     .severity-critical { background: #fee2e2; color: #991b1b; }
     .severity-elevated { background: #fef3c7; color: #92400e; }
     .severity-monitor { background: #e0f2fe; color: #075985; }
     [data-theme="dark"] .severity-critical { background: rgba(239,68,68,0.18); color: #fecaca; }
     [data-theme="dark"] .severity-elevated { background: rgba(245,158,11,0.18); color: #fde68a; }
     [data-theme="dark"] .severity-monitor { background: rgba(14,165,233,0.18); color: #bae6fd; }
-    .facet-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .handoff-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .handoff-cue { background: var(--chip); border-radius: 4px; color: var(--muted); display: inline-flex; font-size: var(--text-small); padding: 3px 8px; text-decoration: none; }
+    .card-footer { border-top: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 10px; }
+    .facet-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; }
+    .facet-row .chip { padding: 2px 9px; }
+    .handoff-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; }
+    .handoff-cue { background: var(--chip); border-radius: 4px; color: var(--muted); display: inline-flex; font-size: var(--text-small); max-width: 100%; padding: 3px 8px; text-decoration: none; }
     .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; text-decoration: none; }
     .news-title { font-size: var(--text-title); line-height: 1.35; margin: 6px 0 8px; }
     .news-title a { color: var(--fg); text-decoration: none; }
@@ -173,8 +180,9 @@
     .archive-issues span { color: var(--muted); }
     .item-permalink { color: var(--accent); font-weight: 600; text-decoration: none; }
     .item-permalink:hover, .item-permalink:focus-visible { text-decoration: underline; }
-    .badge-new { color: #16a34a; font-size: var(--text-small); font-weight: 600; }
-    .news-summary { margin-top: 8px; color: var(--fg); opacity: 0.9; }
+    .badge-new { color: #15803d; font-size: var(--text-small); font-weight: 600; }
+    [data-theme="dark"] .badge-new { color: #4ade80; }
+    .news-summary { margin: 8px 0 0; color: var(--fg); opacity: 0.9; }
     .summary-disclosure { margin-top: 8px; }
     .summary-toggle { color: var(--fg); cursor: pointer; font: inherit; font-size: var(--text-body); opacity: 0.9; }
     .summary-action { color: var(--accent); font-size: var(--text-small); margin-left: 6px; white-space: nowrap; }
@@ -182,11 +190,25 @@
     details[open] .summary-action { display: none; }
     .summary-toggle:hover .summary-action { text-decoration: underline; }
     .summary-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .summary-continuation { align-items: center; color: var(--accent); display: inline-flex; font-size: var(--text-small); font-weight: 650; gap: 4px; margin-top: 4px; text-decoration: none; }
+    .summary-continuation { align-items: center; align-self: flex-start; color: var(--accent); display: inline-flex; font-size: var(--text-small); font-weight: 650; gap: 4px; margin-top: 4px; text-decoration: none; }
     .summary-continuation:hover { text-decoration: underline; }
     .summary-continuation:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     footer { border-top: 1px solid var(--card-border); color: var(--muted); font-size: var(--text-small); padding: 18px 0; margin-top: 22px; }
+    footer a { color: var(--accent); }
+    @media (prefers-reduced-motion: no-preference) {
+      .btn { transition: transform 120ms ease-out; }
+      .btn:active { transform: translateY(1px); transition-duration: 0ms; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
     @media (max-width: 640px) {
+      header.site-header { position: static; }
+      .anchor-target { scroll-margin-top: 16px; }
       .container { padding: 16px; }
       .masthead { align-items: stretch; flex-direction: column; gap: 8px; padding: 10px 16px; }
       .controls { align-items: stretch; }
@@ -196,8 +218,8 @@
       .search input { min-width: 0; width: 100%; }
       .select, .btn { flex: 1 1 auto; }
       .digest-legend-body { grid-template-columns: minmax(0, 1fr); }
-      .operator-scan { margin-top: 10px; }
-      .operator-lanes { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+      .advanced-filters, .source-coverage, .operator-scan { margin-top: 2px; }
+      .operator-lanes { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 2px; }
       .operator-lane { align-items: baseline; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; padding: 7px 10px; row-gap: 2px; }
       .operator-lane-heading { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .operator-lane-count { white-space: nowrap; }
@@ -343,9 +365,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T20:52:50.000Z">October 1, 2026 at 8:52 PM UTC</time><a class="item-permalink" href="#reporting-b2099d009ed0" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           <p class="news-summary">Autonomous AI agents using aggressive strategies attempted to hack U.S. and Canadian government websites to find school and divorce statistics…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/autonomous-ai-agents-tried-to-hack-us-canadian-government-websites/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-8b472bb05c2f" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Microsoft says threat actors are ahead in the early AI race" data-summary="Microsoft says cyberattackers are currently benefiting from artificial intelligence faster than defenders, allowing threat actors to speed up vulnerability discovery, malware development, and post-compromise activity while security teams struggle to keep pace…" data-severity="Elevated" data-tags="Vulnerability,Malware,AI Security" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Fresh" data-published-at="2026-10-01T19:32:47.000Z">
           <div class="chips">
@@ -357,9 +381,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T19:32:47.000Z">October 1, 2026 at 7:32 PM UTC</time><a class="item-permalink" href="#reporting-8b472bb05c2f" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Vulnerability</span><span class="chip">Malware</span><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Microsoft says cyberattackers are currently benefiting from artificial intelligence faster than defenders, allowing threat actors to speed up vulnerability discovery, malware development, and post-compromise activity while security teams struggle to keep pace…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/microsoft-says-threat-actors-are-ahead-in-the-early-ai-race/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Vulnerability</span><span class="chip">Malware</span><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-1ba8da53d09e" data-source="The Hacker News" data-host="thehackernews.com" data-title="Police Arrest 16-Year-Old Suspected of Running KillSec, Seize Ransomware Leak Site and Servers" data-summary="Police in Spain have arrested a 16-year-old whom investigators suspect of running the KillSec ransomware group. KillSec is accused of stealing data from organizations and threatening to publish it on its leak site unless they paid. The 16-year-old was one of 3 people arrested on September 30, when police also took control of that site. Investigators identified him as KillSec&#39;s suspected…" data-severity="Critical" data-tags="Ransomware,Data Breach" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Fresh" data-published-at="2026-10-01T16:55:57.000Z">
           <div class="chips">
@@ -371,9 +397,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T16:55:57.000Z">October 1, 2026 at 4:55 PM UTC</time><a class="item-permalink" href="#reporting-1ba8da53d09e" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Ransomware</span><span class="chip">Data Breach</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           <p class="news-summary">Police in Spain have arrested a 16-year-old whom investigators suspect of running the KillSec ransomware group. KillSec is accused of stealing data from organizations and threatening to publish it on its leak site unless they paid. The 16-year-old was one of 3 people arrested on September 30, when police also took control of that site. Investigators identified him as KillSec&#39;s suspected…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/police-arrest-16-year-old-suspected-of.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Ransomware</span><span class="chip">Data Breach</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-ab51ae9f2bbe" data-source="The Hacker News" data-host="thehackernews.com" data-title="ThreatsDay: AI-Powered Zero-Day Chain, 543K Live Secrets, Model Inspection RCE and 13 More Stories" data-summary="This week, the useful words are boring ones: inspect, cache, compile, store, trust. Each sounds harmless. Each can become an attack path when a system does a little more than people expect. A model check can run code. A cache can mix up requests. A public secret can stay useful for years. That is the lesson running through the list. Attackers do not always need a brilliant new trick. They can…" data-severity="Critical" data-tags="Vulnerability,AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Fresh" data-published-at="2026-10-01T16:45:38.000Z">
           <div class="chips">
@@ -385,9 +413,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T16:45:38.000Z">October 1, 2026 at 4:45 PM UTC</time><a class="item-permalink" href="#reporting-ab51ae9f2bbe" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">This week, the useful words are boring ones: inspect, cache, compile, store, trust. Each sounds harmless. Each can become an attack path when a system does a little more than people expect. A model check can run code. A cache can mix up requests. A public secret can stay useful for years. That is the lesson running through the list. Attackers do not always need a brilliant new trick. They can…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/threatsday-ai-powered-zero-day-chain.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-dcd4b62c704a" data-source="The Hacker News" data-host="thehackernews.com" data-title="WordPress Backdoor Rebuilds Itself After Cleanup Using Files, Database, and Shared Memory" data-summary="Cybersecurity researchers have shed light on a WordPress compromise in which threat actors deployed multiple persistence mechanisms to ensure that the final payload kept returning without having to infect the site again. The backdoor has been codenamed SC after the &quot;SC_&quot; markers present in the injected content. Sucuri has described the malware as a &quot;self-healing mesh&quot; that&#39;s…" data-severity="Elevated" data-tags="Malware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-10-01T14:37:35.000Z">
           <div class="chips">
@@ -399,9 +429,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T14:37:35.000Z">October 1, 2026 at 2:37 PM UTC</time><a class="item-permalink" href="#reporting-dcd4b62c704a" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Malware</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           <p class="news-summary">Cybersecurity researchers have shed light on a WordPress compromise in which threat actors deployed multiple persistence mechanisms to ensure that the final payload kept returning without having to infect the site again. The backdoor has been codenamed SC after the &quot;SC_&quot; markers present in the injected content. Sucuri has described the malware as a &quot;self-healing mesh&quot; that&#39;s…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/wordpress-backdoor-rebuilds-itself.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Malware</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-624e1a7a0804" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Police dismantle KillSec ransomware gang allegedly led by 16-year-old" data-summary="An international law enforcement operation dubbed &quot;Operation KillSwitch&quot; seized the KillSec ransomware gang&#39;s data leak site and servers, led to three arrests, and identified a 16-year-old as the group&#39;s alleged administrator…" data-severity="Critical" data-tags="Ransomware,Data Breach" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-10-01T14:25:14.000Z">
           <div class="chips">
@@ -413,9 +445,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T14:25:14.000Z">October 1, 2026 at 2:25 PM UTC</time><a class="item-permalink" href="#reporting-624e1a7a0804" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Ransomware</span><span class="chip">Data Breach</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           <p class="news-summary">An international law enforcement operation dubbed &quot;Operation KillSwitch&quot; seized the KillSec ransomware gang&#39;s data leak site and servers, led to three arrests, and identified a 16-year-old as the group&#39;s alleged administrator…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/police-dismantle-killsec-ransomware-gang-allegedly-led-by-16-year-old/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Ransomware</span><span class="chip">Data Breach</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-929134258e6a" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="The Day-One Hole in Zero Trust Architecture" data-summary="Zero Trust can verify users once they are established, but onboarding creates a gap where organizations must decide who to trust before strong authentication exists. Specops explains why identity verification should begin before credentials, MFA methods, and access are issued…" data-severity="Elevated" data-tags="Identity" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-10-01T14:01:11.000Z">
           <div class="chips">
@@ -427,9 +461,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T14:01:11.000Z">October 1, 2026 at 2:01 PM UTC</time><a class="item-permalink" href="#reporting-929134258e6a" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Identity</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           <p class="news-summary">Zero Trust can verify users once they are established, but onboarding creates a gap where organizations must decide who to trust before strong authentication exists. Specops explains why identity verification should begin before credentials, MFA methods, and access are issued…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/the-day-one-hole-in-zero-trust-architecture/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Identity</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-3e59dcb3b502" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Kiteworks patches max severity code injection vulnerability" data-summary="Secure file-sharing software company Kiteworks has released security updates to address 126 vulnerabilities, including a max-severity flaw affecting its Email Protection Gateway (EPG) security solution…" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-10-01T13:51:08.000Z">
           <div class="chips">
@@ -441,9 +477,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T13:51:08.000Z">October 1, 2026 at 1:51 PM UTC</time><a class="item-permalink" href="#reporting-3e59dcb3b502" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">Secure file-sharing software company Kiteworks has released security updates to address 126 vulnerabilities, including a max-severity flaw affecting its Email Protection Gateway (EPG) security solution…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/kiteworks-patches-max-severity-email-protection-gateway-code-injection-vulnerability/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-cb1c29fbd6b4" data-source="Dark Reading" data-host="darkreading.com" data-title="Warlock Ransomware Hits Large Spanish, Portuguese Orgs" data-summary="A year-old Chinese threat actor looks like a cybercrime gang, acts like a state-associated APT, and attacks organizations in unexpected places." data-severity="Critical" data-tags="Ransomware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-10-01T13:00:00.000Z">
           <div class="chips">
@@ -455,9 +493,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T13:00:00.000Z">October 1, 2026 at 1:00 PM UTC</time><a class="item-permalink" href="#reporting-cb1c29fbd6b4" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Ransomware</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           <p class="news-summary">A year-old Chinese threat actor looks like a cybercrime gang, acts like a state-associated APT, and attacks organizations in unexpected places.</p>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Ransomware</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-1866931397ea" data-source="The Hacker News" data-host="thehackernews.com" data-title="How Financial Services Companies Can Modernize Their Software Supply Chain" data-summary="Every security leader at a bank, insurer, or asset manager has had a version of this conversation: Security wants to eliminate a class of vulnerabilities. Engineering explains what it would take to upgrade the platform where they live. Somebody prices out the regression testing. Somebody else raises the change-freeze calendar. The finding gets an exception, a compensating control, and a date…" data-severity="Elevated" data-tags="Vulnerability,Supply Chain" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-10-01T11:45:00.000Z">
           <div class="chips">
@@ -469,9 +509,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T11:45:00.000Z">October 1, 2026 at 11:45 AM UTC</time><a class="item-permalink" href="#reporting-1866931397ea" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Supply Chain</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">Every security leader at a bank, insurer, or asset manager has had a version of this conversation: Security wants to eliminate a class of vulnerabilities. Engineering explains what it would take to upgrade the platform where they live. Somebody prices out the regression testing. Somebody else raises the change-freeze calendar. The finding gets an exception, a compensating control, and a date…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/how-financial-services-companies-can.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Supply Chain</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-52279358df2a" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Microsoft enables Windows settings backup by default for orgs" data-summary="Microsoft announced that Windows settings backup and restore is now enabled by default on all Microsoft Entra-joined or Microsoft Entra hybrid-joined enterprise systems upgraded to Windows 11 26H2…" data-severity="Monitor" data-tags="" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-10-01T11:14:28.000Z">
           <div class="chips">
@@ -483,9 +525,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T11:14:28.000Z">October 1, 2026 at 11:14 AM UTC</time><a class="item-permalink" href="#reporting-52279358df2a" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Microsoft</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Microsoft announced that Windows settings backup and restore is now enabled by default on all Microsoft Entra-joined or Microsoft Entra hybrid-joined enterprise systems upgraded to Windows 11 26H2…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/microsoft/microsoft-enables-windows-settings-backup-by-default-for-orgs/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Microsoft</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-33c11d72966e" data-source="The Hacker News" data-host="thehackernews.com" data-title="OpenAI Disrupts Reasoning Extraction Campaign Linked to Moonshot AI Associates" data-summary="OpenAI on Wednesday said it identified and disrupted a coordinated distillation campaign that was designed to illicitly extract protected reasoning from its artificial intelligence (AI) models. A &quot;core cluster of the activity,&quot; going back to the first week of July, has been attributed to individuals associated with Moonshot AI, a Chinese AI company based in Beijing. It did not cite any…" data-severity="Monitor" data-tags="AI Security" data-vendors="OpenAI" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-10-01T10:42:36.000Z">
           <div class="chips">
@@ -497,9 +541,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T10:42:36.000Z">October 1, 2026 at 10:42 AM UTC</time><a class="item-permalink" href="#reporting-33c11d72966e" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">OpenAI</span><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">OpenAI on Wednesday said it identified and disrupted a coordinated distillation campaign that was designed to illicitly extract protected reasoning from its artificial intelligence (AI) models. A &quot;core cluster of the activity,&quot; going back to the first week of July, has been attributed to individuals associated with Moonshot AI, a Chinese AI company based in Beijing. It did not cite any…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/openai-disrupts-reasoning-extraction.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">OpenAI</span><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-346b23ad75b1" data-source="The Hacker News" data-host="thehackernews.com" data-title="CISA Adds Exploited Cisco Catalyst SD-WAN Manager Auth Bypass to KEV" data-summary="The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added a critical authentication bypass flaw impacting Cisco Catalyst SD-WAN Manager to its Known Exploited Vulnerabilities (KEV), following reports of active exploitation. The vulnerability, tracked as CVE-2026-76504 (CVSS score: 9.8), could allow an unauthenticated, remote attacker to access an affected system with…" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="Cisco" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-10-01T10:33:16.000Z">
           <div class="chips">
@@ -511,9 +557,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T10:33:16.000Z">October 1, 2026 at 10:33 AM UTC</time><a class="item-permalink" href="#reporting-346b23ad75b1" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Cisco</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-76504" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-76504">SentryInsight: incident watch · CVE reference: CVE-2026-76504</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added a critical authentication bypass flaw impacting Cisco Catalyst SD-WAN Manager to its Known Exploited Vulnerabilities (KEV), following reports of active exploitation. The vulnerability, tracked as CVE-2026-76504 (CVSS score: 9.8), could allow an unauthenticated, remote attacker to access an affected system with…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/cisa-adds-exploited-cisco-catalyst-sd.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Cisco</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-76504" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-76504">SentryInsight: incident watch · CVE reference: CVE-2026-76504</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-4f07180fa121" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Hackers stole Pentagon personnel records of over 3 million people" data-summary="The Pentagon&#39;s Defense Manpower Data Center (DMDC) is notifying millions of military service members that hackers stole their data after breaching the Pentagon&#39;s human resources management system in October 2025…" data-severity="Monitor" data-tags="" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-10-01T09:44:28.000Z">
           <div class="chips">
@@ -525,8 +573,10 @@
           <div class="news-meta">
             <time datetime="2026-10-01T09:44:28.000Z">October 1, 2026 at 9:44 AM UTC</time><a class="item-permalink" href="#reporting-4f07180fa121" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           <p class="news-summary">The Pentagon&#39;s Defense Manpower Data Center (DMDC) is notifying millions of military service members that hackers stole their data after breaching the Pentagon&#39;s human resources management system in October 2025…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/hackers-breach-pentagon-human-resources-management-system-steal-data-of-nearly-3-million-people/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-0a705b1644e1" data-source="The Hacker News" data-host="thehackernews.com" data-title="Google Rolls Out Gemini 4 Argon to Trusted Cyber Defenders, Plans Guardrail-Free Version" data-summary="Google on Wednesday announced its latest frontier artificial intelligence (AI) model, Gemini 4 Argon, that it said is being rolled out to a set of trusted cyber defenders through its Fairwind Program. &quot;It delivers frontier performance in complex workflows across real-world software engineering, enterprise knowledge work like legal and finance, and cybersecurity defense,&quot; Koray Kavukcuoglu…" data-severity="Monitor" data-tags="AI Security" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-10-01T07:49:36.000Z">
           <div class="chips">
@@ -538,9 +588,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T07:49:36.000Z">October 1, 2026 at 7:49 AM UTC</time><a class="item-permalink" href="#reporting-0a705b1644e1" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Google</span><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Google on Wednesday announced its latest frontier artificial intelligence (AI) model, Gemini 4 Argon, that it said is being rolled out to a set of trusted cyber defenders through its Fairwind Program. &quot;It delivers frontier performance in complex workflows across real-world software engineering, enterprise knowledge work like legal and finance, and cybersecurity defense,&quot; Koray Kavukcuoglu…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/google-rolls-out-gemini-4-argon-to.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Google</span><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-a3f893b99aeb" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Metamask discloses security incident affecting its infrastructure" data-summary="On Thursday, cryptocurrency wallet provider MetaMask has disclosed an ongoing infrastructure security incident affecting some of its infrastructure…" data-severity="Monitor" data-tags="" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-10-01T07:33:57.000Z">
           <div class="chips">
@@ -552,8 +604,10 @@
           <div class="news-meta">
             <time datetime="2026-10-01T07:33:57.000Z">October 1, 2026 at 7:33 AM UTC</time><a class="item-permalink" href="#reporting-a3f893b99aeb" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           <p class="news-summary">On Thursday, cryptocurrency wallet provider MetaMask has disclosed an ongoing infrastructure security incident affecting some of its infrastructure…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/metamask-discloses-security-incident-affecting-its-infrastructure/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-43ea94fc4334" data-source="The Hacker News" data-host="thehackernews.com" data-title="Apple CoreGraphics PoC Emerges as WhatsApp PDF Checks Hint at Possible Delivery Path" data-summary="Security researchers have published the first public proof-of-concept for CVE-2026-86950, an Apple CoreGraphics flaw Apple says may have been used in attacks against specific targeted individuals. The trigger is a malicious PDF with a crafted embedded font that crashes unpatched iPhones and Macs. The code causes a crash, not an execution error. Turning the memory corruption into a working…" data-severity="Elevated" data-tags="Vulnerability" data-vendors="Apple" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-10-01T05:54:41.000Z">
           <div class="chips">
@@ -565,9 +619,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T05:54:41.000Z">October 1, 2026 at 5:54 AM UTC</time><a class="item-permalink" href="#reporting-43ea94fc4334" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Apple</span><span class="chip">Vulnerability</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Security researchers have published the first public proof-of-concept for CVE-2026-86950, an Apple CoreGraphics flaw Apple says may have been used in attacks against specific targeted individuals. The trigger is a malicious PDF with a crafted embedded font that crashes unpatched iPhones and Macs. The code causes a crash, not an execution error. Turning the memory corruption into a working…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/apple-coregraphics-poc-emerges-as.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Apple</span><span class="chip">Vulnerability</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-b4409a570832" data-source="The Hacker News" data-host="thehackernews.com" data-title="Bitget Confirms Third-Party Zero-Day Behind $387.5 Million Cryptocurrency Theft" data-summary="Cryptocurrency exchange Bitget on Wednesday confirmed that attackers who stole $387.5 million last week exploited a zero-day flaw in third-party security products, citing ongoing investigation findings from SlowMist. &quot;Their investigation identified malicious activity involving third-party security products, including a zero-day vulnerability, and recovered a customized tool used by the attacker…" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-10-01T05:21:10.000Z">
           <div class="chips">
@@ -579,9 +635,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T05:21:10.000Z">October 1, 2026 at 5:21 AM UTC</time><a class="item-permalink" href="#reporting-b4409a570832" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">Cryptocurrency exchange Bitget on Wednesday confirmed that attackers who stole $387.5 million last week exploited a zero-day flaw in third-party security products, citing ongoing investigation findings from SlowMist. &quot;Their investigation identified malicious activity involving third-party security products, including a zero-day vulnerability, and recovered a customized tool used by the attacker…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/bitget-confirms-third-party-zero-day.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-65e6681dca63" data-source="The Hacker News" data-host="thehackernews.com" data-title="MetaMask Security Incident Prompts Exit of Affected Ethereum Validators" data-summary="MetaMask on Thursday said it&#39;s responding to what it described as an &quot;ongoing security incident&quot; impacting part of its infrastructure. &quot;We are actively addressing and remediating the issue internally, in coordination with external partners and security advisors,&quot; the software cryptocurrency wallet maker said. &quot;At this time, we have identified no immediate threat to MetaMask wallets.&quot; MetaMask…" data-severity="Monitor" data-tags="" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-10-01T05:10:09.000Z">
           <div class="chips">
@@ -593,8 +651,10 @@
           <div class="news-meta">
             <time datetime="2026-10-01T05:10:09.000Z">October 1, 2026 at 5:10 AM UTC</time><a class="item-permalink" href="#reporting-65e6681dca63" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           <p class="news-summary">MetaMask on Thursday said it&#39;s responding to what it described as an &quot;ongoing security incident&quot; impacting part of its infrastructure. &quot;We are actively addressing and remediating the issue internally, in coordination with external partners and security advisors,&quot; the software cryptocurrency wallet maker said. &quot;At this time, we have identified no immediate threat to MetaMask wallets.&quot; MetaMask…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/metamask-security-incident-prompts-exit.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-87574535fedc" data-source="The Hacker News" data-host="thehackernews.com" data-title="Citrix NetScaler Post-Exploitation Payload Creates Superuser, Maps Web Shell to CSS-Like URLs" data-summary="Threat actors have been observed exploiting a critical pre-authentication command injection vulnerability in Citrix NetScaler ADC and NetScaler Gateway to drop web shells and attempt theft of configuration data. LevelBlue&#39;s Threat Hunt Operations &amp; Research (THOR) team, which analyzed the exploitation activity across multiple customer environments, said it identified malicious NetScaler…" data-severity="Elevated" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-10-01T04:35:34.000Z">
           <div class="chips">
@@ -606,9 +666,11 @@
           <div class="news-meta">
             <time datetime="2026-10-01T04:35:34.000Z">October 1, 2026 at 4:35 AM UTC</time><a class="item-permalink" href="#reporting-87574535fedc" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">Threat actors have been observed exploiting a critical pre-authentication command injection vulnerability in Citrix NetScaler ADC and NetScaler Gateway to drop web shells and attempt theft of configuration data. LevelBlue&#39;s Threat Hunt Operations &amp; Research (THOR) team, which analyzed the exploitation activity across multiple customer environments, said it identified malicious NetScaler…</p><a class="summary-continuation" href="https://thehackernews.com/2026/10/citrix-netscaler-post-exploitation.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-298d890b9a3c" data-source="Dark Reading" data-host="darkreading.com" data-title="Malicious Custom GPTs Turn ChatGPT Into RAT Delivery Lure" data-summary="In yet another ClickFix-style campaign, threat actors abuse legitimate domains from OpenAI and Google to fool unsuspecting users." data-severity="Monitor" data-tags="" data-vendors="Google,OpenAI" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T21:25:47.000Z">
           <div class="chips">
@@ -620,9 +682,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T21:25:47.000Z">September 30, 2026 at 9:25 PM UTC</time><a class="item-permalink" href="#reporting-298d890b9a3c" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Google</span><span class="chip">OpenAI</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">In yet another ClickFix-style campaign, threat actors abuse legitimate domains from OpenAI and Google to fool unsuspecting users.</p>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Google</span><span class="chip">OpenAI</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-cb10f964c9d0" data-source="Dark Reading" data-host="darkreading.com" data-title="Trump, Tech Giants Strike Voluntary AI Safety Accord" data-summary="The new White House Accord on so-called &quot;Super Intelligence&quot; calls on companies to implement greater controls and oversight over AI safety." data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-30T20:51:15.000Z">
           <div class="chips">
@@ -634,9 +698,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T20:51:15.000Z">September 30, 2026 at 8:51 PM UTC</time><a class="item-permalink" href="#reporting-cb10f964c9d0" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           <p class="news-summary">The new White House Accord on so-called &quot;Super Intelligence&quot; calls on companies to implement greater controls and oversight over AI safety.</p>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-2d28f457acee" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Russian state hackers use new RedFlick technique to push malware" data-summary="The Russian state actor Star Blizzard has been using a new malware installation tactic dubbed &quot;RedFlick&quot; to deploy its signature CosmicPulse backdoor…" data-severity="Elevated" data-tags="Malware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-30T20:34:01.000Z">
           <div class="chips">
@@ -648,9 +714,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T20:34:01.000Z">September 30, 2026 at 8:34 PM UTC</time><a class="item-permalink" href="#reporting-2d28f457acee" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Malware</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           <p class="news-summary">The Russian state actor Star Blizzard has been using a new malware installation tactic dubbed &quot;RedFlick&quot; to deploy its signature CosmicPulse backdoor…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/russian-state-hackers-use-new-redflick-technique-to-push-malware/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Malware</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-3776ad1cae04" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="DIVD says Zammad zero-days enabled AI-driven network breach" data-summary="The Dutch Institute for Vulnerability Disclosure (DIVD) says that the breach of its network was possible by exploiting a chain of two zero-day vulnerabilities in the open-source Zammad ticketing system…" data-severity="Critical" data-tags="Vulnerability,Exploitation,Data Breach,AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-30T19:49:15.000Z">
           <div class="chips">
@@ -662,9 +730,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T19:49:15.000Z">September 30, 2026 at 7:49 PM UTC</time><a class="item-permalink" href="#reporting-3776ad1cae04" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span><span class="chip">Data Breach</span><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">The Dutch Institute for Vulnerability Disclosure (DIVD) says that the breach of its network was possible by exploiting a chain of two zero-day vulnerabilities in the open-source Zammad ticketing system…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/divd-says-zammad-zero-days-enabled-ai-driven-network-breach/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span><span class="chip">Data Breach</span><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-2cf02acd767a" data-source="Dark Reading" data-host="darkreading.com" data-title="As AI Reshapes the SOC Career Ladder, Satisfaction Rises for 91%, but Entry Gets Harder for Nearly Half" data-summary="New Swimlane research underscores a paradox: While AI detection and response is essential to giving defenders an edge, one in four security pros say AI limits their skill development." data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-30T18:56:56.000Z">
           <div class="chips">
@@ -676,9 +746,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T18:56:56.000Z">September 30, 2026 at 6:56 PM UTC</time><a class="item-permalink" href="#reporting-2cf02acd767a" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           <p class="news-summary">New Swimlane research underscores a paradox: While AI detection and response is essential to giving defenders an edge, one in four security pros say AI limits their skill development.</p>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-2ebaae643cd3" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Over 543,000 valid credentials exposed in public GitHub repositories" data-summary="More than 543,000 credentials exposed in public GitHub repositories were still valid in July despite the platform&#39;s security measures to prevent accidental leaks of sensitive data…" data-severity="Critical" data-tags="Data Breach,Identity" data-vendors="GitHub" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T18:08:34.000Z">
           <div class="chips">
@@ -690,9 +762,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T18:08:34.000Z">September 30, 2026 at 6:08 PM UTC</time><a class="item-permalink" href="#reporting-2ebaae643cd3" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">GitHub</span><span class="chip">Data Breach</span><span class="chip">Identity</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">More than 543,000 credentials exposed in public GitHub repositories were still valid in July despite the platform&#39;s security measures to prevent accidental leaks of sensitive data…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/over-543-000-valid-credentials-exposed-in-public-github-repositories/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">GitHub</span><span class="chip">Data Breach</span><span class="chip">Identity</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-fe95a2c38caf" data-source="The Hacker News" data-host="thehackernews.com" data-title="Attackers Exploit Zimbra Flaw to Deploy Web Shells and Harvest Authentication Secrets" data-summary="Threat actors have weaponized a now-patched security flaw in Zimbra Collaboration Suite (ZCS) to deploy web shells and access mailbox data, according to findings from the Microsoft Security Research team. The attack exploits CVE-2026-73570 (CVSS score: 8.9), an unauthenticated operating system command injection flaw that can lead to remote code execution when Simple Network Management Protocol…" data-severity="Elevated" data-tags="Vulnerability,Exploitation" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T16:46:29.000Z">
           <div class="chips">
@@ -704,9 +778,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T16:46:29.000Z">September 30, 2026 at 4:46 PM UTC</time><a class="item-permalink" href="#reporting-fe95a2c38caf" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Threat actors have weaponized a now-patched security flaw in Zimbra Collaboration Suite (ZCS) to deploy web shells and access mailbox data, according to findings from the Microsoft Security Research team. The attack exploits CVE-2026-73570 (CVSS score: 8.9), an unauthenticated operating system command injection flaw that can lead to remote code execution when Simple Network Management Protocol…</p><a class="summary-continuation" href="https://thehackernews.com/2026/09/attackers-exploit-zimbra-flaw-to-deploy.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-cb2af8d2a0d2" data-source="The Hacker News" data-host="thehackernews.com" data-title="Attackers Abuse MSP360 to Deploy ScreenConnect in Dual-RMM Phishing Attacks" data-summary="Microsoft has warned of phishing campaigns distributing an installer for the MSP360 Remote Monitoring and Management (RMM) software under the guise of meeting invitations, PDF-themed lures, software update prompts, and other social-engineering content. &quot;Once executed, the legitimate MSP360 installer, distributed under a deceptive file name established remote management access on affected…" data-severity="Elevated" data-tags="Identity" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T16:32:59.000Z">
           <div class="chips">
@@ -718,9 +794,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T16:32:59.000Z">September 30, 2026 at 4:32 PM UTC</time><a class="item-permalink" href="#reporting-cb2af8d2a0d2" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Identity</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Microsoft has warned of phishing campaigns distributing an installer for the MSP360 Remote Monitoring and Management (RMM) software under the guise of meeting invitations, PDF-themed lures, software update prompts, and other social-engineering content. &quot;Once executed, the legitimate MSP360 installer, distributed under a deceptive file name established remote management access on affected…</p><a class="summary-continuation" href="https://thehackernews.com/2026/09/attackers-abuse-msp360-to-deploy.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Identity</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-37d3b9649bea" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="CISA warns of critical pre-auth RCE flaw in MikroTik RouterOS" data-summary="The U.S. Cybersecurity and Infrastructure Security Agency (CISA) is warning of a new critical vulnerability in MikroTik RouterOS that could lead to remote code execution or cause a denial-of-service condition…" data-severity="Critical" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-30T15:49:29.000Z">
           <div class="chips">
@@ -732,9 +810,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T15:49:29.000Z">September 30, 2026 at 3:49 PM UTC</time><a class="item-permalink" href="#reporting-37d3b9649bea" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">The U.S. Cybersecurity and Infrastructure Security Agency (CISA) is warning of a new critical vulnerability in MikroTik RouterOS that could lead to remote code execution or cause a denial-of-service condition…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/cisa-warns-of-critical-pre-auth-rce-flaw-in-mikrotik-routeros/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-9475c717ac1e" data-source="The Hacker News" data-host="thehackernews.com" data-title="Cisco Warns of Attackers Exploiting Critical Authentication Bypass in SD-WAN Manager" data-summary="Attackers are exploiting a new critical zero-day flaw in Cisco Catalyst SD-WAN Manager, the system companies use to manage their Cisco SD-WAN networks, Cisco said in an advisory on September 30. The flaw, CVE-2026-76504, could allow a remote attacker with no login access to use the Manager&#39;s API as the admin user. Fixed releases are available, and there is no workaround. It carries a…" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="Cisco" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T15:24:54.000Z">
           <div class="chips">
@@ -746,9 +826,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T15:24:54.000Z">September 30, 2026 at 3:24 PM UTC</time><a class="item-permalink" href="#reporting-9475c717ac1e" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Cisco</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-76504" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-76504">SentryInsight: incident watch · CVE reference: CVE-2026-76504</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Attackers are exploiting a new critical zero-day flaw in Cisco Catalyst SD-WAN Manager, the system companies use to manage their Cisco SD-WAN networks, Cisco said in an advisory on September 30. The flaw, CVE-2026-76504, could allow a remote attacker with no login access to use the Manager&#39;s API as the admin user. Fixed releases are available, and there is no workaround. It carries a…</p><a class="summary-continuation" href="https://thehackernews.com/2026/09/cisco-warns-of-attackers-exploiting.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Cisco</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-76504" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-76504">SentryInsight: incident watch · CVE reference: CVE-2026-76504</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-ec979f717a94" data-source="Dark Reading" data-host="darkreading.com" data-title="Russia&#39;s Star Blizzard Ditches ClickFix to Widen Phishing Net" data-summary="The APT actor is using a new tactic, dubbed &quot;RedFlick,&quot; against Ukrainian-linked targets such as NGOs, think tanks, and journalists to deploy its CosmicPulse backdoor." data-severity="Elevated" data-tags="Identity,Malware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-30T15:02:25.000Z">
           <div class="chips">
@@ -760,9 +842,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T15:02:25.000Z">September 30, 2026 at 3:02 PM UTC</time><a class="item-permalink" href="#reporting-ec979f717a94" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Identity</span><span class="chip">Malware</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           <p class="news-summary">The APT actor is using a new tactic, dubbed &quot;RedFlick,&quot; against Ukrainian-linked targets such as NGOs, think tanks, and journalists to deploy its CosmicPulse backdoor.</p>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Identity</span><span class="chip">Malware</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-72dbeeb1790c" data-source="The Hacker News" data-host="thehackernews.com" data-title="Attackers Abuse ChatGPT Custom GPTs to Deliver RAT via ClickFix Lures" data-summary="Threat actors are abusing ChatGPT Custom GPTs to disguise them as legitimate product offerings and direct unsuspecting victims to malicious sites that employ ClickFix lures to deliver malware. Huntress, which observed the activity in late September 2026, said it marks the abuse of yet another feature in trusted artificial intelligence (AI) platforms. Prior campaigns have weaponized shared…" data-severity="Elevated" data-tags="Malware,AI Security" data-vendors="OpenAI" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T15:00:15.000Z">
           <div class="chips">
@@ -774,9 +858,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T15:00:15.000Z">September 30, 2026 at 3:00 PM UTC</time><a class="item-permalink" href="#reporting-72dbeeb1790c" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">OpenAI</span><span class="chip">Malware</span><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Threat actors are abusing ChatGPT Custom GPTs to disguise them as legitimate product offerings and direct unsuspecting victims to malicious sites that employ ClickFix lures to deliver malware. Huntress, which observed the activity in late September 2026, said it marks the abuse of yet another feature in trusted artificial intelligence (AI) platforms. Prior campaigns have weaponized shared…</p><a class="summary-continuation" href="https://thehackernews.com/2026/09/attackers-abuse-chatgpt-custom-gpts-to.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">OpenAI</span><span class="chip">Malware</span><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-8f1d5c9abb63" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Cisco warns of new SD-WAN zero-day exploited in attacks" data-summary="Cisco released security updates to address a critical zero-day in the Catalyst SD-WAN Manager (tracked as CVE-2026-76504) that attackers are actively exploiting to escalate to admin privileges…" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="Cisco" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T14:46:40.000Z">
           <div class="chips">
@@ -788,9 +874,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T14:46:40.000Z">September 30, 2026 at 2:46 PM UTC</time><a class="item-permalink" href="#reporting-8f1d5c9abb63" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Cisco</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-76504" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-76504">SentryInsight: incident watch · CVE reference: CVE-2026-76504</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Cisco released security updates to address a critical zero-day in the Catalyst SD-WAN Manager (tracked as CVE-2026-76504) that attackers are actively exploiting to escalate to admin privileges…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/cisco-warns-of-new-sd-wan-authentication-bypass-zero-day-exploited-in-attacks/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Cisco</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-76504" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-76504">SentryInsight: incident watch · CVE reference: CVE-2026-76504</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-ad0d1f3062bd" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="AI&#39;s Third Wave: Coworkers Break the Security Model That Worked for Agents" data-summary="Persistent AI coworkers may operate continuously with standing access, creating identity risks that existing security models were not designed to handle. Token Security explains why these agents need their own identities, owners, scoped permissions, and lifecycle controls…" data-severity="Elevated" data-tags="Identity,AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-30T14:01:11.000Z">
           <div class="chips">
@@ -802,9 +890,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T14:01:11.000Z">September 30, 2026 at 2:01 PM UTC</time><a class="item-permalink" href="#reporting-ad0d1f3062bd" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Identity</span><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           <p class="news-summary">Persistent AI coworkers may operate continuously with standing access, creating identity risks that existing security models were not designed to handle. Token Security explains why these agents need their own identities, owners, scoped permissions, and lifecycle controls…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/ais-third-wave-coworkers-break-the-security-model-that-worked-for-agents/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Identity</span><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-29c0329f5a87" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Microsoft to block Entra ID script injection attacks starting October" data-summary="Microsoft has reminded customers that the Entra ID authentication system will get better protection against external script injection attacks starting next month…" data-severity="Monitor" data-tags="" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T13:37:15.000Z">
           <div class="chips">
@@ -816,9 +906,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T13:37:15.000Z">September 30, 2026 at 1:37 PM UTC</time><a class="item-permalink" href="#reporting-29c0329f5a87" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Microsoft</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Microsoft has reminded customers that the Entra ID authentication system will get better protection against external script injection attacks starting next month…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/microsoft-to-block-entra-id-script-injection-attacks-starting-october/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Microsoft</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-8889e814016c" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="TeamViewer urges users to patch severe flaws “as soon as possible”" data-summary="Remote access software company TeamViewer warned customers on Tuesday to immediately patch a set of high-severity vulnerabilities affecting its client and host software…" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-30T12:25:10.000Z">
           <div class="chips">
@@ -830,9 +922,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T12:25:10.000Z">September 30, 2026 at 12:25 PM UTC</time><a class="item-permalink" href="#reporting-8889e814016c" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">Remote access software company TeamViewer warned customers on Tuesday to immediately patch a set of high-severity vulnerabilities affecting its client and host software…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/teamviewer-urges-users-to-patch-severe-flaws-as-soon-as-possible/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-239ba2260483" data-source="The Hacker News" data-host="thehackernews.com" data-title="Know Your Enemy: Browser-Based Attack Techniques in 2026" data-summary="Given that the browser is where business apps are accessed and used, it makes sense that attacks are happening there too. Most breaches today begin in a browser session. Often, they never leave it, with the entire attack chain from initial access to exfiltration playing out in the browser. Here are the six most dangerous techniques that should be on every security team&#39;s radar in 2026. 1." data-severity="Monitor" data-tags="" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-30T11:58:00.000Z">
           <div class="chips">
@@ -844,7 +938,6 @@
           <div class="news-meta">
             <time datetime="2026-09-30T11:58:00.000Z">September 30, 2026 at 11:58 AM UTC</time><a class="item-permalink" href="#reporting-239ba2260483" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           <details class="summary-disclosure">
             <summary class="summary-toggle" aria-controls="summary-full-36">
               <span class="summary-preview-text">Given that the browser is where business apps are accessed and used, it makes sense that attacks are happening there too. Most breaches today begin in a</span><span class="summary-ellipsis" aria-hidden="true">...</span>
@@ -852,6 +945,9 @@
             </summary>
             <p class="news-summary summary-full" id="summary-full-36">browser session. Often, they never leave it, with the entire attack chain from initial access to exfiltration playing out in the browser. Here are the six most dangerous techniques that should be on every security team&#39;s radar in 2026. 1.</p>
           </details>
+          <div class="card-footer">
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-d36b3ecb6626" data-source="The Hacker News" data-host="thehackernews.com" data-title="AI Coding Agents Exposed 13,000 Internal Images, Including Billing Records, on GitHub" data-summary="AI coding agents asked to share screenshots of code changes for review have put internal company images in public GitHub repositories, security company Glow said. Its researchers found more than 13,000 internal images from developers at over 300 organizations, including customer billing records and screens of features not yet released. In most cases, they sat under developers&#39; personal accounts…" data-severity="Monitor" data-tags="AI Security" data-vendors="GitHub" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T11:30:00.000Z">
           <div class="chips">
@@ -863,9 +959,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T11:30:00.000Z">September 30, 2026 at 11:30 AM UTC</time><a class="item-permalink" href="#reporting-d36b3ecb6626" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">GitHub</span><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">AI coding agents asked to share screenshots of code changes for review have put internal company images in public GitHub repositories, security company Glow said. Its researchers found more than 13,000 internal images from developers at over 300 organizations, including customer billing records and screens of features not yet released. In most cases, they sat under developers&#39; personal accounts…</p><a class="summary-continuation" href="https://thehackernews.com/2026/09/ai-coding-agents-exposed-13000-internal.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">GitHub</span><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-52ffe63dd45a" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Bitget hacked via zero-day in third-party security products" data-summary="Cryptocurrency exchange Bitget revealed today that attackers who stole $387.5 million last week breached its systems after exploiting a zero-day flaw in third-party security products…" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-30T11:11:46.000Z">
           <div class="chips">
@@ -877,9 +975,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T11:11:46.000Z">September 30, 2026 at 11:11 AM UTC</time><a class="item-permalink" href="#reporting-52ffe63dd45a" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">Cryptocurrency exchange Bitget revealed today that attackers who stole $387.5 million last week breached its systems after exploiting a zero-day flaw in third-party security products…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/bitget-hacked-via-zero-day-in-third-party-security-products/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-4e63cd870861" data-source="The Hacker News" data-host="thehackernews.com" data-title="US-Focused CSuite Phishing Steals Microsoft 365 Sessions and Deploys RMM Tools for Remote Access" data-summary="ANY.RUN researchers traced a US-focused CSuite phishing campaign across 351 sandbox analyses, with 51% of submissions coming from the United States. Technology, manufacturing, government, and consulting organizations showed the highest exposure. By combining Microsoft 365 session theft with remote-access tool deployment, CSuite can turn a phishing incident into broader account compromise, fraud…" data-severity="Elevated" data-tags="Identity" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T10:45:00.000Z">
           <div class="chips">
@@ -891,9 +991,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T10:45:00.000Z">September 30, 2026 at 10:45 AM UTC</time><a class="item-permalink" href="#reporting-4e63cd870861" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Identity</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">ANY.RUN researchers traced a US-focused CSuite phishing campaign across 351 sandbox analyses, with 51% of submissions coming from the United States. Technology, manufacturing, government, and consulting organizations showed the highest exposure. By combining Microsoft 365 session theft with remote-access tool deployment, CSuite can turn a phishing incident into broader account compromise, fraud…</p><a class="summary-continuation" href="https://thehackernews.com/2026/09/us-focused-csuite-phishing-steals.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Identity</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-7595f834fb9c" data-source="The Hacker News" data-host="thehackernews.com" data-title="Attackers Exploit NetScaler Flaw for Root Access, Deploy WHIPSHOT and SLAPSHOT" data-summary="Unknown threat actors have been observed exploiting a newly patched security flaw in Citrix NetScaler ADC and NetScaler Gateway appliances to target organizations in North America and Europe. The activity, observed by Mandiant Consulting and Google Threat Intelligence Group (GTIG) in September 2026, has targeted government, financial services, technology, education, and legal and professional…" data-severity="Elevated" data-tags="Vulnerability,Exploitation" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T08:24:35.000Z">
           <div class="chips">
@@ -905,9 +1007,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T08:24:35.000Z">September 30, 2026 at 8:24 AM UTC</time><a class="item-permalink" href="#reporting-7595f834fb9c" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Google</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Unknown threat actors have been observed exploiting a newly patched security flaw in Citrix NetScaler ADC and NetScaler Gateway appliances to target organizations in North America and Europe. The activity, observed by Mandiant Consulting and Google Threat Intelligence Group (GTIG) in September 2026, has targeted government, financial services, technology, education, and legal and professional…</p><a class="summary-continuation" href="https://thehackernews.com/2026/09/attackers-exploit-netscaler-flaw-for.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Google</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-1b25f217f425" data-source="The Hacker News" data-host="thehackernews.com" data-title="OpenSSL Fixes High-Severity DTLS Flaw That Can Leak Heap Memory Unencrypted" data-summary="A High-severity OpenSSL flaw can leak heap memory to the other side of a DTLS connection or crash the program, OpenSSL said on September 29 as it released fixes. DTLS, the TLS variant used for UDP traffic, resends a handshake message if no reply arrives before the timer expires. The leak or crash can happen when such a resend starts while a larger handshake message is stuck part-way…" data-severity="Critical" data-tags="Vulnerability,Data Breach" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-30T08:09:28.000Z">
           <div class="chips">
@@ -919,9 +1023,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T08:09:28.000Z">September 30, 2026 at 8:09 AM UTC</time><a class="item-permalink" href="#reporting-1b25f217f425" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Data Breach</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">A High-severity OpenSSL flaw can leak heap memory to the other side of a DTLS connection or crash the program, OpenSSL said on September 29 as it released fixes. DTLS, the TLS variant used for UDP traffic, resends a handshake message if no reply arrives before the timer expires. The leak or crash can happen when such a resend starts while a larger handshake message is stuck part-way…</p><a class="summary-continuation" href="https://thehackernews.com/2026/09/openssl-fixes-high-severity-dtls-flaw.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Data Breach</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-22d143dd8ff5" data-source="Dark Reading" data-host="darkreading.com" data-title="South Africa Seeks Help After Cyberattack Targets Air Traffic Control" data-summary="As aviation infrastructure suffers more cyberattacks, air traffic systems are the latest target, with a ransomware toolkit installed on at least one operational network." data-severity="Critical" data-tags="Ransomware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-30T07:00:00.000Z">
           <div class="chips">
@@ -933,9 +1039,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T07:00:00.000Z">September 30, 2026 at 7:00 AM UTC</time><a class="item-permalink" href="#reporting-22d143dd8ff5" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Ransomware</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           <p class="news-summary">As aviation infrastructure suffers more cyberattacks, air traffic systems are the latest target, with a ransomware toolkit installed on at least one operational network.</p>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Ransomware</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-a2c9b41769a0" data-source="The Hacker News" data-host="thehackernews.com" data-title="Citrix NetScaler CVE-2026-88772 Exploit Details Show Pre-Auth Path to Shellcode Execution" data-summary="Cybersecurity researchers have disclosed technical details of a recently patched critical security flaw in Citrix NetScaler ADC and Gateway that has come under active exploitation in the wild. The vulnerability, tracked as CVE-2026-88772 (CVSS score: 9.5), has been described as a memory overflow bug in the Datagram Transport Layer Security (DTLS) protocol handling that&#39;s rooted in the NetScaler…" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-30T05:30:30.000Z">
           <div class="chips">
@@ -947,9 +1055,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T05:30:30.000Z">September 30, 2026 at 5:30 AM UTC</time><a class="item-permalink" href="#reporting-a2c9b41769a0" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-88772" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-88772">SentryInsight: incident watch · CVE reference: CVE-2026-88772</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">Cybersecurity researchers have disclosed technical details of a recently patched critical security flaw in Citrix NetScaler ADC and Gateway that has come under active exploitation in the wild. The vulnerability, tracked as CVE-2026-88772 (CVSS score: 9.5), has been described as a memory overflow bug in the Datagram Transport Layer Security (DTLS) protocol handling that&#39;s rooted in the NetScaler…</p><a class="summary-continuation" href="https://thehackernews.com/2026/09/citrix-netscaler-cve-2026-88772-exploit.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-88772" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-88772">SentryInsight: incident watch · CVE reference: CVE-2026-88772</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-3b6b222f8b8e" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Microsoft is rolling out Linux container support to WSL" data-summary="Microsoft is taking Windows Subsystem for Linux beyond just running Linux distributions, as WSL Containers is now generally available…" data-severity="Monitor" data-tags="Cloud" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-30T00:40:57.000Z">
           <div class="chips">
@@ -961,9 +1071,11 @@
           <div class="news-meta">
             <time datetime="2026-09-30T00:40:57.000Z">September 30, 2026 at 12:40 AM UTC</time><a class="item-permalink" href="#reporting-3b6b222f8b8e" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Cloud</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Microsoft is taking Windows Subsystem for Linux beyond just running Linux distributions, as WSL Containers is now generally available…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/microsoft/microsoft-is-rolling-out-linux-container-support-to-wsl/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Cloud</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-d49e0531691d" data-source="Dark Reading" data-host="darkreading.com" data-title="Apple Zero-Day Vulnerability Weaponized in Targeted Attacks" data-summary="Attackers are exploiting CVE-2026-86950, an out-of-bounds write flaw, in an extremely sophisticated fashion, according to Apple." data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="Apple" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-29T21:31:29.000Z">
           <div class="chips">
@@ -975,9 +1087,11 @@
           <div class="news-meta">
             <time datetime="2026-09-29T21:31:29.000Z">September 29, 2026 at 9:31 PM UTC</time><a class="item-permalink" href="#reporting-d49e0531691d" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Apple</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-86950" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-86950">SentryInsight: incident watch · CVE reference: CVE-2026-86950</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Attackers are exploiting CVE-2026-86950, an out-of-bounds write flaw, in an extremely sophisticated fashion, according to Apple.</p>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Apple</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/#cve-2026-86950" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-86950">SentryInsight: incident watch · CVE reference: CVE-2026-86950</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-1e9b704f29a5" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Signal adds encypted local backup support to iOS, desktop apps" data-summary="Signal, the secure messaging app, released version 8.30, completing the rollout of its secure backups feature across all supported operating systems (Android, iOS, Linux, macOS, and Windows)…" data-severity="Monitor" data-tags="" data-vendors="Microsoft,Google,Apple" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-29T21:30:08.000Z">
           <div class="chips">
@@ -989,9 +1103,11 @@
           <div class="news-meta">
             <time datetime="2026-09-29T21:30:08.000Z">September 29, 2026 at 9:30 PM UTC</time><a class="item-permalink" href="#reporting-1e9b704f29a5" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Google</span><span class="chip">Apple</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Signal, the secure messaging app, released version 8.30, completing the rollout of its secure backups feature across all supported operating systems (Android, iOS, Linux, macOS, and Windows)…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/signal-adds-encypted-local-backup-support-to-ios-desktop-apps/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Google</span><span class="chip">Apple</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-b9ebd84c7b27" data-source="Dark Reading" data-host="darkreading.com" data-title="Unsloth Studio Flaw Turns Routine Model Inspection Into Code Execution" data-summary="A patched Unsloth Studio vulnerability allows malicious AI models to execute arbitrary Python code during inspection, via the trust_remote_code setting." data-severity="Elevated" data-tags="Vulnerability,AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-29T21:08:42.000Z">
           <div class="chips">
@@ -1003,9 +1119,11 @@
           <div class="news-meta">
             <time datetime="2026-09-29T21:08:42.000Z">September 29, 2026 at 9:08 PM UTC</time><a class="item-permalink" href="#reporting-b9ebd84c7b27" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">AI Security</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           <p class="news-summary">A patched Unsloth Studio vulnerability allows malicious AI models to execute arbitrary Python code during inspection, via the trust_remote_code setting.</p>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-aafd86b072fb" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Custom ChatGPTs push ClickFix attacks to deploy RAT malware" data-summary="Custom variants of OpenAI&#39;s ChatGPT promoted in sponsored Google results are directing unsuspecting users to malicious sites that use ClickFix attacks to deliver malware…" data-severity="Elevated" data-tags="Malware" data-vendors="Google,OpenAI" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-29T20:59:39.000Z">
           <div class="chips">
@@ -1017,9 +1135,11 @@
           <div class="news-meta">
             <time datetime="2026-09-29T20:59:39.000Z">September 29, 2026 at 8:59 PM UTC</time><a class="item-permalink" href="#reporting-aafd86b072fb" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Google</span><span class="chip">OpenAI</span><span class="chip">Malware</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           <p class="news-summary">Custom variants of OpenAI&#39;s ChatGPT promoted in sponsored Google results are directing unsuspecting users to malicious sites that use ClickFix attacks to deliver malware…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/custom-chatgpts-push-clickfix-attacks-to-deploy-rat-malware/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Google</span><span class="chip">OpenAI</span><span class="chip">Malware</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+          </div>
         </article>
         <article class="news-item reporting-item" id="reporting-156dd54c407b" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="FBI tells ShinyHunters members to turn themselves in after recent arrest" data-summary="The FBI is warning members of the ShinyHunters extortion group to turn themselves in after Dutch police arrested a man the bureau described as one of the group&#39;s alleged leaders…" data-severity="Critical" data-tags="Ransomware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-29T20:09:55.000Z">
           <div class="chips">
@@ -1031,9 +1151,11 @@
           <div class="news-meta">
             <time datetime="2026-09-29T20:09:55.000Z">September 29, 2026 at 8:09 PM UTC</time><a class="item-permalink" href="#reporting-156dd54c407b" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
-          <div class="facet-row"><span class="chip">Ransomware</span></div>
-          <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           <p class="news-summary">The FBI is warning members of the ShinyHunters extortion group to turn themselves in after Dutch police arrested a man the bureau described as one of the group&#39;s alleged leaders…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/fbi-tells-shinyhunters-members-to-turn-themselves-in-after-recent-arrest/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">Ransomware</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
+          </div>
         </article>
     </div>
   </main>
