@@ -188,7 +188,7 @@
     footer { border-top: 1px solid var(--card-border); color: var(--muted); font-size: var(--text-small); padding: 18px 0; margin-top: 22px; }
     @media (max-width: 640px) {
       .container { padding: 16px; }
-      .masthead { align-items: stretch; flex-direction: column; }
+      .masthead { align-items: stretch; flex-direction: column; gap: 8px; padding: 10px 16px; }
       .controls { align-items: stretch; }
       .filter-row { align-items: stretch; flex-direction: column; }
       .filter-status { align-items: stretch; flex-direction: column; }
@@ -196,7 +196,13 @@
       .search input { min-width: 0; width: 100%; }
       .select, .btn { flex: 1 1 auto; }
       .digest-legend-body { grid-template-columns: minmax(0, 1fr); }
-      .operator-lanes { grid-template-columns: minmax(0, 1fr); }
+      .operator-scan { margin-top: 10px; }
+      .operator-lanes { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+      .operator-lane { align-items: baseline; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; padding: 7px 10px; row-gap: 2px; }
+      .operator-lane-heading { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .operator-lane-count { white-space: nowrap; }
+      .operator-lane-link, .operator-lane-story, .operator-lane-empty { grid-column: 1 / -1; min-width: 0; }
+      .operator-lane-link, .operator-lane-story { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .news-container { grid-template-columns: minmax(0, 1fr); }
       .news-item { border-radius: 6px; }
     }
@@ -820,9 +826,6 @@
       const filterInsights = q('#filterInsights');
       const sourceFilterStatus = q('[data-source-filter-status]');
       const operatorLanes = qa('.operator-lane');
-      const operatorScan = q('#operatorScan');
-      // Start compact on mobile, including without JavaScript. Keep desktop's overview open.
-      if (operatorScan && window.matchMedia('(min-width: 641px)').matches) operatorScan.open = true;
       const sourceCoverageButtons = qa('[data-source-filter]');
       const stats = q('#stats');
       const cards = qa('article.news-item');
