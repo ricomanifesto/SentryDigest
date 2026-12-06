@@ -28,6 +28,8 @@ import {
   loadCurrentGrcFindings,
 } from "./current-grc-findings";
 import { loadGrcSyncContext } from "./grc-sync-context";
+import { writeDigestBundleArtifacts } from "./digest-bundle";
+import type { DescribedSourceHealth } from "./source-health";
 
 export { articleFragment, normalizeArticleUrl };
 
@@ -417,8 +419,16 @@ function main(): void {
   const newsItems = JSON.parse(fs.readFileSync(path.join(outputRoot, "news-data.json"), "utf8")) as RenderableArticle[];
   const feedInfo = JSON.parse(fs.readFileSync(path.join(outputRoot, "feed-info.json"), "utf8")) as {
     lastUpdated: string;
-    sourceHealth?: Array<{ name: string; itemCount: number; lastContributedAt: string | null }>;
+    sources?: string[];
+    sourceHealth?: DescribedSourceHealth[];
   };
+  const configPath = path.join(outputRoot, "config/news-sources.json");
+  const config = fs.existsSync(configPath)
+    ? (JSON.parse(fs.readFileSync(configPath, "utf8")) as {
+        sources?: Array<{ name?: unknown; enabled?: unknown; type?: unknown; lastContributedAt?: string | null }>;
+        settings?: { lastUpdated?: unknown };
+      })
+    : null;
   const insightSnapshotPath = path.join(outputRoot, "sentryinsight-findings.json");
   const insightContextPath = path.join(outputRoot, "sentryinsight-context.json");
   const grcSnapshotPath = path.join(outputRoot, "grcinsight-findings.json");
@@ -436,15 +446,17 @@ function main(): void {
         insightContext,
       });
   const generatedAt = new Date(feedInfo.lastUpdated);
+  const currentInsightCves = fs.existsSync(insightSnapshotPath)
+    ? getCurrentInsightCves(loadCurrentInsightFindings(insightSnapshotPath), generatedAt)
+    : null;
+  const currentGrcFragments = fs.existsSync(grcSnapshotPath)
+    ? getCurrentGrcFragments(loadCurrentGrcFindings(grcSnapshotPath), generatedAt)
+    : null;
   writeFileIfChangedSync(
     path.join(outputRoot, "index.html"),
     generateHTML(newsItems, {
-      currentInsightCves: fs.existsSync(insightSnapshotPath)
-        ? getCurrentInsightCves(loadCurrentInsightFindings(insightSnapshotPath), generatedAt)
-        : null,
-      currentGrcFragments: fs.existsSync(grcSnapshotPath)
-        ? getCurrentGrcFragments(loadCurrentGrcFindings(grcSnapshotPath), generatedAt)
-        : null,
+      currentInsightCves,
+      currentGrcFragments,
       generatedAt,
       insightContext,
       grcSyncContext,
@@ -452,6 +464,17 @@ function main(): void {
       sourceHealth: feedInfo.sourceHealth,
     }),
   );
+  writeDigestBundleArtifacts({
+    outputRoot,
+    newsItems,
+    config,
+    feedInfo,
+    generatedAt,
+    insightContext,
+    grcSyncContext,
+    currentInsightCves,
+    currentGrcFragments,
+  });
   console.log(`Rendered reader and ${result.issueDates.length} retained issues`);
 }
 

@@ -8,7 +8,7 @@ const { validateArtifacts } = require('../scripts/validate-artifacts');
 const { isVirtualEventPromotion } = require('../scripts/feed-content-policy');
 
 const repoRoot = path.resolve(__dirname, '..');
-const paths = ['news-data.json', 'index.html', 'feed.xml', 'feed-info.json', 'config', 'archive',
+const paths = ['news-data.json', 'index.html', 'index.md', 'llms.txt', 'digest-bundle.json', 'feed.xml', 'feed-info.json', 'config', 'archive',
   'sitemap.xml', 'sentryinsight-context.json', 'sentryinsight-findings.json', 'grcinsight-context.json'];
 
 function snapshot(root) {

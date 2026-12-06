@@ -48,6 +48,7 @@ var import_insight_sync_context = require("./insight-sync-context");
 var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
 var import_validate_artifacts = require("./validate-artifacts");
+var import_digest_bundle = require("./digest-bundle");
 function cleanVirtualEventArtifacts(options = {}) {
   const { outputRoot = import_node_path.default.resolve(__dirname, "..") } = options;
   const readJson = (relative) => JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, relative), "utf8"));
@@ -113,6 +114,9 @@ function cleanVirtualEventArtifacts(options = {}) {
   const files = [
     "news-data.json",
     "index.html",
+    "index.md",
+    "llms.txt",
+    "digest-bundle.json",
     "feed.xml",
     "feed-info.json",
     "config/news-sources.json",
@@ -157,21 +161,34 @@ function cleanVirtualEventArtifacts(options = {}) {
     const grcFindingsStagePath = import_node_path.default.join(stage, "grcinsight-findings.json");
     const grcSyncContext = (0, import_grc_sync_context.loadGrcSyncContext)(import_node_path.default.join(stage, "grcinsight-context.json"));
     const currentGrcFragments = import_node_fs.default.existsSync(grcFindingsStagePath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcFindingsStagePath), generatedAt) : null;
+    const currentInsightCves = (0, import_current_insight_findings.getCurrentInsightCves)(
+      (0, import_current_insight_findings.loadCurrentInsightFindings)(import_node_path.default.join(stage, "sentryinsight-findings.json")),
+      generatedAt
+    );
+    const insightContext = (0, import_insight_sync_context.loadInsightSyncContext)(import_node_path.default.join(stage, "sentryinsight-context.json"));
     import_node_fs.default.writeFileSync(
       import_node_path.default.join(stage, "index.html"),
       (0, import_render_news_html.generateHTML)(news, {
         generatedAt,
-        currentInsightCves: (0, import_current_insight_findings.getCurrentInsightCves)(
-          (0, import_current_insight_findings.loadCurrentInsightFindings)(import_node_path.default.join(stage, "sentryinsight-findings.json")),
-          generatedAt
-        ),
+        currentInsightCves,
         currentGrcFragments,
-        insightContext: (0, import_insight_sync_context.loadInsightSyncContext)(import_node_path.default.join(stage, "sentryinsight-context.json")),
+        insightContext,
         grcSyncContext,
         retainedIssueDates: issueDates,
         sourceHealth: rss.feedInfo.sourceHealth
       })
     );
+    (0, import_digest_bundle.writeDigestBundleArtifacts)({
+      outputRoot: stage,
+      newsItems: news,
+      config,
+      feedInfo: rss.feedInfo,
+      generatedAt,
+      insightContext,
+      grcSyncContext,
+      currentInsightCves,
+      currentGrcFragments
+    });
     const validation = (0, import_validate_artifacts.validateArtifacts)(stage);
     if (!validation.valid) {
       throw new Error(validation.failures.join("; "));

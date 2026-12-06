@@ -50,6 +50,9 @@ var import_insight_sync_context = require("./insight-sync-context");
 var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
 var import_feed_content_policy = require("./feed-content-policy");
+var import_digest_bundle = require("./digest-bundle");
+var import_current_insight_findings2 = require("./current-insight-findings");
+var import_current_grc_findings2 = require("./current-grc-findings");
 function fail(failures, message) {
   failures.push(message);
 }
@@ -648,6 +651,14 @@ function validateSiteMetadata(indexHtml, sitemapXml, failures) {
     if (attribution.length !== 1) {
       fail(failures, "index.html footer must link Michael Rico to the canonical portfolio");
     }
+    const markdownTwinLink = $('head link[rel="alternate"][type="text/markdown"]');
+    if (markdownTwinLink.length !== 1 || markdownTwinLink.attr("href") !== "/index.md" || markdownTwinLink.attr("title") !== "Markdown Twin") {
+      fail(failures, 'index.html head must include <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">');
+    }
+    const llmsTxtLink = $('head link[rel="alternate"][type="text/plain"]');
+    if (llmsTxtLink.length !== 1 || llmsTxtLink.attr("href") !== "/llms.txt" || llmsTxtLink.attr("title") !== "LLM Context Index") {
+      fail(failures, 'index.html head must include <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">');
+    }
   }
   if (sitemapXml) {
     const $xml = cheerio.load(sitemapXml, { xmlMode: true });
@@ -1117,13 +1128,114 @@ function validateRollingPermalinks(indexHtml, newsData, failures) {
     }
   });
 }
+function validateMarkdownTwin(indexMd, newsData, feedInfoRecord, failures) {
+  if (indexMd === null) {
+    return;
+  }
+  if (!indexMd.trim()) {
+    fail(failures, "index.md must not be empty");
+    return;
+  }
+  if (indexMd.includes("—")) {
+    fail(failures, "index.md must not contain em-dash characters");
+  }
+  if ((0, import_feed_content_policy.isVirtualEventPromotion)({ title: indexMd, summary: indexMd, link: "" })) {
+    fail(failures, "index.md must exclude virtual event promotions");
+  }
+  if (!/^# SentryDigest\b/m.test(indexMd)) {
+    fail(failures, "index.md must open with a SentryDigest heading");
+  }
+  if (!indexMd.includes("## Source Health Summary")) {
+    fail(failures, "index.md must include a Source Health Summary section");
+  }
+  if (!indexMd.includes("## Cross-Report Context")) {
+    fail(failures, "index.md must include a Cross-Report Context section");
+  }
+  if (!indexMd.includes("## Briefing Items")) {
+    fail(failures, "index.md must include a Briefing Items section");
+  }
+  if (feedInfoRecord && import_effect_runtime.Predicate.isString(feedInfoRecord.lastUpdated)) {
+    const expectedUpdated = new Date(feedInfoRecord.lastUpdated);
+    if (Number.isFinite(expectedUpdated.getTime())) {
+      const iso = expectedUpdated.toISOString();
+      if (!indexMd.includes(iso)) {
+        fail(failures, `index.md must include lastUpdated timestamp ${iso}`);
+      }
+      const issueDate = iso.slice(0, 10);
+      if (!indexMd.includes(issueDate)) {
+        fail(failures, `index.md must include issue date ${issueDate}`);
+      }
+    }
+  }
+  if (Array.isArray(newsData)) {
+    newsData.forEach((article, index) => {
+      if (!(0, import_effect_runtime.isPlainObject)(article) || !import_effect_runtime.Predicate.isString(article.link)) {
+        return;
+      }
+      try {
+        const canonical = (0, import_digest_bundle.normalizeReportingUrl)(article.link);
+        const fragment = (0, import_digest_bundle.reportingFragment)(canonical);
+        if (!indexMd.includes(canonical)) {
+          fail(failures, `index.md is missing canonical link for item ${index + 1} (${canonical})`);
+        }
+        if (!indexMd.includes(fragment)) {
+          fail(failures, `index.md is missing reporting fragment ${fragment} for item ${index + 1}`);
+        }
+      } catch {
+      }
+    });
+  }
+}
+function validateLlmsTxt(llmsTxt, failures) {
+  if (llmsTxt === null) {
+    return;
+  }
+  if (!llmsTxt.trim()) {
+    fail(failures, "llms.txt must not be empty");
+    return;
+  }
+  if (llmsTxt.includes("—")) {
+    fail(failures, "llms.txt must not contain em-dash characters");
+  }
+  if ((0, import_feed_content_policy.isVirtualEventPromotion)({ title: llmsTxt, summary: llmsTxt, link: "" })) {
+    fail(failures, "llms.txt must exclude virtual event promotions");
+  }
+  if (!/^# SentryDigest\b/m.test(llmsTxt)) {
+    fail(failures, "llms.txt must open with a SentryDigest heading");
+  }
+  const siteOrigin = import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl;
+  const requiredLinks = [
+    `${siteOrigin}index.md`,
+    `${siteOrigin}digest-bundle.json`,
+    `${siteOrigin}news-data.json`,
+    `${siteOrigin}feed.xml`,
+    `${siteOrigin}feed-info.json`,
+    `${siteOrigin}sentryinsight-context.json`,
+    `${siteOrigin}grcinsight-context.json`,
+    `${siteOrigin}contracts/reporting-identity-v1.json`,
+    `${siteOrigin}contracts/portfolio-primitives-v1.json`,
+    `${siteOrigin}contracts/digest-bundle-v1.json`,
+    `${import_digest_bundle.PORTFOLIO_URL}llms.txt`,
+    `${import_current_insight_findings2.INSIGHT_REPORT_URL}llms.txt`,
+    `${import_current_grc_findings2.GRC_REPORT_URL}llms.txt`,
+    `${import_digest_bundle.SENTRYSEARCH_URL}llms.txt`
+  ];
+  for (const requiredUrl of requiredLinks) {
+    if (!llmsTxt.includes(requiredUrl)) {
+      fail(failures, `llms.txt must link to ${requiredUrl}`);
+    }
+  }
+}
 function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "..")) {
   const artifacts = {
     config: import_node_path.default.join(repoRoot, "config/news-sources.json"),
     newsData: import_node_path.default.join(repoRoot, "news-data.json"),
+    digestBundle: import_node_path.default.join(repoRoot, "digest-bundle.json"),
     feedInfo: import_node_path.default.join(repoRoot, "feed-info.json"),
     feedXml: import_node_path.default.join(repoRoot, "feed.xml"),
     indexHtml: import_node_path.default.join(repoRoot, "index.html"),
+    indexMd: import_node_path.default.join(repoRoot, "index.md"),
+    llmsTxt: import_node_path.default.join(repoRoot, "llms.txt"),
     insightFindings: import_node_path.default.join(repoRoot, "sentryinsight-findings.json"),
     insightContext: import_node_path.default.join(repoRoot, "sentryinsight-context.json"),
     grcFindings: import_node_path.default.join(repoRoot, "grcinsight-findings.json"),
@@ -1133,9 +1245,12 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
   const failures = [];
   const config = readJson("config/news-sources.json", artifacts.config, repoRoot, failures);
   const newsData = readJson("news-data.json", artifacts.newsData, repoRoot, failures);
+  const digestBundle = readJson("digest-bundle.json", artifacts.digestBundle, repoRoot, failures);
   const feedInfo = readJson("feed-info.json", artifacts.feedInfo, repoRoot, failures);
   const feedXml = readText("feed.xml", artifacts.feedXml, repoRoot, failures);
   const indexHtml = readText("index.html", artifacts.indexHtml, repoRoot, failures);
+  const indexMd = readText("index.md", artifacts.indexMd, repoRoot, failures);
+  const llmsTxt = readText("llms.txt", artifacts.llmsTxt, repoRoot, failures);
   const insightFindings = readJson(
     "sentryinsight-findings.json",
     artifacts.insightFindings,
@@ -1321,6 +1436,18 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
     });
     assertLinksMatchNewsData("index.html article", normalizedArticleHrefs, normalizedNewsData, failures, "href");
   }
+  if (digestBundle !== null) {
+    failures.push(
+      ...(0, import_digest_bundle.validateDigestBundle)(digestBundle, {
+        newsData: Array.isArray(newsData) ? newsData : null,
+        config,
+        feedInfo: feedInfoRecord,
+        siteOrigin: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl
+      })
+    );
+  }
+  validateMarkdownTwin(indexMd, Array.isArray(newsData) ? newsData : null, feedInfoRecord, failures);
+  validateLlmsTxt(llmsTxt, failures);
   const itemCount = Array.isArray(newsData) ? newsData.length : 0;
   return {
     valid: failures.length === 0,

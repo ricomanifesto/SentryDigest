@@ -18,6 +18,7 @@ import { loadInsightSyncContext } from "./insight-sync-context";
 import { getCurrentGrcFragments, loadCurrentGrcFindings } from "./current-grc-findings";
 import { loadGrcSyncContext } from "./grc-sync-context";
 import { validateArtifacts } from "./validate-artifacts";
+import { writeDigestBundleArtifacts } from "./digest-bundle";
 
 export interface CleanupResult {
   readonly removedCurrent: number;
@@ -117,6 +118,9 @@ export function cleanVirtualEventArtifacts(
   const files = [
     "news-data.json",
     "index.html",
+    "index.md",
+    "llms.txt",
+    "digest-bundle.json",
     "feed.xml",
     "feed-info.json",
     "config/news-sources.json",
@@ -164,21 +168,34 @@ export function cleanVirtualEventArtifacts(
     const currentGrcFragments = fs.existsSync(grcFindingsStagePath)
       ? getCurrentGrcFragments(loadCurrentGrcFindings(grcFindingsStagePath), generatedAt)
       : null;
+    const currentInsightCves = getCurrentInsightCves(
+      loadCurrentInsightFindings(path.join(stage, "sentryinsight-findings.json")),
+      generatedAt,
+    );
+    const insightContext = loadInsightSyncContext(path.join(stage, "sentryinsight-context.json"));
     fs.writeFileSync(
       path.join(stage, "index.html"),
       generateHTML(news, {
         generatedAt,
-        currentInsightCves: getCurrentInsightCves(
-          loadCurrentInsightFindings(path.join(stage, "sentryinsight-findings.json")),
-          generatedAt,
-        ),
+        currentInsightCves,
         currentGrcFragments,
-        insightContext: loadInsightSyncContext(path.join(stage, "sentryinsight-context.json")),
+        insightContext,
         grcSyncContext,
         retainedIssueDates: issueDates,
         sourceHealth: rss.feedInfo.sourceHealth,
       }),
     );
+    writeDigestBundleArtifacts({
+      outputRoot: stage,
+      newsItems: news,
+      config,
+      feedInfo: rss.feedInfo,
+      generatedAt,
+      insightContext,
+      grcSyncContext,
+      currentInsightCves,
+      currentGrcFragments,
+    });
     const validation = validateArtifacts(stage);
     if (!validation.valid) {
       throw new Error(validation.failures.join("; "));

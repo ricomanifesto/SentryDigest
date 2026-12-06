@@ -18,6 +18,11 @@ const {
 } = require('../scripts/generated-artifact-contracts');
 const { generateHTML } = require('../scripts/render-news-html');
 const { collectSourceHealth, describeSourceHealth } = require('../scripts/source-health');
+const {
+  buildDigestBundle,
+  renderLlmsTxt,
+  renderMarkdownTwin,
+} = require('../scripts/digest-bundle');
 const { validateArtifacts } = require('../scripts/validate-artifacts');
 
 function writeJson(filePath, value) {
@@ -82,7 +87,9 @@ function renderDashboardRssHead() {
     <meta name="twitter:description" content="${SITE_METADATA_CONTRACT.description}">
     <meta name="twitter:image" content="${SITE_METADATA_CONTRACT.imageUrl}">
     <script type="application/ld+json">${structuredData}</script>
-    <link rel="alternate" type="application/rss+xml" title="${FEED_INFO_CONTRACT.title}" href="./feed.xml" />`;
+    <link rel="alternate" type="application/rss+xml" title="${FEED_INFO_CONTRACT.title}" href="./feed.xml" />
+    <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">`;
 }
 
 function renderSitemap() {
@@ -323,6 +330,88 @@ function createFixture(overrides = {}) {
       </body></html>`
   );
   writeText(path.join(repoRoot, 'sitemap.xml'), overrides.sitemapXml || renderSitemap());
+
+  const fixtureConfig = {
+    sources: fixtureSources,
+    settings: {
+      maxNewsItems: 30,
+    },
+  };
+  const fixtureFeedInfo = {
+    title: FEED_INFO_CONTRACT.title,
+    url: FEED_INFO_CONTRACT.publicFeedUrl,
+    itemCount: overrides.feedInfoItemCount ?? newsData.length,
+    sources: overrides.feedInfoSources || Array.from(new Set(newsData.map((item) => item?.source).filter(Boolean))),
+    sourceHealth,
+    lastUpdated: feedInfoLastUpdated,
+    ...(overrides.feedInfo || {}),
+  };
+  const fixtureInsightContext = overrides.insightContext || {
+    schema_version: 2,
+    mode: 'current',
+    checked_at: feedInfoLastUpdated,
+    report_date: insightFindings.report_date,
+    manifest_generated_at: insightFindings.generated_at,
+    report_url: insightFindings.report_url,
+  };
+  const fixtureGrcContext = overrides.grcContext || {
+    schema_version: 1,
+    mode: 'unavailable',
+    checked_at: feedInfoLastUpdated,
+    report_date: null,
+    manifest_generated_at: null,
+    report_url: null,
+  };
+
+  let builtBundle = null;
+  if (overrides.digestBundle !== undefined) {
+    if (overrides.digestBundle !== null) {
+      writeJson(path.join(repoRoot, 'digest-bundle.json'), overrides.digestBundle);
+    }
+  } else {
+    try {
+      builtBundle = buildDigestBundle({
+        newsItems: newsData,
+        config: fixtureConfig,
+        feedInfo: fixtureFeedInfo,
+        insightContext: fixtureInsightContext,
+        grcSyncContext: fixtureGrcContext,
+      });
+      writeJson(path.join(repoRoot, 'digest-bundle.json'), builtBundle);
+    } catch {
+      writeJson(path.join(repoRoot, 'digest-bundle.json'), {
+        schema_version: 1,
+        issue_date: '2026-06-17',
+        issue_url: `${SITE_METADATA_CONTRACT.publicSiteUrl}archive/2026-06-17/`,
+        generated_at: feedInfoLastUpdated,
+        source_health_summary: {
+          configured_sources: fixtureSources.length,
+          enabled_sources: fixtureSources.length,
+          contributing_sources: 0,
+        },
+        items: [],
+      });
+    }
+  }
+
+  if (overrides.indexMd !== null) {
+    const renderedMd = overrides.indexMd !== undefined
+      ? overrides.indexMd
+      : builtBundle
+        ? renderMarkdownTwin({
+            bundle: builtBundle,
+            newsItems: newsData,
+            feedInfo: fixtureFeedInfo,
+            insightContext: fixtureInsightContext,
+            grcSyncContext: fixtureGrcContext,
+          })
+        : `# SentryDigest\n\n- Last Updated: ${feedInfoLastUpdated}\n\n## Source Health Summary\n\n## Cross-Report Context\n\n## Briefing Items\n`;
+    writeText(path.join(repoRoot, 'index.md'), renderedMd);
+  }
+
+  if (overrides.llmsTxt !== null) {
+    writeText(path.join(repoRoot, 'llms.txt'), overrides.llmsTxt ?? renderLlmsTxt());
+  }
 
   return repoRoot;
 }

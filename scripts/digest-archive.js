@@ -54,6 +54,7 @@ var import_generated_artifact_contracts = require("./generated-artifact-contract
 var import_current_insight_findings = require("./current-insight-findings");
 var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
+var import_digest_bundle = require("./digest-bundle");
 var PUBLIC_ROOT = (0, import_public_site.emittedOrigin)("SentryDigest");
 var decodeArchiveManifest = import_effect_runtime.Schema.decodeUnknownResult(import_generated_artifact_contracts.ArchiveManifestSchema);
 var ARCHIVE_RENDER_CACHE_VERSION = 1;
@@ -337,6 +338,8 @@ function main() {
   const outputRoot = import_node_path.default.resolve(__dirname, "..");
   const newsItems = JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, "news-data.json"), "utf8"));
   const feedInfo = JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, "feed-info.json"), "utf8"));
+  const configPath = import_node_path.default.join(outputRoot, "config/news-sources.json");
+  const config = import_node_fs.default.existsSync(configPath) ? JSON.parse(import_node_fs.default.readFileSync(configPath, "utf8")) : null;
   const insightSnapshotPath = import_node_path.default.join(outputRoot, "sentryinsight-findings.json");
   const insightContextPath = import_node_path.default.join(outputRoot, "sentryinsight-context.json");
   const grcSnapshotPath = import_node_path.default.join(outputRoot, "grcinsight-findings.json");
@@ -350,11 +353,13 @@ function main() {
     insightContext
   });
   const generatedAt = new Date(feedInfo.lastUpdated);
+  const currentInsightCves = import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), generatedAt) : null;
+  const currentGrcFragments = import_node_fs.default.existsSync(grcSnapshotPath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcSnapshotPath), generatedAt) : null;
   writeFileIfChangedSync(
     import_node_path.default.join(outputRoot, "index.html"),
     (0, import_render_news_html.generateHTML)(newsItems, {
-      currentInsightCves: import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), generatedAt) : null,
-      currentGrcFragments: import_node_fs.default.existsSync(grcSnapshotPath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcSnapshotPath), generatedAt) : null,
+      currentInsightCves,
+      currentGrcFragments,
       generatedAt,
       insightContext,
       grcSyncContext,
@@ -362,6 +367,17 @@ function main() {
       sourceHealth: feedInfo.sourceHealth
     })
   );
+  (0, import_digest_bundle.writeDigestBundleArtifacts)({
+    outputRoot,
+    newsItems,
+    config,
+    feedInfo,
+    generatedAt,
+    insightContext,
+    grcSyncContext,
+    currentInsightCves,
+    currentGrcFragments
+  });
   console.log(`Rendered reader and ${result.issueDates.length} retained issues`);
 }
 if (require.main === module) {

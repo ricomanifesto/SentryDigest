@@ -36,6 +36,9 @@ test('update workflow only stages generated artifacts and config metadata', () =
   const workflow = readWorkflow();
   const generatedFiles = [
     'index.html',
+    'index.md',
+    'llms.txt',
+    'digest-bundle.json',
     'news-data.json',
     'feed.xml',
     'feed-info.json',

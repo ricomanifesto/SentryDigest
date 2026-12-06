@@ -36,6 +36,7 @@ const {
   SITE_METADATA_CONTRACT,
 } = require('../scripts/generated-artifact-contracts');
 const { collectSourceHealth, describeSourceHealth } = require('../scripts/source-health');
+const { writeDigestBundleArtifacts } = require('../scripts/digest-bundle');
 
 const SAMPLE_ARTICLE_LINK = 'https://example.com/vendor-firmware-update';
 const SAMPLE_FRAGMENT = articleFragment(SAMPLE_ARTICLE_LINK);
@@ -571,6 +572,20 @@ test('validateArtifacts validates grcinsight-context.json, grcinsight-findings.j
       grcSyncContext: grcContext,
     }),
   );
+  writeDigestBundleArtifacts({
+    outputRoot: repoRoot,
+    newsItems: newsData,
+    config: { sources, settings: { maxNewsItems: 30 } },
+    feedInfo: {
+      lastUpdated: generatedAt.toISOString(),
+      sourceHealth,
+    },
+    generatedAt,
+    insightContext,
+    grcSyncContext: grcContext,
+    currentInsightCves: new Set(),
+    currentGrcFragments: getCurrentGrcFragments(MANIFEST, generatedAt),
+  });
 
   const validResult = validateArtifacts(repoRoot);
   assert.equal(validResult.valid, true, validResult.failures.join('\n'));

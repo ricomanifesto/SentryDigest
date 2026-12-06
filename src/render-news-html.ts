@@ -1061,6 +1061,9 @@ export function generateHTML(
         retained,
       })).join("")
     : renderEmptyState();
+  const rootAlternateLinks = view.kind === "current"
+    ? `\n  <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">\n  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">`
+    : "";
 
   const html = `
 <!DOCTYPE html>
@@ -1081,7 +1084,7 @@ export function generateHTML(
   <meta name="twitter:description" content="${escapeAttribute(description)}">
   <meta name="twitter:image" content="${SITE_METADATA_CONTRACT.imageUrl}">
   <script type="application/ld+json">${structuredData}</script>
-  <link rel="alternate" type="application/rss+xml" title="${FEED_INFO_CONTRACT.title}" href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" />
+  <link rel="alternate" type="application/rss+xml" title="${FEED_INFO_CONTRACT.title}" href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" />${rootAlternateLinks}
   <link rel="icon" href="./assets/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">

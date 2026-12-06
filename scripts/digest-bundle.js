@@ -1,0 +1,767 @@
+"use strict";
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+// src/digest-bundle.ts
+var digest_bundle_exports = {};
+__export(digest_bundle_exports, {
+  DIGEST_BUNDLE_ITEM_KEYS: () => DIGEST_BUNDLE_ITEM_KEYS,
+  DIGEST_BUNDLE_SCHEMA_VERSION: () => DIGEST_BUNDLE_SCHEMA_VERSION,
+  DIGEST_BUNDLE_SOURCE_HEALTH_KEYS: () => DIGEST_BUNDLE_SOURCE_HEALTH_KEYS,
+  DIGEST_BUNDLE_TOP_LEVEL_KEYS: () => DIGEST_BUNDLE_TOP_LEVEL_KEYS,
+  PORTFOLIO_URL: () => PORTFOLIO_URL,
+  SENTRYSEARCH_URL: () => SENTRYSEARCH_URL,
+  assertDigestBundle: () => assertDigestBundle,
+  buildDigestBundle: () => buildDigestBundle,
+  canonicalUrlSha256: () => canonicalUrlSha256,
+  computeSourceHealthSummary: () => computeSourceHealthSummary,
+  deriveItemCategories: () => deriveItemCategories,
+  extractCanonicalCves: () => extractCanonicalCves,
+  isValidUtcDateString: () => isValidUtcDateString,
+  normalizeReportingUrl: () => normalizeReportingUrl,
+  renderLlmsTxt: () => renderLlmsTxt,
+  renderMarkdownTwin: () => renderMarkdownTwin,
+  reportingFragment: () => reportingFragment,
+  sentrydigestIssueDate: () => sentrydigestIssueDate,
+  sentrydigestIssueUrl: () => sentrydigestIssueUrl,
+  sentrydigestItemUrl: () => sentrydigestItemUrl,
+  validateDigestBundle: () => validateDigestBundle,
+  writeDigestBundleArtifacts: () => writeDigestBundleArtifacts
+});
+module.exports = __toCommonJS(digest_bundle_exports);
+var import_node_crypto = __toESM(require("node:crypto"));
+var import_node_fs = __toESM(require("node:fs"));
+var import_node_path = __toESM(require("node:path"));
+var import_effect_runtime = require("./effect-runtime");
+var import_feed_content_policy = require("./feed-content-policy");
+var import_generated_artifact_contracts = require("./generated-artifact-contracts");
+var import_public_site = require("./public-site");
+var import_reporting_identity = require("./reporting-identity");
+var import_render_news_html = require("./render-news-html");
+var import_source_health = require("./source-health");
+var import_source_config_contract = require("./source-config-contract");
+var import_current_insight_findings = require("./current-insight-findings");
+var import_insight_sync_context = require("./insight-sync-context");
+var import_current_grc_findings = require("./current-grc-findings");
+var import_grc_sync_context = require("./grc-sync-context");
+var DIGEST_BUNDLE_SCHEMA_VERSION = 1;
+var SENTRYSEARCH_URL = "https://sentrysearch.ricomanifesto.com/";
+var PORTFOLIO_URL = "https://ricomanifesto.com/";
+var DIGEST_BUNDLE_TOP_LEVEL_KEYS = Object.freeze([
+  "generated_at",
+  "issue_date",
+  "issue_url",
+  "items",
+  "schema_version",
+  "source_health_summary"
+]);
+var DIGEST_BUNDLE_SOURCE_HEALTH_KEYS = Object.freeze([
+  "configured_sources",
+  "contributing_sources",
+  "enabled_sources"
+]);
+var DIGEST_BUNDLE_ITEM_KEYS = Object.freeze([
+  "canonical_url_sha256",
+  "categories",
+  "cves",
+  "digest_item_url",
+  "published_at",
+  "reporting_fragment",
+  "source_name",
+  "summary",
+  "title",
+  "url"
+]);
+var ISSUE_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+var SHA256_PATTERN = /^[0-9a-f]{64}$/;
+var REPORTING_FRAGMENT_PATTERN = /^#reporting-[0-9a-f]{12}$/;
+var CVE_PATTERN = /^CVE-\d{4}-\d{4,}$/;
+function compareAscii(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+function normalizeSiteOrigin(siteOrigin = (0, import_public_site.emittedOrigin)("SentryDigest")) {
+  const parsed = new URL(siteOrigin);
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("Site origin must use http or https");
+  }
+  const normalized = parsed.toString();
+  return normalized.endsWith("/") ? normalized : `${normalized}/`;
+}
+function parseValidDate(value, label) {
+  if (value === null || value === void 0 || value === "") {
+    throw new Error(`${label} must be a valid timestamp`);
+  }
+  const parsed = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (!Number.isFinite(parsed.getTime())) {
+    throw new Error(`${label} must be a valid timestamp`);
+  }
+  return parsed;
+}
+function isValidUtcDateString(value) {
+  if (!import_effect_runtime.Predicate.isString(value) || !ISSUE_DATE_PATTERN.test(value)) {
+    return false;
+  }
+  const parsed = /* @__PURE__ */ new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+function normalizeReportingUrl(value) {
+  return (0, import_reporting_identity.normalizeArticleUrl)(value);
+}
+function canonicalUrlSha256(value) {
+  const normalized = normalizeReportingUrl(value);
+  return import_node_crypto.default.createHash("sha256").update(normalized, "utf8").digest("hex");
+}
+function reportingFragment(value) {
+  return `#${(0, import_reporting_identity.articleFragment)(normalizeReportingUrl(value))}`;
+}
+function sentrydigestIssueDate(generatedAt) {
+  return parseValidDate(generatedAt, "generatedAt").toISOString().slice(0, 10);
+}
+function sentrydigestIssueUrl(siteOrigin = (0, import_public_site.emittedOrigin)("SentryDigest"), issueDate) {
+  if (!isValidUtcDateString(issueDate)) {
+    throw new Error(`Invalid SentryDigest issue_date: ${String(issueDate)}`);
+  }
+  return `${normalizeSiteOrigin(siteOrigin)}archive/${issueDate}/`;
+}
+function sentrydigestItemUrl(siteOrigin, issueDate, articleUrl) {
+  return `${sentrydigestIssueUrl(siteOrigin, issueDate)}${reportingFragment(articleUrl)}`;
+}
+function extractCanonicalCves(article) {
+  return (0, import_render_news_html.extractArticleCves)({
+    title: import_effect_runtime.Predicate.isString(article?.title) ? article.title : "",
+    summary: import_effect_runtime.Predicate.isString(article?.summary) ? article.summary : "",
+    link: import_effect_runtime.Predicate.isString(article?.link) ? article.link : ""
+  });
+}
+function deriveItemCategories(article) {
+  const facets = (0, import_render_news_html.deriveArticleFacets)(article);
+  return Array.from(new Set(facets.tags.filter((tag) => Boolean(tag && tag.trim())))).sort(compareAscii);
+}
+function computeSourceHealthSummary(newsItems, config, feedInfo) {
+  const contributingNames = new Set(
+    newsItems.map((item) => import_effect_runtime.Predicate.isString(item?.source) ? item.source.trim() : "").filter(Boolean)
+  );
+  const contributing_sources = contributingNames.size;
+  if (config && Array.isArray(config.sources)) {
+    const configured_sources = config.sources.length;
+    const enabled_sources = config.sources.filter(
+      (source) => (0, import_effect_runtime.isPlainObject)(source) && source.enabled === true && source.type === "rss"
+    ).length;
+    return {
+      configured_sources,
+      enabled_sources,
+      contributing_sources
+    };
+  }
+  if (feedInfo && Array.isArray(feedInfo.sourceHealth)) {
+    const count = feedInfo.sourceHealth.length;
+    return {
+      configured_sources: count,
+      enabled_sources: count,
+      contributing_sources
+    };
+  }
+  return {
+    configured_sources: contributing_sources,
+    enabled_sources: contributing_sources,
+    contributing_sources
+  };
+}
+function resolveGeneratedAtIso(options) {
+  const candidates = [
+    [options.generatedAt, "generatedAt"],
+    [options.feedInfo?.lastUpdated, "feedInfo.lastUpdated"],
+    [options.config?.settings?.lastUpdated, "config.settings.lastUpdated"]
+  ];
+  for (const [candidate, label] of candidates) {
+    if (candidate !== void 0 && candidate !== null && candidate !== "") {
+      return parseValidDate(candidate, label).toISOString();
+    }
+  }
+  throw new Error("Digest bundle requires a deterministic generatedAt or lastUpdated timestamp");
+}
+function buildDigestBundle(options) {
+  const { newsItems, config = null, feedInfo = null, siteOrigin = (0, import_public_site.emittedOrigin)("SentryDigest") } = options;
+  if (!Array.isArray(newsItems) || newsItems.length === 0) {
+    throw new Error("Digest bundle requires a non-empty newsItems array");
+  }
+  (0, import_feed_content_policy.assertNoVirtualEventPromotions)(newsItems);
+  const generatedAt = resolveGeneratedAtIso(options);
+  const issueDate = sentrydigestIssueDate(generatedAt);
+  const issueUrl = sentrydigestIssueUrl(siteOrigin, issueDate);
+  const sourceHealthSummary = computeSourceHealthSummary(newsItems, config, feedInfo);
+  const items = newsItems.map((article, index) => {
+    const label = `Digest bundle item ${index + 1}`;
+    const title = import_effect_runtime.Predicate.isString(article?.title) ? article.title.trim() : "";
+    const summary = import_effect_runtime.Predicate.isString(article?.summary) ? article.summary.trim() : "";
+    const sourceName = import_effect_runtime.Predicate.isString(article?.source) ? article.source.trim() : "";
+    if (!title) {
+      throw new Error(`${label} is missing title`);
+    }
+    if (!sourceName) {
+      throw new Error(`${label} is missing source`);
+    }
+    const publishedAt = parseValidDate(article?.date, `${label} date`).toISOString();
+    const url = normalizeReportingUrl(article?.link);
+    const sha256 = canonicalUrlSha256(url);
+    const fragment = `#reporting-${sha256.slice(0, 12)}`;
+    const digestItemUrl = `${issueUrl}${fragment}`;
+    const normalizedArticle = {
+      ...article,
+      title,
+      summary,
+      source: sourceName,
+      link: url,
+      date: publishedAt
+    };
+    return {
+      url,
+      canonical_url_sha256: sha256,
+      reporting_fragment: fragment,
+      digest_item_url: digestItemUrl,
+      title,
+      summary,
+      source_name: sourceName,
+      published_at: publishedAt,
+      categories: deriveItemCategories(normalizedArticle),
+      cves: extractCanonicalCves(normalizedArticle)
+    };
+  });
+  return {
+    schema_version: DIGEST_BUNDLE_SCHEMA_VERSION,
+    issue_date: issueDate,
+    issue_url: issueUrl,
+    generated_at: generatedAt,
+    source_health_summary: sourceHealthSummary,
+    items
+  };
+}
+function validateDigestBundle(bundle, options = {}) {
+  const failures = [];
+  const siteOrigin = normalizeSiteOrigin(options.siteOrigin || import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl);
+  if (!(0, import_effect_runtime.isPlainObject)(bundle)) {
+    failures.push("digest-bundle.json must be a JSON object");
+    return failures;
+  }
+  const actualKeys = Object.keys(bundle).sort(compareAscii);
+  if (JSON.stringify(actualKeys) !== JSON.stringify(DIGEST_BUNDLE_TOP_LEVEL_KEYS)) {
+    failures.push("digest-bundle.json has an unexpected top-level shape");
+  }
+  if (bundle.schema_version !== DIGEST_BUNDLE_SCHEMA_VERSION) {
+    failures.push("digest-bundle.json schema_version must be 1");
+  }
+  let validGeneratedAt = null;
+  if (!import_effect_runtime.Predicate.isString(bundle.generated_at)) {
+    failures.push("digest-bundle.json generated_at must be an ISO-8601 UTC timestamp");
+  } else {
+    const parsed = new Date(bundle.generated_at);
+    if (!Number.isFinite(parsed.getTime()) || parsed.toISOString() !== bundle.generated_at) {
+      failures.push("digest-bundle.json generated_at must be a valid canonical ISO-8601 UTC timestamp");
+    } else {
+      validGeneratedAt = bundle.generated_at;
+    }
+  }
+  const validIssueDate = isValidUtcDateString(bundle.issue_date);
+  if (!validIssueDate) {
+    failures.push("digest-bundle.json issue_date must be a valid UTC YYYY-MM-DD date");
+  } else if (validGeneratedAt && validGeneratedAt.slice(0, 10) !== bundle.issue_date) {
+    failures.push("digest-bundle.json issue_date must match the UTC date of generated_at");
+  }
+  if (options.feedInfo && import_effect_runtime.Predicate.isString(options.feedInfo.lastUpdated)) {
+    const feedInfoDate = new Date(options.feedInfo.lastUpdated);
+    if (Number.isFinite(feedInfoDate.getTime()) && validGeneratedAt && validGeneratedAt !== feedInfoDate.toISOString()) {
+      failures.push(
+        `digest-bundle.json generated_at ${validGeneratedAt} must match feed-info.json lastUpdated ${feedInfoDate.toISOString()}`
+      );
+    }
+  }
+  if (validIssueDate) {
+    const expectedIssueUrl = sentrydigestIssueUrl(siteOrigin, bundle.issue_date);
+    if (bundle.issue_url !== expectedIssueUrl) {
+      failures.push(`digest-bundle.json issue_url must match ${expectedIssueUrl}`);
+    }
+  }
+  if (!(0, import_effect_runtime.isPlainObject)(bundle.source_health_summary)) {
+    failures.push("digest-bundle.json source_health_summary must be an object");
+  } else {
+    const summaryKeys = Object.keys(bundle.source_health_summary).sort(compareAscii);
+    if (JSON.stringify(summaryKeys) !== JSON.stringify(DIGEST_BUNDLE_SOURCE_HEALTH_KEYS)) {
+      failures.push("digest-bundle.json source_health_summary has an unexpected shape");
+    }
+    const { configured_sources, enabled_sources, contributing_sources } = bundle.source_health_summary;
+    const isNonNegInt = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0;
+    if (!isNonNegInt(configured_sources) || !isNonNegInt(enabled_sources) || !isNonNegInt(contributing_sources)) {
+      failures.push("digest-bundle.json source_health_summary fields must be non-negative integers");
+    } else {
+      if (enabled_sources > configured_sources) {
+        failures.push("digest-bundle.json enabled_sources cannot exceed configured_sources");
+      }
+      if (contributing_sources > enabled_sources) {
+        failures.push("digest-bundle.json contributing_sources cannot exceed enabled_sources");
+      }
+      if (Array.isArray(options.newsData)) {
+        const expectedSummary = computeSourceHealthSummary(
+          options.newsData.filter((item) => (0, import_effect_runtime.isPlainObject)(item)),
+          (0, import_effect_runtime.isPlainObject)(options.config) ? options.config : null,
+          options.feedInfo
+        );
+        if (JSON.stringify(bundle.source_health_summary) !== JSON.stringify(expectedSummary)) {
+          failures.push("digest-bundle.json source_health_summary must match configured and contributing sources");
+        }
+      }
+    }
+  }
+  if (!Array.isArray(bundle.items) || bundle.items.length === 0) {
+    failures.push("digest-bundle.json items must be a non-empty array");
+    return failures;
+  }
+  if (Array.isArray(options.newsData) && bundle.items.length !== options.newsData.length) {
+    failures.push(`digest-bundle.json has ${bundle.items.length} items, expected ${options.newsData.length}`);
+  }
+  bundle.items.forEach((rawItem, index) => {
+    const label = `digest-bundle.json item ${index + 1}`;
+    if (!(0, import_effect_runtime.isPlainObject)(rawItem)) {
+      failures.push(`${label} must be an object`);
+      return;
+    }
+    const itemKeys = Object.keys(rawItem).sort(compareAscii);
+    if (JSON.stringify(itemKeys) !== JSON.stringify(DIGEST_BUNDLE_ITEM_KEYS)) {
+      failures.push(`${label} has an unexpected shape`);
+    }
+    if ((0, import_feed_content_policy.isVirtualEventPromotion)({
+      title: rawItem.title,
+      summary: rawItem.summary,
+      link: rawItem.url
+    })) {
+      failures.push(`${label} must exclude virtual event promotions as whole records`);
+    }
+    let normalizedUrl = null;
+    if (!import_effect_runtime.Predicate.isString(rawItem.url)) {
+      failures.push(`${label} url must be a canonical http(s) URL`);
+    } else {
+      try {
+        const canonical = normalizeReportingUrl(rawItem.url);
+        if (rawItem.url !== canonical) {
+          failures.push(`${label} url must already be normalized to ${canonical}`);
+        } else {
+          normalizedUrl = canonical;
+        }
+      } catch {
+        failures.push(`${label} url must be a valid credential-free http(s) URL`);
+      }
+    }
+    if (normalizedUrl) {
+      const expectedSha = canonicalUrlSha256(normalizedUrl);
+      if (!import_effect_runtime.Predicate.isString(rawItem.canonical_url_sha256) || !SHA256_PATTERN.test(rawItem.canonical_url_sha256) || rawItem.canonical_url_sha256 !== expectedSha) {
+        failures.push(`${label} canonical_url_sha256 must match SHA-256 of canonical url`);
+      }
+      const expectedFragment = `#reporting-${expectedSha.slice(0, 12)}`;
+      if (!import_effect_runtime.Predicate.isString(rawItem.reporting_fragment) || !REPORTING_FRAGMENT_PATTERN.test(rawItem.reporting_fragment) || rawItem.reporting_fragment !== expectedFragment) {
+        failures.push(`${label} reporting_fragment must match ${expectedFragment}`);
+      }
+      if (validIssueDate) {
+        const expectedItemUrl = sentrydigestItemUrl(siteOrigin, bundle.issue_date, normalizedUrl);
+        if (rawItem.digest_item_url !== expectedItemUrl) {
+          failures.push(`${label} digest_item_url must match ${expectedItemUrl}`);
+        }
+      }
+    }
+    if (!import_effect_runtime.Predicate.isString(rawItem.title) || !rawItem.title.trim()) {
+      failures.push(`${label} title must be a non-empty string`);
+    }
+    if (!import_effect_runtime.Predicate.isString(rawItem.summary)) {
+      failures.push(`${label} summary must be a string`);
+    }
+    if (!import_effect_runtime.Predicate.isString(rawItem.source_name) || !rawItem.source_name.trim()) {
+      failures.push(`${label} source_name must be a non-empty string`);
+    }
+    if (!import_effect_runtime.Predicate.isString(rawItem.published_at)) {
+      failures.push(`${label} published_at must be an ISO-8601 UTC timestamp`);
+    } else {
+      const parsedPublished = new Date(rawItem.published_at);
+      if (!Number.isFinite(parsedPublished.getTime()) || parsedPublished.toISOString() !== rawItem.published_at) {
+        failures.push(`${label} published_at must be a canonical ISO-8601 UTC timestamp`);
+      }
+    }
+    if (!Array.isArray(rawItem.categories)) {
+      failures.push(`${label} categories must be an array`);
+    } else {
+      const cats = rawItem.categories;
+      const validStrings = cats.every((c) => import_effect_runtime.Predicate.isString(c) && Boolean(c.trim()));
+      const sortedUnique = Array.from(new Set(cats)).sort(compareAscii);
+      if (!validStrings || JSON.stringify(cats) !== JSON.stringify(sortedUnique)) {
+        failures.push(`${label} categories must be a sorted unique non-empty string array`);
+      }
+    }
+    if (!Array.isArray(rawItem.cves)) {
+      failures.push(`${label} cves must be an array`);
+    } else {
+      const cves = rawItem.cves;
+      const seen = /* @__PURE__ */ new Set();
+      for (const cve of cves) {
+        if (!import_effect_runtime.Predicate.isString(cve) || !CVE_PATTERN.test(cve) || seen.has(cve)) {
+          failures.push(`${label} cves must contain unique uppercase CVE-YYYY-NNNN+ identifiers`);
+          break;
+        }
+        seen.add(cve);
+      }
+    }
+    if (Array.isArray(options.newsData) && index < options.newsData.length) {
+      const sourceArticle = options.newsData[index];
+      if ((0, import_effect_runtime.isPlainObject)(sourceArticle)) {
+        if (import_effect_runtime.Predicate.isString(sourceArticle.link)) {
+          try {
+            const expectedUrl = normalizeReportingUrl(sourceArticle.link);
+            if (rawItem.url !== expectedUrl) {
+              failures.push(`${label} url does not match news-data.json order/link`);
+            }
+          } catch {
+          }
+        }
+        if (import_effect_runtime.Predicate.isString(sourceArticle.title) && rawItem.title !== sourceArticle.title.trim()) {
+          failures.push(`${label} title does not match news-data.json`);
+        }
+        if (import_effect_runtime.Predicate.isString(sourceArticle.summary) && rawItem.summary !== sourceArticle.summary.trim()) {
+          failures.push(`${label} summary does not match news-data.json`);
+        }
+        if (import_effect_runtime.Predicate.isString(sourceArticle.source) && rawItem.source_name !== sourceArticle.source.trim()) {
+          failures.push(`${label} source_name does not match news-data.json`);
+        }
+        if (sourceArticle.date) {
+          const expectedPublished = new Date(sourceArticle.date);
+          if (Number.isFinite(expectedPublished.getTime()) && rawItem.published_at !== expectedPublished.toISOString()) {
+            failures.push(`${label} published_at does not match news-data.json`);
+          }
+        }
+        const expectedCves = extractCanonicalCves({
+          title: sourceArticle.title,
+          summary: sourceArticle.summary,
+          link: sourceArticle.link
+        });
+        if (JSON.stringify(rawItem.cves) !== JSON.stringify(expectedCves)) {
+          failures.push(`${label} cves must match first-seen CVEs from news-data.json`);
+        }
+        const expectedCategories = deriveItemCategories(sourceArticle);
+        if (JSON.stringify(rawItem.categories) !== JSON.stringify(expectedCategories)) {
+          failures.push(`${label} categories must match derived categories for news-data.json`);
+        }
+      }
+    }
+  });
+  return failures;
+}
+function assertDigestBundle(bundle, options = {}) {
+  const failures = validateDigestBundle(bundle, options);
+  if (failures.length > 0) {
+    throw new Error(failures.join("; "));
+  }
+  return bundle;
+}
+function sanitizeMarkdownText(value) {
+  return String(value ?? "").replace(/\u2014/g, " - ").replace(/\r?\n+/g, " ").replace(/\s+/g, " ").trim();
+}
+function escapeMarkdownLinkText(value) {
+  return sanitizeMarkdownText(value).replace(/\[/g, "\\[").replace(/\]/g, "\\]");
+}
+function formatContextSummaryLine(productName, context, defaultUrl) {
+  if (!context) {
+    return `- ${productName}: status not recorded ([${defaultUrl}](${defaultUrl}))`;
+  }
+  if (context.mode === "unavailable") {
+    return `- ${productName}: mode \`unavailable\` (checked ${context.checked_at}); report link [${defaultUrl}](${defaultUrl})`;
+  }
+  const reportUrl = context.report_url || defaultUrl;
+  return `- ${productName}: mode \`${context.mode}\`, report date \`${context.report_date}\`, generated \`${context.manifest_generated_at}\`, checked \`${context.checked_at}\` ([${reportUrl}](${reportUrl}))`;
+}
+function renderMarkdownTwin(options) {
+  const {
+    bundle,
+    newsItems,
+    feedInfo = null,
+    insightContext = null,
+    grcSyncContext = null,
+    currentInsightCves = null,
+    currentGrcFragments = null
+  } = options;
+  const siteOrigin = normalizeSiteOrigin(options.siteOrigin || import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl);
+  const grcSyncInactive = grcSyncContext?.mode === "unavailable" || grcSyncContext?.mode === "stale";
+  const effectiveGrcFragments = grcSyncInactive ? null : currentGrcFragments;
+  const lines = [
+    "# SentryDigest",
+    "",
+    "Clean Markdown twin of the current SentryDigest cybersecurity briefing.",
+    "",
+    `- Canonical URL: ${siteOrigin}`,
+    `- Issue Date: ${bundle.issue_date}`,
+    `- Issue URL: ${bundle.issue_url}`,
+    `- Last Updated: ${bundle.generated_at}`,
+    `- Items: ${bundle.items.length}`,
+    `- Machine Snapshot: ${siteOrigin}digest-bundle.json`,
+    `- RSS Feed: ${siteOrigin}feed.xml`,
+    `- LLM Context Index: ${siteOrigin}llms.txt`,
+    "",
+    "## Source Health Summary",
+    "",
+    `- Configured sources: ${bundle.source_health_summary.configured_sources}`,
+    `- Enabled sources: ${bundle.source_health_summary.enabled_sources}`,
+    `- Contributing sources: ${bundle.source_health_summary.contributing_sources}`
+  ];
+  const sourceHealth = Array.isArray(feedInfo?.sourceHealth) ? feedInfo.sourceHealth : [];
+  if (sourceHealth.length > 0) {
+    lines.push("");
+    for (const entry of sourceHealth) {
+      const lastContributed = entry.lastContributedAt || "none recorded";
+      const quietDetail = entry.status === "active" ? `${entry.itemCount} items` : entry.quietForDays === null ? "no contribution recorded" : `quiet for ${entry.quietForDays}d, last contributed ${lastContributed}`;
+      lines.push(`- ${sanitizeMarkdownText(entry.name)}: ${entry.status} (${quietDetail})`);
+    }
+  }
+  lines.push(
+    "",
+    "## Cross-Report Context",
+    "",
+    formatContextSummaryLine("SentryInsight", insightContext, import_current_insight_findings.INSIGHT_REPORT_URL),
+    formatContextSummaryLine("GRCInsight", grcSyncContext, import_current_grc_findings.GRC_REPORT_URL),
+    `- SentrySearch: search and verification workspace ([${SENTRYSEARCH_URL}](${SENTRYSEARCH_URL}))`,
+    "",
+    "## Briefing Items",
+    ""
+  );
+  bundle.items.forEach((item, index) => {
+    const articleForFacets = newsItems?.[index] || {
+      title: item.title,
+      summary: item.summary,
+      link: item.url,
+      source: item.source_name,
+      date: item.published_at
+    };
+    const facets = (0, import_render_news_html.deriveArticleFacets)(articleForFacets);
+    const cues = (0, import_render_news_html.deriveHandoffCues)(articleForFacets, effectiveGrcFragments);
+    const handoffLinks = [];
+    const knownInsightCves = currentInsightCves === null || currentInsightCves === void 0 ? null : currentInsightCves instanceof Set ? currentInsightCves : new Set(currentInsightCves);
+    const hasInsightCue = cues.some((cue) => cue.startsWith("SentryInsight"));
+    if (hasInsightCue) {
+      const matchedCve = knownInsightCves === null ? item.cves[0] : item.cves.find((cve) => knownInsightCves.has(cve));
+      if (matchedCve) {
+        const destination = `${import_current_insight_findings.INSIGHT_REPORT_URL}#${matchedCve.toLowerCase()}`;
+        const label = knownInsightCves === null ? `CVE reference: ${matchedCve}` : `CVE analysis: ${matchedCve}`;
+        handoffLinks.push(`[SentryInsight (${label})](${destination})`);
+      } else {
+        const insightCue = cues.find((cue) => cue.startsWith("SentryInsight"));
+        const destination = (0, import_render_news_html.getHandoffDestination)(insightCue, articleForFacets, knownInsightCves) || import_current_insight_findings.INSIGHT_REPORT_URL;
+        const label = (0, import_render_news_html.describeHandoffDestination)(destination, knownInsightCves, {
+          cue: insightCue,
+          article: articleForFacets,
+          currentGrcFragments: effectiveGrcFragments
+        });
+        handoffLinks.push(`[SentryInsight (${sanitizeMarkdownText(label)})](${destination})`);
+      }
+    }
+    const hasGrcCue = cues.includes("GRCInsight: governance watch");
+    if (hasGrcCue) {
+      const grounded = (0, import_render_news_html.isGrcCitedArticle)(articleForFacets, effectiveGrcFragments);
+      const label = grounded ? "cited in current report" : "general report";
+      handoffLinks.push(`[GRCInsight (${label})](${import_current_grc_findings.GRC_REPORT_URL})`);
+    }
+    handoffLinks.push(`[SentrySearch](${SENTRYSEARCH_URL})`);
+    const safeTitle = escapeMarkdownLinkText(item.title);
+    const safeSource = sanitizeMarkdownText(item.source_name);
+    const safeSummary = sanitizeMarkdownText(item.summary);
+    const metaParts = [
+      `Source: ${safeSource}`,
+      `Published: ${item.published_at}`,
+      `Severity: ${facets.severity}`,
+      `Anchor: [${item.reporting_fragment}](${item.digest_item_url})`
+    ];
+    if (item.categories.length > 0) {
+      metaParts.push(`Categories: ${item.categories.join(", ")}`);
+    }
+    if (item.cves.length > 0) {
+      metaParts.push(`CVEs: ${item.cves.join(", ")}`);
+    }
+    lines.push(`### ${index + 1}. [${safeTitle}](${item.url})`);
+    lines.push("");
+    lines.push(`- ${metaParts.join(" | ")}`);
+    if (safeSummary) {
+      lines.push(`- Summary: ${safeSummary}`);
+    }
+    lines.push(`- Handoffs: ${handoffLinks.join(", ")}`);
+    lines.push("");
+  });
+  return `${lines.join("\n").replace(/\u2014/g, " - ").trimEnd()}
+`;
+}
+function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl) {
+  const siteOrigin = normalizeSiteOrigin(siteOriginInput);
+  const lines = [
+    "# SentryDigest",
+    "",
+    "> Automated cybersecurity news digest and reporting-identity anchor for the Rico Manifesto security portfolio.",
+    "",
+    "## Primary Context & Machine Artifacts",
+    "",
+    `- [Markdown Twin](${siteOrigin}index.md): Clean Markdown representation of the current SentryDigest issue.`,
+    `- [Digest Bundle Snapshot](${siteOrigin}digest-bundle.json): Version-1 structured digest snapshot with canonical URLs, SHA-256 digests, reporting fragments, categories, and CVEs.`,
+    `- [Rolling News Data](${siteOrigin}news-data.json): Raw ordered JSON array of current briefing items.`,
+    `- [RSS Feed](${siteOrigin}feed.xml): Generated RSS 2.0 feed for the rolling digest.`,
+    `- [Feed Health Metadata](${siteOrigin}feed-info.json): Source contribution counts, quiet/stale health status, and lastUpdated timestamp.`,
+    `- [SentryInsight Sync Context](${siteOrigin}sentryinsight-context.json): Active synchronization provenance for SentryInsight CVE analysis handoffs.`,
+    `- [GRCInsight Sync Context](${siteOrigin}grcinsight-context.json): Active synchronization provenance for GRCInsight governance handoffs.`,
+    "",
+    "## Versioned Contracts",
+    "",
+    `- [Reporting Identity Contract v1](${siteOrigin}contracts/reporting-identity-v1.json): Canonical URL normalization and reporting-fragment test vectors.`,
+    `- [Portfolio Primitives Contract v1](${siteOrigin}contracts/portfolio-primitives-v1.json): Shared public artifact boundary, fetch policy, and epistemic surface contracts.`,
+    `- [Digest Bundle Contract v1](${siteOrigin}contracts/digest-bundle-v1.json): Schema rules and deterministic test vectors for digest-bundle.json.`,
+    "",
+    "## Sibling Portfolio Indexes",
+    "",
+    `- [Rico Manifesto Portfolio](${PORTFOLIO_URL}llms.txt): Root portfolio context index.`,
+    `- [SentryInsight](${import_current_insight_findings.INSIGHT_REPORT_URL}llms.txt): Threat intelligence and CVE analysis reports.`,
+    `- [GRCInsight](${import_current_grc_findings.GRC_REPORT_URL}llms.txt): Governance, risk, and compliance briefings.`,
+    `- [SentrySearch](${SENTRYSEARCH_URL}llms.txt): Evidence search and verification workspace.`,
+    ""
+  ];
+  return lines.join("\n");
+}
+function writeDigestBundleArtifacts(options) {
+  const outputRoot = options.outputRoot || import_node_path.default.resolve(__dirname, "..");
+  const digestBundlePath = options.digestBundlePath || import_node_path.default.join(outputRoot, "digest-bundle.json");
+  const indexMdPath = options.indexMdPath || import_node_path.default.join(outputRoot, "index.md");
+  const llmsTxtPath = options.llmsTxtPath || import_node_path.default.join(outputRoot, "llms.txt");
+  const bundle = buildDigestBundle({
+    newsItems: options.newsItems,
+    config: options.config,
+    feedInfo: options.feedInfo,
+    generatedAt: options.generatedAt,
+    siteOrigin: options.siteOrigin,
+    insightContext: options.insightContext,
+    grcSyncContext: options.grcSyncContext
+  });
+  const resolvedFeedInfo = options.feedInfo || (options.config && Array.isArray(options.config.sources) ? {
+    lastUpdated: bundle.generated_at,
+    sourceHealth: (0, import_source_health.describeSourceHealth)(
+      (0, import_source_health.collectSourceHealth)(
+        options.newsItems,
+        options.config.sources.filter((s) => (0, import_effect_runtime.isPlainObject)(s) && s.enabled === true && s.type === "rss" && import_effect_runtime.Predicate.isString(s.name)).map((s) => ({
+          name: s.name,
+          enabled: true,
+          lastContributedAt: s.lastContributedAt ?? null
+        }))
+      ),
+      bundle.generated_at
+    )
+  } : null);
+  const markdownTwin = renderMarkdownTwin({
+    bundle,
+    newsItems: options.newsItems,
+    feedInfo: resolvedFeedInfo,
+    insightContext: options.insightContext,
+    grcSyncContext: options.grcSyncContext,
+    currentInsightCves: options.currentInsightCves,
+    currentGrcFragments: options.currentGrcFragments,
+    siteOrigin: options.siteOrigin
+  });
+  const llmsTxt = renderLlmsTxt(options.siteOrigin);
+  (0, import_effect_runtime.writeFileAtomicSync)(digestBundlePath, `${JSON.stringify(bundle, null, 2)}
+`);
+  (0, import_effect_runtime.writeFileAtomicSync)(indexMdPath, markdownTwin);
+  (0, import_effect_runtime.writeFileAtomicSync)(llmsTxtPath, llmsTxt);
+  return { bundle, markdownTwin, llmsTxt };
+}
+function main() {
+  const outputRoot = import_node_path.default.resolve(__dirname, "..");
+  const newsItems = JSON.parse(
+    import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, "news-data.json"), "utf8")
+  );
+  const config = JSON.parse(
+    import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, "config/news-sources.json"), "utf8")
+  );
+  (0, import_source_config_contract.assertSourceConfigContract)(config);
+  const feedInfoPath = import_node_path.default.join(outputRoot, "feed-info.json");
+  const feedInfo = import_node_fs.default.existsSync(feedInfoPath) ? JSON.parse(import_node_fs.default.readFileSync(feedInfoPath, "utf8")) : null;
+  const generatedAt = new Date(
+    String(feedInfo?.lastUpdated || config?.settings?.lastUpdated || "")
+  );
+  const insightSnapshotPath = import_node_path.default.join(outputRoot, "sentryinsight-findings.json");
+  const insightContextPath = import_node_path.default.join(outputRoot, "sentryinsight-context.json");
+  const grcSnapshotPath = import_node_path.default.join(outputRoot, "grcinsight-findings.json");
+  const grcContextPath = import_node_path.default.join(outputRoot, "grcinsight-context.json");
+  const insightContext = import_node_fs.default.existsSync(insightContextPath) ? (0, import_insight_sync_context.loadInsightSyncContext)(insightContextPath) : null;
+  const grcSyncContext = import_node_fs.default.existsSync(grcContextPath) ? (0, import_grc_sync_context.loadGrcSyncContext)(grcContextPath) : null;
+  const currentInsightCves = import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), generatedAt) : null;
+  const currentGrcFragments = import_node_fs.default.existsSync(grcSnapshotPath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcSnapshotPath), generatedAt) : null;
+  const { bundle } = writeDigestBundleArtifacts({
+    outputRoot,
+    newsItems,
+    config,
+    feedInfo,
+    generatedAt,
+    insightContext,
+    grcSyncContext,
+    currentInsightCves,
+    currentGrcFragments
+  });
+  console.log(
+    `Generated digest-bundle.json (${bundle.items.length} items for ${bundle.issue_date}), index.md, and llms.txt`
+  );
+}
+if (require.main === module) {
+  try {
+    main();
+  } catch (error) {
+    console.error(
+      `Error generating digest bundle: ${error instanceof Error ? error.message : String(error)}`
+    );
+    process.exit(1);
+  }
+}
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {
+  DIGEST_BUNDLE_ITEM_KEYS,
+  DIGEST_BUNDLE_SCHEMA_VERSION,
+  DIGEST_BUNDLE_SOURCE_HEALTH_KEYS,
+  DIGEST_BUNDLE_TOP_LEVEL_KEYS,
+  PORTFOLIO_URL,
+  SENTRYSEARCH_URL,
+  assertDigestBundle,
+  buildDigestBundle,
+  canonicalUrlSha256,
+  computeSourceHealthSummary,
+  deriveItemCategories,
+  extractCanonicalCves,
+  isValidUtcDateString,
+  normalizeReportingUrl,
+  renderLlmsTxt,
+  renderMarkdownTwin,
+  reportingFragment,
+  sentrydigestIssueDate,
+  sentrydigestIssueUrl,
+  sentrydigestItemUrl,
+  validateDigestBundle,
+  writeDigestBundleArtifacts
+});

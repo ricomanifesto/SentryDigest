@@ -43,6 +43,7 @@ import {
   collectSourceHealth,
   type SourceContribution,
 } from "./source-health";
+import { writeDigestBundleArtifacts } from "./digest-bundle";
 
 export { normalizeFeedText };
 
@@ -740,6 +741,9 @@ export function writeGeneratedNewsArtifacts(options: {
   readonly indexHtmlPath?: string;
   readonly newsDataPath?: string;
   readonly configPath?: string;
+  readonly digestBundlePath?: string;
+  readonly indexMdPath?: string;
+  readonly llmsTxtPath?: string;
   readonly logger?: { log: (...args: unknown[]) => void };
   readonly now?: Date;
   readonly previousNewsItems?: ReadonlyArray<unknown>;
@@ -756,6 +760,9 @@ export function writeGeneratedNewsArtifacts(options: {
     indexHtmlPath: outputIndexHtmlPath = indexHtmlPath,
     newsDataPath: outputNewsDataPath = newsDataPath,
     configPath: outputConfigPath = configPath,
+    digestBundlePath: outputDigestBundlePath,
+    indexMdPath: outputIndexMdPath,
+    llmsTxtPath: outputLlmsTxtPath,
     logger = console,
     now = new Date(),
     previousNewsItems,
@@ -811,6 +818,22 @@ export function writeGeneratedNewsArtifacts(options: {
   fs.mkdirSync(path.dirname(outputConfigPath), { recursive: true });
   writeFileAtomicSync(outputConfigPath, JSON.stringify(config, null, 2));
   logger.log("Updated config file with timestamp");
+
+  const outputRoot = path.dirname(outputIndexHtmlPath);
+  writeDigestBundleArtifacts({
+    outputRoot,
+    digestBundlePath: outputDigestBundlePath,
+    indexMdPath: outputIndexMdPath,
+    llmsTxtPath: outputLlmsTxtPath,
+    newsItems: generatedNewsItems,
+    config,
+    generatedAt: now,
+    insightContext,
+    grcSyncContext,
+    currentInsightCves,
+    currentGrcFragments,
+  });
+  logger.log("Generated digest-bundle.json, index.md, and llms.txt");
 }
 
 async function main(): Promise<void> {

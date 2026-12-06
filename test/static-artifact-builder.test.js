@@ -29,6 +29,9 @@ const GIT_ENV = {
 
 const PUBLIC_FILES = {
   'index.html': '<!doctype html><title>SentryDigest</title><article id="reporting-0123456789ab"></article>\n',
+  'index.md': '# SentryDigest\n',
+  'llms.txt': '# SentryDigest\n',
+  'digest-bundle.json': '{"schema_version":1,"items":[]}\n',
   'archive/index.html': '<!doctype html><h1>Previous issues</h1>\n',
   'archive/2026-01-01/index.html': '<!doctype html><article id="reporting-aaaaaaaaaaaa"></article>\n',
   'archive/2026-01-01/index.json': '{"schema_version":1,"issue_date":"2026-01-01","articles":[]}\n',
@@ -45,6 +48,7 @@ const PUBLIC_FILES = {
   'assets/icon.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>\n',
   'assets/favicon.ico': 'ico',
   'config/news-sources.json': '{"sources":[]}\n',
+  'contracts/digest-bundle-v1.json': '{"schema_version":1,"contract":"digest-bundle","version":1}\n',
   'contracts/portfolio-primitives-v1.json': '{"schema_version":1,"contract":"portfolio-primitives","version":1}\n',
   'contracts/reporting-identity-v1.json': '{"version":1}\n',
   LICENSE: 'MIT License\n',
@@ -55,6 +59,7 @@ const PRIVATE_OR_SOURCE_FILES = {
   '.gitignore': 'node_modules/\n',
   '.github/workflows/update-news.yml': 'name: Update\n',
   'contracts/README.md': '# Contracts\n',
+  'contracts/digest-bundle-verifier-v1.py': 'print("verify")\n',
   'contracts/portfolio-primitives-verifier-v1.py': 'print("verify")\n',
   'contracts/reporting-identity-verifier-v1.py': 'print("verify")\n',
   'package.json': '{"name":"fixture"}\n',
@@ -553,6 +558,25 @@ test('content gate on committed content keeps the accepted build', async (t) => 
       path.join(template, 'grcinsight-context.json'),
     );
     commitAll(template, 'include uncommitted grcinsight-context.json');
+  }
+  const uncommittedRequired = [
+    'contracts/digest-bundle-v1.json',
+    'digest-bundle.json',
+    'index.md',
+    'llms.txt',
+  ];
+  let stagedNewArtifacts = false;
+  for (const relativePath of uncommittedRequired) {
+    if (
+      !fs.existsSync(path.join(template, relativePath))
+      && fs.existsSync(path.join(root, relativePath))
+    ) {
+      writeFile(template, relativePath, fs.readFileSync(path.join(root, relativePath)));
+      stagedNewArtifacts = true;
+    }
+  }
+  if (stagedNewArtifacts) {
+    commitAll(template, 'stage uncommitted digest-bundle and markdown/llms artifacts');
   }
   const issueDates = git(template, 'ls-files', 'archive')
     .split('\n')

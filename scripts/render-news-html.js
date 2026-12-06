@@ -723,6 +723,9 @@ function generateHTML(newsItems, options = {}) {
     showSourceSignal,
     retained
   })).join("") : renderEmptyState();
+  const rootAlternateLinks = view.kind === "current" ? `
+  <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">` : "";
   const html = `
 <!DOCTYPE html>
 <html lang="en">
@@ -742,7 +745,7 @@ function generateHTML(newsItems, options = {}) {
   <meta name="twitter:description" content="${escapeAttribute(description)}">
   <meta name="twitter:image" content="${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.imageUrl}">
   <script type="application/ld+json">${structuredData}</script>
-  <link rel="alternate" type="application/rss+xml" title="${import_generated_artifact_contracts.FEED_INFO_CONTRACT.title}" href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" />
+  <link rel="alternate" type="application/rss+xml" title="${import_generated_artifact_contracts.FEED_INFO_CONTRACT.title}" href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" />${rootAlternateLinks}
   <link rel="icon" href="./assets/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">

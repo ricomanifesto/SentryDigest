@@ -73,3 +73,15 @@ Subcommands:
 - rico: `.github/workflows/deploy.yml`
 
 Update this list when an owner or consumer workflow is added, renamed, or removed.
+
+## Digest Bundle Contract
+
+SentryDigest also owns the version-1 structured digest snapshot contract consumed by downstream tools and agents reading `digest-bundle.json`:
+
+- `digest-bundle-v1.json` defines the schema rules and deterministic test vectors for `digest-bundle.json`, aligned with `reporting-identity-v1.json` URL normalization, lowercase 64-hex SHA-256 digests, `#reporting-<12-hex>` fragments, canonical `archive/<issue_date>/#reporting-<12-hex>` item URLs, source health summaries, deterministic categories, first-seen uppercase CVE lists, and zero virtual-event promotions.
+- `digest-bundle-verifier-v1.py` verifies exact byte parity against the canonical owner (`ricomanifesto/SentryDigest`).
+
+Subcommands:
+
+- `fetch --artifact <contract|verifier> --canonical-output <path> [--canonical-url <url>] [--timeout-seconds 15]` exits `0` on success or `2` when the canonical artifact is unavailable or exceeds the size ceiling.
+- `compare --artifact <contract|verifier> --local-artifact <path> --canonical-artifact <path>` exits `0` on exact byte match, `2` when the canonical artifact is missing or unreadable, or `3` on local missing file or byte drift.

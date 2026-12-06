@@ -1,0 +1,601 @@
+const assert = require('node:assert/strict');
+const { spawn, spawnSync } = require('node:child_process');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const test = require('node:test');
+const cheerio = require('cheerio');
+
+const { classifyTrackedPath } = require('../scripts/build-static-artifact');
+const { generateHTML } = require('../scripts/render-news-html');
+const { articleFragment, normalizeArticleUrl } = require('../scripts/reporting-identity');
+const { validateArtifacts } = require('../scripts/validate-artifacts');
+
+const REPO_ROOT = path.join(__dirname, '..');
+const CONTRACT_PATH = path.join(REPO_ROOT, 'contracts', 'digest-bundle-v1.json');
+const VERIFIER_PATH = path.join(REPO_ROOT, 'contracts', 'digest-bundle-verifier-v1.py');
+const CONTRACTS_README_PATH = path.join(REPO_ROOT, 'contracts', 'README.md');
+
+function makeTempDir(t, prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+function runVerifier(args) {
+  return spawnSync('python3', [VERIFIER_PATH, ...args], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+  });
+}
+
+function runVerifierAsync(args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('python3', [VERIFIER_PATH, ...args], {
+      cwd: REPO_ROOT,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const stdout = [];
+    const stderr = [];
+    child.stdout.on('data', (chunk) => stdout.push(chunk));
+    child.stderr.on('data', (chunk) => stderr.push(chunk));
+    child.on('error', reject);
+    child.on('close', (status) => {
+      resolve({
+        status,
+        stdout: Buffer.concat(stdout).toString('utf8'),
+        stderr: Buffer.concat(stderr).toString('utf8'),
+      });
+    });
+  });
+}
+
+function sha256Hex(value) {
+  return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+const SAMPLE_NEWS = [
+  {
+    title: 'Critical vendor flaw CVE-2026-99101 and cve-2026-10002 exploited in attacks',
+    link: 'HTTPS://Example.COM:443/security/advisory#reader',
+    date: '2026-12-05T20:33:30.000Z',
+    source: 'Bleeping Computer',
+    summary: 'Threat actors exploited CVE-2026-99101 — urgent patching required for Microsoft Azure.',
+    firstSeen: '2026-12-05T21:08:46.267Z',
+  },
+  {
+    title: 'Regulators publish privacy compliance guidance',
+    link: 'https://www.darkreading.com/cyber-risk/privacy-compliance-guidance',
+    date: '2026-12-05T18:00:00.000Z',
+    source: 'Dark Reading',
+    summary: 'New audit and GDPR privacy reporting timelines take effect next quarter.',
+    firstSeen: '2026-12-05T19:00:00.000Z',
+  },
+];
+
+const SAMPLE_CONFIG = {
+  sources: [
+    {
+      name: 'Bleeping Computer',
+      url: 'https://www.bleepingcomputer.com/feed/',
+      type: 'rss',
+      enabled: true,
+      lastContributedAt: '2026-12-05T20:33:30.000Z',
+    },
+    {
+      name: 'Dark Reading',
+      url: 'https://www.darkreading.com/rss.xml',
+      type: 'rss',
+      enabled: true,
+      lastContributedAt: '2026-12-05T18:00:00.000Z',
+    },
+    {
+      name: 'Krebs on Security',
+      url: 'https://krebsonsecurity.com/feed/',
+      type: 'rss',
+      enabled: true,
+      lastContributedAt: '2026-12-02T15:17:48.000Z',
+    },
+    {
+      name: 'Disabled Source',
+      url: 'https://disabled.example.com/feed.xml',
+      type: 'rss',
+      enabled: false,
+      lastContributedAt: null,
+    },
+  ],
+  settings: {
+    maxNewsItems: 30,
+    lastUpdated: '2026-12-06T12:13:27.484Z',
+  },
+};
+
+const SAMPLE_FEED_INFO = {
+  title: 'SentryDigest RSS Feed',
+  url: 'https://sentrydigest.ricomanifesto.com/feed.xml',
+  itemCount: 2,
+  sources: ['Bleeping Computer', 'Dark Reading'],
+  sourceHealth: [
+    {
+      name: 'Bleeping Computer',
+      itemCount: 1,
+      lastContributedAt: '2026-12-05T20:33:30.000Z',
+      status: 'active',
+      quietForDays: 0,
+    },
+    {
+      name: 'Dark Reading',
+      itemCount: 1,
+      lastContributedAt: '2026-12-05T18:00:00.000Z',
+      status: 'active',
+      quietForDays: 0,
+    },
+    {
+      name: 'Krebs on Security',
+      itemCount: 0,
+      lastContributedAt: '2026-12-02T15:17:48.000Z',
+      status: 'quiet',
+      quietForDays: 3,
+    },
+  ],
+  lastUpdated: '2026-12-06T12:13:28.368Z',
+};
+
+const SAMPLE_INSIGHT_CONTEXT = {
+  schema_version: 2,
+  mode: 'current',
+  checked_at: '2026-12-06T12:13:26.387Z',
+  report_date: '2026-12-06',
+  manifest_generated_at: '2026-12-06T06:47:36Z',
+  report_url: 'https://sentryinsight.ricomanifesto.com/',
+};
+
+const SAMPLE_GRC_CONTEXT = {
+  schema_version: 1,
+  mode: 'current',
+  checked_at: '2026-12-06T12:13:26.995Z',
+  report_date: '2026-12-06',
+  manifest_generated_at: '2026-12-06T07:00:00Z',
+  report_url: 'https://grcinsight.ricomanifesto.com/',
+};
+
+test('digest-bundle-v1 contract exists with required schema rules and deterministic test vectors', () => {
+  const contract = JSON.parse(fs.readFileSync(CONTRACT_PATH, 'utf8'));
+  const digestBundle = require('../scripts/digest-bundle');
+
+  assert.equal(contract.schema_version, 1);
+  assert.equal(contract.contract, 'digest-bundle');
+  assert.equal(contract.version, 1);
+  assert.equal(contract.canonical_owner, 'ricomanifesto/SentryDigest');
+  assert.equal(contract.snapshot_path, 'digest-bundle.json');
+  assert.equal(contract.public_site_url, 'https://sentrydigest.ricomanifesto.com/');
+
+  assert.ok(Array.isArray(contract.test_vectors.accepted));
+  assert.ok(contract.test_vectors.accepted.length >= 4);
+  assert.ok(Array.isArray(contract.test_vectors.rejected));
+  assert.ok(contract.test_vectors.rejected.length >= 2);
+
+  for (const vector of contract.test_vectors.accepted) {
+    const normalized = digestBundle.normalizeReportingUrl(vector.input_url);
+    assert.equal(normalized, vector.url, vector.name);
+    assert.equal(normalized, normalizeArticleUrl(vector.input_url), vector.name);
+    assert.equal(digestBundle.canonicalUrlSha256(vector.input_url), vector.canonical_url_sha256, vector.name);
+    assert.equal(digestBundle.canonicalUrlSha256(vector.input_url), sha256Hex(normalized), vector.name);
+    assert.equal(digestBundle.reportingFragment(vector.input_url), vector.reporting_fragment, vector.name);
+    assert.equal(digestBundle.reportingFragment(vector.input_url), `#${articleFragment(normalized)}`, vector.name);
+    assert.equal(
+      digestBundle.sentrydigestItemUrl(contract.public_site_url, vector.issue_date, vector.input_url),
+      vector.digest_item_url,
+      vector.name,
+    );
+    if (vector.title || vector.summary) {
+      assert.deepEqual(
+        digestBundle.extractCanonicalCves({
+          title: vector.title || '',
+          summary: vector.summary || '',
+          link: vector.input_url,
+        }),
+        vector.cves,
+        vector.name,
+      );
+    }
+  }
+
+  for (const vector of contract.test_vectors.rejected) {
+    assert.throws(() => {
+      const normalized = digestBundle.normalizeReportingUrl(vector.input_url);
+      digestBundle.buildDigestBundle({
+        newsItems: [
+          {
+            title: vector.title || 'Sample',
+            summary: vector.summary || '',
+            link: normalized,
+            source: 'Example Security',
+            date: '2026-12-06T00:00:00.000Z',
+          },
+        ],
+        generatedAt: '2026-12-06T12:00:00.000Z',
+      });
+    }, vector.name);
+  }
+});
+
+test('contracts/README.md preserves all existing H2 headings and documents Digest Bundle Contract', () => {
+  const readme = fs.readFileSync(CONTRACTS_README_PATH, 'utf8');
+  const h2Headings = readme
+    .split('\n')
+    .filter((line) => line.startsWith('## '))
+    .map((line) => line.trim());
+
+  assert.deepEqual(h2Headings, [
+    '## Rules for Released Versions',
+    '## Releasing a New Version',
+    '## Retained Reports',
+    '## Workflows That Enforce Version 1',
+    '## Portfolio Primitives Contract',
+    '## Digest Bundle Contract',
+  ]);
+  assert.match(readme, /digest-bundle-v1\.json/);
+  assert.match(readme, /digest-bundle-verifier-v1\.py/);
+});
+
+test('digest-bundle-verifier-v1.py enforces fetch and compare exit codes 0, 2, 3', async (t) => {
+  const workDir = makeTempDir(t, 'digest-bundle-verifier-');
+  const contractBytes = fs.readFileSync(CONTRACT_PATH);
+  const verifierBytes = fs.readFileSync(VERIFIER_PATH);
+
+  const server = http.createServer((req, res) => {
+    if (req.url === '/contract') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(contractBytes);
+      return;
+    }
+    if (req.url === '/verifier') {
+      res.writeHead(200, { 'content-type': 'text/x-python' });
+      res.end(verifierBytes);
+      return;
+    }
+    if (req.url === '/oversized') {
+      res.writeHead(200, { 'content-type': 'application/octet-stream' });
+      res.end(Buffer.alloc(1_000_005, 0x61));
+      return;
+    }
+    res.writeHead(404);
+    res.end('not found');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const port = server.address().port;
+
+  // fetch contract success -> 0
+  const fetchedContract = path.join(workDir, 'canonical-contract.json');
+  const fetchOk = await runVerifierAsync([
+    'fetch', '--artifact', 'contract',
+    '--canonical-url', `http://127.0.0.1:${port}/contract`,
+    '--canonical-output', fetchedContract,
+    '--attempts', '1', '--timeout-seconds', '5',
+  ]);
+  assert.equal(fetchOk.status, 0, fetchOk.stderr);
+  assert.ok(fs.readFileSync(fetchedContract).equals(contractBytes));
+
+  // fetch verifier success -> 0
+  const fetchedVerifier = path.join(workDir, 'canonical-verifier.py');
+  const fetchVerifierOk = await runVerifierAsync([
+    'fetch', '--artifact', 'verifier',
+    '--canonical-url', `http://127.0.0.1:${port}/verifier`,
+    '--canonical-output', fetchedVerifier,
+    '--attempts', '1', '--timeout-seconds', '5',
+  ]);
+  assert.equal(fetchVerifierOk.status, 0, fetchVerifierOk.stderr);
+  assert.ok(fs.readFileSync(fetchedVerifier).equals(verifierBytes));
+
+  // fetch unavailable -> 2
+  const unavailable = await runVerifierAsync([
+    'fetch', '--artifact', 'contract',
+    '--canonical-url', `http://127.0.0.1:${port}/missing`,
+    '--canonical-output', path.join(workDir, 'missing.json'),
+    '--attempts', '1', '--timeout-seconds', '5',
+  ]);
+  assert.equal(unavailable.status, 2);
+  assert.match(unavailable.stderr, /unavailable/i);
+  assert.doesNotMatch(unavailable.stderr, /drift/i);
+
+  // fetch oversized -> 2
+  const oversized = await runVerifierAsync([
+    'fetch', '--artifact', 'contract',
+    '--canonical-url', `http://127.0.0.1:${port}/oversized`,
+    '--canonical-output', path.join(workDir, 'oversized.json'),
+    '--attempts', '1', '--timeout-seconds', '5',
+  ]);
+  assert.equal(oversized.status, 2);
+
+  // compare match -> 0
+  const matched = runVerifier([
+    'compare', '--artifact', 'contract',
+    '--local-artifact', CONTRACT_PATH,
+    '--canonical-artifact', fetchedContract,
+  ]);
+  assert.equal(matched.status, 0, matched.stderr);
+
+  // compare drift -> 3
+  const driftedLocal = path.join(workDir, 'drifted.json');
+  fs.writeFileSync(driftedLocal, '{"drifted":true}\n');
+  const drifted = runVerifier([
+    'compare', '--artifact', 'contract',
+    '--local-artifact', driftedLocal,
+    '--canonical-artifact', fetchedContract,
+  ]);
+  assert.equal(drifted.status, 3);
+  assert.match(drifted.stderr, /drift/i);
+
+  // compare missing canonical -> 2
+  const missingCanonical = runVerifier([
+    'compare', '--artifact', 'contract',
+    '--local-artifact', CONTRACT_PATH,
+    '--canonical-artifact', path.join(workDir, 'nope.json'),
+  ]);
+  assert.equal(missingCanonical.status, 2);
+});
+
+test('buildDigestBundle and validateDigestBundle deterministically construct and check digest-bundle.json', () => {
+  const {
+    buildDigestBundle,
+    validateDigestBundle,
+    canonicalUrlSha256,
+    reportingFragment,
+    sentrydigestItemUrl,
+  } = require('../scripts/digest-bundle');
+
+  const bundle = buildDigestBundle({
+    newsItems: SAMPLE_NEWS,
+    config: SAMPLE_CONFIG,
+    feedInfo: SAMPLE_FEED_INFO,
+    insightContext: SAMPLE_INSIGHT_CONTEXT,
+    grcSyncContext: SAMPLE_GRC_CONTEXT,
+  });
+
+  assert.equal(bundle.schema_version, 1);
+  assert.equal(bundle.issue_date, '2026-12-06');
+  assert.equal(bundle.issue_url, 'https://sentrydigest.ricomanifesto.com/archive/2026-12-06/');
+  assert.equal(bundle.generated_at, '2026-12-06T12:13:28.368Z');
+  assert.deepEqual(bundle.source_health_summary, {
+    configured_sources: 4,
+    enabled_sources: 3,
+    contributing_sources: 2,
+  });
+  assert.equal(bundle.items.length, 2);
+
+  const first = bundle.items[0];
+  assert.equal(first.url, 'https://example.com/security/advisory');
+  assert.equal(first.canonical_url_sha256, canonicalUrlSha256(first.url));
+  assert.equal(first.reporting_fragment, reportingFragment(first.url));
+  assert.equal(first.reporting_fragment, `#${articleFragment(first.url)}`);
+  assert.equal(
+    first.digest_item_url,
+    sentrydigestItemUrl('https://sentrydigest.ricomanifesto.com/', '2026-12-06', first.url),
+  );
+  assert.equal(first.source_name, 'Bleeping Computer');
+  assert.equal(first.published_at, '2026-12-05T20:33:30.000Z');
+  assert.deepEqual(first.cves, ['CVE-2026-99101', 'CVE-2026-10002']);
+  assert.ok(Array.isArray(first.categories) && first.categories.length > 0);
+  assert.deepEqual(
+    first.categories,
+    [...first.categories].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+  );
+
+  // Determinism check: identical inputs produce identical JSON.
+  const bundleRepeat = buildDigestBundle({
+    newsItems: SAMPLE_NEWS,
+    config: SAMPLE_CONFIG,
+    feedInfo: SAMPLE_FEED_INFO,
+    insightContext: SAMPLE_INSIGHT_CONTEXT,
+    grcSyncContext: SAMPLE_GRC_CONTEXT,
+  });
+  assert.equal(JSON.stringify(bundle), JSON.stringify(bundleRepeat));
+
+  // Validator accepts matching bundle.
+  assert.deepEqual(
+    validateDigestBundle(bundle, {
+      newsData: SAMPLE_NEWS,
+      config: SAMPLE_CONFIG,
+      feedInfo: SAMPLE_FEED_INFO,
+    }),
+    [],
+  );
+
+  // Validator rejects SHA-256 drift, fragment drift, and virtual event promotion.
+  const badSha = structuredClone(bundle);
+  badSha.items[0].canonical_url_sha256 = '0'.repeat(64);
+  assert.match(
+    validateDigestBundle(badSha, { newsData: SAMPLE_NEWS, config: SAMPLE_CONFIG, feedInfo: SAMPLE_FEED_INFO }).join('\n'),
+    /canonical_url_sha256/,
+  );
+
+  const badFragment = structuredClone(bundle);
+  badFragment.items[0].reporting_fragment = '#reporting-000000000000';
+  assert.match(
+    validateDigestBundle(badFragment, { newsData: SAMPLE_NEWS, config: SAMPLE_CONFIG, feedInfo: SAMPLE_FEED_INFO }).join('\n'),
+    /reporting_fragment/,
+  );
+
+  const promoBundle = structuredClone(bundle);
+  promoBundle.items[0].title = '[Virtual Event] Register now';
+  assert.match(
+    validateDigestBundle(promoBundle).join('\n'),
+    /virtual.event promotion/i,
+  );
+});
+
+test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts with zero em-dashes or excluded markers', () => {
+  const {
+    buildDigestBundle,
+    renderMarkdownTwin,
+    renderLlmsTxt,
+  } = require('../scripts/digest-bundle');
+
+  const bundle = buildDigestBundle({
+    newsItems: SAMPLE_NEWS,
+    config: SAMPLE_CONFIG,
+    feedInfo: SAMPLE_FEED_INFO,
+    insightContext: SAMPLE_INSIGHT_CONTEXT,
+    grcSyncContext: SAMPLE_GRC_CONTEXT,
+  });
+
+  const md = renderMarkdownTwin({
+    bundle,
+    newsItems: SAMPLE_NEWS,
+    feedInfo: SAMPLE_FEED_INFO,
+    insightContext: SAMPLE_INSIGHT_CONTEXT,
+    grcSyncContext: SAMPLE_GRC_CONTEXT,
+    currentInsightCves: new Set(['CVE-2026-99101']),
+    currentGrcFragments: new Set([articleFragment(SAMPLE_NEWS[1].link)]),
+  });
+
+  assert.match(md, /^# SentryDigest/m);
+  assert.ok(md.includes('2026-12-06T12:13:28.368Z'));
+  assert.ok(md.includes('## Source Health Summary'));
+  assert.ok(md.includes('## Cross-Report Context'));
+  assert.ok(md.includes('## Briefing Items'));
+  assert.ok(md.includes('https://example.com/security/advisory'));
+  assert.ok(md.includes(bundle.items[0].reporting_fragment));
+  assert.ok(md.includes('https://sentryinsight.ricomanifesto.com/#cve-2026-99101'));
+  assert.ok(md.includes('https://grcinsight.ricomanifesto.com/'));
+  assert.ok(md.includes('https://sentrysearch.ricomanifesto.com/'));
+  assert.equal(md.includes('\u2014'), false, 'index.md must contain zero em-dashes');
+
+  const llms = renderLlmsTxt();
+  assert.match(llms, /^# SentryDigest/m);
+  for (const requiredUrl of [
+    'https://sentrydigest.ricomanifesto.com/index.md',
+    'https://sentrydigest.ricomanifesto.com/digest-bundle.json',
+    'https://sentrydigest.ricomanifesto.com/news-data.json',
+    'https://sentrydigest.ricomanifesto.com/feed.xml',
+    'https://sentrydigest.ricomanifesto.com/feed-info.json',
+    'https://sentrydigest.ricomanifesto.com/sentryinsight-context.json',
+    'https://sentrydigest.ricomanifesto.com/grcinsight-context.json',
+    'https://sentrydigest.ricomanifesto.com/contracts/reporting-identity-v1.json',
+    'https://sentrydigest.ricomanifesto.com/contracts/portfolio-primitives-v1.json',
+    'https://sentrydigest.ricomanifesto.com/contracts/digest-bundle-v1.json',
+    'https://ricomanifesto.com/llms.txt',
+    'https://sentryinsight.ricomanifesto.com/llms.txt',
+    'https://grcinsight.ricomanifesto.com/llms.txt',
+    'https://sentrysearch.ricomanifesto.com/llms.txt',
+  ]) {
+    assert.ok(llms.includes(requiredUrl), `llms.txt missing ${requiredUrl}`);
+  }
+  assert.equal(llms.includes('\u2014'), false, 'llms.txt must contain zero em-dashes');
+});
+
+test('root index.html emits alternate markdown and llms.txt discovery links without altering retained archive pages', () => {
+  const rootHtml = generateHTML(SAMPLE_NEWS, {
+    generatedAt: new Date('2026-12-06T12:13:28.368Z'),
+    sourceHealth: SAMPLE_FEED_INFO.sourceHealth,
+  });
+  const $root = cheerio.load(rootHtml);
+  const mdLink = $root('head link[rel="alternate"][type="text/markdown"]');
+  assert.equal(mdLink.length, 1);
+  assert.equal(mdLink.attr('href'), '/index.md');
+  assert.equal(mdLink.attr('title'), 'Markdown Twin');
+
+  const llmsLink = $root('head link[rel="alternate"][type="text/plain"]');
+  assert.equal(llmsLink.length, 1);
+  assert.equal(llmsLink.attr('href'), '/llms.txt');
+  assert.equal(llmsLink.attr('title'), 'LLM Context Index');
+
+  const retainedHtml = generateHTML(SAMPLE_NEWS, {
+    generatedAt: new Date('2026-12-05T12:00:00.000Z'),
+    view: { kind: 'issue', issueDate: '2026-12-05' },
+  });
+  const $retained = cheerio.load(retainedHtml);
+  assert.equal($retained('head link[rel="alternate"][type="text/markdown"]').length, 0);
+  assert.equal($retained('head link[rel="alternate"][type="text/plain"]').length, 0);
+});
+
+test('static artifact classifier includes new public artifacts and excludes digest-bundle verifier', () => {
+  assert.equal(classifyTrackedPath('contracts/digest-bundle-v1.json'), 'include');
+  assert.equal(classifyTrackedPath('digest-bundle.json'), 'include');
+  assert.equal(classifyTrackedPath('index.md'), 'include');
+  assert.equal(classifyTrackedPath('llms.txt'), 'include');
+  assert.equal(classifyTrackedPath('contracts/digest-bundle-verifier-v1.py'), 'exclude');
+});
+
+test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainted digest-bundle, index.md, llms.txt, and alternate links', (t) => {
+  const copyRoot = makeTempDir(t, 'digest-bundle-validate-');
+  const filesToCopy = [
+    'config/news-sources.json',
+    'news-data.json',
+    'digest-bundle.json',
+    'feed-info.json',
+    'feed.xml',
+    'index.html',
+    'index.md',
+    'llms.txt',
+    'sentryinsight-findings.json',
+    'sentryinsight-context.json',
+    'grcinsight-context.json',
+    'sitemap.xml',
+  ];
+  for (const rel of filesToCopy) {
+    const dest = path.join(copyRoot, rel);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.copyFileSync(path.join(REPO_ROOT, rel), dest);
+  }
+  // Keep sitemap valid without copying the full archive directory.
+  fs.writeFileSync(
+    path.join(copyRoot, 'sitemap.xml'),
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://sentrydigest.ricomanifesto.com/</loc></url>\n</urlset>\n',
+  );
+  // Remove previous-issue links from index.html since archive/ is not copied into this lightweight fixture.
+  const baseHtml = fs.readFileSync(path.join(copyRoot, 'index.html'), 'utf8');
+  const baseBundle = fs.readFileSync(path.join(copyRoot, 'digest-bundle.json'), 'utf8');
+  const baseMd = fs.readFileSync(path.join(copyRoot, 'index.md'), 'utf8');
+  const baseLlms = fs.readFileSync(path.join(copyRoot, 'llms.txt'), 'utf8');
+
+  assert.equal(validateArtifacts(copyRoot).valid, true);
+
+  // 1. Drift in digest-bundle.json canonical_url_sha256
+  const driftedBundle = JSON.parse(baseBundle);
+  driftedBundle.items[0].canonical_url_sha256 = 'f'.repeat(64);
+  fs.writeFileSync(path.join(copyRoot, 'digest-bundle.json'), JSON.stringify(driftedBundle, null, 2));
+  assert.match(validateArtifacts(copyRoot).failures.join('\n'), /canonical_url_sha256/);
+  fs.writeFileSync(path.join(copyRoot, 'digest-bundle.json'), baseBundle);
+
+  // 2. Em-dash in index.md
+  fs.writeFileSync(path.join(copyRoot, 'index.md'), `${baseMd}\nEm-dash \u2014 forbidden\n`);
+  assert.match(validateArtifacts(copyRoot).failures.join('\n'), /index\.md must not contain em-dash/);
+  fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
+
+  // 3. Virtual-event marker in index.md
+  fs.writeFileSync(path.join(copyRoot, 'index.md'), `${baseMd}\n[Virtual Event] Register now\n`);
+  assert.match(validateArtifacts(copyRoot).failures.join('\n'), /index\.md must exclude virtual event promotions/);
+  fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
+
+  // 4. Em-dash and missing contract link in llms.txt
+  fs.writeFileSync(
+    path.join(copyRoot, 'llms.txt'),
+    baseLlms.replace('digest-bundle-v1.json', 'other.json') + '\nNote \u2014 bad\n',
+  );
+  const llmsFailures = validateArtifacts(copyRoot).failures.join('\n');
+  assert.match(llmsFailures, /llms\.txt must not contain em-dash/);
+  assert.match(llmsFailures, /llms\.txt must link to .*digest-bundle-v1\.json/);
+  fs.writeFileSync(path.join(copyRoot, 'llms.txt'), baseLlms);
+
+  // 5. Missing <link rel="alternate"> tags in index.html
+  fs.writeFileSync(
+    path.join(copyRoot, 'index.html'),
+    baseHtml
+      .replace('<link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">', '')
+      .replace('<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">', ''),
+  );
+  const htmlFailures = validateArtifacts(copyRoot).failures.join('\n');
+  assert.match(htmlFailures, /type="text\/markdown"/);
+  assert.match(htmlFailures, /type="text\/plain"/);
+  fs.writeFileSync(path.join(copyRoot, 'index.html'), baseHtml);
+});
+
+test('repository working tree passes full validateArtifacts including digest-bundle.json, index.md, and llms.txt', () => {
+  const result = validateArtifacts(REPO_ROOT);
+  assert.equal(result.valid, true, result.failures.join('\n'));
+});
