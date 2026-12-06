@@ -76,20 +76,32 @@ for (const javaScriptEnabled of [true, false]) {
         }
 
         const scan = page.locator('#operatorScan');
-        await expect(scan).not.toHaveAttribute('open', '');
-        if (javaScriptEnabled && scenario.name === 'stale context') {
-          fs.mkdirSync(screenshotDirectory, { recursive: true });
-          await page.screenshot({ path: path.join(screenshotDirectory, 'layout-mobile-collapsed.png') });
-        }
         const summary = scan.locator('summary');
-        await expect(summary).toHaveAccessibleName('Operator scan lanes');
-        await summary.focus();
-        await page.keyboard.press('Enter');
-        await expect(scan).toHaveAttribute('open', '');
         const links = scan.locator('[data-lane-link]');
         const expectedStories = scenario.articles === longArticles
           ? [longArticles[0], longArticles[0], longArticles[1]]
           : [observedArticles[1], observedArticles[0]];
+        await expect(summary).toHaveAccessibleName('Operator scan lanes');
+        if (scenario.view?.kind === 'issue') {
+          await expect(scan).not.toHaveAttribute('open', '');
+          await summary.focus();
+          await page.keyboard.press('Enter');
+          await expect(scan).toHaveAttribute('open', '');
+        } else {
+          await expect(scan).toHaveAttribute('open', '');
+          if (javaScriptEnabled && scenario.name === 'stale context') {
+            fs.mkdirSync(screenshotDirectory, { recursive: true });
+            await page.screenshot({ path: path.join(screenshotDirectory, 'layout-mobile-expanded.png') });
+          }
+          await expect(links).toHaveCount(expectedStories.length);
+          await expect(links.first()).toBeVisible();
+          await summary.focus();
+          await page.keyboard.press('Enter');
+          await expect(scan).not.toHaveAttribute('open', '');
+          await expect(links.first()).toBeHidden();
+          await page.keyboard.press('Enter');
+          await expect(scan).toHaveAttribute('open', '');
+        }
         await expect(links).toHaveCount(expectedStories.length);
         await expect(links.first()).toBeVisible();
         for (const [index, story] of expectedStories.entries()) {
@@ -127,4 +139,7 @@ test('desktop starts with scan lanes expanded and lets the reader collapse them'
   await scan.locator('summary').click();
   await expect(scan).not.toHaveAttribute('open', '');
   await expect(scan.locator('[data-lane-link]').first()).toBeHidden();
+  await scan.locator('summary').click();
+  await expect(scan).toHaveAttribute('open', '');
+  await expect(scan.locator('[data-lane-link]').first()).toBeVisible();
 });

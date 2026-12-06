@@ -327,8 +327,10 @@ function renderSourceCoverage(newsItems, sourceHealth = [], digestLegend = "", g
   const feedArticleLabel = newsItems.length === 1 ? "1 latest article" : `${newsItems.length} latest articles`;
   const activeSourceCount = activeSources.length;
   const quietSourceCount = quietSources.length;
+  const staleSourceCount = quietSources.filter(({ status }) => status === "stale").length;
   const activeFeedLabel = activeSourceCount === 1 ? "active feed" : "active feeds";
   const quietFeedLabel = quietSourceCount === 1 ? "quiet feed" : "quiet feeds";
+  const quietSummary = quietSourceCount > 0 ? ` · ${quietSourceCount} quiet${staleSourceCount > 0 ? ` (${staleSourceCount} stale)` : ""}` : "";
   const sourceCountItems = activeSources.map(({ name: source, itemCount: count }) => {
     const articleLabel = count === 1 ? "article" : "articles";
     const sourceLabel = `Filter to ${source} source, ${count} ${articleLabel}`;
@@ -345,7 +347,7 @@ function renderSourceCoverage(newsItems, sourceHealth = [], digestLegend = "", g
   const defaultStatus = (0, import_generated_artifact_contracts.formatSourceShortcutStatus)(import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.statusAllSourcesText, newsItems.length);
   return `<section class="${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.sectionClass}" aria-label="RSS source coverage">
       <details class="source-coverage-details">
-        <summary class="source-coverage-summary">Source coverage <span>${activeSourceCount} ${activeFeedLabel} · ${newsItems.length} ${newsItems.length === 1 ? "article" : "articles"}</span></summary>
+        <summary class="source-coverage-summary">Source coverage <span>${activeSourceCount} ${activeFeedLabel}${quietSummary} · ${newsItems.length} ${newsItems.length === 1 ? "article" : "articles"}</span></summary>
         <div class="source-coverage-body">
           <div class="source-counts">${sourceCountItems}</div>
           <div class="source-health-summary" ${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.activeSourcesAttribute}="${activeSourceCount}" ${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.quietSourcesAttribute}="${quietSourceCount}">
@@ -398,7 +400,7 @@ function renderDigestLegend(newsItems) {
       </div>
     </details>`;
 }
-function renderOperatorLanes(newsItems, currentInsightCves = null, currentGrcFragments = null) {
+function renderOperatorLanes(newsItems, currentInsightCves = null, currentGrcFragments = null, options = {}) {
   const lanes = collectOperatorLanes(newsItems, currentInsightCves, currentGrcFragments);
   if (lanes.length === 0) {
     return "";
@@ -419,7 +421,8 @@ function renderOperatorLanes(newsItems, currentInsightCves = null, currentGrcFra
         <span class="operator-lane-empty" data-lane-empty hidden>No current match</span>
       </article>`;
   }).join("");
-  return `<details id="operatorScan" class="operator-scan">
+  const openAttr = options.openByDefault ? " open" : "";
+  return `<details id="operatorScan" class="operator-scan"${openAttr}>
       <summary class="operator-scan-summary">Operator scan lanes</summary>
       <section class="operator-lanes" aria-label="Operator scan lanes">
       ${laneCards}
@@ -657,7 +660,7 @@ function generateHTML(newsItems, options = {}) {
   const pageTitle = retained ? `SentryDigest for ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}` : archiveIndex ? "Previous Issues | SentryDigest" : import_generated_artifact_contracts.SITE_METADATA_CONTRACT.title;
   const canonical = import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl + (retained ? `archive/${view.issueDate}/` : archiveIndex ? "archive/" : "");
   const description = retained ? `Reporting retained by SentryDigest on ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}.` : archiveIndex ? "Dated SentryDigest issues retained for reader and downstream context." : import_generated_artifact_contracts.SITE_METADATA_CONTRACT.description;
-  const subtitle = retained ? `Digest for ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}` : archiveIndex ? "SentryDigest · retained daily context" : "Cybersecurity morning brief";
+  const subtitle = retained ? `Digest for ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}` : archiveIndex ? "SentryDigest · retained daily context" : "3-hour security feed triage · source health & report handoffs";
   const issueList = archiveIndex ? `<nav class="issue-trail" aria-label="Digest navigation"><a href="../">Current digest</a></nav>
     <ol class="archive-issues">${view.issues.slice().reverse().map((issue) => `<li><a href="./${escapeAttribute(issue.issue_date)}/">${formatIssueDate(/* @__PURE__ */ new Date(`${issue.issue_date}T00:00:00Z`))}</a> <span>${issue.article_count} reporting item${issue.article_count === 1 ? "" : "s"}</span></li>`).join("")}</ol>` : "";
   const sourceNames = Array.isArray(options.sourceNames) ? options.sourceNames : [];
@@ -682,7 +685,12 @@ function generateHTML(newsItems, options = {}) {
   const currentInsightCves = options.currentInsightCves === null || options.currentInsightCves === void 0 ? null : new Set(options.currentInsightCves);
   const grcSyncInactive = options.grcSyncContext?.mode === "unavailable" || options.grcSyncContext?.mode === "stale";
   const currentGrcFragments = grcSyncInactive ? null : options.currentGrcFragments !== void 0 ? toFragmentSet(options.currentGrcFragments) : options.currentGrcFindings ? (0, import_current_grc_findings.getCurrentGrcFragments)(options.currentGrcFindings, generatedAt) : null;
-  const operatorLanes = renderOperatorLanes(newsItems, currentInsightCves, currentGrcFragments);
+  const operatorLanes = renderOperatorLanes(
+    newsItems,
+    currentInsightCves,
+    currentGrcFragments,
+    { openByDefault: view.kind === "current" }
+  );
   const issueStrip = renderIssueStrip(totalItems, uniqueSources.length, generatedAt, retained);
   const issueTrail = retained ? renderRetainedNavigation(view.issueDate, options.retainedIssueDates) : renderIssueTrail(generatedAt, options.retainedIssueDates);
   const insightContext = renderInsightContext(options.insightContext);
@@ -902,7 +910,7 @@ function generateHTML(newsItems, options = {}) {
     footer { border-top: 1px solid var(--card-border); color: var(--muted); font-size: var(--text-small); padding: 18px 0; margin-top: 22px; }
     @media (max-width: 640px) {
       .container { padding: 16px; }
-      .masthead { align-items: stretch; flex-direction: column; }
+      .masthead { align-items: stretch; flex-direction: column; gap: 8px; padding: 10px 16px; }
       .controls { align-items: stretch; }
       .filter-row { align-items: stretch; flex-direction: column; }
       .filter-status { align-items: stretch; flex-direction: column; }
@@ -910,7 +918,13 @@ function generateHTML(newsItems, options = {}) {
       .search input { min-width: 0; width: 100%; }
       .select, .btn { flex: 1 1 auto; }
       .digest-legend-body { grid-template-columns: minmax(0, 1fr); }
-      .operator-lanes { grid-template-columns: minmax(0, 1fr); }
+      .operator-scan { margin-top: 10px; }
+      .operator-lanes { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+      .operator-lane { align-items: baseline; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; padding: 7px 10px; row-gap: 2px; }
+      .operator-lane-heading { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .operator-lane-count { white-space: nowrap; }
+      .operator-lane-link, .operator-lane-story, .operator-lane-empty { grid-column: 1 / -1; min-width: 0; }
+      .operator-lane-link, .operator-lane-story { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .news-container { grid-template-columns: minmax(0, 1fr); }
       .news-item { border-radius: 6px; }
     }
@@ -1029,9 +1043,6 @@ function generateHTML(newsItems, options = {}) {
       const filterInsights = q('#filterInsights');
       const sourceFilterStatus = q('${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.statusSelector}');
       const operatorLanes = qa('.operator-lane');
-      const operatorScan = q('#operatorScan');
-      // Start compact on mobile, including without JavaScript. Keep desktop's overview open.
-      if (operatorScan && window.matchMedia('(min-width: 641px)').matches) operatorScan.open = true;
       const sourceCoverageButtons = qa('${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.buttonSelector}');
       const stats = q('#stats');
       const cards = qa('article.news-item');

@@ -188,7 +188,7 @@
     footer { border-top: 1px solid var(--card-border); color: var(--muted); font-size: var(--text-small); padding: 18px 0; margin-top: 22px; }
     @media (max-width: 640px) {
       .container { padding: 16px; }
-      .masthead { align-items: stretch; flex-direction: column; }
+      .masthead { align-items: stretch; flex-direction: column; gap: 8px; padding: 10px 16px; }
       .controls { align-items: stretch; }
       .filter-row { align-items: stretch; flex-direction: column; }
       .filter-status { align-items: stretch; flex-direction: column; }
@@ -196,7 +196,13 @@
       .search input { min-width: 0; width: 100%; }
       .select, .btn { flex: 1 1 auto; }
       .digest-legend-body { grid-template-columns: minmax(0, 1fr); }
-      .operator-lanes { grid-template-columns: minmax(0, 1fr); }
+      .operator-scan { margin-top: 10px; }
+      .operator-lanes { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+      .operator-lane { align-items: baseline; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; padding: 7px 10px; row-gap: 2px; }
+      .operator-lane-heading { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .operator-lane-count { white-space: nowrap; }
+      .operator-lane-link, .operator-lane-story, .operator-lane-empty { grid-column: 1 / -1; min-width: 0; }
+      .operator-lane-link, .operator-lane-story { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .news-container { grid-template-columns: minmax(0, 1fr); }
       .news-item { border-radius: 6px; }
     }
@@ -209,7 +215,7 @@
         <img src="./assets/icon.svg" alt="SentryDigest" />
         <div>
           <h1 class="title">SentryDigest</h1>
-          <div class="subtitle">Cybersecurity morning brief</div>
+          <div class="subtitle">3-hour security feed triage · source health &amp; report handoffs</div>
         </div>
       </div>
       <div class="controls">
@@ -279,7 +285,7 @@
     <span id="sourceCoverage" class="anchor-target" aria-hidden="true"></span>
     <section class="source-coverage" aria-label="RSS source coverage">
       <details class="source-coverage-details">
-        <summary class="source-coverage-summary">Source coverage <span>3 active feeds · 30 articles</span></summary>
+        <summary class="source-coverage-summary">Source coverage <span>3 active feeds · 1 quiet · 30 articles</span></summary>
         <div class="source-coverage-body">
           <div class="source-counts"><button class="source-count" type="button" data-source-filter="The Hacker News" aria-label="Filter to The Hacker News source, 11 articles" aria-pressed="false">The Hacker News <strong>11</strong></button><button class="source-count" type="button" data-source-filter="Bleeping Computer" aria-label="Filter to Bleeping Computer source, 13 articles" aria-pressed="false">Bleeping Computer <strong>13</strong></button><button class="source-count" type="button" data-source-filter="Dark Reading" aria-label="Filter to Dark Reading source, 6 articles" aria-pressed="false">Dark Reading <strong>6</strong></button></div>
           <div class="source-health-summary" data-active-sources="3" data-quiet-sources="1">
@@ -306,7 +312,7 @@
         </div>
       </details>
     </section>
-    <details id="operatorScan" class="operator-scan">
+    <details id="operatorScan" class="operator-scan" open>
       <summary class="operator-scan-summary">Operator scan lanes</summary>
       <section class="operator-lanes" aria-label="Operator scan lanes">
       <article class="operator-lane" data-lane="Incident watch" data-lane-cue="SentryInsight: incident watch">
@@ -795,9 +801,6 @@
       const filterInsights = q('#filterInsights');
       const sourceFilterStatus = q('[data-source-filter-status]');
       const operatorLanes = qa('.operator-lane');
-      const operatorScan = q('#operatorScan');
-      // Start compact on mobile, including without JavaScript. Keep desktop's overview open.
-      if (operatorScan && window.matchMedia('(min-width: 641px)').matches) operatorScan.open = true;
       const sourceCoverageButtons = qa('[data-source-filter]');
       const stats = q('#stats');
       const cards = qa('article.news-item');

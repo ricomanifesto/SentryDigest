@@ -380,3 +380,106 @@ test('reader experience contracts reject the observed papercut classes', () => {
   assert.match(message, /HTML entit/i);
   assert.match(message, /locale-dependent/i);
 });
+
+test('current digest masthead uses operator triage subtitle without altering site metadata', () => {
+  const currentHtml = generateHTML([article()], {
+    generatedAt: GENERATED_AT,
+    view: { kind: 'current' },
+  });
+  const issueHtml = generateHTML([article()], {
+    generatedAt: GENERATED_AT,
+    view: { kind: 'issue', issueDate: '2026-08-13' },
+  });
+
+  assert.match(
+    currentHtml,
+    /<div class="subtitle">3-hour security feed triage · source health &amp; report handoffs<\/div>/,
+  );
+  assert.match(currentHtml, /<title>SentryDigest \| Cybersecurity News<\/title>/);
+  assert.match(
+    currentHtml,
+    /<meta name="description" content="A fresh, scannable cybersecurity brief from trusted sources">/,
+  );
+  assert.match(issueHtml, /<div class="subtitle">Digest for August 13, 2026<\/div>/);
+});
+
+test('source coverage summary surfaces quiet and stale feed counts before expanding details', () => {
+  const activeOnlyHtml = generateHTML([article()], {
+    generatedAt: GENERATED_AT,
+    sourceHealth: [
+      {
+        name: 'Bleeping Computer',
+        itemCount: 1,
+        lastContributedAt: '2026-08-13T15:13:00.000Z',
+      },
+    ],
+  });
+  const quietHtml = generateHTML([article()], {
+    generatedAt: GENERATED_AT,
+    sourceHealth: [
+      {
+        name: 'Bleeping Computer',
+        itemCount: 1,
+        lastContributedAt: '2026-08-13T15:13:00.000Z',
+      },
+      {
+        name: 'Krebs on Security',
+        itemCount: 0,
+        lastContributedAt: '2026-08-09T11:30:00.000Z',
+      },
+    ],
+  });
+  const staleHtml = generateHTML([article()], {
+    generatedAt: new Date('2026-08-31T12:00:00.000Z'),
+    sourceHealth: [
+      {
+        name: 'Bleeping Computer',
+        itemCount: 1,
+        lastContributedAt: '2026-08-31T11:00:00.000Z',
+      },
+      {
+        name: 'Long Quiet Feed',
+        itemCount: 0,
+        lastContributedAt: '2026-07-01T12:00:00.000Z',
+      },
+    ],
+  });
+
+  assert.match(
+    activeOnlyHtml,
+    /<summary class="source-coverage-summary">Source coverage <span>1 active feed · 1 article<\/span><\/summary>/,
+  );
+  assert.match(
+    quietHtml,
+    /<summary class="source-coverage-summary">Source coverage <span>1 active feed · 1 quiet · 1 article<\/span><\/summary>/,
+  );
+  assert.match(
+    staleHtml,
+    /<summary class="source-coverage-summary">Source coverage <span>1 active feed · 1 quiet \(1 stale\) · 1 article<\/span><\/summary>/,
+  );
+});
+
+test('operator scan lanes render open by default on current digest and collapsed on dated archive issues', () => {
+  const triageArticles = [
+    article({
+      title: 'Ransomware crew steals customer records',
+      summary: 'Incident response teams are investigating the compromise.',
+    }),
+  ];
+  const currentHtml = generateHTML(triageArticles, {
+    generatedAt: GENERATED_AT,
+    view: { kind: 'current' },
+  });
+  const defaultViewHtml = generateHTML(triageArticles, {
+    generatedAt: GENERATED_AT,
+  });
+  const issueHtml = generateHTML(triageArticles, {
+    generatedAt: GENERATED_AT,
+    view: { kind: 'issue', issueDate: '2026-08-13' },
+  });
+
+  assert.match(currentHtml, /<details id="operatorScan" class="operator-scan" open>/);
+  assert.match(defaultViewHtml, /<details id="operatorScan" class="operator-scan" open>/);
+  assert.match(issueHtml, /<details id="operatorScan" class="operator-scan">/);
+  assert.doesNotMatch(issueHtml, /<details id="operatorScan" class="operator-scan" open>/);
+});

@@ -513,8 +513,12 @@ function renderSourceCoverage(
   const feedArticleLabel = newsItems.length === 1 ? "1 latest article" : `${newsItems.length} latest articles`;
   const activeSourceCount = activeSources.length;
   const quietSourceCount = quietSources.length;
+  const staleSourceCount = quietSources.filter(({ status }) => status === "stale").length;
   const activeFeedLabel = activeSourceCount === 1 ? "active feed" : "active feeds";
   const quietFeedLabel = quietSourceCount === 1 ? "quiet feed" : "quiet feeds";
+  const quietSummary = quietSourceCount > 0
+    ? ` · ${quietSourceCount} quiet${staleSourceCount > 0 ? ` (${staleSourceCount} stale)` : ""}`
+    : "";
   const sourceCountItems = activeSources
     .map(({ name: source, itemCount: count }) => {
       const articleLabel = count === 1 ? "article" : "articles";
@@ -541,7 +545,7 @@ function renderSourceCoverage(
 
   return `<section class="${SOURCE_COVERAGE_CONTRACT.sectionClass}" aria-label="RSS source coverage">
       <details class="source-coverage-details">
-        <summary class="source-coverage-summary">Source coverage <span>${activeSourceCount} ${activeFeedLabel} · ${newsItems.length} ${newsItems.length === 1 ? "article" : "articles"}</span></summary>
+        <summary class="source-coverage-summary">Source coverage <span>${activeSourceCount} ${activeFeedLabel}${quietSummary} · ${newsItems.length} ${newsItems.length === 1 ? "article" : "articles"}</span></summary>
         <div class="source-coverage-body">
           <div class="source-counts">${sourceCountItems}</div>
           <div class="source-health-summary" ${SOURCE_COVERAGE_CONTRACT.activeSourcesAttribute}="${activeSourceCount}" ${SOURCE_COVERAGE_CONTRACT.quietSourcesAttribute}="${quietSourceCount}">
@@ -611,6 +615,7 @@ function renderOperatorLanes(
   newsItems: ReadonlyArray<RenderableArticle>,
   currentInsightCves: Iterable<string> | null = null,
   currentGrcFragments: Iterable<string> | null = null,
+  options: { readonly openByDefault?: boolean } = {},
 ): string {
   const lanes = collectOperatorLanes(newsItems, currentInsightCves, currentGrcFragments);
   if (lanes.length === 0) {
@@ -637,7 +642,8 @@ function renderOperatorLanes(
       </article>`;
   }).join("");
 
-  return `<details id="operatorScan" class="operator-scan">
+  const openAttr = options.openByDefault ? " open" : "";
+  return `<details id="operatorScan" class="operator-scan"${openAttr}>
       <summary class="operator-scan-summary">Operator scan lanes</summary>
       <section class="operator-lanes" aria-label="Operator scan lanes">
       ${laneCards}
@@ -973,7 +979,7 @@ export function generateHTML(
     ? `Digest for ${formatIssueDate(new Date(`${view.issueDate}T00:00:00Z`))}`
     : archiveIndex
       ? "SentryDigest · retained daily context"
-      : "Cybersecurity morning brief";
+      : "3-hour security feed triage · source health & report handoffs";
   const issueList = archiveIndex
     ? `<nav class="issue-trail" aria-label="Digest navigation"><a href="../">Current digest</a></nav>
     <ol class="archive-issues">${view.issues.slice().reverse().map((issue) => `<li><a href="./${escapeAttribute(issue.issue_date)}/">${formatIssueDate(new Date(`${issue.issue_date}T00:00:00Z`))}</a> <span>${issue.article_count} reporting item${issue.article_count === 1 ? "" : "s"}</span></li>`).join("")}</ol>`
@@ -1013,7 +1019,12 @@ export function generateHTML(
       : options.currentGrcFindings
         ? getCurrentGrcFragments(options.currentGrcFindings, generatedAt)
         : null;
-  const operatorLanes = renderOperatorLanes(newsItems, currentInsightCves, currentGrcFragments);
+  const operatorLanes = renderOperatorLanes(
+    newsItems,
+    currentInsightCves,
+    currentGrcFragments,
+    { openByDefault: view.kind === "current" },
+  );
   const issueStrip = renderIssueStrip(totalItems, uniqueSources.length, generatedAt, retained);
   const issueTrail = retained
     ? renderRetainedNavigation(view.issueDate, options.retainedIssueDates)
@@ -1238,7 +1249,7 @@ export function generateHTML(
     footer { border-top: 1px solid var(--card-border); color: var(--muted); font-size: var(--text-small); padding: 18px 0; margin-top: 22px; }
     @media (max-width: 640px) {
       .container { padding: 16px; }
-      .masthead { align-items: stretch; flex-direction: column; }
+      .masthead { align-items: stretch; flex-direction: column; gap: 8px; padding: 10px 16px; }
       .controls { align-items: stretch; }
       .filter-row { align-items: stretch; flex-direction: column; }
       .filter-status { align-items: stretch; flex-direction: column; }
@@ -1246,7 +1257,13 @@ export function generateHTML(
       .search input { min-width: 0; width: 100%; }
       .select, .btn { flex: 1 1 auto; }
       .digest-legend-body { grid-template-columns: minmax(0, 1fr); }
-      .operator-lanes { grid-template-columns: minmax(0, 1fr); }
+      .operator-scan { margin-top: 10px; }
+      .operator-lanes { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 8px; }
+      .operator-lane { align-items: baseline; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; padding: 7px 10px; row-gap: 2px; }
+      .operator-lane-heading { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .operator-lane-count { white-space: nowrap; }
+      .operator-lane-link, .operator-lane-story, .operator-lane-empty { grid-column: 1 / -1; min-width: 0; }
+      .operator-lane-link, .operator-lane-story { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .news-container { grid-template-columns: minmax(0, 1fr); }
       .news-item { border-radius: 6px; }
     }
@@ -1364,9 +1381,6 @@ export function generateHTML(
       const filterInsights = q('#filterInsights');
       const sourceFilterStatus = q('${SOURCE_COVERAGE_CONTRACT.statusSelector}');
       const operatorLanes = qa('.operator-lane');
-      const operatorScan = q('#operatorScan');
-      // Start compact on mobile, including without JavaScript. Keep desktop's overview open.
-      if (operatorScan && window.matchMedia('(min-width: 641px)').matches) operatorScan.open = true;
       const sourceCoverageButtons = qa('${SOURCE_COVERAGE_CONTRACT.buttonSelector}');
       const stats = q('#stats');
       const cards = qa('article.news-item');
