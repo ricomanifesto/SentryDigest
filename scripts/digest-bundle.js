@@ -34,6 +34,7 @@ __export(digest_bundle_exports, {
   DIGEST_BUNDLE_SCHEMA_VERSION: () => DIGEST_BUNDLE_SCHEMA_VERSION,
   DIGEST_BUNDLE_SOURCE_HEALTH_KEYS: () => DIGEST_BUNDLE_SOURCE_HEALTH_KEYS,
   DIGEST_BUNDLE_TOP_LEVEL_KEYS: () => DIGEST_BUNDLE_TOP_LEVEL_KEYS,
+  NEWSLETTER_URL: () => import_generated_artifact_contracts.NEWSLETTER_URL,
   PORTFOLIO_URL: () => PORTFOLIO_URL,
   SENTRYSEARCH_URL: () => SENTRYSEARCH_URL,
   assertDigestBundle: () => assertDigestBundle,
@@ -547,6 +548,7 @@ function renderMarkdownTwin(options) {
     formatContextSummaryLine("SentryInsight", insightContext, import_current_insight_findings.INSIGHT_REPORT_URL),
     formatContextSummaryLine("GRCInsight", grcSyncContext, import_current_grc_findings.GRC_REPORT_URL),
     `- SentrySearch: search and verification workspace ([${SENTRYSEARCH_URL}](${SENTRYSEARCH_URL}))`,
+    `- Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([${import_generated_artifact_contracts.NEWSLETTER_URL}](${import_generated_artifact_contracts.NEWSLETTER_URL}))`,
     "",
     "## Briefing Items",
     ""
@@ -644,6 +646,7 @@ function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SIT
     `- [SentryInsight](${import_current_insight_findings.INSIGHT_REPORT_URL}llms.txt): Threat intelligence and CVE analysis reports.`,
     `- [GRCInsight](${import_current_grc_findings.GRC_REPORT_URL}llms.txt): Governance, risk, and compliance briefings.`,
     `- [SentrySearch](${SENTRYSEARCH_URL}llms.txt): Evidence search and verification workspace.`,
+    `- [Security & GRC Notes](${import_generated_artifact_contracts.NEWSLETTER_URL}): Email briefings combining active exploitation, governance shifts, and security radar.`,
     ""
   ];
   return lines.join("\n");
@@ -746,6 +749,7 @@ if (require.main === module) {
   DIGEST_BUNDLE_SCHEMA_VERSION,
   DIGEST_BUNDLE_SOURCE_HEALTH_KEYS,
   DIGEST_BUNDLE_TOP_LEVEL_KEYS,
+  NEWSLETTER_URL,
   PORTFOLIO_URL,
   SENTRYSEARCH_URL,
   assertDigestBundle,

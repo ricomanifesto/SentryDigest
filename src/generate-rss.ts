@@ -5,6 +5,7 @@ import { Schema, writeFileAtomicSync } from "./effect-runtime";
 import {
   FEED_INFO_CONTRACT,
   FeedInfoSchema,
+  ISSUE_TRAIL_CONTRACT,
   RSS_CHANNEL_CONTRACT,
   type FeedInfo,
 } from "./generated-artifact-contracts";
@@ -70,7 +71,7 @@ export function generateRSSFeed(options: GenerateRssOptions = {}): GenerateRssRe
     image_url: RSS_CHANNEL_CONTRACT.imageUrl,
     language: "en",
     pubDate: generatedAt,
-    ttl: "180",
+    ttl: String(ISSUE_TRAIL_CONTRACT.cadenceHours * 60),
     custom_namespaces: {
       dc: "http://purl.org/dc/elements/1.1/",
     },

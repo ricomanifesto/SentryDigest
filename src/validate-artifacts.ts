@@ -52,6 +52,7 @@ import {
 import { assertGrcSyncContext, type GrcSyncContext } from "./grc-sync-context";
 import { isVirtualEventPromotion } from "./feed-content-policy";
 import {
+  NEWSLETTER_URL,
   PORTFOLIO_URL,
   SENTRYSEARCH_URL,
   normalizeReportingUrl,
@@ -916,6 +917,13 @@ function validateSiteMetadata(
       fail(failures, "index.html footer must link Michael Rico to the canonical portfolio");
     }
 
+    const newsletterLink = $(`footer a[data-newsletter-link][href="${NEWSLETTER_URL}"]`).filter(
+      (_, element) => $(element).text().trim() === "Security & GRC Notes",
+    );
+    if (newsletterLink.length !== 1) {
+      fail(failures, `index.html footer must link Security & GRC Notes to ${NEWSLETTER_URL}`);
+    }
+
     const markdownTwinLink = $('head link[rel="alternate"][type="text/markdown"]');
     if (
       markdownTwinLink.length !== 1
@@ -1550,7 +1558,7 @@ function validateMarkdownTwin(
     fail(failures, "index.md must not be empty");
     return;
   }
-  if (indexMd.includes("\u2014")) {
+  if (indexMd.includes(String.fromCharCode(0x2014))) {
     fail(failures, "index.md must not contain em-dash characters");
   }
   if (isVirtualEventPromotion({ title: indexMd, summary: indexMd, link: "" })) {
@@ -1610,7 +1618,7 @@ function validateLlmsTxt(llmsTxt: string | null, failures: string[]): void {
     fail(failures, "llms.txt must not be empty");
     return;
   }
-  if (llmsTxt.includes("\u2014")) {
+  if (llmsTxt.includes(String.fromCharCode(0x2014))) {
     fail(failures, "llms.txt must not contain em-dash characters");
   }
   if (isVirtualEventPromotion({ title: llmsTxt, summary: llmsTxt, link: "" })) {
@@ -1635,6 +1643,7 @@ function validateLlmsTxt(llmsTxt: string | null, failures: string[]): void {
     `${INSIGHT_REPORT_URL}llms.txt`,
     `${GRC_REPORT_URL}llms.txt`,
     `${SENTRYSEARCH_URL}llms.txt`,
+    NEWSLETTER_URL,
   ];
   for (const requiredUrl of requiredLinks) {
     if (!llmsTxt.includes(requiredUrl)) {

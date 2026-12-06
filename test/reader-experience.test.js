@@ -393,7 +393,7 @@ test('current digest masthead uses operator triage subtitle without altering sit
 
   assert.match(
     currentHtml,
-    /<div class="subtitle">3-hour security feed triage · source health &amp; report handoffs<\/div>/,
+    /<div class="subtitle">6-hour security feed triage · source health &amp; report handoffs<\/div>/,
   );
   assert.match(currentHtml, /<title>SentryDigest \| Cybersecurity News<\/title>/);
   assert.match(
@@ -594,4 +594,35 @@ test('compact filter clear buttons and disclosure summaries expose forgiving tap
   assert.match(legendSummaryMatch[1], /min-height:\s*32px;/);
   assert.match(legendSummaryMatch[1], /padding:\s*6px 0;/);
   assert.doesNotMatch(legendSummaryMatch[1], /display:\s*inline-flex/);
+});
+
+test('deriveArticleFacets tags post-quantum and PKI stories under Cryptography', () => {
+  const pqcFacets = deriveArticleFacets(article({
+    title: 'Browser vendors accelerate PQC and CNSA migration timelines',
+    summary: 'Root store policy updates phase out legacy ECDSA certificate authority keys.',
+  }));
+  const tlsFacets = deriveArticleFacets(article({
+    title: 'TLS handshake ML-KEM hybrid key exchange rollout expands',
+    summary: 'Enterprise PKI operators are auditing certificate chains.',
+  }));
+
+  assert.ok(pqcFacets.tags.includes('Cryptography'));
+  assert.ok(tlsFacets.tags.includes('Cryptography'));
+});
+
+test('generated digest exposes accessible Security & GRC Notes discovery links without disturbing RSS contracts', () => {
+  const html = generateHTML([article()], {
+    generatedAt: GENERATED_AT,
+    sourceNames: ['Bleeping Computer'],
+  });
+
+  assert.match(
+    html,
+    /<a class="newsletter-link" href="https:\/\/newsletter\.ricomanifesto\.com\/" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to Security &amp; GRC Notes email briefings">Security &amp; GRC Notes<\/a>/,
+  );
+  assert.match(
+    html,
+    /<a data-newsletter-link href="https:\/\/newsletter\.ricomanifesto\.com\/" target="_blank" rel="noopener noreferrer" aria-label="Read Security &amp; GRC Notes email briefings">Security &amp; GRC Notes<\/a>/,
+  );
+  assert.match(html, /Scheduled every 6 hours/);
 });

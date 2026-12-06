@@ -12,6 +12,7 @@ const {
   formatSourceShortcutStatus,
   HANDOFF_DESTINATION_CONTRACT,
   ISSUE_TRAIL_CONTRACT,
+  NEWSLETTER_URL,
   RSS_CHANNEL_CONTRACT,
   SITE_METADATA_CONTRACT,
   SOURCE_COVERAGE_CONTRACT,
@@ -104,7 +105,7 @@ function renderDashboardRssControls() {
 }
 
 function renderDashboardRssFooter() {
-  return `<footer><a href="${SITE_METADATA_CONTRACT.authorUrl}">${SITE_METADATA_CONTRACT.authorName}</a><a data-rss-link href="./feed.xml" aria-label="Open generated RSS feed">RSS Feed</a></footer>`;
+  return `<footer><a href="${SITE_METADATA_CONTRACT.authorUrl}">${SITE_METADATA_CONTRACT.authorName}</a><a data-rss-link href="./feed.xml" aria-label="Open generated RSS feed">RSS Feed</a><a data-newsletter-link href="${NEWSLETTER_URL}" target="_blank" rel="noopener noreferrer">Security &amp; GRC Notes</a></footer>`;
 }
 
 function renderFilterInsights() {
@@ -1743,4 +1744,19 @@ test('validateArtifacts caches passing archive issues outside repoRoot and catch
   fs.writeFileSync(path.join(cacheDir, 'validate-artifacts-v1.json'), '{corrupt-cache');
   const afterCorrupt = validateArtifacts(repoRoot);
   assert.equal(afterCorrupt.valid, true, afterCorrupt.failures.join('\n'));
+});
+
+test('validateArtifacts rejects missing Security & GRC Notes footer link', (t) => {
+  const repoRoot = createFixture();
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const indexPath = path.join(repoRoot, 'index.html');
+  fs.writeFileSync(
+    indexPath,
+    fs.readFileSync(indexPath, 'utf8').replace(/<a data-newsletter-link[^>]*>[\s\S]*?<\/a>/, ''),
+  );
+
+  const result = validateArtifacts(repoRoot);
+
+  assert.equal(result.valid, false);
+  assert.match(result.failures.join('\n'), /index\.html footer must link Security & GRC Notes/);
 });

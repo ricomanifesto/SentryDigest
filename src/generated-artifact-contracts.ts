@@ -7,6 +7,8 @@ const DIGEST_ROOT = emittedOrigin("SentryDigest");
 const INSIGHT_ROOT = emittedOrigin("SentryInsight");
 const GRC_ROOT = emittedOrigin("GRCInsight");
 
+export const NEWSLETTER_URL = "https://newsletter.ricomanifesto.com/";
+
 export const DIGEST_LEGEND_CONTRACT = Object.freeze({
   handoffCueDetails: Object.freeze({
     "SentryInsight: incident watch": "Potential incident or compromise follow-up",
@@ -63,7 +65,7 @@ export const DASHBOARD_RSS_LINK_CONTRACT = Object.freeze({
   ]),
 });
 
-const DIGEST_CADENCE_HOURS = 3;
+const DIGEST_CADENCE_HOURS = 6;
 
 export const ISSUE_TRAIL_CONTRACT = Object.freeze({
   archiveHref: "./archive/",

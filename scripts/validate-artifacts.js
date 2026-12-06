@@ -653,6 +653,12 @@ function validateSiteMetadata(indexHtml, sitemapXml, failures) {
     if (attribution.length !== 1) {
       fail(failures, "index.html footer must link Michael Rico to the canonical portfolio");
     }
+    const newsletterLink = $(`footer a[data-newsletter-link][href="${import_digest_bundle.NEWSLETTER_URL}"]`).filter(
+      (_, element) => $(element).text().trim() === "Security & GRC Notes"
+    );
+    if (newsletterLink.length !== 1) {
+      fail(failures, `index.html footer must link Security & GRC Notes to ${import_digest_bundle.NEWSLETTER_URL}`);
+    }
     const markdownTwinLink = $('head link[rel="alternate"][type="text/markdown"]');
     if (markdownTwinLink.length !== 1 || markdownTwinLink.attr("href") !== "/index.md" || markdownTwinLink.attr("title") !== "Markdown Twin") {
       fail(failures, 'index.html head must include <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">');
@@ -1138,7 +1144,7 @@ function validateMarkdownTwin(indexMd, newsData, feedInfoRecord, failures) {
     fail(failures, "index.md must not be empty");
     return;
   }
-  if (indexMd.includes("—")) {
+  if (indexMd.includes(String.fromCharCode(8212))) {
     fail(failures, "index.md must not contain em-dash characters");
   }
   if ((0, import_feed_content_policy.isVirtualEventPromotion)({ title: indexMd, summary: indexMd, link: "" })) {
@@ -1196,7 +1202,7 @@ function validateLlmsTxt(llmsTxt, failures) {
     fail(failures, "llms.txt must not be empty");
     return;
   }
-  if (llmsTxt.includes("—")) {
+  if (llmsTxt.includes(String.fromCharCode(8212))) {
     fail(failures, "llms.txt must not contain em-dash characters");
   }
   if ((0, import_feed_content_policy.isVirtualEventPromotion)({ title: llmsTxt, summary: llmsTxt, link: "" })) {
@@ -1220,7 +1226,8 @@ function validateLlmsTxt(llmsTxt, failures) {
     `${import_digest_bundle.PORTFOLIO_URL}llms.txt`,
     `${import_current_insight_findings2.INSIGHT_REPORT_URL}llms.txt`,
     `${import_current_grc_findings2.GRC_REPORT_URL}llms.txt`,
-    `${import_digest_bundle.SENTRYSEARCH_URL}llms.txt`
+    `${import_digest_bundle.SENTRYSEARCH_URL}llms.txt`,
+    import_digest_bundle.NEWSLETTER_URL
   ];
   for (const requiredUrl of requiredLinks) {
     if (!llmsTxt.includes(requiredUrl)) {

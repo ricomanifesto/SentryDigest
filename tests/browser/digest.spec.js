@@ -172,7 +172,7 @@ test('pre-rendered cards remain readable without JavaScript', async ({ browser }
   const firstCardId = await firstCard.getAttribute('id');
   await expect(firstCard.locator('a.item-permalink')).toHaveAttribute('href', `#${firstCardId}`);
   await expect(page.locator('.issue-trail-cadence')).toHaveAttribute('data-cadence-state', 'scheduled');
-  await expect(page.locator('[data-cadence-label]')).toHaveText('3h cadence');
+  await expect(page.locator('[data-cadence-label]')).toHaveText('6h cadence');
   const previousIssues = page.locator('a.previous-issues');
   await expect(previousIssues).toBeVisible();
   await previousIssues.click();
@@ -209,13 +209,13 @@ test('cadence stays current at the exact schedule boundary', async ({ browser })
   const context = await browser.newContext({ locale: 'en-US', timezoneId: 'UTC' });
   const page = await context.newPage();
   const runtimeFailures = observeRuntimeFailures(page);
-  await page.clock.setFixedTime('2026-08-14T13:00:00.000Z');
+  await page.clock.setFixedTime('2026-08-14T16:00:00.000Z');
   const response = await gotoFixture(page, cadenceFixture);
 
   expect(response?.ok()).toBeTruthy();
   const cadence = page.locator('.issue-trail-cadence');
   await expect(cadence).toHaveAttribute('data-cadence-state', 'current');
-  await expect(cadence.locator('[data-cadence-label]')).toHaveText('3h cadence');
+  await expect(cadence.locator('[data-cadence-label]')).toHaveText('6h cadence');
   expect(runtimeFailures).toEqual([]);
   await context.close();
 });
@@ -224,7 +224,7 @@ test('an open digest names when its cadence falls behind', async ({ browser }) =
   const context = await browser.newContext({ locale: 'en-US', timezoneId: 'UTC' });
   const page = await context.newPage();
   const runtimeFailures = observeRuntimeFailures(page);
-  await page.clock.install({ time: '2026-08-14T12:59:30.000Z' });
+  await page.clock.install({ time: '2026-08-14T15:59:30.000Z' });
   const response = await gotoFixture(page, cadenceFixture);
 
   expect(response?.ok()).toBeTruthy();
@@ -232,7 +232,7 @@ test('an open digest names when its cadence falls behind', async ({ browser }) =
   await expect(cadence).toHaveAttribute('data-cadence-state', 'current');
   await page.clock.runFor('01:30');
   await expect(cadence).toHaveAttribute('data-cadence-state', 'overdue');
-  await expect(cadence.locator('[data-cadence-label]')).toHaveText('running behind its 3h cadence');
+  await expect(cadence.locator('[data-cadence-label]')).toHaveText('running behind its 6h cadence');
   expect(runtimeFailures).toEqual([]);
   await page.screenshot({ path: path.join(screenshotDirectory, 'digest-overdue-cadence.png'), fullPage: true });
   await context.close();

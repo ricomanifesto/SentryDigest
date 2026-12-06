@@ -72,7 +72,8 @@ var TOPIC_RULES = [
   { label: "Malware", pattern: /\b(malware|trojan|backdoor|loader|spyware|botnet)\b/i },
   { label: "Supply Chain", pattern: /\b(supply chain|dependency confusion|dependency hijacking|dependency attack|dependency compromise|malicious packages?|backdoored packages?|compromised packages?|tampered packages?|npm|pypi|github actions?)\b/i },
   { label: "Compliance", pattern: /\b(compliance|regulator|regulation|privacy|gdpr|sec\b|audit)\b/i },
-  { label: "AI Security", pattern: /\b(ai|llm|machine learning|prompt injection|model)\b/i }
+  { label: "AI Security", pattern: /\b(ai|llm|machine learning|prompt injection|model)\b/i },
+  { label: "Cryptography", pattern: /\b(post-quantum|pqc|cnsa|ml-kem|ml-dsa|ecdsa|certificate authority|root store|tls\b|pki\b)\b/i }
 ];
 var VENDOR_RULES = [
   { label: "Microsoft", pattern: /\b(microsoft|windows|microsoft exchange|azure|entra|office 365|m365)\b/i },
@@ -91,8 +92,8 @@ var VENDOR_RULES = [
   { label: "OpenAI", pattern: /\b(openai|chatgpt)\b/i }
 ];
 var SOURCE_SIGNAL_RULES = [
-  { label: "Vendor advisory", pattern: /\b(microsoft|google|apple|cisco|fortinet|palo alto|okta|aws|amazon|github|atlassian|vmware|ivanti|openai)\b/i },
-  { label: "Research team", pattern: /\b(unit 42|talos|mandiant|threat intelligence|research|labs|team)\b/i },
+  { label: "Vendor advisory", pattern: /\b(microsoft|google|apple|cisco|fortinet|palo alto|okta|aws|amazon|github|atlassian|vmware|ivanti|openai|cloudflare)\b/i },
+  { label: "Research team", pattern: /\b(unit 42|talos|mandiant|trail of bits|sans internet storm center|isc\.sans\.edu|threat intelligence|research|labs|team)\b/i },
   { label: "Industry media", pattern: /\b(securityweek|bleepingcomputer|the hacker news|dark reading|krebsonsecurity|threatpost|wired|therecord)\b/i }
 ];
 var SOURCE_SIGNAL_DETAILS = import_generated_artifact_contracts.DIGEST_LEGEND_CONTRACT.sourceSignalDetails;
@@ -358,6 +359,7 @@ function renderSourceCoverage(newsItems, sourceHealth = [], digestLegend = "", g
           <div class="source-filter-status" data-source-filter-status role="status" aria-live="polite" aria-atomic="true">${defaultStatus}</div>
           <div class="source-coverage-actions">
             <a class="feed-link" href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open RSS feed with ${feedArticleLabel}">RSS feed <span class="feed-link-count">${feedItemLabel}</span></a>
+            <a class="newsletter-link" href="${import_generated_artifact_contracts.NEWSLETTER_URL}" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
             ${digestLegend}
           </div>
         </div>
@@ -534,7 +536,7 @@ function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new
       currentGrcFragments: options.currentGrcFragments
     });
     const grcCited = cue === GRC_HANDOFF_CUE && isGrcCitedArticle(article, options.currentGrcFragments);
-    const ariaAttr = grcCited ? ` aria-label="${escapeAttribute(`${cue} · ${label} — open current GRCInsight report`)}"` : "";
+    const ariaAttr = grcCited ? ` aria-label="${escapeAttribute(`${cue} · ${label} - open current GRCInsight report`)}"` : "";
     return `<a class="handoff-cue" href="${escapeAttribute(destination)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}"${ariaAttr}>${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
   }).join("");
   const sourceSignalChip = options.showSourceSignal ? `
@@ -663,7 +665,7 @@ function generateHTML(newsItems, options = {}) {
   const pageTitle = retained ? `SentryDigest for ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}` : archiveIndex ? "Previous Issues | SentryDigest" : import_generated_artifact_contracts.SITE_METADATA_CONTRACT.title;
   const canonical = import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl + (retained ? `archive/${view.issueDate}/` : archiveIndex ? "archive/" : "");
   const description = retained ? `Reporting retained by SentryDigest on ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}.` : archiveIndex ? "Dated SentryDigest issues retained for reader and downstream context." : import_generated_artifact_contracts.SITE_METADATA_CONTRACT.description;
-  const subtitle = retained ? `Digest for ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}` : archiveIndex ? "SentryDigest · retained daily context" : "3-hour security feed triage · source health & report handoffs";
+  const subtitle = retained ? `Digest for ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}` : archiveIndex ? "SentryDigest · retained daily context" : `${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceHours}-hour security feed triage · source health & report handoffs`;
   const issueList = archiveIndex ? `<nav class="issue-trail" aria-label="Digest navigation"><a href="../">Current digest</a></nav>
     <ol class="archive-issues">${view.issues.slice().reverse().map((issue) => `<li><a href="./${escapeAttribute(issue.issue_date)}/">${formatIssueDate(/* @__PURE__ */ new Date(`${issue.issue_date}T00:00:00Z`))}</a> <span>${issue.article_count} reporting item${issue.article_count === 1 ? "" : "s"}</span></li>`).join("")}</ol>` : "";
   const sourceNames = Array.isArray(options.sourceNames) ? options.sourceNames : [];
@@ -846,7 +848,9 @@ function generateHTML(newsItems, options = {}) {
     .source-filter-status { color: var(--muted); flex: 0 1 auto; font-size: var(--text-small); font-weight: 700; }
     .source-coverage a { color: var(--accent); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
     .source-coverage a:hover { text-decoration: underline; }
+    .source-coverage a:focus-visible, footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .feed-link { align-items: center; display: inline-flex; gap: 6px; }
+    .newsletter-link { align-items: center; display: inline-flex; min-height: 32px; }
     .feed-link-count { background: var(--chip); border-radius: 999px; color: var(--muted); font-size: var(--text-small); padding: 2px 8px; }
     .digest-legend { background: var(--card); border: 0; margin-top: 12px; padding: 0; }
     .digest-legend-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; min-height: 32px; padding: 6px 0; }
@@ -1034,7 +1038,7 @@ function generateHTML(newsItems, options = {}) {
 
   <footer>
     <div class="container">
-      A Rico Manifesto project by <a href="${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl}">${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorName}</a> • ${retained ? 'Retained issue · ages at retention · <a href="index.json">Issue data</a>' : archiveIndex ? "Retained daily issues" : "Powered by GitHub Actions • Scheduled every 3 hours"} • <a data-rss-link href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS Feed</a>
+      A Rico Manifesto project by <a href="${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl}">${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorName}</a> • ${retained ? 'Retained issue · ages at retention · <a href="index.json">Issue data</a>' : archiveIndex ? "Retained daily issues" : `Powered by GitHub Actions • Scheduled every ${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceHours} hours`} • <a data-rss-link href="${import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS Feed</a> • <a data-newsletter-link href="${import_generated_artifact_contracts.NEWSLETTER_URL}" target="_blank" rel="noopener noreferrer" aria-label="Read Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
     </div>
   </footer>
 

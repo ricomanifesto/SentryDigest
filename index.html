@@ -120,7 +120,9 @@
     .source-filter-status { color: var(--muted); flex: 0 1 auto; font-size: var(--text-small); font-weight: 700; }
     .source-coverage a { color: var(--accent); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
     .source-coverage a:hover { text-decoration: underline; }
+    .source-coverage a:focus-visible, footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .feed-link { align-items: center; display: inline-flex; gap: 6px; }
+    .newsletter-link { align-items: center; display: inline-flex; min-height: 32px; }
     .feed-link-count { background: var(--chip); border-radius: 999px; color: var(--muted); font-size: var(--text-small); padding: 2px 8px; }
     .digest-legend { background: var(--card); border: 0; margin-top: 12px; padding: 0; }
     .digest-legend-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; min-height: 32px; padding: 6px 0; }
@@ -239,7 +241,7 @@
         <img src="./assets/icon.svg" alt="SentryDigest" />
         <div>
           <h1 class="title">SentryDigest</h1>
-          <div class="subtitle">3-hour security feed triage · source health &amp; report handoffs</div>
+          <div class="subtitle">6-hour security feed triage · source health &amp; report handoffs</div>
         </div>
       </div>
       <div class="controls">
@@ -272,7 +274,7 @@
       <a href="./feed.xml" aria-label="Open generated RSS feed">RSS feed</a>
       <a href="#sourceCoverage">Source coverage</a>
       <span class="issue-trail-meta">Updated <time class="issue-trail-updated" datetime="2026-12-06T12:13:28.368Z">12:13 UTC · Dec 6</time></span>
-      <span class="issue-trail-meta issue-trail-cadence" data-cadence-hours="3" data-cadence-state="scheduled" role="status" aria-live="polite" aria-atomic="true"><span data-cadence-label>3h cadence</span></span>
+      <span class="issue-trail-meta issue-trail-cadence" data-cadence-hours="6" data-cadence-state="scheduled" role="status" aria-live="polite" aria-atomic="true"><span data-cadence-label>6h cadence</span></span>
     </nav>
     <details id="advancedFilters" class="advanced-filters">
       <summary class="advanced-filters-summary">Refine digest</summary>
@@ -283,7 +285,7 @@
         </select>
         <select id="tagFilter" class="select" aria-label="Filter by topic tag">
           <option value="">All topics</option>
-          <option value="AI Security">AI Security</option><option value="Cloud">Cloud</option><option value="Data Breach">Data Breach</option><option value="Exploitation">Exploitation</option><option value="Identity">Identity</option><option value="Malware">Malware</option><option value="Vulnerability">Vulnerability</option>
+          <option value="AI Security">AI Security</option><option value="Cloud">Cloud</option><option value="Cryptography">Cryptography</option><option value="Data Breach">Data Breach</option><option value="Exploitation">Exploitation</option><option value="Identity">Identity</option><option value="Malware">Malware</option><option value="Vulnerability">Vulnerability</option>
         </select>
         <select id="vendorFilter" class="select" aria-label="Filter by affected vendor">
           <option value="">All vendors</option>
@@ -309,17 +311,18 @@
     <span id="sourceCoverage" class="anchor-target" aria-hidden="true"></span>
     <section class="source-coverage" aria-label="RSS source coverage">
       <details class="source-coverage-details">
-        <summary class="source-coverage-summary">Source coverage <span>3 active feeds · 1 quiet · 30 articles</span></summary>
+        <summary class="source-coverage-summary">Source coverage <span>3 active feeds · 7 quiet · 30 articles</span></summary>
         <div class="source-coverage-body">
           <div class="source-counts"><button class="source-count" type="button" data-source-filter="The Hacker News" aria-label="Filter to The Hacker News source, 11 articles" aria-pressed="false">The Hacker News <strong>11</strong></button><button class="source-count" type="button" data-source-filter="Bleeping Computer" aria-label="Filter to Bleeping Computer source, 13 articles" aria-pressed="false">Bleeping Computer <strong>13</strong></button><button class="source-count" type="button" data-source-filter="Dark Reading" aria-label="Filter to Dark Reading source, 6 articles" aria-pressed="false">Dark Reading <strong>6</strong></button></div>
-          <div class="source-health-summary" data-active-sources="3" data-quiet-sources="1">
+          <div class="source-health-summary" data-active-sources="3" data-quiet-sources="7">
             <span><strong>3</strong> active feeds</span>
-            <span><strong>1</strong> quiet feed</span>
+            <span><strong>7</strong> quiet feeds</span>
           </div>
-          <div class="source-quiet-feeds" aria-label="Quiet RSS sources"><span class="source-health-note" data-source-name="Krebs on Security" data-last-contributed-at="2026-12-02T15:17:48.000Z" data-health-status="quiet" data-quiet-for-days="3">Krebs on Security quiet since <time datetime="2026-12-02T15:17:48.000Z">December 2, 2026 at 3:17 PM UTC</time></span></div>
+          <div class="source-quiet-feeds" aria-label="Quiet RSS sources"><span class="source-health-note" data-source-name="Krebs on Security" data-last-contributed-at="2026-12-02T15:17:48.000Z" data-health-status="quiet" data-quiet-for-days="3">Krebs on Security quiet since <time datetime="2026-12-02T15:17:48.000Z">December 2, 2026 at 3:17 PM UTC</time></span><span class="source-health-note" data-source-name="CISA Cybersecurity Advisories" data-last-contributed-at="" data-health-status="unobserved" data-quiet-for-days="">CISA Cybersecurity Advisories quiet · no contribution recorded; feed status unknown</span><span class="source-health-note" data-source-name="Google Project Zero" data-last-contributed-at="" data-health-status="unobserved" data-quiet-for-days="">Google Project Zero quiet · no contribution recorded; feed status unknown</span><span class="source-health-note" data-source-name="Microsoft Security Response Center" data-last-contributed-at="" data-health-status="unobserved" data-quiet-for-days="">Microsoft Security Response Center quiet · no contribution recorded; feed status unknown</span><span class="source-health-note" data-source-name="Cloudflare Security" data-last-contributed-at="" data-health-status="unobserved" data-quiet-for-days="">Cloudflare Security quiet · no contribution recorded; feed status unknown</span><span class="source-health-note" data-source-name="Trail of Bits" data-last-contributed-at="" data-health-status="unobserved" data-quiet-for-days="">Trail of Bits quiet · no contribution recorded; feed status unknown</span><span class="source-health-note" data-source-name="SANS Internet Storm Center" data-last-contributed-at="" data-health-status="unobserved" data-quiet-for-days="">SANS Internet Storm Center quiet · no contribution recorded; feed status unknown</span></div>
           <div class="source-filter-status" data-source-filter-status role="status" aria-live="polite" aria-atomic="true">All contributing feeds (30 articles)</div>
           <div class="source-coverage-actions">
             <a class="feed-link" href="./feed.xml" aria-label="Open RSS feed with 30 latest articles">RSS feed <span class="feed-link-count">30 items</span></a>
+            <a class="newsletter-link" href="https://newsletter.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
             <details class="digest-legend" aria-label="Digest legend">
       <summary class="digest-legend-summary">Digest legend: source signals and handoff cues</summary>
       <div class="digest-legend-body">
@@ -461,7 +464,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-400e7dc88988" data-source="The Hacker News" data-host="thehackernews.com" data-title="Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns" data-summary="Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027. From that date, under the plan Google announced yesterday, visitors to an affected site will see a full-page warning instead of the page. The trigger is the CA&#39;s key in the chain, not a…" data-severity="Monitor" data-tags="" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-12-05T11:17:01.000Z">
+        <article class="news-item" id="reporting-400e7dc88988" data-source="The Hacker News" data-host="thehackernews.com" data-title="Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns" data-summary="Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027. From that date, under the plan Google announced yesterday, visitors to an affected site will see a full-page warning instead of the page. The trigger is the CA&#39;s key in the chain, not a…" data-severity="Monitor" data-tags="Cryptography" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-12-05T11:17:01.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -473,7 +476,7 @@
           </div>
           <p class="news-summary">Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027. From that date, under the plan Google announced yesterday, visitors to an affected site will see a full-page warning instead of the page. The trigger is the CA&#39;s key in the chain, not a…</p><a class="summary-continuation" href="https://thehackernews.com/2026/12/google-chrome-to-distrust-p-256-ca-keys.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
           <div class="card-footer">
-            <div class="facet-row"><span class="chip">Google</span></div>
+            <div class="facet-row"><span class="chip">Google</span><span class="chip">Cryptography</span></div>
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
@@ -620,7 +623,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-d683d40c566b" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Google Chrome to block ECDSA P-256 CA certs amid cryptography warnings" data-summary="Google has announced that Chrome will stop trusting digital certificates issued by certificate authorities using ECDSA P-256 keys in March 2027, as the company accelerates its transition to post-quantum cryptography…" data-severity="Monitor" data-tags="" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-12-04T18:09:49.000Z">
+        <article class="news-item" id="reporting-d683d40c566b" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Google Chrome to block ECDSA P-256 CA certs amid cryptography warnings" data-summary="Google has announced that Chrome will stop trusting digital certificates issued by certificate authorities using ECDSA P-256 keys in March 2027, as the company accelerates its transition to post-quantum cryptography…" data-severity="Monitor" data-tags="Cryptography" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-12-04T18:09:49.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -632,7 +635,7 @@
           </div>
           <p class="news-summary">Google has announced that Chrome will stop trusting digital certificates issued by certificate authorities using ECDSA P-256 keys in March 2027, as the company accelerates its transition to post-quantum cryptography…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/google-chrome-to-block-ecdsa-p-256-ca-certs-amid-cryptography-warnings/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
           <div class="card-footer">
-            <div class="facet-row"><span class="chip">Google</span></div>
+            <div class="facet-row"><span class="chip">Google</span><span class="chip">Cryptography</span></div>
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
@@ -716,7 +719,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-90b4682e7147" data-source="Dark Reading" data-host="darkreading.com" data-title="Pressure Mounts for PQC Migration as AI Finds Cracks in Cryptographic Armor" data-summary="US government agencies, tech companies, and cybersecurity experts warn of new weaknesses in widespread encryption standards, though the details remain unclear." data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-12-04T14:14:58.000Z">
+        <article class="news-item" id="reporting-90b4682e7147" data-source="Dark Reading" data-host="darkreading.com" data-title="Pressure Mounts for PQC Migration as AI Finds Cracks in Cryptographic Armor" data-summary="US government agencies, tech companies, and cybersecurity experts warn of new weaknesses in widespread encryption standards, though the details remain unclear." data-severity="Monitor" data-tags="AI Security,Cryptography" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-12-04T14:14:58.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Dark Reading</span>
@@ -728,7 +731,7 @@
           </div>
           <p class="news-summary">US government agencies, tech companies, and cybersecurity experts warn of new weaknesses in widespread encryption standards, though the details remain unclear.</p>
           <div class="card-footer">
-            <div class="facet-row"><span class="chip">AI Security</span></div>
+            <div class="facet-row"><span class="chip">AI Security</span><span class="chip">Cryptography</span></div>
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           </div>
         </article>
@@ -848,7 +851,7 @@
 
   <footer>
     <div class="container">
-      A Rico Manifesto project by <a href="https://ricomanifesto.com/">Michael Rico</a> • Powered by GitHub Actions • Scheduled every 3 hours • <a data-rss-link href="./feed.xml" aria-label="Open generated RSS feed">RSS Feed</a>
+      A Rico Manifesto project by <a href="https://ricomanifesto.com/">Michael Rico</a> • Powered by GitHub Actions • Scheduled every 6 hours • <a data-rss-link href="./feed.xml" aria-label="Open generated RSS feed">RSS Feed</a> • <a data-newsletter-link href="https://newsletter.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" aria-label="Read Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
     </div>
   </footer>
 
@@ -1134,7 +1137,7 @@
         const cadenceDeadlineMs = cadenceHours * 60 * 60 * 1000;
         const isOverdue = Date.now() - updatedAt > cadenceDeadlineMs;
         cadenceStatus.setAttribute('data-cadence-state', isOverdue ? 'overdue' : 'current');
-        cadenceLabel.textContent = isOverdue ? 'running behind its 3h cadence' : '3h cadence';
+        cadenceLabel.textContent = isOverdue ? 'running behind its 6h cadence' : '6h cadence';
       }
 
       function getAgeState(publishedAt){

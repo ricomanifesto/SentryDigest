@@ -7,18 +7,18 @@
   </picture>
 </p>
 
-SentryDigest collects security news from four RSS feeds and turns it into one short, source-linked briefing.
+SentryDigest collects security news, primary advisories, and engineering research from ten RSS feeds and turns them into one short, source-linked briefing.
 
 **[Read the latest digest](https://sentrydigest.ricomanifesto.com/)**
 
 ## What You Get
 
-- A dashboard with the newest 30 items, timestamps, source links, and feed-health notes.
+- A dashboard with the newest 45 items, timestamps, source links, and feed-health notes.
 - An RSS feed at [`feed.xml`](https://sentrydigest.ricomanifesto.com/feed.xml).
 - Dated issues under [`archive/`](https://sentrydigest.ricomanifesto.com/archive/) so old links keep their original context.
-- Stable article links used by [SentryInsight](https://github.com/ricomanifesto/SentryInsight) and [GRCInsight](https://github.com/ricomanifesto/GRCInsight).
+- Stable article links used by [SentryInsight](https://github.com/ricomanifesto/SentryInsight) and [GRCInsight](https://github.com/ricomanifesto/GRCInsight), plus links to [Security & GRC Notes](https://newsletter.ricomanifesto.com/).
 
-The current sources are Krebs on Security, The Hacker News, Bleeping Computer, and Dark Reading. Their URLs and enabled state live in [`config/news-sources.json`](config/news-sources.json).
+The current sources are Krebs on Security, The Hacker News, Bleeping Computer, Dark Reading, CISA Cybersecurity Advisories, Google Project Zero, Microsoft Security Response Center, Cloudflare Security, Trail of Bits, and SANS Internet Storm Center. Their URLs and enabled state live in [`config/news-sources.json`](config/news-sources.json).
 
 ## Run It Locally
 
@@ -67,7 +67,7 @@ npm run build
 
 ## Automation
 
-GitHub Actions runs every three hours, after source-configuration changes on `main`, or by manual trigger. A successful run rebuilds and validates the site. When the output changes, the workflow commits the generated files and tells SentryInsight and GRCInsight that a new digest is ready.
+GitHub Actions runs every six hours, after source-configuration changes on `main`, or by manual trigger. Every run rebuilds and runs fast Node unit, syntax, and artifact checks; Chromium installation and Playwright browser checks run whenever tracked digest artifacts change or on push/manual runs. When the output changes, the workflow commits the generated files and tells SentryInsight and GRCInsight that a new digest is ready.
 
 The cross-repository article-link rules live in [`contracts/README.md`](contracts/README.md).
 

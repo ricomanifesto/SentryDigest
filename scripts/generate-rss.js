@@ -78,7 +78,7 @@ function generateRSSFeed(options = {}) {
     image_url: import_generated_artifact_contracts.RSS_CHANNEL_CONTRACT.imageUrl,
     language: "en",
     pubDate: generatedAt,
-    ttl: "180",
+    ttl: String(import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceHours * 60),
     custom_namespaces: {
       dc: "http://purl.org/dc/elements/1.1/"
     }

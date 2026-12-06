@@ -32,6 +32,7 @@ __export(generated_artifact_contracts_exports, {
   FeedInfoSchema: () => FeedInfoSchema,
   HANDOFF_DESTINATION_CONTRACT: () => HANDOFF_DESTINATION_CONTRACT,
   ISSUE_TRAIL_CONTRACT: () => ISSUE_TRAIL_CONTRACT,
+  NEWSLETTER_URL: () => NEWSLETTER_URL,
   OPERATOR_LANE_CONTRACT: () => OPERATOR_LANE_CONTRACT,
   RSS_CHANNEL_CONTRACT: () => RSS_CHANNEL_CONTRACT,
   SITE_METADATA_CONTRACT: () => SITE_METADATA_CONTRACT,
@@ -47,6 +48,7 @@ var SOURCE_COVERAGE_ANCHOR_ID = "sourceCoverage";
 var DIGEST_ROOT = (0, import_public_site.emittedOrigin)("SentryDigest");
 var INSIGHT_ROOT = (0, import_public_site.emittedOrigin)("SentryInsight");
 var GRC_ROOT = (0, import_public_site.emittedOrigin)("GRCInsight");
+var NEWSLETTER_URL = "https://newsletter.ricomanifesto.com/";
 var DIGEST_LEGEND_CONTRACT = Object.freeze({
   handoffCueDetails: Object.freeze({
     "SentryInsight: incident watch": "Potential incident or compromise follow-up",
@@ -100,7 +102,7 @@ var DASHBOARD_RSS_LINK_CONTRACT = Object.freeze({
     "footer a[data-rss-link]"
   ])
 });
-var DIGEST_CADENCE_HOURS = 3;
+var DIGEST_CADENCE_HOURS = 6;
 var ISSUE_TRAIL_CONTRACT = Object.freeze({
   archiveHref: "./archive/",
   cadenceCurrentState: "current",
@@ -251,6 +253,7 @@ function formatSourceShortcutStatus(label, count, options = {}) {
   FeedInfoSchema,
   HANDOFF_DESTINATION_CONTRACT,
   ISSUE_TRAIL_CONTRACT,
+  NEWSLETTER_URL,
   OPERATOR_LANE_CONTRACT,
   RSS_CHANNEL_CONTRACT,
   SITE_METADATA_CONTRACT,

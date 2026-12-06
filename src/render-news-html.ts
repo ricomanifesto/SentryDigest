@@ -5,6 +5,7 @@ import {
   formatSourceShortcutStatus,
   HANDOFF_DESTINATION_CONTRACT,
   ISSUE_TRAIL_CONTRACT,
+  NEWSLETTER_URL,
   OPERATOR_LANE_CONTRACT,
   SITE_METADATA_CONTRACT,
   SOURCE_COVERAGE_CONTRACT,
@@ -143,6 +144,7 @@ const TOPIC_RULES: ReadonlyArray<PatternRule> = [
   { label: "Supply Chain", pattern: /\b(supply chain|dependency confusion|dependency hijacking|dependency attack|dependency compromise|malicious packages?|backdoored packages?|compromised packages?|tampered packages?|npm|pypi|github actions?)\b/i },
   { label: "Compliance", pattern: /\b(compliance|regulator|regulation|privacy|gdpr|sec\b|audit)\b/i },
   { label: "AI Security", pattern: /\b(ai|llm|machine learning|prompt injection|model)\b/i },
+  { label: "Cryptography", pattern: /\b(post-quantum|pqc|cnsa|ml-kem|ml-dsa|ecdsa|certificate authority|root store|tls\b|pki\b)\b/i },
 ];
 
 const VENDOR_RULES: ReadonlyArray<PatternRule> = [
@@ -163,8 +165,8 @@ const VENDOR_RULES: ReadonlyArray<PatternRule> = [
 ];
 
 const SOURCE_SIGNAL_RULES: ReadonlyArray<PatternRule> = [
-  { label: "Vendor advisory", pattern: /\b(microsoft|google|apple|cisco|fortinet|palo alto|okta|aws|amazon|github|atlassian|vmware|ivanti|openai)\b/i },
-  { label: "Research team", pattern: /\b(unit 42|talos|mandiant|threat intelligence|research|labs|team)\b/i },
+  { label: "Vendor advisory", pattern: /\b(microsoft|google|apple|cisco|fortinet|palo alto|okta|aws|amazon|github|atlassian|vmware|ivanti|openai|cloudflare)\b/i },
+  { label: "Research team", pattern: /\b(unit 42|talos|mandiant|trail of bits|sans internet storm center|isc\.sans\.edu|threat intelligence|research|labs|team)\b/i },
   { label: "Industry media", pattern: /\b(securityweek|bleepingcomputer|the hacker news|dark reading|krebsonsecurity|threatpost|wired|therecord)\b/i },
 ];
 const SOURCE_SIGNAL_DETAILS = DIGEST_LEGEND_CONTRACT.sourceSignalDetails;
@@ -556,6 +558,7 @@ function renderSourceCoverage(
           <div class="source-filter-status" data-source-filter-status role="status" aria-live="polite" aria-atomic="true">${defaultStatus}</div>
           <div class="source-coverage-actions">
             <a class="feed-link" href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open RSS feed with ${feedArticleLabel}">RSS feed <span class="feed-link-count">${feedItemLabel}</span></a>
+            <a class="newsletter-link" href="${NEWSLETTER_URL}" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
             ${digestLegend}
           </div>
         </div>
@@ -797,7 +800,7 @@ export function renderArticleCard(
     });
     const grcCited = cue === GRC_HANDOFF_CUE && isGrcCitedArticle(article, options.currentGrcFragments);
     const ariaAttr = grcCited
-      ? ` aria-label="${escapeAttribute(`${cue} · ${label} — open current GRCInsight report`)}"`
+      ? ` aria-label="${escapeAttribute(`${cue} · ${label} - open current GRCInsight report`)}"`
       : "";
     return `<a class="handoff-cue" href="${escapeAttribute(destination)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}"${ariaAttr}>${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
   }).join("");
@@ -982,7 +985,7 @@ export function generateHTML(
     ? `Digest for ${formatIssueDate(new Date(`${view.issueDate}T00:00:00Z`))}`
     : archiveIndex
       ? "SentryDigest · retained daily context"
-      : "3-hour security feed triage · source health & report handoffs";
+      : `${ISSUE_TRAIL_CONTRACT.cadenceHours}-hour security feed triage · source health & report handoffs`;
   const issueList = archiveIndex
     ? `<nav class="issue-trail" aria-label="Digest navigation"><a href="../">Current digest</a></nav>
     <ol class="archive-issues">${view.issues.slice().reverse().map((issue) => `<li><a href="./${escapeAttribute(issue.issue_date)}/">${formatIssueDate(new Date(`${issue.issue_date}T00:00:00Z`))}</a> <span>${issue.article_count} reporting item${issue.article_count === 1 ? "" : "s"}</span></li>`).join("")}</ol>`
@@ -1185,7 +1188,9 @@ export function generateHTML(
     .source-filter-status { color: var(--muted); flex: 0 1 auto; font-size: var(--text-small); font-weight: 700; }
     .source-coverage a { color: var(--accent); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
     .source-coverage a:hover { text-decoration: underline; }
+    .source-coverage a:focus-visible, footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .feed-link { align-items: center; display: inline-flex; gap: 6px; }
+    .newsletter-link { align-items: center; display: inline-flex; min-height: 32px; }
     .feed-link-count { background: var(--chip); border-radius: 999px; color: var(--muted); font-size: var(--text-small); padding: 2px 8px; }
     .digest-legend { background: var(--card); border: 0; margin-top: 12px; padding: 0; }
     .digest-legend-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; min-height: 32px; padding: 6px 0; }
@@ -1372,7 +1377,7 @@ export function generateHTML(
 
   <footer>
     <div class="container">
-      A Rico Manifesto project by <a href="${SITE_METADATA_CONTRACT.authorUrl}">${SITE_METADATA_CONTRACT.authorName}</a> • ${retained ? 'Retained issue · ages at retention · <a href="index.json">Issue data</a>' : archiveIndex ? "Retained daily issues" : "Powered by GitHub Actions • Scheduled every 3 hours"} • <a data-rss-link href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS Feed</a>
+      A Rico Manifesto project by <a href="${SITE_METADATA_CONTRACT.authorUrl}">${SITE_METADATA_CONTRACT.authorName}</a> • ${retained ? 'Retained issue · ages at retention · <a href="index.json">Issue data</a>' : archiveIndex ? "Retained daily issues" : `Powered by GitHub Actions • Scheduled every ${ISSUE_TRAIL_CONTRACT.cadenceHours} hours`} • <a data-rss-link href="${DASHBOARD_RSS_LINK_CONTRACT.feedHref}" aria-label="Open generated RSS feed">RSS Feed</a> • <a data-newsletter-link href="${NEWSLETTER_URL}" target="_blank" rel="noopener noreferrer" aria-label="Read Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
     </div>
   </footer>
 

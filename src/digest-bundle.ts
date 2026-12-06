@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Predicate, isPlainObject, writeFileAtomicSync } from "./effect-runtime";
 import { assertNoVirtualEventPromotions, isVirtualEventPromotion } from "./feed-content-policy";
-import { SITE_METADATA_CONTRACT } from "./generated-artifact-contracts";
+import { NEWSLETTER_URL, SITE_METADATA_CONTRACT } from "./generated-artifact-contracts";
 import { emittedOrigin } from "./public-site";
 import { articleFragment, normalizeArticleUrl } from "./reporting-identity";
 import {
@@ -37,6 +37,7 @@ import { loadGrcSyncContext, type GrcSyncContext } from "./grc-sync-context";
 export const DIGEST_BUNDLE_SCHEMA_VERSION = 1;
 export const SENTRYSEARCH_URL = "https://sentrysearch.ricomanifesto.com/";
 export const PORTFOLIO_URL = "https://ricomanifesto.com/";
+export { NEWSLETTER_URL };
 
 export const DIGEST_BUNDLE_TOP_LEVEL_KEYS = Object.freeze([
   "generated_at",
@@ -676,6 +677,7 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
     formatContextSummaryLine("SentryInsight", insightContext, INSIGHT_REPORT_URL),
     formatContextSummaryLine("GRCInsight", grcSyncContext, GRC_REPORT_URL),
     `- SentrySearch: search and verification workspace ([${SENTRYSEARCH_URL}](${SENTRYSEARCH_URL}))`,
+    `- Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([${NEWSLETTER_URL}](${NEWSLETTER_URL}))`,
     "",
     "## Briefing Items",
     "",
@@ -788,6 +790,7 @@ export function renderLlmsTxt(siteOriginInput: string = SITE_METADATA_CONTRACT.p
     `- [SentryInsight](${INSIGHT_REPORT_URL}llms.txt): Threat intelligence and CVE analysis reports.`,
     `- [GRCInsight](${GRC_REPORT_URL}llms.txt): Governance, risk, and compliance briefings.`,
     `- [SentrySearch](${SENTRYSEARCH_URL}llms.txt): Evidence search and verification workspace.`,
+    `- [Security & GRC Notes](${NEWSLETTER_URL}): Email briefings combining active exploitation, governance shifts, and security radar.`,
     "",
   ];
   return lines.join("\n");

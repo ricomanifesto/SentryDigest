@@ -13,20 +13,27 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Source Health Summary
 
-- Configured sources: 4
-- Enabled sources: 4
+- Configured sources: 10
+- Enabled sources: 10
 - Contributing sources: 3
 
 - Krebs on Security: quiet (quiet for 3d, last contributed 2026-12-02T15:17:48.000Z)
 - The Hacker News: active (11 items)
 - Bleeping Computer: active (13 items)
 - Dark Reading: active (6 items)
+- CISA Cybersecurity Advisories: unobserved (no contribution recorded)
+- Google Project Zero: unobserved (no contribution recorded)
+- Microsoft Security Response Center: unobserved (no contribution recorded)
+- Cloudflare Security: unobserved (no contribution recorded)
+- Trail of Bits: unobserved (no contribution recorded)
+- SANS Internet Storm Center: unobserved (no contribution recorded)
 
 ## Cross-Report Context
 
 - SentryInsight: mode `current`, report date `2026-12-06`, generated `2026-12-06T06:47:36Z`, checked `2026-12-06T12:13:26.387Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
 - GRCInsight: mode `unavailable` (checked 2026-12-06T12:13:26.995Z); report link [https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/)
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
+- Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
 ## Briefing Items
 
@@ -67,7 +74,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ### 7. [Google Chrome to Distrust P-256 CA Keys in March 2027 Amid Growing Cryptography Concerns](https://thehackernews.com/2026/12/google-chrome-to-distrust-p-256-ca-keys.html)
 
-- Source: The Hacker News | Published: 2026-12-05T11:17:01.000Z | Severity: Monitor | Anchor: [#reporting-400e7dc88988](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-400e7dc88988)
+- Source: The Hacker News | Published: 2026-12-05T11:17:01.000Z | Severity: Monitor | Anchor: [#reporting-400e7dc88988](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-400e7dc88988) | Categories: Cryptography
 - Summary: Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027. From that date, under the plan Google announced yesterday, visitors to an affected site will see a full-page warning instead of the page. The trigger is the CA's key in the chain, not a…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
@@ -127,7 +134,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ### 17. [Google Chrome to block ECDSA P-256 CA certs amid cryptography warnings](https://www.bleepingcomputer.com/news/security/google-chrome-to-block-ecdsa-p-256-ca-certs-amid-cryptography-warnings/)
 
-- Source: Bleeping Computer | Published: 2026-12-04T18:09:49.000Z | Severity: Monitor | Anchor: [#reporting-d683d40c566b](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-d683d40c566b)
+- Source: Bleeping Computer | Published: 2026-12-04T18:09:49.000Z | Severity: Monitor | Anchor: [#reporting-d683d40c566b](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-d683d40c566b) | Categories: Cryptography
 - Summary: Google has announced that Chrome will stop trusting digital certificates issued by certificate authorities using ECDSA P-256 keys in March 2027, as the company accelerates its transition to post-quantum cryptography…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
@@ -163,7 +170,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ### 23. [Pressure Mounts for PQC Migration as AI Finds Cracks in Cryptographic Armor](https://www.darkreading.com/cybersecurity-operations/us-post-quantum-encryption-warning-ai-cracks-armor)
 
-- Source: Dark Reading | Published: 2026-12-04T14:14:58.000Z | Severity: Monitor | Anchor: [#reporting-90b4682e7147](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-90b4682e7147) | Categories: AI Security
+- Source: Dark Reading | Published: 2026-12-04T14:14:58.000Z | Severity: Monitor | Anchor: [#reporting-90b4682e7147](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-90b4682e7147) | Categories: AI Security, Cryptography
 - Summary: US government agencies, tech companies, and cybersecurity experts warn of new weaknesses in widespread encryption standards, though the details remain unclear.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 

@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const test = require('node:test');
 
 const {
@@ -198,4 +200,15 @@ test('public feed URLs retain HTTPS, IPv4 and global IPv6 compatibility', () => 
     assert.deepEqual(failures, [], url);
     assert.equal(enabledRssSources.length, 1);
   }
+});
+
+test('committed news-sources.json configures multi-tier public feeds with expanded item cap', () => {
+  const config = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '../config/news-sources.json'), 'utf8'),
+  );
+  const { failures, enabledRssSources, maxNewsItems } = validateSourceConfig(config);
+
+  assert.deepEqual(failures, []);
+  assert.equal(enabledRssSources.length, 10);
+  assert.equal(maxNewsItems, 45);
 });

@@ -116,22 +116,25 @@ test('update workflow refreshes the branch before generating artifacts', () => {
   );
 });
 
-test('update workflow runs the full test suite before committing', () => {
+test('update workflow runs fast Node checks unconditionally and gates Chromium browser checks before committing', () => {
   const workflow = readWorkflow();
 
   assert.match(
     workflow,
-    /- name: Test generated site\n\s+run: npm test[\s\S]*?- name: Configure Git/
+    /- name: Test generated site \(Node checks\)\n\s+run: \|\n\s+npm run test:unit\n\s+npm run syntax\n\s+npm run validate[\s\S]*?- name: Check tracked digest artifact changes\n\s+id: artifact-changes[\s\S]*?git status --porcelain[\s\S]*?- name: Install Chromium for rendered-page tests\n\s+if: steps\.artifact-changes\.outputs\.changed == 'true' \|\| github\.event_name != 'schedule'\n\s+run: npx playwright install chromium --with-deps[\s\S]*?- name: Run rendered-page browser tests\n\s+if: steps\.artifact-changes\.outputs\.changed == 'true' \|\| github\.event_name != 'schedule'\n\s+run: npm run test:browser[\s\S]*?- name: Configure Git/,
   );
 });
 
-test('update workflow installs Chromium and preserves rendered-page screenshots', () => {
+test('update workflow installs Chromium and preserves rendered-page screenshots when browser checks run', () => {
   const workflow = readWorkflow();
 
   assert.match(workflow, /actions\/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38/);
   assert.match(workflow, /node-version: '24'/);
   assert.match(workflow, /run: npx playwright install chromium --with-deps/);
-  assert.match(workflow, /uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
+  assert.match(
+    workflow,
+    /- name: Upload rendered-page screenshots\n\s+if: always\(\) && \(steps\.artifact-changes\.outputs\.changed == 'true' \|\| github\.event_name != 'schedule'\)\n\s+uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/,
+  );
   assert.equal((workflow.match(/uses: peter-evans\/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697/g) || []).length, 2);
   assert.match(workflow, /path: test-results\/screenshots/);
 });
