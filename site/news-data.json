@@ -1,5 +1,69 @@
 [
   {
+    "title": "A patching playbook built from 500+ merged fixes",
+    "link": "https://blog.trailofbits.com/2026/12/08/a-patching-playbook-built-from-500-merged-fixes/",
+    "date": "2026-12-08T12:00:00.000Z",
+    "source": "Trail of Bits",
+    "summary": "Agents can rapidly exploit unpatched vulnerabilities to compromise the systems you depend on. Today we’re sharing a patching playbook that helps you build, test, and review fixes more quickly, leading to faster merges that narrow the window for exploitation. We created the playbook using lessons we’ve learned from our work on Patch the Planet, which has produced over 500 merged fixes for critical open-source software like PHP, Node.js, SQLite, and OpenSSL. At its core are plugins that streamline the essential workflows involved in patching: reproducing bugs, proving repairs, checking for regressions, and packaging evidence for reviewers. Before you start, do the following: Apply for Daybreak access. Choose one confirmed or suspected bug from your backlog to use with this workflow as a starting point. Install the skills. Add patching-bugs, regression-hunt, and review-walkthrough from the Trail of Bits skills marketplace as well as $threat-model from OpenAI. Prepare the repository. Start from a clean checkout with a working build. Put build, test, and contribution instructions in AGENTS.md. Put project-specific reproduction requirements, information on how to verify fixes, and behavior that patches must preserve in PATCHING_GUIDELINES.md. For an example of what to write, see the patching skill we wrote for GPAC, which documents how to reproduce and test fixes within GPAC’s own architecture, following its coding conventions and maintainers’ evidence requirements. The playbook for shipping fixes faster We created this playbook by analyzing our engineers’ experiences with maintainers who reviewed their patches. It’s the result of about 33,500 upstream commits we checked for breakage, thousands of our engineers’ Codex sessions, and the threat models, guides, and skills that maintainers improved or adopted from our work. 1. Give your agent a threat model With a threat model, agents can check a bug report’s assumptions about how the software is used and what an attacker can control. It allows agents to rank findings accurately by risk, so an engineer can close weak findings and prioritize the most urgent patches. For liboqs, Scott Arciszewski built a threat model and used it to remove seven of 22 candidate findings and downgrade five more. It maps the library’s security goals, attacker-controlled inputs, and trust boundaries to concrete vulnerability classes, and then sets scope and evidence requirements: supported platforms and APIs, a reproducible path to impact, and checks that distinguish security findings from known limitations or caller misuse. The maintainers found it useful enough to adapt it for oqs-provider. For validator.js, Sam Moelius recommended closing 25 of 32 advisory proposals because they had no security effect, and the project’s threat model now treats a wrong validation result as a security bug only when it has a security effect. See GPAC’s and Envoy’s threat models for more examples, as well as our threat model guide. Here’s how to write and use threat models for patching: Draft the threat model (if you don’t have one). Run $threat-model in Codex from the repository root. Review its assumptions. Confirm the supported deployments, attacker-controlled inputs, trust boundaries, evidence requirements, severity rules, and exclusions with a maintainer or codebase owner. Commit and use it. Save the reviewed model as THREAT_MODEL.md at the repository root. Triage findings against it and update it when the project’s entry points, trust boundaries, or supported deployments change. Make sure to update your threat model as your project evolves. As part of Patch the Planet, we reviewed Keycloak, an open-source identity and access management platform, and worked with its maintainers to validate our findings. Since that review, the maintainers have written a threat model for each new feature. One Keycloak maintainer, Bruno Oliveira da Silva, reported that this approach helped his team catch security weaknesses in experimental features before they became officially supported. 2. Reproduce your bugs and verify your fixes Use agents to reproduce the bug before writing a patch, and to verify that the patch actually fixes the issue and doesn’t break anything. Your agents will need information about what your project accepts as evidence that the bug exists and that the patch fixes it. Our patching-bugs plugin applies the same standard: to ensure that agents do not check their own work, it uses separate agents to reproduce the bug, confirm it, write the fix, and verify the repair against the baseline, patched, and reverted code. Here’s how to use patching-bugs: Give patching-bugs a falsifiable report. Supply the report, expected security property, and any project-specific reproduction requirements. (One example: “Uploads must remain inside the upload directory.”) Reproduce before patching. The workflow runs the proof of concept on unmodified code and asks a separate agent to confirm the result. If the bug does not reproduce, it stops without writing a patch. Require proof of the repair. Accept the patch only when the test fails on the baseline, passes on the patched tree, and fails again after the patch is reverted. We wrote the GPAC patching skill because its maintainers found that earlier AI output fell below their expectations. The skill captures GPAC-specific knowledge about reproducing bugs against the current code, tracing fixes through its architecture, and following its coding and test conventions. It also encodes the project’s reporting requirements and maintainer feedback on what evidence makes a patch ready for review. One maintainer reported that most of their incoming contributions now follow it. Similarly, Clinton Thomas added a rule to Scapy’s security policy that every reported bug must reproduce on unmodified source, alongside the same packet exchange with the malicious trigger removed. 3. Check every fix for regressions A fix can pass its test and still break something else. When we analyzed more than 130 Trail of Bits patches merged upstream, we found that 21 broke something that used to work. So we built the regression-hunt plugin to check each fix for regressions. It flags a problem only when a real build of the project shows the behavior worked before the fix and breaks after it, and a second agent can make it happen again. In our tests, it raised 25% fewer false positives than Codex on its own. Your agents will also need project-specific information to help them check for regressions, just as it helps them triage findings against a threat model. A file that defines what shouldn’t break after a patch, such as core user functionality, tells the agent which behaviors to test before and after the fix. For example, PyPI’s README renderer was letting working form fields and buttons onto project pages. When Facundo Tuesca blocked them, he had to keep the disabled checkboxes that many READMEs use to display to-do lists. A requirement like this is worth documenting so that an agent knows to check that those boxes still appear after a fix. Here’s how to use regression-hunt: Define what must keep working. Record the supported behavior users rely on in AGENTS.md, PATCHING_GUIDELINES.md, or the project’s existing documentation. Run regression-hunt. patching-bugs runs it automatically. You can also run it directly against an existing pull request or commit. Resolve the report. Fix confirmed regressions and add tests for the preserved behavior. Investigate unresolved cases before treating the patch as ready. 4. Make patches easy to review Even a correct fix can take longer to review if it ignores the project’s rules, comes without proof, or arrives as one of dozens of unrelated PRs. When building patches, follow the project’s contribution rules, include evidence that the fix works, and agree with maintainers on how to prioritize changes. We applied this approach across Patch the Planet: for Scapy’s core code, Clinton Thomas kept the changes small and benchmarked their performance, giving maintainers evidence they could review alongside their existing CI checks. This allowed Scapy’s maintainers to merge 80 of our patches in three weeks, including 13 in the first four days. Similarly, when LiteLLM’s maintainers raised concerns about review volume and regressions, Asritha Bodepudi grouped 79 PRs into nine sets by security theme so the team could review the highest-priority work first. The maintainers agreed on a plan to prioritize the most urgent fixes. Here’s how to make patches easy to review: Shape the patch for the project. Follow the repository’s contribution rules and group fixes according to the maintainer’s preferred components, bug classes, or review batches. Run review-walkthrough. It turns the final diff into a guided review with explanations and findings beside the relevant code. If there is no pull request or configured default branch, give it the base commit or branch explicitly. Submit the evidence. Resolve the walkthrough’s findings, then send the patch with its tests, maintainer report, and regression result. Turn your findings into fixes By following this workflow, using just Codex and a few skills, you can carry a vulnerability from report to merged fix. Start by supplying a threat model to qualify and prioritize reports, then run patching-bugs with regression-hunt to reproduce bugs on unmodified code, write fixes, prove them against a baseline, and confirm nothing else broke. Next, use review-walkthrough to turn the diff into a guided review that includes evidence to help maintainers assess and merge the patch. Through Patch the Planet, we’ve helped get more than 500 fixes merged upstream. In the spirit of open source, we’re sharing those best practices alongside tools anyone can use. And if you’d like hands-on support with your project’s security backlog, apply to Patch the Planet.",
+    "firstSeen": "2026-12-08T12:08:38.740Z"
+  },
+  {
+    "title": "CISA orders feds to mitigate exploited Exchange flaw by Thursday",
+    "link": "https://www.bleepingcomputer.com/news/security/cisa-orders-feds-to-mitigate-exploited-exchange-flaw-by-thursday/",
+    "date": "2026-12-08T11:35:20.000Z",
+    "source": "Bleeping Computer",
+    "summary": "The US Cybersecurity and Infrastructure Security Agency (CISA) ordered government agencies on Monday to mitigate an actively exploited Exchange Server flaw…",
+    "firstSeen": "2026-12-08T12:08:38.740Z"
+  },
+  {
+    "title": "Australia Post discloses data breach affecting 5 million customers",
+    "link": "https://www.bleepingcomputer.com/news/security/australia-post-discloses-data-breach-affecting-5-million-customers/",
+    "date": "2026-12-08T09:57:06.000Z",
+    "source": "Bleeping Computer",
+    "summary": "Australia Post has disclosed a data breach after attackers stole the data of 5 million customers and 335,000 current and former employees…",
+    "firstSeen": "2026-12-08T12:08:38.740Z"
+  },
+  {
+    "title": "HashiCorp Urges Users to Pause Automated Terraform and Vault Upgrades After CI Attack",
+    "link": "https://thehackernews.com/2026/12/hashicorp-urges-users-to-pause.html",
+    "date": "2026-12-08T08:48:17.000Z",
+    "source": "The Hacker News",
+    "summary": "HashiCorp has restricted new software releases and advised users to temporarily avoid automated upgrades of Terraform, Vault, and its other products. The move follows an attack late last week in which the infrastructure software maker's own automation accounts were used to run credential-stealing code in its repositories, researchers found. So far, \"we have not identified evidence that…",
+    "firstSeen": "2026-12-08T12:08:38.740Z"
+  },
+  {
+    "title": "Woolworths shuts down website, online shopping after new breach",
+    "link": "https://www.bleepingcomputer.com/news/security/woolworths-shuts-down-website-online-shopping-after-new-breach/",
+    "date": "2026-12-08T08:38:40.000Z",
+    "source": "Bleeping Computer",
+    "summary": "Retail giant Woolworths, which operates Australia's largest supermarket chain, has shut down its website and online shopping after a new security breach…",
+    "firstSeen": "2026-12-08T12:08:38.740Z"
+  },
+  {
+    "title": "WhatsApp Rolls Out On-Device Scam Detection With End-to-End Encryption Preserved",
+    "link": "https://thehackernews.com/2026/12/whatsapp-rolls-out-on-device-scam.html",
+    "date": "2026-12-08T07:44:42.000Z",
+    "source": "The Hacker News",
+    "summary": "Meta-owned WhatsApp has begun to roll out Scam Alert, an optional feature that warns users when they receive a message from someone that's likely a scam. Scam Alert \"warns you when a message from someone you don't know might be a scam,\" WhatsApp said in a blog post. \"Scam Alert will pause the chat and give you more information, like where they're messaging you from, and any groups you have in…",
+    "firstSeen": "2026-12-08T12:08:38.740Z"
+  },
+  {
+    "title": "Fortra revokes all Cobalt Strike license keys after cyberattack",
+    "link": "https://www.bleepingcomputer.com/news/security/fortra-revokes-all-cobalt-strike-license-keys-after-cyberattack/",
+    "date": "2026-12-08T07:36:09.000Z",
+    "source": "Bleeping Computer",
+    "summary": "Fortra has taken the Cobalt Strike download server offline and revoked all license keys after what it described as an \"AI-driven cybersecurity event.\"…",
+    "firstSeen": "2026-12-08T12:08:38.740Z"
+  },
+  {
+    "title": "CISA Warns of Critical Microsoft Exchange Flaw Hackers Are Exploiting to Target Email Accounts",
+    "link": "https://thehackernews.com/2026/12/cisa-warns-of-critical-microsoft.html",
+    "date": "2026-12-08T06:10:57.000Z",
+    "source": "The Hacker News",
+    "summary": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Monday added a critical security flaw impacting Microsoft Exchange to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The vulnerability, tracked as CVE-2026-145693 (CVSS score: 9.3), has been described as a spoofing vulnerability impacting Exchange Server. \"Microsoft Exchange Server…",
+    "firstSeen": "2026-12-08T12:08:38.740Z"
+  },
+  {
     "title": "ISC Stormcast For Tuesday, December 8th, 2026 https://isc.sans.edu/podcastdetail/10208, (Tue, Dec 8th)",
     "link": "https://isc.sans.edu/diary/rss/33586",
     "date": "2026-12-08T02:00:03.000Z",
@@ -224,43 +288,11 @@
     "firstSeen": "2026-12-07T06:14:45.345Z"
   },
   {
-    "title": "ArtexPot honeypot exploits ARTEX AI flaws to hack back attackers",
-    "link": "https://www.bleepingcomputer.com/news/security/artexpot-honeypot-exploits-artex-ai-flaws-to-hack-back-attackers/",
-    "date": "2026-12-06T21:27:55.000Z",
-    "source": "Bleeping Computer",
-    "summary": "An open-source honeypot called ArtexPot turns the tables on the ARTEX AI pentesting framework by exploiting a flaw in the platform to \"hack back\" and compromise the attacker's environment…",
-    "firstSeen": "2026-12-06T23:45:37.763Z"
-  },
-  {
     "title": "Wireshark 5.0.0 Released, (Sun, Dec 6th)",
     "link": "https://isc.sans.edu/diary/rss/33578",
     "date": "2026-12-06T21:21:01.000Z",
     "source": "SANS Internet Storm Center",
     "summary": "A new major Wireshark version was released: version 5.",
-    "firstSeen": "2026-12-06T23:45:37.763Z"
-  },
-  {
-    "title": "Liberty Mutual investigates data breach after hackers email customers",
-    "link": "https://www.bleepingcomputer.com/news/security/liberty-mutual-investigates-data-breach-after-hackers-email-customers/",
-    "date": "2026-12-06T21:01:30.000Z",
-    "source": "Bleeping Computer",
-    "summary": "Liberty Mutual is investigating a data breach involving a third-party vendor after a new data extortion group known as Redwire began emailing customers, claiming to have stolen and leaked their personal information…",
-    "firstSeen": "2026-12-06T23:45:37.763Z"
-  },
-  {
-    "title": "Principal Financial Group hit by cyberattack, takes systems offline",
-    "link": "https://www.bleepingcomputer.com/news/security/principal-financial-group-cyberattack-forces-systems-offline/",
-    "date": "2026-12-06T18:36:49.000Z",
-    "source": "Bleeping Computer",
-    "summary": "Principal Financial Group suffered a security breach that prompted the company to take all its systems offline, causing service disruptions for customers over the past several days…",
-    "firstSeen": "2026-12-06T23:45:37.763Z"
-  },
-  {
-    "title": "FBI urges automated defenses against AI-powered cyberattacks",
-    "link": "https://www.bleepingcomputer.com/news/security/fbi-urges-automated-defenses-against-ai-powered-cyberattacks/",
-    "date": "2026-12-06T17:23:14.000Z",
-    "source": "Bleeping Computer",
-    "summary": "The FBI is warning that hackers are using artificial intelligence to automate cyberattacks against government agencies and private sector organizations worldwide, urging defenders to automate incident response to counter the speed of these attacks…",
     "firstSeen": "2026-12-06T23:45:37.763Z"
   },
   {
@@ -326,37 +358,5 @@
     "source": "Dark Reading",
     "summary": "Vulnerabilities in programmable logic controllers (PLCs) could expose safety-critical machinery to attacks, and patching isn't a simple solution.",
     "firstSeen": "2026-12-04T21:09:48.918Z"
-  },
-  {
-    "title": "How Frontier Models Change Everything & Nothing About Cybersecurity",
-    "link": "https://www.darkreading.com/cyber-risk/how-frontier-models-change-everything-nothing-about-cybersecurity",
-    "date": "2026-12-04T18:59:17.000Z",
-    "source": "Dark Reading",
-    "summary": "Exploring the paradoxes of how artificial intelligence advancement will change the face of cybersecurity. Amid all the changes, the fundamentals still stay the same.",
-    "firstSeen": "2026-12-05T21:08:46.267Z"
-  },
-  {
-    "title": "A Security Skeptic's Guide to Frontier Model Speculation",
-    "link": "https://www.darkreading.com/cyber-risk/security-skeptic-guide-frontier-model-speculation",
-    "date": "2026-12-04T18:15:04.000Z",
-    "source": "Dark Reading",
-    "summary": "A balanced look at some of the biggest cyber claims about the latest artificial intelligence models: More issues will surface, but don't panic.",
-    "firstSeen": "2026-12-05T21:08:46.267Z"
-  },
-  {
-    "title": "Exposing a Vulnerable Keycloak Server to the Internet, (Fri, Dec 4th)",
-    "link": "https://isc.sans.edu/diary/rss/33576",
-    "date": "2026-12-04T17:26:31.000Z",
-    "source": "SANS Internet Storm Center",
-    "summary": "About two weeks ago, the \"Java4Shell\" vulnerability was announced and patched (CVE-2026-114938). This memory corruption vulnerability in Java&#;x26;#;39;s BASE64 decoder can be exploited by passing specially crafted BASE64 strings to a Java application. Web applications do, of course, love to use BASE64, and are often exposed. One application specifically identified as vulnerable and exploitable was Keycloak. So I decided to expose a vulnerable Keycloak instance to the internet to see what happens. Below is the summary of the attacks we have seen.",
-    "firstSeen": "2026-12-06T23:45:37.763Z"
-  },
-  {
-    "title": "November's Outages Are a Resilience Wake-up Call",
-    "link": "https://www.darkreading.com/cyber-risk/november-outages-resilience-wake-up-call",
-    "date": "2026-12-04T16:25:19.000Z",
-    "source": "Dark Reading",
-    "summary": "From the FAA to Microsoft, a month of major outages traces back to authorized changes gone wrong, exposing how fragile networks remain against their own upgrades.",
-    "firstSeen": "2026-12-04T18:13:21.536Z"
   }
 ]
