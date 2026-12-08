@@ -673,15 +673,18 @@ function validateSiteMetadata(indexHtml, sitemapXml, failures) {
   if (sitemapXml) {
     const $xml = cheerio.load(sitemapXml, { xmlMode: true });
     const locations = $xml("urlset > url > loc").map((_, element) => $xml(element).text().trim()).get();
+    const archiveIndexUrl = `${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}archive/`;
     const archivePattern = new RegExp(
       `^${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}archive/\\d{4}-\\d{2}-\\d{2}/$`
     );
+    const datedLocations = locations.slice(2);
     const expectedOrder = [
       import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl,
-      ...locations.slice(1).sort()
+      archiveIndexUrl,
+      ...datedLocations.slice().sort()
     ];
-    if (locations.length === 0 || locations[0] !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl || locations.slice(1).some((location) => !archivePattern.test(location)) || new Set(locations).size !== locations.length || locations.some((location, index) => location !== expectedOrder[index])) {
-      fail(failures, "sitemap.xml must contain the canonical project URL followed by unique dated archive URLs");
+    if (locations.length < 2 || locations[0] !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl || locations[1] !== archiveIndexUrl || datedLocations.some((location) => !archivePattern.test(location)) || new Set(locations).size !== locations.length || locations.some((location, index) => location !== expectedOrder[index])) {
+      fail(failures, "sitemap.xml must contain the canonical project URL, the archive index URL, and unique dated archive URLs");
     }
   }
 }
@@ -940,11 +943,14 @@ function validateDigestArchives(repoRoot, sitemapXml, failures, options = {}) {
     }
   }
   if (sitemapXml) {
-    const expected = issueDates.sort().map((date) => `${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}archive/${date}/`);
+    const expected = [
+      `${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}archive/`,
+      ...issueDates.sort().map((date) => `${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}archive/${date}/`)
+    ];
     const $xml = cheerio.load(sitemapXml, { xmlMode: true });
     const actual = $xml("urlset > url > loc").map((_, element) => $xml(element).text().trim()).get().slice(1);
     if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-      fail(failures, "sitemap.xml dated URLs must match retained digest archive directories");
+      fail(failures, "sitemap.xml archive URLs must match the archive index and retained digest archive directories");
     }
   }
   return issueDates.sort();

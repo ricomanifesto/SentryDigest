@@ -364,7 +364,11 @@ export function refreshArchivePresentation(outputRoot: string): string[] {
 
 function writeSitemap(outputRoot: string, precomputedIssueDates?: ReadonlyArray<string>): void {
   const issueDates = precomputedIssueDates ? [...precomputedIssueDates] : listDigestIssueDates(outputRoot);
-  const urls = [PUBLIC_ROOT, ...issueDates.map((date) => `${PUBLIC_ROOT}archive/${date}/`)];
+  const urls = [
+    PUBLIC_ROOT,
+    `${PUBLIC_ROOT}archive/`,
+    ...issueDates.map((date) => `${PUBLIC_ROOT}archive/${date}/`),
+  ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url>\n    <loc>${escapeHtml(url)}</loc>\n    <changefreq>daily</changefreq>\n  </url>`).join("\n")}\n</urlset>\n`;
   writeFileIfChangedSync(path.join(outputRoot, "sitemap.xml"), xml);
 }

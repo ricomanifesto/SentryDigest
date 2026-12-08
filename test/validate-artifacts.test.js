@@ -101,6 +101,7 @@ function renderSitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}</loc></url>
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/</loc></url>
 </urlset>`;
 }
 
@@ -463,6 +464,7 @@ test('validateArtifacts accepts stable dated digest URLs in the sitemap', () => 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}</loc></url>
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/</loc></url>
   <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/2026-08-12/</loc></url>
   <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/2026-08-13/</loc></url>
 </urlset>`;
@@ -477,6 +479,7 @@ test('validateArtifacts rejects rolling or malformed sitemap handoffs', () => {
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}</loc></url>
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/</loc></url>
   <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/latest/</loc></url>
 </urlset>`;
   const repoRoot = createFixture({ sitemapXml });
@@ -485,6 +488,36 @@ test('validateArtifacts rejects rolling or malformed sitemap handoffs', () => {
 
   assert.equal(result.valid, false);
   assert.match(result.failures.join('\n'), /unique dated archive URLs/);
+});
+
+test('validateArtifacts rejects sitemaps that omit, misplace, or duplicate the archive landing URL', () => {
+  const cases = [
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}</loc></url>
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/2026-08-12/</loc></url>
+</urlset>`,
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}</loc></url>
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/2026-08-12/</loc></url>
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/</loc></url>
+</urlset>`,
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}</loc></url>
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/</loc></url>
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/</loc></url>
+  <url><loc>${SITE_METADATA_CONTRACT.publicSiteUrl}archive/2026-08-12/</loc></url>
+</urlset>`,
+  ];
+
+  for (const sitemapXml of cases) {
+    const repoRoot = createFixture({ sitemapXml });
+    const result = validateArtifacts(repoRoot);
+    assert.equal(result.valid, false);
+    assert.match(result.failures.join('\n'), /archive index URL/);
+  }
 });
 
 test('validateArtifacts cross-checks retained archive manifests and rendered fragments', () => {

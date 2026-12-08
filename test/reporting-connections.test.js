@@ -547,7 +547,7 @@ test('validateArtifacts validates connections-30d.json and rejects drift on a co
   }
   fs.writeFileSync(
     path.join(workDir, 'sitemap.xml'),
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://sentrydigest.ricomanifesto.com/</loc></url>\n</urlset>\n',
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://sentrydigest.ricomanifesto.com/</loc></url>\n  <url><loc>https://sentrydigest.ricomanifesto.com/archive/</loc></url>\n</urlset>\n',
   );
 
   // Missing connections-30d.json must fail validation

@@ -284,7 +284,11 @@ function refreshArchivePresentation(outputRoot) {
 }
 function writeSitemap(outputRoot, precomputedIssueDates) {
   const issueDates = precomputedIssueDates ? [...precomputedIssueDates] : listDigestIssueDates(outputRoot);
-  const urls = [PUBLIC_ROOT, ...issueDates.map((date) => `${PUBLIC_ROOT}archive/${date}/`)];
+  const urls = [
+    PUBLIC_ROOT,
+    `${PUBLIC_ROOT}archive/`,
+    ...issueDates.map((date) => `${PUBLIC_ROOT}archive/${date}/`)
+  ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((url) => `  <url>

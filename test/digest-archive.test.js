@@ -269,3 +269,40 @@ test('incremental archive presentation skips unchanged writes, reacts to mutatio
   fs.writeFileSync(path.join(cacheDir, 'digest-archive-v1.json'), '{not-valid-json');
   assert.doesNotThrow(() => refreshArchivePresentation(root));
 });
+
+test('dated digest archive sitemap includes archive index once between homepage and sorted dated issues', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-archive-sitemap-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  const writeIssue = (date) => writeDigestArchive({
+    newsItems: [{
+      ...FIRST_ARTICLE,
+      link: `https://example.com/security/${date}`,
+      date: `${date}T20:00:00.000Z`,
+      firstSeen: `${date}T20:30:00.000Z`,
+    }],
+    outputRoot: root,
+    generatedAt: new Date(`${date}T21:00:00.000Z`),
+    insightContext: {
+      ...CURRENT_INSIGHT_CONTEXT,
+      checked_at: `${date}T21:00:00.000Z`,
+      report_date: date,
+    },
+  });
+
+  writeIssue('2026-08-14');
+  writeIssue('2026-08-13');
+
+  const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  assert.deepEqual(locs, [
+    'https://sentrydigest.ricomanifesto.com/',
+    'https://sentrydigest.ricomanifesto.com/archive/',
+    'https://sentrydigest.ricomanifesto.com/archive/2026-08-13/',
+    'https://sentrydigest.ricomanifesto.com/archive/2026-08-14/',
+  ]);
+  assert.match(
+    sitemap,
+    /<url>\n    <loc>https:\/\/sentrydigest\.ricomanifesto\.com\/archive\/<\/loc>\n    <changefreq>daily<\/changefreq>\n  <\/url>/,
+  );
+});
