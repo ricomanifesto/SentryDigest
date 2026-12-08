@@ -8,6 +8,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Last Updated: 2026-12-08T12:08:41.382Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
+- Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
 - RSS Feed: https://sentrydigest.ricomanifesto.com/feed.xml
 - LLM Context Index: https://sentrydigest.ricomanifesto.com/llms.txt
 
@@ -47,6 +48,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: Bleeping Computer | Published: 2026-12-08T11:35:20.000Z | Severity: Critical | Anchor: [#reporting-c37e32ce8003](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-c37e32ce8003) | Categories: Exploitation, Vulnerability
 - Summary: The US Cybersecurity and Infrastructure Security Agency (CISA) ordered government agencies on Monday to mitigate an actively exploited Exchange Server flaw…
+- Earlier related coverage (30d): [Turla hackers use new Cereal malware to spy on govt Exchange servers](https://sentrydigest.ricomanifesto.com/archive/2026-11-10/#reporting-a2b42747a721) (28d earlier, 2026-11-10, related: Exchange); [Russian Turla Hackers Use New Cereal Malware to Steal Emails From Government Exchange Servers](https://sentrydigest.ricomanifesto.com/archive/2026-11-10/#reporting-f91af9aa9454) (28d earlier, 2026-11-10, related: Exchange); [Microsoft fixes Exchange sign-ins broken by Windows Server updates](https://sentrydigest.ricomanifesto.com/archive/2026-11-11/#reporting-84fe717a7ff1) (27d earlier, 2026-11-11, related: Exchange)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 3. [Australia Post discloses data breach affecting 5 million customers](https://www.bleepingcomputer.com/news/security/australia-post-discloses-data-breach-affecting-5-million-customers/)
@@ -65,12 +67,14 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: Bleeping Computer | Published: 2026-12-08T08:38:40.000Z | Severity: Critical | Anchor: [#reporting-e8500bfc9d11](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-e8500bfc9d11) | Categories: Data Breach
 - Summary: Retail giant Woolworths, which operates Australia's largest supermarket chain, has shut down its website and online shopping after a new security breach…
+- Earlier related coverage (30d): [Woolworths discloses data breach affecting up to 14 million Australians](https://sentrydigest.ricomanifesto.com/archive/2026-12-04/#reporting-0b41cbeabbbb) (4d earlier, 2026-12-04, related: Australia, Woolworths)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 6. [WhatsApp Rolls Out On-Device Scam Detection With End-to-End Encryption Preserved](https://thehackernews.com/2026/12/whatsapp-rolls-out-on-device-scam.html)
 
 - Source: The Hacker News | Published: 2026-12-08T07:44:42.000Z | Severity: Monitor | Anchor: [#reporting-63908ac8f9c0](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-63908ac8f9c0)
 - Summary: Meta-owned WhatsApp has begun to roll out Scam Alert, an optional feature that warns users when they receive a message from someone that's likely a scam. Scam Alert "warns you when a message from someone you don't know might be a scam," WhatsApp said in a blog post. "Scam Alert will pause the chat and give you more information, like where they're messaging you from, and any groups you have in…
+- Earlier related coverage (30d): [WhatsApp Patches 3 Security Flaws, Including Android Bug Suspected of Use in Scams](https://sentrydigest.ricomanifesto.com/archive/2026-11-20/#reporting-b44c0a854e15) (18d earlier, 2026-11-20, related: WhatsApp); [WhatsApp to Force iPhone Users to Update iOS as Website-Based Malware Attacks Spread](https://sentrydigest.ricomanifesto.com/archive/2026-12-01/#reporting-c703e7c4e607) (7d earlier, 2026-12-01, related: WhatsApp); [WhatsApp blocks logins on iPhones running older iOS versions](https://sentrydigest.ricomanifesto.com/archive/2026-12-02/#reporting-7818bac7e14a) (6d earlier, 2026-12-02, related: WhatsApp)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 7. [Fortra revokes all Cobalt Strike license keys after cyberattack](https://www.bleepingcomputer.com/news/security/fortra-revokes-all-cobalt-strike-license-keys-after-cyberattack/)
@@ -83,12 +87,14 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: The Hacker News | Published: 2026-12-08T06:10:57.000Z | Severity: Critical | Anchor: [#reporting-cfb9986f3870](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-cfb9986f3870) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-145693
 - Summary: The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Monday added a critical security flaw impacting Microsoft Exchange to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The vulnerability, tracked as CVE-2026-145693 (CVSS score: 9.3), has been described as a spoofing vulnerability impacting Exchange Server. "Microsoft Exchange Server…
+- Earlier related coverage (30d): [Russian Turla Hackers Use New Cereal Malware to Steal Emails From Government Exchange Servers](https://sentrydigest.ricomanifesto.com/archive/2026-11-10/#reporting-f91af9aa9454) (28d earlier, 2026-11-10, related: Exchange); [Turla hackers use new Cereal malware to spy on govt Exchange servers](https://sentrydigest.ricomanifesto.com/archive/2026-11-10/#reporting-a2b42747a721) (28d earlier, 2026-11-10, related: Exchange); [Microsoft fixes Exchange sign-ins broken by Windows Server updates](https://sentrydigest.ricomanifesto.com/archive/2026-11-11/#reporting-84fe717a7ff1) (27d earlier, 2026-11-11, related: Exchange)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 9. [ISC Stormcast For Tuesday, December 8th, 2026 https://isc.sans.edu/podcastdetail/10208, (Tue, Dec 8th)](https://isc.sans.edu/diary/rss/33586)
 
 - Source: SANS Internet Storm Center | Published: 2026-12-08T02:00:03.000Z | Severity: Monitor | Anchor: [#reporting-061d2c5ee873](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-061d2c5ee873)
 - Summary: (c) SANS Internet Storm Center. https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.
+- Earlier related coverage (30d): [ISC Stormcast For Friday, December 4th, 2026 https://isc.sans.edu/podcastdetail/10204, (Fri, Dec 4th)](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-68095c411932) (4d earlier, 2026-12-06, related: Attribution-Noncommercial, Storm, isc.sans.edu)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 10. [AARP takes systems offline over AI-related security concerns](https://www.bleepingcomputer.com/news/security/aarp-takes-systems-offline-over-ai-related-security-concerns/)
@@ -125,6 +131,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: Dark Reading | Published: 2026-12-07T21:35:47.000Z | Severity: Elevated | Anchor: [#reporting-e925b63703b4](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-e925b63703b4) | Categories: Identity
 - Summary: A new FBI advisory on Artex abuse argues automated credential revocation and system isolation may be the only way to keep pace with machine-speed attacks.
+- Earlier related coverage (30d): [Artex: The AI Pen-Test Tool Hackers Turned Into a Weapon](https://sentrydigest.ricomanifesto.com/archive/2026-11-11/#reporting-425e8562320e) (27d earlier, 2026-11-11, related: Artex); [ARTEX AI Hacking Tool Used by Cybercriminals Can Be Hacked by Its Own Targets](https://sentrydigest.ricomanifesto.com/archive/2026-12-01/#reporting-956b0d2e2aec) (6d earlier, 2026-12-01, related: Artex); [FBI warns ARTEX AI hacking tool is powering global cyberattacks](https://sentrydigest.ricomanifesto.com/archive/2026-11-15/#reporting-ddd80cd3bed8) (22d earlier, 2026-11-15, related: Artex)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 16. [LG Energy Solution cyberattack disrupts global production](https://www.bleepingcomputer.com/news/security/lg-energy-solution-cyberattack-disrupts-global-production/)
@@ -155,18 +162,21 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: The Hacker News | Published: 2026-12-07T17:50:04.000Z | Severity: Elevated | Anchor: [#reporting-c70e756845d9](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-c70e756845d9) | Categories: AI Security, Identity
 - Summary: An unknown threat actor has been observed leveraging a large language model (LLM)-assisted workflow to target three different entities, with each attack "faster and more technically complex than the last." According to CrowdStrike Counter Adversary Operations (CAO), the "human guided agentic attack" took place between October 4 and 9, 2026, and involved the attacker compromising the Apereo…
+- Earlier related coverage (30d): [How Hackers Exploit MFA: Webinar Reveals Lessons From 6,000 Real-World Attacks](https://sentrydigest.ricomanifesto.com/archive/2026-12-03/#reporting-3f77abe57151) (4d earlier, 2026-12-03, related: MFA); [CISA Flags SonicWall SonicOS MFA Bypass Flaw Amid Reports of Possible Exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-11-09/#reporting-4d02c260bfd3) (28d earlier, 2026-11-09, related: MFA); [SonicWall warns of new SSL-VPN MFA bypass flaw exploited in attacks](https://sentrydigest.ricomanifesto.com/archive/2026-11-08/#reporting-3851f16593ec) (30d earlier, 2026-11-08, related: MFA)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 21. [⚡ Recap: Exchange 0-Day, iPhone Exploit Kits, AI-Powered Attacks, Fake MCP Servers and More](https://thehackernews.com/2026/12/weekly-recap-exchange-0-day-iphone.html)
 
 - Source: The Hacker News | Published: 2026-12-07T16:12:42.000Z | Severity: Critical | Anchor: [#reporting-940dbabdc7e3](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-940dbabdc7e3) | Categories: AI Security, Exploitation, Vulnerability
 - Summary: How much can go wrong while you're doing everything you're supposed to? Reading your work email, installing a tool with good reviews, visiting a familiar website, or paying for a newspaper subscription. All fairly boring activities. All feature in this week's security news. What's worth paying attention to is how little some of these attacks need from the victim. Even the software we use to get…
+- Earlier related coverage (30d): [Fake MCP Servers on GitHub Target Claude and Cursor Users with Crypto-Stealing Malware](https://sentrydigest.ricomanifesto.com/archive/2026-12-03/#reporting-1ebd568fd76e) (4d earlier, 2026-12-03, related: MCP)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 22. [Attackers Exploit Critical Microsoft Exchange Zero-Day Flaw](https://www.darkreading.com/vulnerabilities-threats/attackers-critical-microsoft-exchange-zero-day)
 
 - Source: Dark Reading | Published: 2026-12-07T15:55:18.000Z | Severity: Critical | Anchor: [#reporting-7d1d0f431817](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-7d1d0f431817) | Categories: Exploitation, Vulnerability
 - Summary: An unpatched vulnerability in on-premises versions of Exchange Server SE allows unauthenticated attackers to hijack users' Outlook Web Access sessions.
+- Earlier related coverage (30d): [November Patch Tuesday: An Overflowing Cornucopia of CVEs](https://sentrydigest.ricomanifesto.com/archive/2026-11-11/#reporting-626108da40f3) (27d earlier, 2026-11-11, related: Exchange, Outlook); [Microsoft fixes Exchange sign-ins broken by Windows Server updates](https://sentrydigest.ricomanifesto.com/archive/2026-11-11/#reporting-84fe717a7ff1) (26d earlier, 2026-11-11, related: Exchange, Outlook); [Turla hackers use new Cereal malware to spy on govt Exchange servers](https://sentrydigest.ricomanifesto.com/archive/2026-11-10/#reporting-a2b42747a721) (27d earlier, 2026-11-10, related: Exchange)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 23. [Grand Theft Access: How GTA VI Became a Lure in a Cybercrime Ecosystem](https://www.bleepingcomputer.com/news/security/grand-theft-access-how-gta-vi-became-a-lure-in-a-cybercrime-ecosystem/)
@@ -179,6 +189,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: Bleeping Computer | Published: 2026-12-07T14:51:42.000Z | Severity: Critical | Anchor: [#reporting-ba472f60314b](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-ba472f60314b) | Categories: Data Breach
 - Summary: Breach notification service Have I Been Pwned (HIBP) received 274 million unique email addresses allegedly obtained from the DoorDash hack disclosed last week…
+- Earlier related coverage (30d): [DoorDash discloses data breach caused by AI-powered cyberattack](https://sentrydigest.ricomanifesto.com/archive/2026-12-04/#reporting-2c2996ac7b32) (3d earlier, 2026-12-04, related: DoorDash)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 25. [The Detection Gap AI-driven Attackers Are Exploiting - And How to Close It](https://thehackernews.com/2026/12/the-detection-gap-ai-driven-attackers.html)
@@ -221,12 +232,14 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: Bleeping Computer | Published: 2026-12-07T09:34:17.000Z | Severity: Elevated | Anchor: [#reporting-ec032da732ad](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-ec032da732ad) | Categories: Cloud, Exploitation, Identity, Vulnerability | CVEs: CVE-2026-139934
 - Summary: The US Cybersecurity and Infrastructure Security Agency (CISA) ordered government agencies to mitigate a Microsoft Azure API Management (APIM) flaw (tracked as CVE-2026-139934) that has been exploited to steal API credentials…
+- Earlier related coverage (30d): [CISA Adds Three Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-b9e90edbbeed) (3d earlier, 2026-12-06, same CVE: CVE-2026-139934); [Microsoft Azure flaw exploited to steal customers' API credentials](https://sentrydigest.ricomanifesto.com/archive/2026-11-23/#reporting-351ef75337d4) (14d earlier, 2026-11-23, related: APIM, Azure); [Microsoft Fixes Azure API Management Classic Flaw as Actor Targets Customer Secrets](https://sentrydigest.ricomanifesto.com/archive/2026-11-24/#reporting-47c6e40ac66c) (13d earlier, 2026-11-24, related: APIM, Azure)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 32. [Microsoft warns of Exchange Server zero-day exploited in attacks](https://www.bleepingcomputer.com/news/security/microsoft-warns-of-exchange-server-zero-day-exploited-in-attacks/)
 
 - Source: Bleeping Computer | Published: 2026-12-07T08:30:41.000Z | Severity: Critical | Anchor: [#reporting-948a6179fce4](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-948a6179fce4) | Categories: Exploitation, Vulnerability
 - Summary: On Sunday, Microsoft shared mitigations for a critical-severity Exchange Server zero-day flaw exploited in cross-site scripting (XSS) attacks targeting Outlook Web Access (OWA) users…
+- Earlier related coverage (30d): [November Patch Tuesday: An Overflowing Cornucopia of CVEs](https://sentrydigest.ricomanifesto.com/archive/2026-11-11/#reporting-626108da40f3) (27d earlier, 2026-11-11, related: Exchange, Outlook); [Microsoft fixes Exchange sign-ins broken by Windows Server updates](https://sentrydigest.ricomanifesto.com/archive/2026-11-11/#reporting-84fe717a7ff1) (26d earlier, 2026-11-11, related: Exchange, Outlook); [Russian Turla Hackers Use New Cereal Malware to Steal Emails From Government Exchange Servers](https://sentrydigest.ricomanifesto.com/archive/2026-11-10/#reporting-f91af9aa9454) (27d earlier, 2026-11-10, related: Exchange)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 33. [Patchwork Hackers Target 123 Organizations in Espionage Campaigns Using BADNEWS Backdoor](https://thehackernews.com/2026/12/patchwork-hackers-target-123.html)
@@ -239,18 +252,21 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: The Hacker News | Published: 2026-12-07T06:16:21.000Z | Severity: Critical | Anchor: [#reporting-7ba5cdccf5e3](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-7ba5cdccf5e3) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-145693
 - Summary: Attackers are exploiting a previously unknown vulnerability in Outlook Web Access, the webmail interface of on-premises Microsoft Exchange Server, Microsoft said on Sunday. A specially crafted email can run malicious JavaScript in the reader's webmail session when it is opened and certain other interaction conditions are met. The flaw, tracked as CVE-2026-145693 (CVSS score: 9.3), affects…
+- Earlier related coverage (30d): [November Patch Tuesday: An Overflowing Cornucopia of CVEs](https://sentrydigest.ricomanifesto.com/archive/2026-11-11/#reporting-626108da40f3) (27d earlier, 2026-11-11, related: Exchange, Outlook); [Microsoft fixes Exchange sign-ins broken by Windows Server updates](https://sentrydigest.ricomanifesto.com/archive/2026-11-11/#reporting-84fe717a7ff1) (26d earlier, 2026-11-11, related: Exchange, Outlook); [Turla hackers use new Cereal malware to spy on govt Exchange servers](https://sentrydigest.ricomanifesto.com/archive/2026-11-10/#reporting-a2b42747a721) (27d earlier, 2026-11-10, related: Exchange)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 35. [Apache Warns of Critical 9.8-Rated Submarine Vulnerability With No Patch Planned](https://thehackernews.com/2026/12/apache-warns-of-critical-98-rated.html)
 
 - Source: The Hacker News | Published: 2026-12-07T05:42:14.000Z | Severity: Elevated | Anchor: [#reporting-a41179952f24](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-a41179952f24) | Categories: AI Security, Exploitation, Vulnerability | CVEs: CVE-2026-129817
 - Summary: Apache has disclosed details of a critical unpatched flaw in Submarine, an end-to-end machine learning platform, that could be exploited to sidestep API access restrictions. The vulnerability, tracked as CVE-2026-129817, carries a CVSS score of 9.8. It has been described as a case of improper authentication. At a high level, the issue allows authorization rules on the API to be bypassed…
+- Earlier related coverage (30d): [Critical Apache Roller RCE Flaw Under Active Exploitation, No Authentication Required](https://sentrydigest.ricomanifesto.com/archive/2026-11-18/#reporting-6ec0dce548ff) (19d earlier, 2026-11-18, related: Apache); [VMware vCenter Hit by Another Critical 9.8-Rated Auth Bypass Flaw After Zero-Day Exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-11-24/#reporting-aa014f4b55f4) (13d earlier, 2026-11-24, related: 9.8-Rated); [Hackers Exploit Critical VMware, Cisco, and Apache Flaws as Espionage Attacks Emerge](https://sentrydigest.ricomanifesto.com/archive/2026-11-21/#reporting-552b60cb29a0) (16d earlier, 2026-11-21, related: Apache)
 - Handoffs: [SentryInsight (CVE analysis: CVE-2026-129817)](https://sentryinsight.ricomanifesto.com/#cve-2026-129817), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 36. [ISC Stormcast For Monday, December 7th, 2026 https://isc.sans.edu/podcastdetail/10206, (Mon, Dec 7th)](https://isc.sans.edu/diary/rss/33580)
 
 - Source: SANS Internet Storm Center | Published: 2026-12-07T02:15:11.000Z | Severity: Monitor | Anchor: [#reporting-6923da59a88a](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-6923da59a88a)
 - Summary: (c) SANS Internet Storm Center. https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.
+- Earlier related coverage (30d): [ISC Stormcast For Friday, December 4th, 2026 https://isc.sans.edu/podcastdetail/10204, (Fri, Dec 4th)](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-68095c411932) (3d earlier, 2026-12-06, related: Attribution-Noncommercial, Storm, isc.sans.edu)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 37. [Wireshark 5.0.0 Released, (Sun, Dec 6th)](https://isc.sans.edu/diary/rss/33578)
@@ -275,6 +291,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: The Hacker News | Published: 2026-12-05T11:17:01.000Z | Severity: Monitor | Anchor: [#reporting-400e7dc88988](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-400e7dc88988) | Categories: Cryptography
 - Summary: Google Chrome plans to stop trusting websites whose certificate chains rely on a certificate authority (CA) key that uses ECDSA P-256, one of the most common key types on the web, starting March 15, 2027. From that date, under the plan Google announced yesterday, visitors to an affected site will see a full-page warning instead of the page. The trigger is the CA's key in the chain, not a…
+- Earlier related coverage (30d): [Google Chrome to block ECDSA P-256 CA certs amid cryptography warnings](https://sentrydigest.ricomanifesto.com/archive/2026-12-04/#reporting-d683d40c566b) (1d earlier, 2026-12-04, related: ECDSA, P-256)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 41. [The State of Cybersecurity in the Age of AI](https://thehackernews.com/2026/12/the-state-of-cybersecurity-in-age-of-ai.html)
@@ -287,6 +304,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: The Hacker News | Published: 2026-12-05T11:04:59.000Z | Severity: Critical | Anchor: [#reporting-c73bbbf48813](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-c73bbbf48813) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-58072
 - Summary: The Canadian Centre for Cyber Security has warned that two now-patched security flaws impacting the Service Provider Console have come under active exploitation in the wild. The vulnerabilities, which were patched by Veeam in August 2026 in version 9.3.0.35057, are listed below - CVE-2026-58072 (CVSS score: 9.0) - A vulnerability allowing arbitrary file write on the management server, which…
+- Earlier related coverage (30d): [Hackers now exploiting critical Veeam flaws patched in August](https://sentrydigest.ricomanifesto.com/archive/2026-12-04/#reporting-1157dacd31f1) (1d earlier, 2026-12-04, related: Veeam); [OpenEMR healthcare software bugs exploited for credential theft](https://sentrydigest.ricomanifesto.com/archive/2026-12-04/#reporting-7a0e181a647a) (1d earlier, 2026-12-04, related: OpenEMR)
 - Handoffs: [SentryInsight (CVE analysis: CVE-2026-58072)](https://sentryinsight.ricomanifesto.com/#cve-2026-58072), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 43. [Commercial iPhone Spyware UltraMob Went Undetected on Apple's App Store for Six Months](https://thehackernews.com/2026/12/commercial-iphone-spyware-ultramob-went.html)
@@ -299,10 +317,12 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Source: The Hacker News | Published: 2026-12-05T05:51:09.000Z | Severity: Critical | Anchor: [#reporting-161b9f91c0fe](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-161b9f91c0fe) | Categories: Cloud, Exploitation, Identity, Vulnerability | CVEs: CVE-2026-80325
 - Summary: The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Friday added three flaws impacting Ping Identity PingIDM (formerly ForgeRock Identity Management) and Microsoft Azure API Management to its Known Exploited Vulnerabilities (KEV) catalog, giving federal agencies time till December 7, 2026, to patch them. The vulnerabilities are listed below - CVE-2026-80325 (CVSS score: 9.3)…
+- Earlier related coverage (30d): [CISA Adds Three Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-b9e90edbbeed) (1d earlier, 2026-12-06, same CVE: CVE-2026-80325); [Microsoft Azure flaw exploited to steal customers' API credentials](https://sentrydigest.ricomanifesto.com/archive/2026-11-23/#reporting-351ef75337d4) (12d earlier, 2026-11-23, related: Azure); [Microsoft Fixes Azure API Management Classic Flaw as Actor Targets Customer Secrets](https://sentrydigest.ricomanifesto.com/archive/2026-11-24/#reporting-47c6e40ac66c) (11d earlier, 2026-11-24, related: Azure)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 45. [Millions of PLCs at Risk From 40 New CODESYS Bugs](https://www.darkreading.com/ics-ot-security/millions-plcs-risk-40-codesys-bugs)
 
 - Source: Dark Reading | Published: 2026-12-04T20:39:25.000Z | Severity: Elevated | Anchor: [#reporting-5124b6785ac1](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-5124b6785ac1) | Categories: Vulnerability
 - Summary: Vulnerabilities in programmable logic controllers (PLCs) could expose safety-critical machinery to attacks, and patching isn't a simple solution.
+- Earlier related coverage (30d): [Critical CODESYS Flaw Lets Hackers Take Over Industrial Controllers Without a Password](https://sentrydigest.ricomanifesto.com/archive/2026-12-03/#reporting-5aaea9ffd022) (1d earlier, 2026-12-03, related: CODESYS)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
