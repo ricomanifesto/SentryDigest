@@ -49,6 +49,7 @@ var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
 var import_validate_artifacts = require("./validate-artifacts");
 var import_digest_bundle = require("./digest-bundle");
+var import_reporting_connections = require("./reporting-connections");
 function cleanVirtualEventArtifacts(options = {}) {
   const { outputRoot = import_node_path.default.resolve(__dirname, "..") } = options;
   const readJson = (relative) => JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, relative), "utf8"));
@@ -117,6 +118,7 @@ function cleanVirtualEventArtifacts(options = {}) {
     "index.md",
     "llms.txt",
     "digest-bundle.json",
+    "connections-30d.json",
     "feed.xml",
     "feed-info.json",
     "config/news-sources.json",
@@ -166,6 +168,18 @@ function cleanVirtualEventArtifacts(options = {}) {
       generatedAt
     );
     const insightContext = (0, import_insight_sync_context.loadInsightSyncContext)(import_node_path.default.join(stage, "sentryinsight-context.json"));
+    const connectionsSnapshot = (0, import_reporting_connections.buildReportingConnections)({
+      outputRoot: stage,
+      newsItems: news,
+      generatedAt
+    });
+    const priorConnectionsByFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
+    (0, import_reporting_connections.writeReportingConnectionsArtifact)({
+      outputRoot: stage,
+      newsItems: news,
+      generatedAt,
+      snapshot: connectionsSnapshot
+    });
     import_node_fs.default.writeFileSync(
       import_node_path.default.join(stage, "index.html"),
       (0, import_render_news_html.generateHTML)(news, {
@@ -174,6 +188,7 @@ function cleanVirtualEventArtifacts(options = {}) {
         currentGrcFragments,
         insightContext,
         grcSyncContext,
+        priorConnectionsByFragment,
         retainedIssueDates: issueDates,
         sourceHealth: rss.feedInfo.sourceHealth
       })
@@ -187,7 +202,8 @@ function cleanVirtualEventArtifacts(options = {}) {
       insightContext,
       grcSyncContext,
       currentInsightCves,
-      currentGrcFragments
+      currentGrcFragments,
+      connections: connectionsSnapshot
     });
     const validation = (0, import_validate_artifacts.validateArtifacts)(stage);
     if (!validation.valid) {

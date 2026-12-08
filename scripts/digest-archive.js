@@ -55,6 +55,7 @@ var import_current_insight_findings = require("./current-insight-findings");
 var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
 var import_digest_bundle = require("./digest-bundle");
+var import_reporting_connections = require("./reporting-connections");
 var PUBLIC_ROOT = (0, import_public_site.emittedOrigin)("SentryDigest");
 var decodeArchiveManifest = import_effect_runtime.Schema.decodeUnknownResult(import_generated_artifact_contracts.ArchiveManifestSchema);
 var ARCHIVE_RENDER_CACHE_VERSION = 1;
@@ -68,6 +69,7 @@ var RENDERER_DIGEST_FILES = [
   "scripts/public-site.js",
   "scripts/source-health.js",
   "scripts/reporting-identity.js",
+  "scripts/reporting-connections.js",
   "scripts/current-insight-findings.js",
   "scripts/feed-content-policy.js",
   "scripts/insight-sync-context.js",
@@ -355,6 +357,18 @@ function main() {
   const generatedAt = new Date(feedInfo.lastUpdated);
   const currentInsightCves = import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), generatedAt) : null;
   const currentGrcFragments = import_node_fs.default.existsSync(grcSnapshotPath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcSnapshotPath), generatedAt) : null;
+  const connectionsSnapshot = (0, import_reporting_connections.buildReportingConnections)({
+    outputRoot,
+    newsItems,
+    generatedAt
+  });
+  const priorConnectionsByFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
+  (0, import_reporting_connections.writeReportingConnectionsArtifact)({
+    outputRoot,
+    newsItems,
+    generatedAt,
+    snapshot: connectionsSnapshot
+  });
   writeFileIfChangedSync(
     import_node_path.default.join(outputRoot, "index.html"),
     (0, import_render_news_html.generateHTML)(newsItems, {
@@ -363,6 +377,7 @@ function main() {
       generatedAt,
       insightContext,
       grcSyncContext,
+      priorConnectionsByFragment,
       retainedIssueDates: result.issueDates,
       sourceHealth: feedInfo.sourceHealth
     })
@@ -376,7 +391,8 @@ function main() {
     insightContext,
     grcSyncContext,
     currentInsightCves,
-    currentGrcFragments
+    currentGrcFragments,
+    connections: connectionsSnapshot
   });
   console.log(`Rendered reader and ${result.issueDates.length} retained issues`);
 }

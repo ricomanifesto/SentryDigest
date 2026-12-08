@@ -34,6 +34,7 @@ __export(generated_artifact_contracts_exports, {
   ISSUE_TRAIL_CONTRACT: () => ISSUE_TRAIL_CONTRACT,
   NEWSLETTER_URL: () => NEWSLETTER_URL,
   OPERATOR_LANE_CONTRACT: () => OPERATOR_LANE_CONTRACT,
+  PRIOR_COVERAGE_CONTRACT: () => PRIOR_COVERAGE_CONTRACT,
   RSS_CHANNEL_CONTRACT: () => RSS_CHANNEL_CONTRACT,
   SITE_METADATA_CONTRACT: () => SITE_METADATA_CONTRACT,
   SOURCE_COVERAGE_CONTRACT: () => SOURCE_COVERAGE_CONTRACT,
@@ -169,6 +170,17 @@ var SUMMARY_CONTINUATION_CONTRACT = Object.freeze({
   selector: "a.summary-continuation",
   visibleTextPrefix: "Continues at "
 });
+var PRIOR_COVERAGE_CONTRACT = Object.freeze({
+  ariaLabel: "Earlier related coverage (30d)",
+  headingText: "Earlier related coverage (30d)",
+  sectionSelector: "section.prior-coverage",
+  itemSelector: "li.prior-coverage-item",
+  linkSelector: "a.prior-coverage-link",
+  metaSelector: ".prior-coverage-meta",
+  basisAttribute: "data-connection-basis",
+  daysApartAttribute: "data-days-apart",
+  targetIssueAttribute: "data-target-issue"
+});
 var FEED_METADATA_CONTRACT = Object.freeze({
   issueStripTimeSelector: ".issue-strip time[datetime]",
   issueTrailTimeSelector: `${ISSUE_TRAIL_CONTRACT.navSelector} ${ISSUE_TRAIL_CONTRACT.updatedTimeSelector}`,
@@ -255,6 +267,7 @@ function formatSourceShortcutStatus(label, count, options = {}) {
   ISSUE_TRAIL_CONTRACT,
   NEWSLETTER_URL,
   OPERATOR_LANE_CONTRACT,
+  PRIOR_COVERAGE_CONTRACT,
   RSS_CHANNEL_CONTRACT,
   SITE_METADATA_CONTRACT,
   SOURCE_COVERAGE_CONTRACT,

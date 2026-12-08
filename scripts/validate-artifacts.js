@@ -55,6 +55,7 @@ var import_feed_content_policy = require("./feed-content-policy");
 var import_digest_bundle = require("./digest-bundle");
 var import_current_insight_findings2 = require("./current-insight-findings");
 var import_current_grc_findings2 = require("./current-grc-findings");
+var import_reporting_connections = require("./reporting-connections");
 function fail(failures, message) {
   failures.push(message);
 }
@@ -118,9 +119,10 @@ function decodeCodePoint(value, radix) {
 function decodeHtmlEntities(value) {
   return String(value).replace(/&#x([0-9a-f]+);?/gi, (entity, hex) => decodeCodePoint(hex, 16) ?? entity).replace(/&#([0-9]+);?/g, (entity, decimal) => decodeCodePoint(decimal, 10) ?? entity).replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 }
+var RELATIVE_ARCHIVE_FRAGMENT_HREF = /^\.\/archive\/\d{4}-\d{2}-\d{2}\/#reporting-[0-9a-f]{12}$/;
 function isSafeGeneratedArticleHref(value) {
   const href = String(value).trim();
-  if (href.startsWith("#")) {
+  if (href.startsWith("#") || RELATIVE_ARCHIVE_FRAGMENT_HREF.test(href)) {
     return true;
   }
   try {
@@ -141,7 +143,7 @@ function normalizeGeneratedArticleLink(value) {
   return value;
 }
 function extractArticleHrefs($) {
-  return $("article.news-item a[href]").not(".handoff-cue, .item-permalink, .summary-continuation").map((_, element) => $(element).attr("href") || "").get();
+  return $("article.news-item a[href]").not(".handoff-cue, .item-permalink, .summary-continuation, .prior-coverage-link").map((_, element) => $(element).attr("href") || "").get();
 }
 function validateArticleHrefSafety($, label, failures) {
   $("article.news-item a[href], article.reporting-item a[href]").each((_, element) => {
@@ -1215,6 +1217,7 @@ function validateLlmsTxt(llmsTxt, failures) {
   const requiredLinks = [
     `${siteOrigin}index.md`,
     `${siteOrigin}digest-bundle.json`,
+    `${siteOrigin}connections-30d.json`,
     `${siteOrigin}news-data.json`,
     `${siteOrigin}feed.xml`,
     `${siteOrigin}feed-info.json`,
@@ -1223,6 +1226,7 @@ function validateLlmsTxt(llmsTxt, failures) {
     `${siteOrigin}contracts/reporting-identity-v1.json`,
     `${siteOrigin}contracts/portfolio-primitives-v1.json`,
     `${siteOrigin}contracts/digest-bundle-v1.json`,
+    `${siteOrigin}contracts/reporting-connections-v1.json`,
     `${import_digest_bundle.PORTFOLIO_URL}llms.txt`,
     `${import_current_insight_findings2.INSIGHT_REPORT_URL}llms.txt`,
     `${import_current_grc_findings2.GRC_REPORT_URL}llms.txt`,
@@ -1480,11 +1484,65 @@ function validateSocialPreviewImage(filePath, failures = []) {
   }
   return failures;
 }
+function validateRenderedPriorCoverage(indexHtml, indexMd, connectionsSnapshot, failures) {
+  const byFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
+  if (indexHtml) {
+    const $ = cheerio.load(indexHtml);
+    $("article.news-item").each((_, element) => {
+      const card = $(element);
+      const fragment = card.attr("id") || "";
+      const expected = byFragment.get(fragment) || [];
+      const renderedSection = card.find(import_generated_artifact_contracts.PRIOR_COVERAGE_CONTRACT.sectionSelector);
+      if (expected.length === 0) {
+        if (renderedSection.length > 0) {
+          fail(failures, `index.html card ${fragment} rendered unexpected prior-coverage links`);
+        }
+        return;
+      }
+      if (renderedSection.length !== 1) {
+        fail(failures, `index.html card ${fragment} is missing its Earlier related coverage (30d) section`);
+        return;
+      }
+      if (renderedSection.attr("aria-label") !== import_generated_artifact_contracts.PRIOR_COVERAGE_CONTRACT.ariaLabel) {
+        fail(failures, `index.html card ${fragment} prior-coverage section must declare aria-label "${import_generated_artifact_contracts.PRIOR_COVERAGE_CONTRACT.ariaLabel}"`);
+      }
+      const renderedLinks = renderedSection.find(import_generated_artifact_contracts.PRIOR_COVERAGE_CONTRACT.linkSelector);
+      if (renderedLinks.length !== expected.length) {
+        fail(
+          failures,
+          `index.html card ${fragment} rendered ${renderedLinks.length} prior-coverage links, expected ${expected.length}`
+        );
+        return;
+      }
+      expected.forEach((connection, index) => {
+        const expectedHref = `./archive/${connection.target_issue_date}/${connection.target_reporting_fragment}`;
+        const actualHref = renderedLinks.eq(index).attr("href") || "";
+        if (actualHref !== expectedHref) {
+          fail(
+            failures,
+            `index.html card ${fragment} prior-coverage link ${index + 1} href ${actualHref} must match ${expectedHref}`
+          );
+        }
+      });
+    });
+  }
+  if (indexMd) {
+    for (const connection of connectionsSnapshot.connections) {
+      if (!indexMd.includes(connection.target_digest_item_url)) {
+        fail(
+          failures,
+          `index.md is missing prior-coverage link ${connection.target_digest_item_url} for ${connection.source_reporting_fragment}`
+        );
+      }
+    }
+  }
+}
 function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "..")) {
   const artifacts = {
     config: import_node_path.default.join(repoRoot, "config/news-sources.json"),
     newsData: import_node_path.default.join(repoRoot, "news-data.json"),
     digestBundle: import_node_path.default.join(repoRoot, "digest-bundle.json"),
+    connections30d: import_node_path.default.join(repoRoot, "connections-30d.json"),
     feedInfo: import_node_path.default.join(repoRoot, "feed-info.json"),
     feedXml: import_node_path.default.join(repoRoot, "feed.xml"),
     indexHtml: import_node_path.default.join(repoRoot, "index.html"),
@@ -1500,6 +1558,7 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
   const config = readJson("config/news-sources.json", artifacts.config, repoRoot, failures);
   const newsData = readJson("news-data.json", artifacts.newsData, repoRoot, failures);
   const digestBundle = readJson("digest-bundle.json", artifacts.digestBundle, repoRoot, failures);
+  const connections30d = readJson("connections-30d.json", artifacts.connections30d, repoRoot, failures);
   const feedInfo = readJson("feed-info.json", artifacts.feedInfo, repoRoot, failures);
   const feedXml = readText("feed.xml", artifacts.feedXml, repoRoot, failures);
   const indexHtml = readText("index.html", artifacts.indexHtml, repoRoot, failures);
@@ -1699,6 +1758,23 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
         siteOrigin: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl
       })
     );
+  }
+  if (connections30d !== null) {
+    const connectionFailures = (0, import_reporting_connections.validateReportingConnections)(connections30d, {
+      newsData: Array.isArray(newsData) ? newsData : null,
+      feedInfo: feedInfoRecord,
+      repoRoot,
+      siteOrigin: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl
+    });
+    failures.push(...connectionFailures);
+    if (connectionFailures.length === 0) {
+      validateRenderedPriorCoverage(
+        indexHtml,
+        indexMd,
+        connections30d,
+        failures
+      );
+    }
   }
   validateMarkdownTwin(indexMd, Array.isArray(newsData) ? newsData : null, feedInfoRecord, failures);
   validateLlmsTxt(llmsTxt, failures);

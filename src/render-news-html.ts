@@ -7,9 +7,14 @@ import {
   ISSUE_TRAIL_CONTRACT,
   NEWSLETTER_URL,
   OPERATOR_LANE_CONTRACT,
+  PRIOR_COVERAGE_CONTRACT,
   SITE_METADATA_CONTRACT,
   SOURCE_COVERAGE_CONTRACT,
 } from "./generated-artifact-contracts";
+import {
+  formatConnectionBasisSummary,
+  type ReportingConnection,
+} from "./reporting-connections";
 import {
   collectSourceHealth,
   describeSourceHealth,
@@ -92,6 +97,7 @@ export interface GenerateHtmlOptions {
   readonly retainedIssueDates?: ReadonlyArray<string>;
   readonly insightContext?: InsightSyncContext | null;
   readonly grcSyncContext?: GrcSyncContext | null;
+  readonly priorConnectionsByFragment?: ReadonlyMap<string, ReadonlyArray<ReportingConnection>> | null;
 }
 
 interface PatternRule {
@@ -738,6 +744,22 @@ function renderSummary(
           </details>`;
 }
 
+function renderPriorCoverage(
+  connections: ReadonlyArray<ReportingConnection> | undefined,
+): string {
+  if (!connections || connections.length === 0) {
+    return "";
+  }
+  const items = connections
+    .map((connection) => {
+      const href = `./archive/${connection.target_issue_date}/${connection.target_reporting_fragment}`;
+      const meta = formatConnectionBasisSummary(connection);
+      return `<li class="prior-coverage-item" ${PRIOR_COVERAGE_CONTRACT.basisAttribute}="${escapeAttribute(connection.basis)}" ${PRIOR_COVERAGE_CONTRACT.daysApartAttribute}="${connection.days_apart}" ${PRIOR_COVERAGE_CONTRACT.targetIssueAttribute}="${escapeAttribute(connection.target_issue_date)}"><a class="prior-coverage-link" href="${escapeAttribute(href)}">${escapeHtml(connection.target_title)}</a><span class="prior-coverage-meta">${escapeHtml(meta)}</span></li>`;
+    })
+    .join("");
+  return `\n            <section class="prior-coverage" aria-label="${escapeAttribute(PRIOR_COVERAGE_CONTRACT.ariaLabel)}">\n              <div class="prior-coverage-heading">${escapeHtml(PRIOR_COVERAGE_CONTRACT.headingText)}</div>\n              <ul class="prior-coverage-list">${items}</ul>\n            </section>`;
+}
+
 export function renderArticleCard(
   article: RenderableArticle,
   index = 0,
@@ -747,6 +769,7 @@ export function renderArticleCard(
     readonly currentGrcFragments?: Iterable<string> | null;
     readonly showSourceSignal?: boolean;
     readonly retained?: boolean;
+    readonly priorConnections?: ReadonlyArray<ReportingConnection>;
   } = {},
 ): string {
   const articleLink = safeArticleLink(article.link);
@@ -808,10 +831,13 @@ export function renderArticleCard(
     ? `\n            <span class="chip">${safeSourceSignal}</span>`
     : "";
   const newBadge = isNew ? `\n            <span class="badge-new">NEW</span>` : "";
+  const priorCoverageSection = !options.retained
+    ? renderPriorCoverage(options.priorConnections)
+    : "";
   const facetRow = (vendorChips || tagChips) ? `\n            <div class="facet-row">${vendorChips}${tagChips}</div>` : "";
   const handoffRow = `\n            <div class="handoff-row" aria-label="Downstream handoff cues">${handoffCueChips}</div>`;
-  const cardFooter = (facetRow || handoffRow)
-    ? `\n          <div class="card-footer">${facetRow}${handoffRow}\n          </div>`
+  const cardFooter = (priorCoverageSection || facetRow || handoffRow)
+    ? `\n          <div class="card-footer">${priorCoverageSection}${facetRow}${handoffRow}\n          </div>`
     : "";
   const summary = renderSummary(article.summary, index, {
     articleLink,
@@ -1056,14 +1082,32 @@ export function generateHTML(
   }).replace(/</g, "\\u003c");
   const sourceSignals = new Set(newsItems.map((article) => deriveArticleFacets(article).sourceSignal));
   const showSourceSignal = sourceSignals.size > 1;
+  const priorConnectionsByFragment = view.kind === "current"
+    ? options.priorConnectionsByFragment ?? null
+    : null;
+  const hasRenderedPriorCoverage = Boolean(
+    priorConnectionsByFragment && priorConnectionsByFragment.size > 0,
+  );
   const articleCards = newsItems.length > 0
-    ? newsItems.map((article, index) => renderArticleCard(article, index, generatedAt, {
-        currentInsightCves,
-        currentGrcFragments,
-        showSourceSignal,
-        retained,
-      })).join("")
+    ? newsItems.map((article, index) => {
+        const safeLink = safeArticleLink(article.link);
+        const fragment = safeLink === "#" ? "" : articleFragment(safeLink);
+        const priorConnections =
+          priorConnectionsByFragment && fragment
+            ? priorConnectionsByFragment.get(fragment)
+            : undefined;
+        return renderArticleCard(article, index, generatedAt, {
+          currentInsightCves,
+          currentGrcFragments,
+          showSourceSignal,
+          retained,
+          priorConnections,
+        });
+      }).join("")
     : renderEmptyState();
+  const priorCoverageCss = hasRenderedPriorCoverage
+    ? `\n    .prior-coverage { border-bottom: 1px solid var(--card-border); margin-bottom: 2px; min-width: 0; padding-bottom: 8px; }\n    .prior-coverage-heading { color: var(--fg); font-size: var(--text-small); font-weight: 700; margin-bottom: 4px; }\n    .prior-coverage-list { display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 0; padding: 0; }\n    .prior-coverage-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }\n    .prior-coverage-link { color: var(--accent); font-size: var(--text-small); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }\n    .prior-coverage-link:hover, .prior-coverage-link:focus-visible { text-decoration: underline; }\n    .prior-coverage-meta { color: var(--muted); font-size: var(--text-small); line-height: 1.35; }`
+    : "";
   const rootAlternateLinks = view.kind === "current"
     ? `\n  <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">\n  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">`
     : "";
@@ -1241,7 +1285,7 @@ export function generateHTML(
     .facet-row .chip { padding: 2px 9px; }
     .handoff-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; }
     .handoff-cue { background: var(--chip); border-radius: 4px; color: var(--muted); display: inline-flex; font-size: var(--text-small); max-width: 100%; padding: 3px 8px; text-decoration: none; }
-    .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; text-decoration: none; }
+    .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; text-decoration: none; }${priorCoverageCss}
     .news-title { font-size: var(--text-title); line-height: 1.35; margin: 6px 0 8px; }
     .news-title a { color: var(--fg); text-decoration: none; }
     .news-title a:hover { text-decoration: underline; }

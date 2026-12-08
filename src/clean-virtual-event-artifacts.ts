@@ -19,6 +19,11 @@ import { getCurrentGrcFragments, loadCurrentGrcFindings } from "./current-grc-fi
 import { loadGrcSyncContext } from "./grc-sync-context";
 import { validateArtifacts } from "./validate-artifacts";
 import { writeDigestBundleArtifacts } from "./digest-bundle";
+import {
+  buildReportingConnections,
+  groupConnectionsBySourceFragment,
+  writeReportingConnectionsArtifact,
+} from "./reporting-connections";
 
 export interface CleanupResult {
   readonly removedCurrent: number;
@@ -121,6 +126,7 @@ export function cleanVirtualEventArtifacts(
     "index.md",
     "llms.txt",
     "digest-bundle.json",
+    "connections-30d.json",
     "feed.xml",
     "feed-info.json",
     "config/news-sources.json",
@@ -173,6 +179,18 @@ export function cleanVirtualEventArtifacts(
       generatedAt,
     );
     const insightContext = loadInsightSyncContext(path.join(stage, "sentryinsight-context.json"));
+    const connectionsSnapshot = buildReportingConnections({
+      outputRoot: stage,
+      newsItems: news,
+      generatedAt,
+    });
+    const priorConnectionsByFragment = groupConnectionsBySourceFragment(connectionsSnapshot);
+    writeReportingConnectionsArtifact({
+      outputRoot: stage,
+      newsItems: news,
+      generatedAt,
+      snapshot: connectionsSnapshot,
+    });
     fs.writeFileSync(
       path.join(stage, "index.html"),
       generateHTML(news, {
@@ -181,6 +199,7 @@ export function cleanVirtualEventArtifacts(
         currentGrcFragments,
         insightContext,
         grcSyncContext,
+        priorConnectionsByFragment,
         retainedIssueDates: issueDates,
         sourceHealth: rss.feedInfo.sourceHealth,
       }),
@@ -195,6 +214,7 @@ export function cleanVirtualEventArtifacts(
       grcSyncContext,
       currentInsightCves,
       currentGrcFragments,
+      connections: connectionsSnapshot,
     });
     const validation = validateArtifacts(stage);
     if (!validation.valid) {

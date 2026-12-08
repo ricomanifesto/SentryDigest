@@ -32,6 +32,7 @@ const PUBLIC_FILES = {
   'index.md': '# SentryDigest\n',
   'llms.txt': '# SentryDigest\n',
   'digest-bundle.json': '{"schema_version":1,"items":[]}\n',
+  'connections-30d.json': '{"schema_version":1,"contract":"reporting-connections","contract_version":1,"connections":[]}\n',
   'archive/index.html': '<!doctype html><h1>Previous issues</h1>\n',
   'archive/2026-01-01/index.html': '<!doctype html><article id="reporting-aaaaaaaaaaaa"></article>\n',
   'archive/2026-01-01/index.json': '{"schema_version":1,"issue_date":"2026-01-01","articles":[]}\n',
@@ -50,6 +51,7 @@ const PUBLIC_FILES = {
   'config/news-sources.json': '{"sources":[]}\n',
   'contracts/digest-bundle-v1.json': '{"schema_version":1,"contract":"digest-bundle","version":1}\n',
   'contracts/portfolio-primitives-v1.json': '{"schema_version":1,"contract":"portfolio-primitives","version":1}\n',
+  'contracts/reporting-connections-v1.json': '{"schema_version":1,"contract":"reporting-connections","version":1}\n',
   'contracts/reporting-identity-v1.json': '{"version":1}\n',
   LICENSE: 'MIT License\n',
 };
@@ -61,6 +63,7 @@ const PRIVATE_OR_SOURCE_FILES = {
   'contracts/README.md': '# Contracts\n',
   'contracts/digest-bundle-verifier-v1.py': 'print("verify")\n',
   'contracts/portfolio-primitives-verifier-v1.py': 'print("verify")\n',
+  'contracts/reporting-connections-verifier-v1.py': 'print("verify")\n',
   'contracts/reporting-identity-verifier-v1.py': 'print("verify")\n',
   'package.json': '{"name":"fixture"}\n',
   'package-lock.json': '{}\n',
@@ -561,7 +564,9 @@ test('content gate on committed content keeps the accepted build', async (t) => 
   }
   const uncommittedRequired = [
     'contracts/digest-bundle-v1.json',
+    'contracts/reporting-connections-v1.json',
     'digest-bundle.json',
+    'connections-30d.json',
     'index.md',
     'llms.txt',
   ];
@@ -576,7 +581,7 @@ test('content gate on committed content keeps the accepted build', async (t) => 
     }
   }
   if (stagedNewArtifacts) {
-    commitAll(template, 'stage uncommitted digest-bundle and markdown/llms artifacts');
+    commitAll(template, 'stage uncommitted digest-bundle, connections-30d, and markdown/llms artifacts');
   }
   const issueDates = git(template, 'ls-files', 'archive')
     .split('\n')

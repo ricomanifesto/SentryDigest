@@ -69,6 +69,7 @@ var import_grc_sync_context = require("./grc-sync-context");
 var import_digest_archive = require("./digest-archive");
 var import_source_health = require("./source-health");
 var import_digest_bundle = require("./digest-bundle");
+var import_reporting_connections = require("./reporting-connections");
 var indexHtmlPath = import_node_path.default.join(__dirname, "../index.html");
 var newsDataPath = import_node_path.default.join(__dirname, "../news-data.json");
 var configPath = import_node_path.default.join(__dirname, "../config/news-sources.json");
@@ -608,12 +609,20 @@ function writeGeneratedNewsArtifacts(options) {
     generatedNewsItems
   );
   const sourceHealth = (0, import_source_health.collectSourceHealth)(generatedNewsItems, sources);
+  const outputRoot = import_node_path.default.dirname(outputIndexHtmlPath);
+  const connectionsSnapshot = (0, import_reporting_connections.buildReportingConnections)({
+    outputRoot,
+    newsItems: generatedNewsItems,
+    generatedAt: now
+  });
+  const priorConnectionsByFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
   const html = (0, import_render_news_html.generateHTML)(generatedNewsItems, {
     currentInsightCves,
     currentGrcFragments,
     generatedAt: now,
     insightContext,
     grcSyncContext,
+    priorConnectionsByFragment,
     retainedIssueDates,
     sourceHealth
   });
@@ -625,7 +634,12 @@ function writeGeneratedNewsArtifacts(options) {
   import_node_fs.default.mkdirSync(import_node_path.default.dirname(outputConfigPath), { recursive: true });
   (0, import_effect_runtime.writeFileAtomicSync)(outputConfigPath, JSON.stringify(config, null, 2));
   logger.log("Updated config file with timestamp");
-  const outputRoot = import_node_path.default.dirname(outputIndexHtmlPath);
+  (0, import_reporting_connections.writeReportingConnectionsArtifact)({
+    outputRoot,
+    newsItems: generatedNewsItems,
+    generatedAt: now,
+    snapshot: connectionsSnapshot
+  });
   (0, import_digest_bundle.writeDigestBundleArtifacts)({
     outputRoot,
     digestBundlePath: outputDigestBundlePath,
@@ -637,9 +651,10 @@ function writeGeneratedNewsArtifacts(options) {
     insightContext,
     grcSyncContext,
     currentInsightCves,
-    currentGrcFragments
+    currentGrcFragments,
+    connections: connectionsSnapshot
   });
-  logger.log("Generated digest-bundle.json, index.md, and llms.txt");
+  logger.log("Generated connections-30d.json, digest-bundle.json, index.md, and llms.txt");
 }
 async function main() {
   try {

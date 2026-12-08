@@ -232,6 +232,7 @@ test('contracts/README.md preserves all existing H2 headings and documents Diges
     '## Workflows That Enforce Version 1',
     '## Portfolio Primitives Contract',
     '## Digest Bundle Contract',
+    '## Reporting Connections Contract',
   ]);
   assert.match(readme, /digest-bundle-v1\.json/);
   assert.match(readme, /digest-bundle-verifier-v1\.py/);
@@ -528,6 +529,7 @@ function copyDigestValidationFixture(sourceRoot, copyRoot) {
     'config/news-sources.json',
     'news-data.json',
     'digest-bundle.json',
+    'connections-30d.json',
     'feed-info.json',
     'feed.xml',
     'index.html',
@@ -610,6 +612,7 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
 
 test('validateArtifacts copy fixture preserves optional grcinsight-findings.json when current GRC context is active', (t) => {
   const { writeDigestBundleArtifacts } = require('../scripts/digest-bundle');
+  const { writeReportingConnectionsArtifact } = require('../scripts/reporting-connections');
   const { getCurrentInsightCves, loadCurrentInsightFindings } = require('../scripts/current-insight-findings');
   const { loadInsightSyncContext } = require('../scripts/insight-sync-context');
   const { GRC_REPORT_URL, getCurrentGrcFragments } = require('../scripts/current-grc-findings');
@@ -661,6 +664,11 @@ test('validateArtifacts copy fixture preserves optional grcinsight-findings.json
       sourceHealth: feedInfo.sourceHealth,
     }),
   );
+  writeReportingConnectionsArtifact({
+    outputRoot: sourceRoot,
+    newsItems,
+    generatedAt,
+  });
   writeDigestBundleArtifacts({
     outputRoot: sourceRoot,
     newsItems,

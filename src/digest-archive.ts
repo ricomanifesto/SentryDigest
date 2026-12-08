@@ -29,6 +29,11 @@ import {
 } from "./current-grc-findings";
 import { loadGrcSyncContext } from "./grc-sync-context";
 import { writeDigestBundleArtifacts } from "./digest-bundle";
+import {
+  buildReportingConnections,
+  groupConnectionsBySourceFragment,
+  writeReportingConnectionsArtifact,
+} from "./reporting-connections";
 import type { DescribedSourceHealth } from "./source-health";
 
 export { articleFragment, normalizeArticleUrl };
@@ -65,6 +70,7 @@ const RENDERER_DIGEST_FILES = [
   "scripts/public-site.js",
   "scripts/source-health.js",
   "scripts/reporting-identity.js",
+  "scripts/reporting-connections.js",
   "scripts/current-insight-findings.js",
   "scripts/feed-content-policy.js",
   "scripts/insight-sync-context.js",
@@ -452,6 +458,18 @@ function main(): void {
   const currentGrcFragments = fs.existsSync(grcSnapshotPath)
     ? getCurrentGrcFragments(loadCurrentGrcFindings(grcSnapshotPath), generatedAt)
     : null;
+  const connectionsSnapshot = buildReportingConnections({
+    outputRoot,
+    newsItems,
+    generatedAt,
+  });
+  const priorConnectionsByFragment = groupConnectionsBySourceFragment(connectionsSnapshot);
+  writeReportingConnectionsArtifact({
+    outputRoot,
+    newsItems,
+    generatedAt,
+    snapshot: connectionsSnapshot,
+  });
   writeFileIfChangedSync(
     path.join(outputRoot, "index.html"),
     generateHTML(newsItems, {
@@ -460,6 +478,7 @@ function main(): void {
       generatedAt,
       insightContext,
       grcSyncContext,
+      priorConnectionsByFragment,
       retainedIssueDates: result.issueDates,
       sourceHealth: feedInfo.sourceHealth,
     }),
@@ -474,6 +493,7 @@ function main(): void {
     grcSyncContext,
     currentInsightCves,
     currentGrcFragments,
+    connections: connectionsSnapshot,
   });
   console.log(`Rendered reader and ${result.issueDates.length} retained issues`);
 }

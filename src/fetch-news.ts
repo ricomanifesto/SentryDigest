@@ -44,6 +44,11 @@ import {
   type SourceContribution,
 } from "./source-health";
 import { writeDigestBundleArtifacts } from "./digest-bundle";
+import {
+  buildReportingConnections,
+  groupConnectionsBySourceFragment,
+  writeReportingConnectionsArtifact,
+} from "./reporting-connections";
 
 export { normalizeFeedText };
 
@@ -793,12 +798,21 @@ export function writeGeneratedNewsArtifacts(options: {
   );
   const sourceHealth = collectSourceHealth(generatedNewsItems, sources);
 
+  const outputRoot = path.dirname(outputIndexHtmlPath);
+  const connectionsSnapshot = buildReportingConnections({
+    outputRoot,
+    newsItems: generatedNewsItems,
+    generatedAt: now,
+  });
+  const priorConnectionsByFragment = groupConnectionsBySourceFragment(connectionsSnapshot);
+
   const html = generateHTML(generatedNewsItems, {
     currentInsightCves,
     currentGrcFragments,
     generatedAt: now,
     insightContext,
     grcSyncContext,
+    priorConnectionsByFragment,
     retainedIssueDates,
     sourceHealth,
   });
@@ -814,7 +828,12 @@ export function writeGeneratedNewsArtifacts(options: {
   writeFileAtomicSync(outputConfigPath, JSON.stringify(config, null, 2));
   logger.log("Updated config file with timestamp");
 
-  const outputRoot = path.dirname(outputIndexHtmlPath);
+  writeReportingConnectionsArtifact({
+    outputRoot,
+    newsItems: generatedNewsItems,
+    generatedAt: now,
+    snapshot: connectionsSnapshot,
+  });
   writeDigestBundleArtifacts({
     outputRoot,
     digestBundlePath: outputDigestBundlePath,
@@ -827,8 +846,9 @@ export function writeGeneratedNewsArtifacts(options: {
     grcSyncContext,
     currentInsightCves,
     currentGrcFragments,
+    connections: connectionsSnapshot,
   });
-  logger.log("Generated digest-bundle.json, index.md, and llms.txt");
+  logger.log("Generated connections-30d.json, digest-bundle.json, index.md, and llms.txt");
 }
 
 async function main(): Promise<void> {

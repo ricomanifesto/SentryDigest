@@ -40,6 +40,7 @@ __export(render_news_html_exports, {
 });
 module.exports = __toCommonJS(render_news_html_exports);
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
+var import_reporting_connections = require("./reporting-connections");
 var import_source_health = require("./source-health");
 var import_reporting_identity = require("./reporting-identity");
 var import_current_insight_findings = require("./current-insight-findings");
@@ -489,6 +490,21 @@ function renderSummary(summary, index, options = {}) {
             <p class="news-summary summary-full" id="summary-full-${index}">${safeRemainder}</p>
           </details>`;
 }
+function renderPriorCoverage(connections) {
+  if (!connections || connections.length === 0) {
+    return "";
+  }
+  const items = connections.map((connection) => {
+    const href = `./archive/${connection.target_issue_date}/${connection.target_reporting_fragment}`;
+    const meta = (0, import_reporting_connections.formatConnectionBasisSummary)(connection);
+    return `<li class="prior-coverage-item" ${import_generated_artifact_contracts.PRIOR_COVERAGE_CONTRACT.basisAttribute}="${escapeAttribute(connection.basis)}" ${import_generated_artifact_contracts.PRIOR_COVERAGE_CONTRACT.daysApartAttribute}="${connection.days_apart}" ${import_generated_artifact_contracts.PRIOR_COVERAGE_CONTRACT.targetIssueAttribute}="${escapeAttribute(connection.target_issue_date)}"><a class="prior-coverage-link" href="${escapeAttribute(href)}">${escapeHtml(connection.target_title)}</a><span class="prior-coverage-meta">${escapeHtml(meta)}</span></li>`;
+  }).join("");
+  return `
+            <section class="prior-coverage" aria-label="${escapeAttribute(import_generated_artifact_contracts.PRIOR_COVERAGE_CONTRACT.ariaLabel)}">
+              <div class="prior-coverage-heading">${escapeHtml(import_generated_artifact_contracts.PRIOR_COVERAGE_CONTRACT.headingText)}</div>
+              <ul class="prior-coverage-list">${items}</ul>
+            </section>`;
+}
 function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new Date(), options = {}) {
   const articleLink = safeArticleLink(article.link);
   const stableFragment = articleLink === "#" ? `article-${index}` : (0, import_reporting_identity.articleFragment)(articleLink);
@@ -543,12 +559,13 @@ function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new
             <span class="chip">${safeSourceSignal}</span>` : "";
   const newBadge = isNew ? `
             <span class="badge-new">NEW</span>` : "";
+  const priorCoverageSection = !options.retained ? renderPriorCoverage(options.priorConnections) : "";
   const facetRow = vendorChips || tagChips ? `
             <div class="facet-row">${vendorChips}${tagChips}</div>` : "";
   const handoffRow = `
             <div class="handoff-row" aria-label="Downstream handoff cues">${handoffCueChips}</div>`;
-  const cardFooter = facetRow || handoffRow ? `
-          <div class="card-footer">${facetRow}${handoffRow}
+  const cardFooter = priorCoverageSection || facetRow || handoffRow ? `
+          <div class="card-footer">${priorCoverageSection}${facetRow}${handoffRow}
           </div>` : "";
   const summary = renderSummary(article.summary, index, {
     articleLink,
@@ -719,12 +736,30 @@ function generateHTML(newsItems, options = {}) {
   }).replace(/</g, "\\u003c");
   const sourceSignals = new Set(newsItems.map((article) => deriveArticleFacets(article).sourceSignal));
   const showSourceSignal = sourceSignals.size > 1;
-  const articleCards = newsItems.length > 0 ? newsItems.map((article, index) => renderArticleCard(article, index, generatedAt, {
-    currentInsightCves,
-    currentGrcFragments,
-    showSourceSignal,
-    retained
-  })).join("") : renderEmptyState();
+  const priorConnectionsByFragment = view.kind === "current" ? options.priorConnectionsByFragment ?? null : null;
+  const hasRenderedPriorCoverage = Boolean(
+    priorConnectionsByFragment && priorConnectionsByFragment.size > 0
+  );
+  const articleCards = newsItems.length > 0 ? newsItems.map((article, index) => {
+    const safeLink = safeArticleLink(article.link);
+    const fragment = safeLink === "#" ? "" : (0, import_reporting_identity.articleFragment)(safeLink);
+    const priorConnections = priorConnectionsByFragment && fragment ? priorConnectionsByFragment.get(fragment) : void 0;
+    return renderArticleCard(article, index, generatedAt, {
+      currentInsightCves,
+      currentGrcFragments,
+      showSourceSignal,
+      retained,
+      priorConnections
+    });
+  }).join("") : renderEmptyState();
+  const priorCoverageCss = hasRenderedPriorCoverage ? `
+    .prior-coverage { border-bottom: 1px solid var(--card-border); margin-bottom: 2px; min-width: 0; padding-bottom: 8px; }
+    .prior-coverage-heading { color: var(--fg); font-size: var(--text-small); font-weight: 700; margin-bottom: 4px; }
+    .prior-coverage-list { display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .prior-coverage-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+    .prior-coverage-link { color: var(--accent); font-size: var(--text-small); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }
+    .prior-coverage-link:hover, .prior-coverage-link:focus-visible { text-decoration: underline; }
+    .prior-coverage-meta { color: var(--muted); font-size: var(--text-small); line-height: 1.35; }` : "";
   const rootAlternateLinks = view.kind === "current" ? `
   <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">` : "";
@@ -901,7 +936,7 @@ function generateHTML(newsItems, options = {}) {
     .facet-row .chip { padding: 2px 9px; }
     .handoff-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; }
     .handoff-cue { background: var(--chip); border-radius: 4px; color: var(--muted); display: inline-flex; font-size: var(--text-small); max-width: 100%; padding: 3px 8px; text-decoration: none; }
-    .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; text-decoration: none; }
+    .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; text-decoration: none; }${priorCoverageCss}
     .news-title { font-size: var(--text-title); line-height: 1.35; margin: 6px 0 8px; }
     .news-title a { color: var(--fg); text-decoration: none; }
     .news-title a:hover { text-decoration: underline; }

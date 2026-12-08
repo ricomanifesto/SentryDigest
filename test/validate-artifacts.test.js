@@ -24,6 +24,10 @@ const {
   renderLlmsTxt,
   renderMarkdownTwin,
 } = require('../scripts/digest-bundle');
+const {
+  buildReportingConnections,
+  writeReportingConnectionsArtifact,
+} = require('../scripts/reporting-connections');
 const { validateArtifacts } = require('../scripts/validate-artifacts');
 
 function writeJson(filePath, value) {
@@ -407,6 +411,34 @@ function createFixture(overrides = {}) {
           })
         : `# SentryDigest\n\n- Last Updated: ${feedInfoLastUpdated}\n\n## Source Health Summary\n\n## Cross-Report Context\n\n## Briefing Items\n`;
     writeText(path.join(repoRoot, 'index.md'), renderedMd);
+  }
+
+  if (overrides.connections30d !== undefined) {
+    if (overrides.connections30d !== null) {
+      writeJson(path.join(repoRoot, 'connections-30d.json'), overrides.connections30d);
+    }
+  } else {
+    try {
+      const builtConnections = buildReportingConnections({
+        outputRoot: repoRoot,
+        newsItems: Array.isArray(newsData) ? newsData : [],
+        generatedAt: feedInfoLastUpdated,
+      });
+      writeJson(path.join(repoRoot, 'connections-30d.json'), builtConnections);
+    } catch {
+      writeJson(path.join(repoRoot, 'connections-30d.json'), {
+        schema_version: 1,
+        contract: 'reporting-connections',
+        contract_version: 1,
+        issue_date: '2026-06-17',
+        generated_at: feedInfoLastUpdated,
+        window_days: 30,
+        archive_dates_scanned: [],
+        prior_items_scanned: 0,
+        epistemic_disclosure: 'Connections identify prior coverage within 30 days.',
+        connections: [],
+      });
+    }
   }
 
   if (overrides.llmsTxt !== null) {
@@ -1695,6 +1727,11 @@ test('validateArtifacts caches passing archive issues outside repoRoot and catch
     outputRoot: repoRoot,
     generatedAt: new Date(lastUpdated),
     insightContext,
+  });
+  writeReportingConnectionsArtifact({
+    outputRoot: repoRoot,
+    newsItems: newsData,
+    generatedAt: lastUpdated,
   });
 
   const cold = validateArtifacts(repoRoot);

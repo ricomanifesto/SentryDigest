@@ -137,6 +137,18 @@ export const SUMMARY_CONTINUATION_CONTRACT = Object.freeze({
   visibleTextPrefix: "Continues at ",
 });
 
+export const PRIOR_COVERAGE_CONTRACT = Object.freeze({
+  ariaLabel: "Earlier related coverage (30d)",
+  headingText: "Earlier related coverage (30d)",
+  sectionSelector: "section.prior-coverage",
+  itemSelector: "li.prior-coverage-item",
+  linkSelector: "a.prior-coverage-link",
+  metaSelector: ".prior-coverage-meta",
+  basisAttribute: "data-connection-basis",
+  daysApartAttribute: "data-days-apart",
+  targetIssueAttribute: "data-target-issue",
+});
+
 export const FEED_METADATA_CONTRACT = Object.freeze({
   issueStripTimeSelector: ".issue-strip time[datetime]",
   issueTrailTimeSelector: `${ISSUE_TRAIL_CONTRACT.navSelector} ${ISSUE_TRAIL_CONTRACT.updatedTimeSelector}`,

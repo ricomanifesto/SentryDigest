@@ -70,6 +70,7 @@ var import_current_insight_findings = require("./current-insight-findings");
 var import_insight_sync_context = require("./insight-sync-context");
 var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
+var import_reporting_connections = require("./reporting-connections");
 var DIGEST_BUNDLE_SCHEMA_VERSION = 1;
 var SENTRYSEARCH_URL = "https://sentrysearch.ricomanifesto.com/";
 var PORTFOLIO_URL = "https://ricomanifesto.com/";
@@ -507,11 +508,13 @@ function renderMarkdownTwin(options) {
     insightContext = null,
     grcSyncContext = null,
     currentInsightCves = null,
-    currentGrcFragments = null
+    currentGrcFragments = null,
+    connections = null
   } = options;
   const siteOrigin = normalizeSiteOrigin(options.siteOrigin || import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl);
   const grcSyncInactive = grcSyncContext?.mode === "unavailable" || grcSyncContext?.mode === "stale";
   const effectiveGrcFragments = grcSyncInactive ? null : currentGrcFragments;
+  const connectionsByFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connections);
   const lines = [
     "# SentryDigest",
     "",
@@ -523,6 +526,7 @@ function renderMarkdownTwin(options) {
     `- Last Updated: ${bundle.generated_at}`,
     `- Items: ${bundle.items.length}`,
     `- Machine Snapshot: ${siteOrigin}digest-bundle.json`,
+    `- Prior Coverage (30d): ${siteOrigin}connections-30d.json`,
     `- RSS Feed: ${siteOrigin}feed.xml`,
     `- LLM Context Index: ${siteOrigin}llms.txt`,
     "",
@@ -611,6 +615,16 @@ function renderMarkdownTwin(options) {
     if (safeSummary) {
       lines.push(`- Summary: ${safeSummary}`);
     }
+    const bareFragment = item.reporting_fragment.replace(/^#/, "");
+    const itemConnections = connectionsByFragment.get(bareFragment) || [];
+    if (itemConnections.length > 0) {
+      const formattedPrior = itemConnections.map((conn) => {
+        const linkTitle = escapeMarkdownLinkText(conn.target_title);
+        const basisDetail = conn.basis === "same_cve" ? `same CVE: ${conn.shared_terms.join(", ")}` : conn.basis === "cites_prior_source" ? "cited prior source" : `related: ${conn.shared_terms.join(", ")}`;
+        return `[${linkTitle}](${conn.target_digest_item_url}) (${conn.days_apart}d earlier, ${conn.target_issue_date}, ${sanitizeMarkdownText(basisDetail)})`;
+      });
+      lines.push(`- Earlier related coverage (30d): ${formattedPrior.join("; ")}`);
+    }
     lines.push(`- Handoffs: ${handoffLinks.join(", ")}`);
     lines.push("");
   });
@@ -628,6 +642,7 @@ function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SIT
     "",
     `- [Markdown Twin](${siteOrigin}index.md): Clean Markdown representation of the current SentryDigest issue.`,
     `- [Digest Bundle Snapshot](${siteOrigin}digest-bundle.json): Version-1 structured digest snapshot with canonical URLs, SHA-256 digests, reporting fragments, categories, and CVEs.`,
+    `- [30-Day Prior Coverage Connections](${siteOrigin}connections-30d.json): Forward-only 30-day backward thread links across retained issues by shared CVE, direct source citation, or bounded entity correlation.`,
     `- [Rolling News Data](${siteOrigin}news-data.json): Raw ordered JSON array of current briefing items.`,
     `- [RSS Feed](${siteOrigin}feed.xml): Generated RSS 2.0 feed for the rolling digest.`,
     `- [Feed Health Metadata](${siteOrigin}feed-info.json): Source contribution counts, quiet/stale health status, and lastUpdated timestamp.`,
@@ -639,6 +654,7 @@ function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SIT
     `- [Reporting Identity Contract v1](${siteOrigin}contracts/reporting-identity-v1.json): Canonical URL normalization and reporting-fragment test vectors.`,
     `- [Portfolio Primitives Contract v1](${siteOrigin}contracts/portfolio-primitives-v1.json): Shared public artifact boundary, fetch policy, and epistemic surface contracts.`,
     `- [Digest Bundle Contract v1](${siteOrigin}contracts/digest-bundle-v1.json): Schema rules and deterministic test vectors for digest-bundle.json.`,
+    `- [Reporting Connections Contract v1](${siteOrigin}contracts/reporting-connections-v1.json): Schema rules, bounded anchor criteria, and deterministic test vectors for 30-day prior-coverage connections.`,
     "",
     "## Sibling Portfolio Indexes",
     "",
@@ -687,6 +703,7 @@ function writeDigestBundleArtifacts(options) {
     grcSyncContext: options.grcSyncContext,
     currentInsightCves: options.currentInsightCves,
     currentGrcFragments: options.currentGrcFragments,
+    connections: options.connections,
     siteOrigin: options.siteOrigin
   });
   const llmsTxt = renderLlmsTxt(options.siteOrigin);
@@ -718,6 +735,11 @@ function main() {
   const grcSyncContext = import_node_fs.default.existsSync(grcContextPath) ? (0, import_grc_sync_context.loadGrcSyncContext)(grcContextPath) : null;
   const currentInsightCves = import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), generatedAt) : null;
   const currentGrcFragments = import_node_fs.default.existsSync(grcSnapshotPath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcSnapshotPath), generatedAt) : null;
+  const connectionsSnapshot = (0, import_reporting_connections.buildReportingConnections)({
+    outputRoot,
+    newsItems,
+    generatedAt
+  });
   const { bundle } = writeDigestBundleArtifacts({
     outputRoot,
     newsItems,
@@ -727,7 +749,8 @@ function main() {
     insightContext,
     grcSyncContext,
     currentInsightCves,
-    currentGrcFragments
+    currentGrcFragments,
+    connections: connectionsSnapshot
   });
   console.log(
     `Generated digest-bundle.json (${bundle.items.length} items for ${bundle.issue_date}), index.md, and llms.txt`

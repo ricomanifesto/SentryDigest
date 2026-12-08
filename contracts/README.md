@@ -85,3 +85,15 @@ Subcommands:
 
 - `fetch --artifact <contract|verifier> --canonical-output <path> [--canonical-url <url>] [--timeout-seconds 15]` exits `0` on success or `2` when the canonical artifact is unavailable or exceeds the size ceiling.
 - `compare --artifact <contract|verifier> --local-artifact <path> --canonical-artifact <path>` exits `0` on exact byte match, `2` when the canonical artifact is missing or unreadable, or `3` on local missing file or byte drift.
+
+## Reporting Connections Contract
+
+SentryDigest also owns the version-1 30-day prior-coverage connections contract consumed by downstream tools and agents reading `connections-30d.json`:
+
+- `reporting-connections-v1.json` defines the strictly backward 30-day window (`1 <= days_apart <= 30`), same-URL exclusion, explicit epistemic bases (`same_cve`, `cites_prior_source`, `inferred_30d_thread`), normalization and dotted-brand tokenization rules, stopword/generic-term exclusions, bounded 30-day anchor frequency ceilings, schema rules for `connections-30d.json`, and deterministic positive and negative conformance test vectors.
+- `reporting-connections-verifier-v1.py` verifies exact byte parity against the canonical owner (`ricomanifesto/SentryDigest`).
+
+Subcommands:
+
+- `fetch --artifact <contract|verifier> --canonical-output <path> [--canonical-url <url>] [--timeout-seconds 15]` exits `0` on success or `2` when the canonical artifact is unavailable or exceeds the size ceiling.
+- `compare --artifact <contract|verifier> --local-artifact <path> --canonical-artifact <path>` exits `0` on exact byte match, `2` when the canonical artifact is missing or unreadable, or `3` on local missing file or byte drift.

@@ -33,6 +33,12 @@ import {
   loadCurrentGrcFindings,
 } from "./current-grc-findings";
 import { loadGrcSyncContext, type GrcSyncContext } from "./grc-sync-context";
+import {
+  buildReportingConnections,
+  groupConnectionsBySourceFragment,
+  type Connections30dV1,
+  type ReportingConnection,
+} from "./reporting-connections";
 
 export const DIGEST_BUNDLE_SCHEMA_VERSION = 1;
 export const SENTRYSEARCH_URL = "https://sentrysearch.ricomanifesto.com/";
@@ -140,6 +146,7 @@ export interface RenderMarkdownTwinOptions {
   readonly grcSyncContext?: GrcSyncContext | null;
   readonly currentInsightCves?: Iterable<string> | null;
   readonly currentGrcFragments?: Iterable<string> | null;
+  readonly connections?: Connections30dV1 | null;
   readonly siteOrigin?: string;
 }
 
@@ -630,10 +637,12 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
     grcSyncContext = null,
     currentInsightCves = null,
     currentGrcFragments = null,
+    connections = null,
   } = options;
   const siteOrigin = normalizeSiteOrigin(options.siteOrigin || SITE_METADATA_CONTRACT.publicSiteUrl);
   const grcSyncInactive = grcSyncContext?.mode === "unavailable" || grcSyncContext?.mode === "stale";
   const effectiveGrcFragments = grcSyncInactive ? null : currentGrcFragments;
+  const connectionsByFragment = groupConnectionsBySourceFragment(connections);
 
   const lines: string[] = [
     "# SentryDigest",
@@ -646,6 +655,7 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
     `- Last Updated: ${bundle.generated_at}`,
     `- Items: ${bundle.items.length}`,
     `- Machine Snapshot: ${siteOrigin}digest-bundle.json`,
+    `- Prior Coverage (30d): ${siteOrigin}connections-30d.json`,
     `- RSS Feed: ${siteOrigin}feed.xml`,
     `- LLM Context Index: ${siteOrigin}llms.txt`,
     "",
@@ -754,6 +764,21 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
     if (safeSummary) {
       lines.push(`- Summary: ${safeSummary}`);
     }
+    const bareFragment = item.reporting_fragment.replace(/^#/, "");
+    const itemConnections: ReadonlyArray<ReportingConnection> =
+      connectionsByFragment.get(bareFragment) || [];
+    if (itemConnections.length > 0) {
+      const formattedPrior = itemConnections.map((conn) => {
+        const linkTitle = escapeMarkdownLinkText(conn.target_title);
+        const basisDetail = conn.basis === "same_cve"
+          ? `same CVE: ${conn.shared_terms.join(", ")}`
+          : conn.basis === "cites_prior_source"
+            ? "cited prior source"
+            : `related: ${conn.shared_terms.join(", ")}`;
+        return `[${linkTitle}](${conn.target_digest_item_url}) (${conn.days_apart}d earlier, ${conn.target_issue_date}, ${sanitizeMarkdownText(basisDetail)})`;
+      });
+      lines.push(`- Earlier related coverage (30d): ${formattedPrior.join("; ")}`);
+    }
     lines.push(`- Handoffs: ${handoffLinks.join(", ")}`);
     lines.push("");
   });
@@ -772,6 +797,7 @@ export function renderLlmsTxt(siteOriginInput: string = SITE_METADATA_CONTRACT.p
     "",
     `- [Markdown Twin](${siteOrigin}index.md): Clean Markdown representation of the current SentryDigest issue.`,
     `- [Digest Bundle Snapshot](${siteOrigin}digest-bundle.json): Version-1 structured digest snapshot with canonical URLs, SHA-256 digests, reporting fragments, categories, and CVEs.`,
+    `- [30-Day Prior Coverage Connections](${siteOrigin}connections-30d.json): Forward-only 30-day backward thread links across retained issues by shared CVE, direct source citation, or bounded entity correlation.`,
     `- [Rolling News Data](${siteOrigin}news-data.json): Raw ordered JSON array of current briefing items.`,
     `- [RSS Feed](${siteOrigin}feed.xml): Generated RSS 2.0 feed for the rolling digest.`,
     `- [Feed Health Metadata](${siteOrigin}feed-info.json): Source contribution counts, quiet/stale health status, and lastUpdated timestamp.`,
@@ -783,6 +809,7 @@ export function renderLlmsTxt(siteOriginInput: string = SITE_METADATA_CONTRACT.p
     `- [Reporting Identity Contract v1](${siteOrigin}contracts/reporting-identity-v1.json): Canonical URL normalization and reporting-fragment test vectors.`,
     `- [Portfolio Primitives Contract v1](${siteOrigin}contracts/portfolio-primitives-v1.json): Shared public artifact boundary, fetch policy, and epistemic surface contracts.`,
     `- [Digest Bundle Contract v1](${siteOrigin}contracts/digest-bundle-v1.json): Schema rules and deterministic test vectors for digest-bundle.json.`,
+    `- [Reporting Connections Contract v1](${siteOrigin}contracts/reporting-connections-v1.json): Schema rules, bounded anchor criteria, and deterministic test vectors for 30-day prior-coverage connections.`,
     "",
     "## Sibling Portfolio Indexes",
     "",
@@ -809,6 +836,7 @@ export function writeDigestBundleArtifacts(options: {
   readonly grcSyncContext?: GrcSyncContext | null;
   readonly currentInsightCves?: Iterable<string> | null;
   readonly currentGrcFragments?: Iterable<string> | null;
+  readonly connections?: Connections30dV1 | null;
   readonly siteOrigin?: string;
 }): {
   readonly bundle: DigestBundleV1;
@@ -859,6 +887,7 @@ export function writeDigestBundleArtifacts(options: {
     grcSyncContext: options.grcSyncContext,
     currentInsightCves: options.currentInsightCves,
     currentGrcFragments: options.currentGrcFragments,
+    connections: options.connections,
     siteOrigin: options.siteOrigin,
   });
   const llmsTxt = renderLlmsTxt(options.siteOrigin);
@@ -904,6 +933,11 @@ function main(): void {
   const currentGrcFragments = fs.existsSync(grcSnapshotPath)
     ? getCurrentGrcFragments(loadCurrentGrcFindings(grcSnapshotPath), generatedAt)
     : null;
+  const connectionsSnapshot = buildReportingConnections({
+    outputRoot,
+    newsItems,
+    generatedAt,
+  });
 
   const { bundle } = writeDigestBundleArtifacts({
     outputRoot,
@@ -915,6 +949,7 @@ function main(): void {
     grcSyncContext,
     currentInsightCves,
     currentGrcFragments,
+    connections: connectionsSnapshot,
   });
 
   console.log(

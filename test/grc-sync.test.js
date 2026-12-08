@@ -37,6 +37,7 @@ const {
 } = require('../scripts/generated-artifact-contracts');
 const { collectSourceHealth, describeSourceHealth } = require('../scripts/source-health');
 const { writeDigestBundleArtifacts } = require('../scripts/digest-bundle');
+const { writeReportingConnectionsArtifact } = require('../scripts/reporting-connections');
 
 const SAMPLE_ARTICLE_LINK = 'https://example.com/vendor-firmware-update';
 const SAMPLE_FRAGMENT = articleFragment(SAMPLE_ARTICLE_LINK);
@@ -571,6 +572,11 @@ test('validateArtifacts validates grcinsight-context.json, grcinsight-findings.j
       grcSyncContext: grcContext,
     }),
   );
+  writeReportingConnectionsArtifact({
+    outputRoot: repoRoot,
+    newsItems: newsData,
+    generatedAt,
+  });
   writeDigestBundleArtifacts({
     outputRoot: repoRoot,
     newsItems: newsData,
