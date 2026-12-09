@@ -7,6 +7,7 @@ import { Predicate, isPlainObject, writeFileAtomicSync } from "./effect-runtime"
 import {
   DASHBOARD_RSS_LINK_CONTRACT,
   DIGEST_LEGEND_CONTRACT,
+  EXPLOITATION_SIGNALS_CONTRACT,
   FEED_INFO_CONTRACT,
   FEED_METADATA_CONTRACT,
   formatSourceShortcutStatus,
@@ -67,6 +68,11 @@ import {
   validateReportingConnections,
   type Connections30dV1,
 } from "./reporting-connections";
+import {
+  getActiveExploitationSignals,
+  validateExploitationSignals,
+  type ExploitationSignalsV1,
+} from "./exploitation-signals";
 
 type CheerioApi = ReturnType<typeof cheerio.load>;
 type CheerioSelection = ReturnType<CheerioApi>;
@@ -949,6 +955,18 @@ function validateSiteMetadata(
     ) {
       fail(failures, 'index.html head must include <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">');
     }
+
+    const signalsLink = $('head link[rel="alternate"][type="application/json"]');
+    if (
+      signalsLink.length !== 1
+      || signalsLink.attr("href") !== EXPLOITATION_SIGNALS_CONTRACT.alternateHref
+      || signalsLink.attr("title") !== EXPLOITATION_SIGNALS_CONTRACT.alternateTitle
+    ) {
+      fail(
+        failures,
+        `index.html head must include <link rel="alternate" type="application/json" href="${EXPLOITATION_SIGNALS_CONTRACT.alternateHref}" title="${EXPLOITATION_SIGNALS_CONTRACT.alternateTitle}">`,
+      );
+    }
   }
 
   if (sitemapXml) {
@@ -1647,6 +1665,7 @@ function validateLlmsTxt(llmsTxt: string | null, failures: string[]): void {
     `${siteOrigin}index.md`,
     `${siteOrigin}digest-bundle.json`,
     `${siteOrigin}connections-30d.json`,
+    `${siteOrigin}cve-signals.json`,
     `${siteOrigin}news-data.json`,
     `${siteOrigin}feed.xml`,
     `${siteOrigin}feed-info.json`,
@@ -1656,6 +1675,7 @@ function validateLlmsTxt(llmsTxt: string | null, failures: string[]): void {
     `${siteOrigin}contracts/portfolio-primitives-v1.json`,
     `${siteOrigin}contracts/digest-bundle-v1.json`,
     `${siteOrigin}contracts/reporting-connections-v1.json`,
+    `${siteOrigin}contracts/exploitation-signals-v1.json`,
     `${PORTFOLIO_URL}llms.txt`,
     `${INSIGHT_REPORT_URL}llms.txt`,
     `${GRC_REPORT_URL}llms.txt`,
@@ -2017,6 +2037,108 @@ function validateRenderedPriorCoverage(
   }
 }
 
+function validateRenderedExploitationSignals(
+  indexHtml: string | null,
+  indexMd: string | null,
+  signalsSnapshot: ExploitationSignalsV1,
+  failures: string[],
+): void {
+  const activeSignals = getActiveExploitationSignals(signalsSnapshot);
+  const currentIssuePrefix = `${SITE_METADATA_CONTRACT.publicSiteUrl}archive/${signalsSnapshot.issue_date}/`;
+
+  if (indexHtml) {
+    const $ = cheerio.load(indexHtml);
+    const section = $(EXPLOITATION_SIGNALS_CONTRACT.sectionSelector);
+    if (activeSignals.length === 0) {
+      if (section.length > 0) {
+        fail(failures, "index.html must omit Active Exploitation Signals when no active signals exist");
+      }
+    } else if (section.length !== 1) {
+      fail(failures, "index.html must render one Active Exploitation Signals section when active signals exist");
+    } else {
+      if (section.attr("aria-label") !== EXPLOITATION_SIGNALS_CONTRACT.ariaLabel) {
+        fail(
+          failures,
+          `index.html exploitation-signals section must declare aria-label "${EXPLOITATION_SIGNALS_CONTRACT.ariaLabel}"`,
+        );
+      }
+      const disclosure = section.find(EXPLOITATION_SIGNALS_CONTRACT.disclosureSelector).text().replace(/\s+/g, " ").trim();
+      if (disclosure !== signalsSnapshot.epistemic_disclosure) {
+        fail(failures, "index.html exploitation-signals epistemic disclosure must match cve-signals.json");
+      }
+      const renderedItems = section.find(EXPLOITATION_SIGNALS_CONTRACT.itemSelector);
+      if (renderedItems.length !== activeSignals.length) {
+        fail(
+          failures,
+          `index.html rendered ${renderedItems.length} active exploitation signals, expected ${activeSignals.length}`,
+        );
+      } else {
+        activeSignals.forEach((signal, index) => {
+          const item = renderedItems.eq(index);
+          if (item.attr(EXPLOITATION_SIGNALS_CONTRACT.cveAttribute) !== signal.cve_id) {
+            fail(
+              failures,
+              `index.html exploitation signal ${index + 1} cve_id must match ${signal.cve_id}`,
+            );
+          }
+          if (item.attr(EXPLOITATION_SIGNALS_CONTRACT.tierAttribute) !== signal.tier) {
+            fail(
+              failures,
+              `index.html exploitation signal ${signal.cve_id} tier must match ${signal.tier}`,
+            );
+          }
+          const expectedJumpHrefs = signal.supporting_items
+            .filter((support) => support.digest_item_url.startsWith(currentIssuePrefix))
+            .map((support) => support.reporting_fragment);
+          const actualJumpHrefs = item
+            .find(EXPLOITATION_SIGNALS_CONTRACT.jumpLinkSelector)
+            .map((_, el) => $(el).attr("href") || "")
+            .get();
+          if (JSON.stringify(actualJumpHrefs) !== JSON.stringify(expectedJumpHrefs)) {
+            fail(
+              failures,
+              `index.html exploitation signal ${signal.cve_id} jump links ${JSON.stringify(actualJumpHrefs)} must match ${JSON.stringify(expectedJumpHrefs)}`,
+            );
+          }
+        });
+      }
+    }
+  }
+
+  if (indexMd) {
+    if (activeSignals.length === 0) {
+      if (indexMd.includes("## Active Exploitation Signals")) {
+        fail(failures, "index.md must omit Active Exploitation Signals when no active signals exist");
+      }
+    } else {
+      const sectionIndex = indexMd.indexOf("## Active Exploitation Signals");
+      const briefingIndex = indexMd.indexOf("## Briefing Items");
+      if (sectionIndex === -1 || (briefingIndex !== -1 && sectionIndex > briefingIndex)) {
+        fail(failures, "index.md must render ## Active Exploitation Signals above ## Briefing Items");
+      }
+      if (!indexMd.includes(signalsSnapshot.epistemic_disclosure)) {
+        fail(failures, "index.md must include cve-signals.json epistemic disclosure");
+      }
+      for (const signal of activeSignals) {
+        if (!indexMd.includes(signal.cve_id)) {
+          fail(failures, `index.md Active Exploitation Signals is missing ${signal.cve_id}`);
+        }
+        if (!indexMd.includes(signal.tier_label)) {
+          fail(failures, `index.md Active Exploitation Signals is missing tier label for ${signal.cve_id}`);
+        }
+        for (const support of signal.supporting_items) {
+          if (!indexMd.includes(support.digest_item_url)) {
+            fail(
+              failures,
+              `index.md Active Exploitation Signals is missing supporting link ${support.digest_item_url} for ${signal.cve_id}`,
+            );
+          }
+        }
+      }
+    }
+  }
+}
+
 export function validateArtifacts(
   repoRoot: string = path.join(__dirname, ".."),
 ): ValidateArtifactsResult {
@@ -2025,6 +2147,7 @@ export function validateArtifacts(
     newsData: path.join(repoRoot, "news-data.json"),
     digestBundle: path.join(repoRoot, "digest-bundle.json"),
     connections30d: path.join(repoRoot, "connections-30d.json"),
+    cveSignals: path.join(repoRoot, "cve-signals.json"),
     feedInfo: path.join(repoRoot, "feed-info.json"),
     feedXml: path.join(repoRoot, "feed.xml"),
     indexHtml: path.join(repoRoot, "index.html"),
@@ -2041,6 +2164,7 @@ export function validateArtifacts(
   const newsData = readJson("news-data.json", artifacts.newsData, repoRoot, failures);
   const digestBundle = readJson("digest-bundle.json", artifacts.digestBundle, repoRoot, failures);
   const connections30d = readJson("connections-30d.json", artifacts.connections30d, repoRoot, failures);
+  const cveSignals = readJson("cve-signals.json", artifacts.cveSignals, repoRoot, failures);
   const feedInfo = readJson("feed-info.json", artifacts.feedInfo, repoRoot, failures);
   const feedXml = readText("feed.xml", artifacts.feedXml, repoRoot, failures);
   const indexHtml = readText("index.html", artifacts.indexHtml, repoRoot, failures);
@@ -2301,6 +2425,23 @@ export function validateArtifacts(
         indexHtml,
         indexMd,
         connections30d as Connections30dV1,
+        failures,
+      );
+    }
+  }
+  if (cveSignals !== null) {
+    const signalFailures = validateExploitationSignals(cveSignals, {
+      newsData: Array.isArray(newsData) ? newsData : null,
+      digestBundle: isPlainObject(digestBundle) ? digestBundle : null,
+      feedInfo: feedInfoRecord,
+      siteOrigin: SITE_METADATA_CONTRACT.publicSiteUrl,
+    });
+    failures.push(...signalFailures);
+    if (signalFailures.length === 0) {
+      validateRenderedExploitationSignals(
+        indexHtml,
+        indexMd,
+        cveSignals as ExploitationSignalsV1,
         failures,
       );
     }

@@ -538,6 +538,9 @@ test('validateArtifacts validates connections-30d.json and rejects drift on a co
     ...(fs.existsSync(path.join(REPO_ROOT, 'connections-30d.json'))
       ? ['connections-30d.json']
       : []),
+    ...(fs.existsSync(path.join(REPO_ROOT, 'cve-signals.json'))
+      ? ['cve-signals.json']
+      : []),
     'sitemap.xml',
   ];
   for (const rel of filesToCopy) {

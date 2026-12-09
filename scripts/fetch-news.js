@@ -70,6 +70,7 @@ var import_digest_archive = require("./digest-archive");
 var import_source_health = require("./source-health");
 var import_digest_bundle = require("./digest-bundle");
 var import_reporting_connections = require("./reporting-connections");
+var import_exploitation_signals = require("./exploitation-signals");
 var indexHtmlPath = import_node_path.default.join(__dirname, "../index.html");
 var newsDataPath = import_node_path.default.join(__dirname, "../news-data.json");
 var configPath = import_node_path.default.join(__dirname, "../config/news-sources.json");
@@ -589,7 +590,8 @@ function writeGeneratedNewsArtifacts(options) {
     insightContext = null,
     currentGrcFragments = null,
     grcSyncContext = null,
-    retainedIssueDates = []
+    retainedIssueDates = [],
+    exploitationTelemetry = null
   } = options;
   const config = sourceConfig.config;
   const sources = sourceConfig.enabledRssSources;
@@ -616,9 +618,16 @@ function writeGeneratedNewsArtifacts(options) {
     generatedAt: now
   });
   const priorConnectionsByFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
+  const exploitationSignals = (0, import_exploitation_signals.buildExploitationSignals)({
+    outputRoot,
+    newsItems: generatedNewsItems,
+    generatedAt: now,
+    telemetry: exploitationTelemetry
+  });
   const html = (0, import_render_news_html.generateHTML)(generatedNewsItems, {
     currentInsightCves,
     currentGrcFragments,
+    exploitationSignals,
     generatedAt: now,
     insightContext,
     grcSyncContext,
@@ -640,6 +649,10 @@ function writeGeneratedNewsArtifacts(options) {
     generatedAt: now,
     snapshot: connectionsSnapshot
   });
+  (0, import_exploitation_signals.writeExploitationSignalsArtifact)({
+    outputRoot,
+    snapshot: exploitationSignals
+  });
   (0, import_digest_bundle.writeDigestBundleArtifacts)({
     outputRoot,
     digestBundlePath: outputDigestBundlePath,
@@ -652,9 +665,10 @@ function writeGeneratedNewsArtifacts(options) {
     grcSyncContext,
     currentInsightCves,
     currentGrcFragments,
-    connections: connectionsSnapshot
+    connections: connectionsSnapshot,
+    exploitationSignals
   });
-  logger.log("Generated connections-30d.json, digest-bundle.json, index.md, and llms.txt");
+  logger.log("Generated connections-30d.json, cve-signals.json, digest-bundle.json, index.md, and llms.txt");
 }
 async function main() {
   try {
@@ -671,9 +685,14 @@ async function main() {
     const currentInsightCves = import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), now) : null;
     const grcSyncContext = import_node_fs.default.existsSync(grcContextPath) ? (0, import_grc_sync_context.loadGrcSyncContext)(grcContextPath) : null;
     const currentGrcFragments = import_node_fs.default.existsSync(grcSnapshotPath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcSnapshotPath), now) : null;
+    const currentCves = Array.from(
+      new Set(snapshot.newsItems.flatMap((item) => (0, import_exploitation_signals.extractValidCvesFromItem)(item)))
+    );
+    const exploitationTelemetry = await (0, import_exploitation_signals.fetchLiveExploitationTelemetry)(currentCves, { now });
     writeGeneratedNewsArtifacts({
       currentInsightCves,
       currentGrcFragments,
+      exploitationTelemetry,
       insightContext: import_node_fs.default.existsSync(insightContextPath) ? (0, import_insight_sync_context.loadInsightSyncContext)(insightContextPath) : null,
       grcSyncContext,
       newsItems: snapshot.newsItems,

@@ -40,6 +40,7 @@ __export(render_news_html_exports, {
 });
 module.exports = __toCommonJS(render_news_html_exports);
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
+var import_exploitation_signals = require("./exploitation-signals");
 var import_reporting_connections = require("./reporting-connections");
 var import_source_health = require("./source-health");
 var import_reporting_identity = require("./reporting-identity");
@@ -505,6 +506,76 @@ function renderPriorCoverage(connections) {
               <ul class="prior-coverage-list">${items}</ul>
             </section>`;
 }
+function formatSignalAttestedPills(signal) {
+  const pills = [];
+  const rv = signal.reporting_velocity;
+  const pubCount = rv.distinct_publishers_7d;
+  pills.push(`${pubCount} ${pubCount === 1 ? "publisher" : "publishers"} (7d)`);
+  if (rv.distinct_publishers_24h >= 2) {
+    pills.push(`${rv.distinct_publishers_24h} in 24h`);
+  }
+  if (rv.frontline_mdr_publishers.length > 0) {
+    pills.push(`MDR: ${rv.frontline_mdr_publishers.join(", ")}`);
+  }
+  if (signal.cisa_kev.listed) {
+    pills.push(
+      signal.cisa_kev.ransomware_campaign_use === "Known" ? "CISA KEV · Ransomware" : "CISA KEV"
+    );
+  }
+  if (signal.enisa_euvd.exploited) {
+    pills.push("ENISA EUVD Exploited");
+  }
+  if (signal.epss.percentile !== null) {
+    pills.push(`EPSS ${(signal.epss.percentile * 100).toFixed(1)}%`);
+  }
+  if (signal.enisa_euvd.cvss_base_score !== null) {
+    pills.push(
+      `CVSS ${signal.enisa_euvd.cvss_base_score.toFixed(1)}${signal.enisa_euvd.pre_auth_network ? " Pre-Auth" : ""}`
+    );
+  }
+  if (rv.in_the_wild_claim) {
+    pills.push("Active exploitation reported");
+  }
+  if (rv.waf_or_emergency_mitigation_cue) {
+    pills.push("Emergency mitigation");
+  }
+  if (rv.poc_or_weaponization_cue) {
+    pills.push("PoC / Weaponization");
+  }
+  return pills;
+}
+function renderExploitationSignals(snapshot, currentFragments) {
+  const active = (0, import_exploitation_signals.getActiveExploitationSignals)(snapshot);
+  if (!snapshot || active.length === 0) {
+    return "";
+  }
+  const items = active.map((signal) => {
+    const tierClass = escapeAttribute(signal.tier.replace(/_/g, "-"));
+    const pillsHtml = formatSignalAttestedPills(signal).map((pill) => `<span class="exploitation-signal-pill">${escapeHtml(pill)}</span>`).join("");
+    const jumpLinks = signal.supporting_items.filter((item) => currentFragments.has(item.reporting_fragment)).map(
+      (item) => `<a class="exploitation-signal-jump" href="${escapeAttribute(item.reporting_fragment)}" aria-label="Jump to ${escapeAttribute(`${item.source_name}: ${item.title}`)}">${escapeHtml(item.source_name)}</a>`
+    ).join("");
+    const jumpsHtml = jumpLinks ? `<div class="exploitation-signal-jumps" aria-label="Supporting briefing items"><span class="exploitation-signal-jumps-label">Sources:</span>${jumpLinks}</div>` : "";
+    return `<li class="exploitation-signal-item" ${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.cveAttribute}="${escapeAttribute(signal.cve_id)}" ${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.tierAttribute}="${escapeAttribute(signal.tier)}">
+          <div class="exploitation-signal-row">
+            <strong class="exploitation-signal-cve">${escapeHtml(signal.cve_id)}</strong>
+            <span class="exploitation-tier exploitation-tier-${tierClass}">${escapeHtml(signal.tier_label)}</span>
+            <div class="exploitation-signal-pills">${pillsHtml}</div>
+          </div>
+          ${jumpsHtml}
+        </li>`;
+  }).join("");
+  const countLabel = active.length === 1 ? "active CVE" : "active CVEs";
+  return `<section class="exploitation-signals" ${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.surfaceAttribute}="${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.surfaceValue}" aria-label="${escapeAttribute(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.ariaLabel)}">
+      <details id="exploitationSignalsPanel" class="exploitation-signals-details">
+        <summary class="exploitation-signals-summary"><span class="exploitation-signals-heading">${escapeHtml(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.headingText)}</span> <span class="exploitation-signals-count"><strong>${active.length}</strong> ${countLabel}</span></summary>
+        <div class="exploitation-signals-body">
+          <ul class="exploitation-signals-list">${items}</ul>
+          <p class="exploitation-signals-disclosure">${escapeHtml(snapshot.epistemic_disclosure)}</p>
+        </div>
+      </details>
+    </section>`;
+}
 function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new Date(), options = {}) {
   const articleLink = safeArticleLink(article.link);
   const stableFragment = articleLink === "#" ? `article-${index}` : (0, import_reporting_identity.articleFragment)(articleLink);
@@ -752,6 +823,46 @@ function generateHTML(newsItems, options = {}) {
       priorConnections
     });
   }).join("") : renderEmptyState();
+  const currentFragments = /* @__PURE__ */ new Set();
+  for (const article of newsItems) {
+    const safeLink = safeArticleLink(article.link);
+    if (safeLink !== "#") {
+      currentFragments.add(`#${(0, import_reporting_identity.articleFragment)(safeLink)}`);
+    }
+  }
+  const exploitationSignalsSection = view.kind === "current" ? renderExploitationSignals(options.exploitationSignals, currentFragments) : "";
+  const exploitationSignalsCss = exploitationSignalsSection ? `
+    .exploitation-signals { margin-top: 12px; }
+    .exploitation-signals-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; max-width: 100%; min-height: 32px; padding: 6px 0; width: fit-content; }
+    .exploitation-signals-summary:hover { color: var(--accent); }
+    .exploitation-signals-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .exploitation-signals-count { color: var(--muted); font-weight: 500; margin-left: 6px; }
+    .exploitation-signals-count strong { color: var(--accent); }
+    .exploitation-signals-body { background: var(--card); border: 1px solid var(--card-border); border-left: 4px solid #991b1b; border-radius: 8px; margin-top: 8px; min-width: 0; overflow-wrap: anywhere; padding: 10px 12px; }
+    [data-theme="dark"] .exploitation-signals-body { border-left-color: #f87171; }
+    .exploitation-signals-list { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }
+    .exploitation-signal-item { border-top: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 6px; }
+    .exploitation-signal-item:first-child { border-top: 0; padding-top: 0; }
+    .exploitation-signal-row { align-items: center; display: flex; flex-wrap: wrap; gap: 5px 8px; }
+    .exploitation-signal-cve { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: var(--text-small); }
+    .exploitation-tier { align-items: center; border-radius: 999px; display: inline-flex; font-size: var(--text-small); font-weight: 700; padding: 2px 8px; }
+    .exploitation-tier-going-wild { background: #fee2e2; color: #991b1b; }
+    .exploitation-tier-confirmed-exploited { background: #fef3c7; color: #92400e; }
+    [data-theme="dark"] .exploitation-tier-going-wild { background: rgba(239,68,68,0.18); color: #fecaca; }
+    [data-theme="dark"] .exploitation-tier-confirmed-exploited { background: rgba(245,158,11,0.18); color: #fde68a; }
+    .exploitation-signal-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+    .exploitation-signal-pill { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); padding: 1px 8px; }
+    .exploitation-signal-jumps { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-small); }
+    .exploitation-signal-jumps-label { color: var(--muted); font-weight: 600; }
+    .exploitation-signal-jump { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .exploitation-signal-jump:hover, .exploitation-signal-jump:focus-visible { text-decoration: underline; }
+    .exploitation-signals-disclosure { color: var(--muted); font-size: 0.8125rem; line-height: 1.35; margin: 6px 0 0; }` : "";
+  const exploitationSignalsMobileCss = exploitationSignalsSection ? `
+      .exploitation-signals { margin-top: 2px; }
+      .exploitation-signals-summary { min-height: 28px; padding: 3px 0; }` : "";
+  const exploitationSignalsScript = exploitationSignalsSection ? `
+      const expPanel = q('#exploitationSignalsPanel');
+      if (expPanel && window.matchMedia && window.matchMedia('(min-width: 641px)').matches) expPanel.open = true;` : "";
   const priorCoverageCss = hasRenderedPriorCoverage ? `
     .prior-coverage { border-bottom: 1px solid var(--card-border); margin-bottom: 2px; min-width: 0; padding-bottom: 8px; }
     .prior-coverage-heading { color: var(--fg); font-size: var(--text-small); font-weight: 700; margin-bottom: 4px; }
@@ -762,7 +873,8 @@ function generateHTML(newsItems, options = {}) {
     .prior-coverage-meta { color: var(--muted); font-size: var(--text-small); line-height: 1.35; }` : "";
   const rootAlternateLinks = view.kind === "current" ? `
   <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">
-  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">` : "";
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">
+  <link rel="alternate" type="application/json" href="${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.alternateHref}" title="${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.alternateTitle}">` : "";
   const html = `
 <!DOCTYPE html>
 <html lang="en">
@@ -936,7 +1048,7 @@ function generateHTML(newsItems, options = {}) {
     .facet-row .chip { padding: 2px 9px; }
     .handoff-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; }
     .handoff-cue { background: var(--chip); border-radius: 4px; color: var(--muted); display: inline-flex; font-size: var(--text-small); max-width: 100%; padding: 3px 8px; text-decoration: none; }
-    .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; text-decoration: none; }${priorCoverageCss}
+    .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; text-decoration: none; }${priorCoverageCss}${exploitationSignalsCss}
     .news-title { font-size: var(--text-title); line-height: 1.35; margin: 6px 0 8px; }
     .news-title a { color: var(--fg); text-decoration: none; }
     .news-title a:hover { text-decoration: underline; }
@@ -985,7 +1097,7 @@ function generateHTML(newsItems, options = {}) {
       .search input { min-width: 0; width: 100%; }
       .select, .btn { flex: 1 1 auto; }
       .digest-legend-body { grid-template-columns: minmax(0, 1fr); }
-      .advanced-filters, .source-coverage, .operator-scan { margin-top: 2px; }
+      .advanced-filters, .source-coverage, .operator-scan { margin-top: 2px; }${exploitationSignalsMobileCss}
       .operator-lanes { gap: 8px; grid-template-columns: minmax(0, 1fr); margin-top: 2px; }
       .operator-lane { align-items: baseline; column-gap: 8px; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; padding: 7px 10px; row-gap: 2px; }
       .operator-lane-heading { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1060,7 +1172,8 @@ function generateHTML(newsItems, options = {}) {
     <div id="filterInsights" class="filter-insights" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <span id="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.sourceCoverageAnchorId}" class="anchor-target" aria-hidden="true"></span>
     ${sourceCoverage}
-    ${operatorLanes}
+    ${operatorLanes}${exploitationSignalsSection ? `
+    ${exploitationSignalsSection}` : ""}
     <div id="emptyFilteredState" class="empty-filtered" hidden>
       <p id="emptyFilteredMessage" class="empty-filtered-message">No articles match the current filters.</p>
       <button id="emptyResetFilters" class="btn empty-reset-filters" type="button">Reset filters</button>
@@ -1106,7 +1219,7 @@ function generateHTML(newsItems, options = {}) {
       const filterStatusAnnouncement = q('#filterStatusAnnouncement');
       const resetFilters = q('#resetFilters');
       const emptyResetFilters = q('#emptyResetFilters');
-      const advancedFilters = q('#advancedFilters');
+      const advancedFilters = q('#advancedFilters');${exploitationSignalsScript}
       const filterInsights = q('#filterInsights');
       const sourceFilterStatus = q('${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.statusSelector}');
       const operatorLanes = qa('.operator-lane');

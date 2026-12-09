@@ -71,6 +71,7 @@ var import_insight_sync_context = require("./insight-sync-context");
 var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
 var import_reporting_connections = require("./reporting-connections");
+var import_exploitation_signals = require("./exploitation-signals");
 var DIGEST_BUNDLE_SCHEMA_VERSION = 1;
 var SENTRYSEARCH_URL = "https://sentrysearch.ricomanifesto.com/";
 var PORTFOLIO_URL = "https://ricomanifesto.com/";
@@ -500,6 +501,43 @@ function formatContextSummaryLine(productName, context, defaultUrl) {
   const reportUrl = context.report_url || defaultUrl;
   return `- ${productName}: mode \`${context.mode}\`, report date \`${context.report_date}\`, generated \`${context.manifest_generated_at}\`, checked \`${context.checked_at}\` ([${reportUrl}](${reportUrl}))`;
 }
+function formatMarkdownSignalAttestations(signal) {
+  const details = [];
+  const rv = signal.reporting_velocity;
+  details.push(`${rv.distinct_publishers_7d} ${rv.distinct_publishers_7d === 1 ? "publisher" : "publishers"} (7d)`);
+  if (rv.distinct_publishers_24h >= 2) {
+    details.push(`${rv.distinct_publishers_24h} in 24h`);
+  }
+  if (rv.frontline_mdr_publishers.length > 0) {
+    details.push(`MDR: ${rv.frontline_mdr_publishers.join(", ")}`);
+  }
+  if (signal.cisa_kev.listed) {
+    details.push(
+      signal.cisa_kev.ransomware_campaign_use === "Known" ? "CISA KEV (Ransomware Known)" : "CISA KEV"
+    );
+  }
+  if (signal.enisa_euvd.exploited) {
+    details.push("ENISA EUVD Exploited");
+  }
+  if (signal.epss.percentile !== null) {
+    details.push(`EPSS ${(signal.epss.percentile * 100).toFixed(1)}%`);
+  }
+  if (signal.enisa_euvd.cvss_base_score !== null) {
+    details.push(
+      `CVSS ${signal.enisa_euvd.cvss_base_score.toFixed(1)}${signal.enisa_euvd.pre_auth_network ? " Pre-Auth" : ""}`
+    );
+  }
+  if (rv.in_the_wild_claim) {
+    details.push("Active exploitation reported");
+  }
+  if (rv.waf_or_emergency_mitigation_cue) {
+    details.push("Emergency mitigation");
+  }
+  if (rv.poc_or_weaponization_cue) {
+    details.push("PoC / Weaponization");
+  }
+  return details;
+}
 function renderMarkdownTwin(options) {
   const {
     bundle,
@@ -509,7 +547,8 @@ function renderMarkdownTwin(options) {
     grcSyncContext = null,
     currentInsightCves = null,
     currentGrcFragments = null,
-    connections = null
+    connections = null,
+    exploitationSignals = null
   } = options;
   const siteOrigin = normalizeSiteOrigin(options.siteOrigin || import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl);
   const grcSyncInactive = grcSyncContext?.mode === "unavailable" || grcSyncContext?.mode === "stale";
@@ -527,6 +566,7 @@ function renderMarkdownTwin(options) {
     `- Items: ${bundle.items.length}`,
     `- Machine Snapshot: ${siteOrigin}digest-bundle.json`,
     `- Prior Coverage (30d): ${siteOrigin}connections-30d.json`,
+    `- Exploitation Signals (14d): ${siteOrigin}cve-signals.json`,
     `- RSS Feed: ${siteOrigin}feed.xml`,
     `- LLM Context Index: ${siteOrigin}llms.txt`,
     "",
@@ -552,7 +592,23 @@ function renderMarkdownTwin(options) {
     formatContextSummaryLine("SentryInsight", insightContext, import_current_insight_findings.INSIGHT_REPORT_URL),
     formatContextSummaryLine("GRCInsight", grcSyncContext, import_current_grc_findings.GRC_REPORT_URL),
     `- SentrySearch: search and verification workspace ([${SENTRYSEARCH_URL}](${SENTRYSEARCH_URL}))`,
-    `- Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([${import_generated_artifact_contracts.NEWSLETTER_URL}](${import_generated_artifact_contracts.NEWSLETTER_URL}))`,
+    `- Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([${import_generated_artifact_contracts.NEWSLETTER_URL}](${import_generated_artifact_contracts.NEWSLETTER_URL}))`
+  );
+  const activeSignals = (0, import_exploitation_signals.getActiveExploitationSignals)(exploitationSignals);
+  if (exploitationSignals && activeSignals.length > 0) {
+    lines.push("", "## Active Exploitation Signals", "");
+    lines.push(sanitizeMarkdownText(exploitationSignals.epistemic_disclosure), "");
+    for (const signal of activeSignals) {
+      const attestations = formatMarkdownSignalAttestations(signal).join(" | ");
+      const jumpLinks = signal.supporting_items.map(
+        (item) => `[${escapeMarkdownLinkText(item.source_name)}: ${escapeMarkdownLinkText(item.title)}](${item.digest_item_url})`
+      ).join("; ");
+      lines.push(
+        `- **${signal.cve_id}** (${sanitizeMarkdownText(signal.tier_label)}): ${sanitizeMarkdownText(attestations)} | Supporting items: ${jumpLinks}`
+      );
+    }
+  }
+  lines.push(
     "",
     "## Briefing Items",
     ""
@@ -643,6 +699,7 @@ function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SIT
     `- [Markdown Twin](${siteOrigin}index.md): Clean Markdown representation of the current SentryDigest issue.`,
     `- [Digest Bundle Snapshot](${siteOrigin}digest-bundle.json): Version-1 structured digest snapshot with canonical URLs, SHA-256 digests, reporting fragments, categories, and CVEs.`,
     `- [30-Day Prior Coverage Connections](${siteOrigin}connections-30d.json): Forward-only 30-day backward thread links across retained issues by shared CVE, direct source citation, or bounded entity correlation.`,
+    `- [Active Exploitation Signals](${siteOrigin}cve-signals.json): Version-1 CVE exploitation-velocity signals fusing CISA KEV, ENISA EUVD, and FIRST EPSS with 14-day multi-publisher reporting velocity.`,
     `- [Rolling News Data](${siteOrigin}news-data.json): Raw ordered JSON array of current briefing items.`,
     `- [RSS Feed](${siteOrigin}feed.xml): Generated RSS 2.0 feed for the rolling digest.`,
     `- [Feed Health Metadata](${siteOrigin}feed-info.json): Source contribution counts, quiet/stale health status, and lastUpdated timestamp.`,
@@ -655,6 +712,7 @@ function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SIT
     `- [Portfolio Primitives Contract v1](${siteOrigin}contracts/portfolio-primitives-v1.json): Shared public artifact boundary, fetch policy, and epistemic surface contracts.`,
     `- [Digest Bundle Contract v1](${siteOrigin}contracts/digest-bundle-v1.json): Schema rules and deterministic test vectors for digest-bundle.json.`,
     `- [Reporting Connections Contract v1](${siteOrigin}contracts/reporting-connections-v1.json): Schema rules, bounded anchor criteria, and deterministic test vectors for 30-day prior-coverage connections.`,
+    `- [Exploitation Signals Contract v1](${siteOrigin}contracts/exploitation-signals-v1.json): Schema rules, deterministic tier classification rules, and test vectors for cve-signals.json.`,
     "",
     "## Sibling Portfolio Indexes",
     "",
@@ -704,6 +762,7 @@ function writeDigestBundleArtifacts(options) {
     currentInsightCves: options.currentInsightCves,
     currentGrcFragments: options.currentGrcFragments,
     connections: options.connections,
+    exploitationSignals: options.exploitationSignals,
     siteOrigin: options.siteOrigin
   });
   const llmsTxt = renderLlmsTxt(options.siteOrigin);
@@ -740,6 +799,16 @@ function main() {
     newsItems,
     generatedAt
   });
+  const preservedTelemetry = (0, import_exploitation_signals.loadPreservedExploitationTelemetry)(
+    import_node_path.default.join(outputRoot, "cve-signals.json"),
+    generatedAt.toISOString().slice(0, 10)
+  );
+  const exploitationSignals = (0, import_exploitation_signals.buildExploitationSignals)({
+    outputRoot,
+    newsItems,
+    generatedAt,
+    telemetry: preservedTelemetry
+  });
   const { bundle } = writeDigestBundleArtifacts({
     outputRoot,
     newsItems,
@@ -750,7 +819,8 @@ function main() {
     grcSyncContext,
     currentInsightCves,
     currentGrcFragments,
-    connections: connectionsSnapshot
+    connections: connectionsSnapshot,
+    exploitationSignals
   });
   console.log(
     `Generated digest-bundle.json (${bundle.items.length} items for ${bundle.issue_date}), index.md, and llms.txt`

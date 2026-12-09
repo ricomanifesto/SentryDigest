@@ -97,3 +97,15 @@ Subcommands:
 
 - `fetch --artifact <contract|verifier> --canonical-output <path> [--canonical-url <url>] [--timeout-seconds 15]` exits `0` on success or `2` when the canonical artifact is unavailable or exceeds the size ceiling.
 - `compare --artifact <contract|verifier> --local-artifact <path> --canonical-artifact <path>` exits `0` on exact byte match, `2` when the canonical artifact is missing or unreadable, or `3` on local missing file or byte drift.
+
+## Exploitation Signals Contract
+
+SentryDigest also owns the version-1 CVE exploitation-velocity signals contract consumed by downstream tools and agents reading `cve-signals.json`:
+
+- `exploitation-signals-v1.json` defines the 14-day correlation window (`0 <= days_apart <= 13`), public telemetry provider states (`cisa_kev`, `enisa_euvd`, `first_epss`), frontline MDR publisher set, deterministic tier classification (`going_wild`, `confirmed_exploited`, `weaponization_watch`, `observed_in_reporting`), allowlisted signal reason codes, sorting rules, `reporting-identity-v1`-aligned supporting items, and deterministic positive and negative conformance test vectors.
+- `exploitation-signals-verifier-v1.py` verifies exact byte parity against the canonical owner (`ricomanifesto/SentryDigest`).
+
+Subcommands:
+
+- `fetch --artifact <contract|verifier> --canonical-output <path> [--canonical-url <url>] [--timeout-seconds 15]` exits `0` on success or `2` when the canonical artifact is unavailable or exceeds the size ceiling.
+- `compare --artifact <contract|verifier> --local-artifact <path> --canonical-artifact <path>` exits `0` on exact byte match, `2` when the canonical artifact is missing or unreadable, or `3` on local missing file or byte drift.

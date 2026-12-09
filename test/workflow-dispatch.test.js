@@ -40,6 +40,7 @@ test('update workflow only stages generated artifacts and config metadata', () =
     'llms.txt',
     'digest-bundle.json',
     'connections-30d.json',
+    'cve-signals.json',
     'news-data.json',
     'feed.xml',
     'feed-info.json',

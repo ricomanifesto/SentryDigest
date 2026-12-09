@@ -56,6 +56,7 @@ var import_digest_bundle = require("./digest-bundle");
 var import_current_insight_findings2 = require("./current-insight-findings");
 var import_current_grc_findings2 = require("./current-grc-findings");
 var import_reporting_connections = require("./reporting-connections");
+var import_exploitation_signals = require("./exploitation-signals");
 function fail(failures, message) {
   failures.push(message);
 }
@@ -669,6 +670,13 @@ function validateSiteMetadata(indexHtml, sitemapXml, failures) {
     if (llmsTxtLink.length !== 1 || llmsTxtLink.attr("href") !== "/llms.txt" || llmsTxtLink.attr("title") !== "LLM Context Index") {
       fail(failures, 'index.html head must include <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">');
     }
+    const signalsLink = $('head link[rel="alternate"][type="application/json"]');
+    if (signalsLink.length !== 1 || signalsLink.attr("href") !== import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.alternateHref || signalsLink.attr("title") !== import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.alternateTitle) {
+      fail(
+        failures,
+        `index.html head must include <link rel="alternate" type="application/json" href="${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.alternateHref}" title="${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.alternateTitle}">`
+      );
+    }
   }
   if (sitemapXml) {
     const $xml = cheerio.load(sitemapXml, { xmlMode: true });
@@ -1224,6 +1232,7 @@ function validateLlmsTxt(llmsTxt, failures) {
     `${siteOrigin}index.md`,
     `${siteOrigin}digest-bundle.json`,
     `${siteOrigin}connections-30d.json`,
+    `${siteOrigin}cve-signals.json`,
     `${siteOrigin}news-data.json`,
     `${siteOrigin}feed.xml`,
     `${siteOrigin}feed-info.json`,
@@ -1233,6 +1242,7 @@ function validateLlmsTxt(llmsTxt, failures) {
     `${siteOrigin}contracts/portfolio-primitives-v1.json`,
     `${siteOrigin}contracts/digest-bundle-v1.json`,
     `${siteOrigin}contracts/reporting-connections-v1.json`,
+    `${siteOrigin}contracts/exploitation-signals-v1.json`,
     `${import_digest_bundle.PORTFOLIO_URL}llms.txt`,
     `${import_current_insight_findings2.INSIGHT_REPORT_URL}llms.txt`,
     `${import_current_grc_findings2.GRC_REPORT_URL}llms.txt`,
@@ -1543,12 +1553,102 @@ function validateRenderedPriorCoverage(indexHtml, indexMd, connectionsSnapshot, 
     }
   }
 }
+function validateRenderedExploitationSignals(indexHtml, indexMd, signalsSnapshot, failures) {
+  const activeSignals = (0, import_exploitation_signals.getActiveExploitationSignals)(signalsSnapshot);
+  const currentIssuePrefix = `${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}archive/${signalsSnapshot.issue_date}/`;
+  if (indexHtml) {
+    const $ = cheerio.load(indexHtml);
+    const section = $(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.sectionSelector);
+    if (activeSignals.length === 0) {
+      if (section.length > 0) {
+        fail(failures, "index.html must omit Active Exploitation Signals when no active signals exist");
+      }
+    } else if (section.length !== 1) {
+      fail(failures, "index.html must render one Active Exploitation Signals section when active signals exist");
+    } else {
+      if (section.attr("aria-label") !== import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.ariaLabel) {
+        fail(
+          failures,
+          `index.html exploitation-signals section must declare aria-label "${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.ariaLabel}"`
+        );
+      }
+      const disclosure = section.find(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.disclosureSelector).text().replace(/\s+/g, " ").trim();
+      if (disclosure !== signalsSnapshot.epistemic_disclosure) {
+        fail(failures, "index.html exploitation-signals epistemic disclosure must match cve-signals.json");
+      }
+      const renderedItems = section.find(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.itemSelector);
+      if (renderedItems.length !== activeSignals.length) {
+        fail(
+          failures,
+          `index.html rendered ${renderedItems.length} active exploitation signals, expected ${activeSignals.length}`
+        );
+      } else {
+        activeSignals.forEach((signal, index) => {
+          const item = renderedItems.eq(index);
+          if (item.attr(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.cveAttribute) !== signal.cve_id) {
+            fail(
+              failures,
+              `index.html exploitation signal ${index + 1} cve_id must match ${signal.cve_id}`
+            );
+          }
+          if (item.attr(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.tierAttribute) !== signal.tier) {
+            fail(
+              failures,
+              `index.html exploitation signal ${signal.cve_id} tier must match ${signal.tier}`
+            );
+          }
+          const expectedJumpHrefs = signal.supporting_items.filter((support) => support.digest_item_url.startsWith(currentIssuePrefix)).map((support) => support.reporting_fragment);
+          const actualJumpHrefs = item.find(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.jumpLinkSelector).map((_, el) => $(el).attr("href") || "").get();
+          if (JSON.stringify(actualJumpHrefs) !== JSON.stringify(expectedJumpHrefs)) {
+            fail(
+              failures,
+              `index.html exploitation signal ${signal.cve_id} jump links ${JSON.stringify(actualJumpHrefs)} must match ${JSON.stringify(expectedJumpHrefs)}`
+            );
+          }
+        });
+      }
+    }
+  }
+  if (indexMd) {
+    if (activeSignals.length === 0) {
+      if (indexMd.includes("## Active Exploitation Signals")) {
+        fail(failures, "index.md must omit Active Exploitation Signals when no active signals exist");
+      }
+    } else {
+      const sectionIndex = indexMd.indexOf("## Active Exploitation Signals");
+      const briefingIndex = indexMd.indexOf("## Briefing Items");
+      if (sectionIndex === -1 || briefingIndex !== -1 && sectionIndex > briefingIndex) {
+        fail(failures, "index.md must render ## Active Exploitation Signals above ## Briefing Items");
+      }
+      if (!indexMd.includes(signalsSnapshot.epistemic_disclosure)) {
+        fail(failures, "index.md must include cve-signals.json epistemic disclosure");
+      }
+      for (const signal of activeSignals) {
+        if (!indexMd.includes(signal.cve_id)) {
+          fail(failures, `index.md Active Exploitation Signals is missing ${signal.cve_id}`);
+        }
+        if (!indexMd.includes(signal.tier_label)) {
+          fail(failures, `index.md Active Exploitation Signals is missing tier label for ${signal.cve_id}`);
+        }
+        for (const support of signal.supporting_items) {
+          if (!indexMd.includes(support.digest_item_url)) {
+            fail(
+              failures,
+              `index.md Active Exploitation Signals is missing supporting link ${support.digest_item_url} for ${signal.cve_id}`
+            );
+          }
+        }
+      }
+    }
+  }
+}
 function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "..")) {
   const artifacts = {
     config: import_node_path.default.join(repoRoot, "config/news-sources.json"),
     newsData: import_node_path.default.join(repoRoot, "news-data.json"),
     digestBundle: import_node_path.default.join(repoRoot, "digest-bundle.json"),
     connections30d: import_node_path.default.join(repoRoot, "connections-30d.json"),
+    cveSignals: import_node_path.default.join(repoRoot, "cve-signals.json"),
     feedInfo: import_node_path.default.join(repoRoot, "feed-info.json"),
     feedXml: import_node_path.default.join(repoRoot, "feed.xml"),
     indexHtml: import_node_path.default.join(repoRoot, "index.html"),
@@ -1565,6 +1665,7 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
   const newsData = readJson("news-data.json", artifacts.newsData, repoRoot, failures);
   const digestBundle = readJson("digest-bundle.json", artifacts.digestBundle, repoRoot, failures);
   const connections30d = readJson("connections-30d.json", artifacts.connections30d, repoRoot, failures);
+  const cveSignals = readJson("cve-signals.json", artifacts.cveSignals, repoRoot, failures);
   const feedInfo = readJson("feed-info.json", artifacts.feedInfo, repoRoot, failures);
   const feedXml = readText("feed.xml", artifacts.feedXml, repoRoot, failures);
   const indexHtml = readText("index.html", artifacts.indexHtml, repoRoot, failures);
@@ -1778,6 +1879,23 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
         indexHtml,
         indexMd,
         connections30d,
+        failures
+      );
+    }
+  }
+  if (cveSignals !== null) {
+    const signalFailures = (0, import_exploitation_signals.validateExploitationSignals)(cveSignals, {
+      newsData: Array.isArray(newsData) ? newsData : null,
+      digestBundle: (0, import_effect_runtime.isPlainObject)(digestBundle) ? digestBundle : null,
+      feedInfo: feedInfoRecord,
+      siteOrigin: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl
+    });
+    failures.push(...signalFailures);
+    if (signalFailures.length === 0) {
+      validateRenderedExploitationSignals(
+        indexHtml,
+        indexMd,
+        cveSignals,
         failures
       );
     }

@@ -49,6 +49,14 @@ import {
   groupConnectionsBySourceFragment,
   writeReportingConnectionsArtifact,
 } from "./reporting-connections";
+import {
+  buildExploitationSignals,
+  extractValidCvesFromItem,
+  fetchLiveExploitationTelemetry,
+  writeExploitationSignalsArtifact,
+  type ExploitationTelemetryInput,
+  type ExploitationTelemetrySnapshot,
+} from "./exploitation-signals";
 
 export { normalizeFeedText };
 
@@ -753,6 +761,7 @@ export function writeGeneratedNewsArtifacts(options: {
   readonly currentGrcFragments?: Iterable<string> | null;
   readonly grcSyncContext?: GrcSyncContext | null;
   readonly retainedIssueDates?: ReadonlyArray<string>;
+  readonly exploitationTelemetry?: ExploitationTelemetrySnapshot | ExploitationTelemetryInput | null;
 }): void {
   const {
     newsItems,
@@ -772,6 +781,7 @@ export function writeGeneratedNewsArtifacts(options: {
     currentGrcFragments = null,
     grcSyncContext = null,
     retainedIssueDates = [],
+    exploitationTelemetry = null,
   } = options;
   const config = sourceConfig.config;
   const sources = sourceConfig.enabledRssSources;
@@ -805,10 +815,17 @@ export function writeGeneratedNewsArtifacts(options: {
     generatedAt: now,
   });
   const priorConnectionsByFragment = groupConnectionsBySourceFragment(connectionsSnapshot);
+  const exploitationSignals = buildExploitationSignals({
+    outputRoot,
+    newsItems: generatedNewsItems,
+    generatedAt: now,
+    telemetry: exploitationTelemetry,
+  });
 
   const html = generateHTML(generatedNewsItems, {
     currentInsightCves,
     currentGrcFragments,
+    exploitationSignals,
     generatedAt: now,
     insightContext,
     grcSyncContext,
@@ -834,6 +851,10 @@ export function writeGeneratedNewsArtifacts(options: {
     generatedAt: now,
     snapshot: connectionsSnapshot,
   });
+  writeExploitationSignalsArtifact({
+    outputRoot,
+    snapshot: exploitationSignals,
+  });
   writeDigestBundleArtifacts({
     outputRoot,
     digestBundlePath: outputDigestBundlePath,
@@ -847,8 +868,9 @@ export function writeGeneratedNewsArtifacts(options: {
     currentInsightCves,
     currentGrcFragments,
     connections: connectionsSnapshot,
+    exploitationSignals,
   });
-  logger.log("Generated connections-30d.json, digest-bundle.json, index.md, and llms.txt");
+  logger.log("Generated connections-30d.json, cve-signals.json, digest-bundle.json, index.md, and llms.txt");
 }
 
 async function main(): Promise<void> {
@@ -874,9 +896,14 @@ async function main(): Promise<void> {
     const currentGrcFragments = fs.existsSync(grcSnapshotPath)
       ? getCurrentGrcFragments(loadCurrentGrcFindings(grcSnapshotPath), now)
       : null;
+    const currentCves = Array.from(
+      new Set(snapshot.newsItems.flatMap((item) => extractValidCvesFromItem(item))),
+    );
+    const exploitationTelemetry = await fetchLiveExploitationTelemetry(currentCves, { now });
     writeGeneratedNewsArtifacts({
       currentInsightCves,
       currentGrcFragments,
+      exploitationTelemetry,
       insightContext: fs.existsSync(insightContextPath)
         ? loadInsightSyncContext(insightContextPath)
         : null,

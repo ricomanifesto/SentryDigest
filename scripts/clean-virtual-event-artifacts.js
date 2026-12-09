@@ -50,6 +50,7 @@ var import_grc_sync_context = require("./grc-sync-context");
 var import_validate_artifacts = require("./validate-artifacts");
 var import_digest_bundle = require("./digest-bundle");
 var import_reporting_connections = require("./reporting-connections");
+var import_exploitation_signals = require("./exploitation-signals");
 function cleanVirtualEventArtifacts(options = {}) {
   const { outputRoot = import_node_path.default.resolve(__dirname, "..") } = options;
   const readJson = (relative) => JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, relative), "utf8"));
@@ -119,6 +120,7 @@ function cleanVirtualEventArtifacts(options = {}) {
     "llms.txt",
     "digest-bundle.json",
     "connections-30d.json",
+    "cve-signals.json",
     "feed.xml",
     "feed-info.json",
     "config/news-sources.json",
@@ -174,11 +176,25 @@ function cleanVirtualEventArtifacts(options = {}) {
       generatedAt
     });
     const priorConnectionsByFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
+    const preservedTelemetry = (0, import_exploitation_signals.loadPreservedExploitationTelemetry)(
+      import_node_path.default.join(stage, "cve-signals.json"),
+      generatedAt.toISOString().slice(0, 10)
+    );
+    const exploitationSignals = (0, import_exploitation_signals.buildExploitationSignals)({
+      outputRoot: stage,
+      newsItems: news,
+      generatedAt,
+      telemetry: preservedTelemetry
+    });
     (0, import_reporting_connections.writeReportingConnectionsArtifact)({
       outputRoot: stage,
       newsItems: news,
       generatedAt,
       snapshot: connectionsSnapshot
+    });
+    (0, import_exploitation_signals.writeExploitationSignalsArtifact)({
+      outputRoot: stage,
+      snapshot: exploitationSignals
     });
     import_node_fs.default.writeFileSync(
       import_node_path.default.join(stage, "index.html"),
@@ -186,6 +202,7 @@ function cleanVirtualEventArtifacts(options = {}) {
         generatedAt,
         currentInsightCves,
         currentGrcFragments,
+        exploitationSignals,
         insightContext,
         grcSyncContext,
         priorConnectionsByFragment,
@@ -203,7 +220,8 @@ function cleanVirtualEventArtifacts(options = {}) {
       grcSyncContext,
       currentInsightCves,
       currentGrcFragments,
-      connections: connectionsSnapshot
+      connections: connectionsSnapshot,
+      exploitationSignals
     });
     const validation = (0, import_validate_artifacts.validateArtifacts)(stage);
     if (!validation.valid) {

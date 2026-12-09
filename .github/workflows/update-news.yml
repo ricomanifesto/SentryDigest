@@ -2,8 +2,8 @@ name: Update Cybersecurity News
 
 on:
   schedule:
-    # Run every 6 hours
-    - cron: '0 */6 * * *'
+    # Run every 3 hours
+    - cron: '0 */3 * * *'
   push:
     branches:
       - main
@@ -75,6 +75,7 @@ jobs:
             llms.txt
             digest-bundle.json
             connections-30d.json
+            cve-signals.json
             news-data.json
             feed.xml
             feed-info.json
@@ -119,7 +120,7 @@ jobs:
       - name: Commit and push if changes
         id: commit
         run: |
-          git add index.html index.md llms.txt digest-bundle.json connections-30d.json news-data.json feed.xml feed-info.json sentryinsight-findings.json sentryinsight-context.json grcinsight-context.json config/news-sources.json archive sitemap.xml
+          git add index.html index.md llms.txt digest-bundle.json connections-30d.json cve-signals.json news-data.json feed.xml feed-info.json sentryinsight-findings.json sentryinsight-context.json grcinsight-context.json config/news-sources.json archive sitemap.xml
           if [ -f grcinsight-findings.json ]; then
             git add grcinsight-findings.json
           fi

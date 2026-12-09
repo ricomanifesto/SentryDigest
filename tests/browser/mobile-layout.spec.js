@@ -72,7 +72,7 @@ for (const javaScriptEnabled of [true, false]) {
           await expect(status.locator('time')).toHaveAttribute('datetime', context.manifest_generated_at);
         }
         if (javaScriptEnabled && !scenario.view) {
-          await expect(page.locator('[data-cadence-label]')).toHaveText('running behind its 6h cadence');
+          await expect(page.locator('[data-cadence-label]')).toHaveText('running behind its 3h cadence');
         }
 
         const scan = page.locator('#operatorScan');

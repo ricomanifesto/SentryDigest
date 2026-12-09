@@ -393,7 +393,7 @@ test('current digest masthead uses operator triage subtitle without altering sit
 
   assert.match(
     currentHtml,
-    /<div class="subtitle">6-hour security feed triage · source health &amp; report handoffs<\/div>/,
+    /<div class="subtitle">3-hour security feed triage · source health &amp; report handoffs<\/div>/,
   );
   assert.match(currentHtml, /<title>SentryDigest \| Cybersecurity News<\/title>/);
   assert.match(
@@ -624,5 +624,5 @@ test('generated digest exposes accessible Security & GRC Notes discovery links w
     html,
     /<a data-newsletter-link href="https:\/\/newsletter\.ricomanifesto\.com\/" target="_blank" rel="noopener noreferrer" aria-label="Read Security &amp; GRC Notes email briefings">Security &amp; GRC Notes<\/a>/,
   );
-  assert.match(html, /Scheduled every 6 hours/);
+  assert.match(html, /Scheduled every 3 hours/);
 });

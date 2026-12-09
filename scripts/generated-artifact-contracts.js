@@ -27,6 +27,7 @@ __export(generated_artifact_contracts_exports, {
   ArchiveManifestV2Schema: () => ArchiveManifestV2Schema,
   DASHBOARD_RSS_LINK_CONTRACT: () => DASHBOARD_RSS_LINK_CONTRACT,
   DIGEST_LEGEND_CONTRACT: () => DIGEST_LEGEND_CONTRACT,
+  EXPLOITATION_SIGNALS_CONTRACT: () => EXPLOITATION_SIGNALS_CONTRACT,
   FEED_INFO_CONTRACT: () => FEED_INFO_CONTRACT,
   FEED_METADATA_CONTRACT: () => FEED_METADATA_CONTRACT,
   FeedInfoSchema: () => FeedInfoSchema,
@@ -103,7 +104,7 @@ var DASHBOARD_RSS_LINK_CONTRACT = Object.freeze({
     "footer a[data-rss-link]"
   ])
 });
-var DIGEST_CADENCE_HOURS = 6;
+var DIGEST_CADENCE_HOURS = 3;
 var ISSUE_TRAIL_CONTRACT = Object.freeze({
   archiveHref: "./archive/",
   cadenceCurrentState: "current",
@@ -180,6 +181,20 @@ var PRIOR_COVERAGE_CONTRACT = Object.freeze({
   basisAttribute: "data-connection-basis",
   daysApartAttribute: "data-days-apart",
   targetIssueAttribute: "data-target-issue"
+});
+var EXPLOITATION_SIGNALS_CONTRACT = Object.freeze({
+  ariaLabel: "Active Exploitation Signals",
+  headingText: "Active Exploitation Signals",
+  surfaceAttribute: "data-surface",
+  surfaceValue: "exploitation-signals",
+  sectionSelector: 'section[data-surface="exploitation-signals"]',
+  itemSelector: "li.exploitation-signal-item",
+  cveAttribute: "data-cve-id",
+  tierAttribute: "data-signal-tier",
+  jumpLinkSelector: "a.exploitation-signal-jump",
+  disclosureSelector: ".exploitation-signals-disclosure",
+  alternateHref: "/cve-signals.json",
+  alternateTitle: "Active Exploitation Signals"
 });
 var FEED_METADATA_CONTRACT = Object.freeze({
   issueStripTimeSelector: ".issue-strip time[datetime]",
@@ -260,6 +275,7 @@ function formatSourceShortcutStatus(label, count, options = {}) {
   ArchiveManifestV2Schema,
   DASHBOARD_RSS_LINK_CONTRACT,
   DIGEST_LEGEND_CONTRACT,
+  EXPLOITATION_SIGNALS_CONTRACT,
   FEED_INFO_CONTRACT,
   FEED_METADATA_CONTRACT,
   FeedInfoSchema,

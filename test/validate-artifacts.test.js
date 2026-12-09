@@ -28,6 +28,9 @@ const {
   buildReportingConnections,
   writeReportingConnectionsArtifact,
 } = require('../scripts/reporting-connections');
+const {
+  buildExploitationSignals,
+} = require('../scripts/exploitation-signals');
 const { validateArtifacts } = require('../scripts/validate-artifacts');
 
 function writeJson(filePath, value) {
@@ -94,7 +97,8 @@ function renderDashboardRssHead() {
     <script type="application/ld+json">${structuredData}</script>
     <link rel="alternate" type="application/rss+xml" title="${FEED_INFO_CONTRACT.title}" href="./feed.xml" />
     <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">
-    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">`;
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">
+    <link rel="alternate" type="application/json" href="/cve-signals.json" title="Active Exploitation Signals">`;
 }
 
 function renderSitemap() {
@@ -438,6 +442,37 @@ function createFixture(overrides = {}) {
         prior_items_scanned: 0,
         epistemic_disclosure: 'Connections identify prior coverage within 30 days.',
         connections: [],
+      });
+    }
+  }
+
+  if (overrides.cveSignals !== undefined) {
+    if (overrides.cveSignals !== null) {
+      writeJson(path.join(repoRoot, 'cve-signals.json'), overrides.cveSignals);
+    }
+  } else {
+    try {
+      const builtSignals = buildExploitationSignals({
+        outputRoot: repoRoot,
+        newsItems: Array.isArray(newsData) ? newsData : [],
+        generatedAt: feedInfoLastUpdated,
+      });
+      writeJson(path.join(repoRoot, 'cve-signals.json'), builtSignals);
+    } catch {
+      writeJson(path.join(repoRoot, 'cve-signals.json'), {
+        schema_version: 1,
+        contract: 'exploitation-signals',
+        contract_version: 1,
+        issue_date: '2026-06-17',
+        generated_at: feedInfoLastUpdated,
+        window_days: 14,
+        epistemic_disclosure: 'Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) with multi-source reporting velocity across the 14-day digest window. Tiers prioritize defender review and do not assert unverified compromise.',
+        telemetry_providers: {
+          cisa_kev: { status: 'offline', checked_at: null },
+          enisa_euvd: { status: 'offline', checked_at: null },
+          first_epss: { status: 'offline', checked_at: null },
+        },
+        signals: [],
       });
     }
   }

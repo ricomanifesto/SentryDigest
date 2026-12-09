@@ -9,13 +9,14 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
+- Exploitation Signals (14d): https://sentrydigest.ricomanifesto.com/cve-signals.json
 - RSS Feed: https://sentrydigest.ricomanifesto.com/feed.xml
 - LLM Context Index: https://sentrydigest.ricomanifesto.com/llms.txt
 
 ## Source Health Summary
 
-- Configured sources: 10
-- Enabled sources: 10
+- Configured sources: 18
+- Enabled sources: 18
 - Contributing sources: 6
 
 - Krebs on Security: active (1 items)
@@ -24,10 +25,18 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Dark Reading: active (7 items)
 - CISA Cybersecurity Advisories: active (7 items)
 - Google Project Zero: quiet (quiet for 16d, last contributed 2026-11-23T08:00:00.000Z)
-- Microsoft Security Response Center: unobserved (no contribution recorded)
+- Microsoft Security: unobserved (no contribution recorded)
 - Cloudflare Security: quiet (quiet for 6d, last contributed 2026-12-03T12:13:29.000Z)
 - Trail of Bits: quiet (quiet for 1d, last contributed 2026-12-08T12:00:00.000Z)
 - SANS Internet Storm Center: active (3 items)
+- SentinelOne Labs: unobserved (no contribution recorded)
+- Huntress: unobserved (no contribution recorded)
+- watchTowr Labs: unobserved (no contribution recorded)
+- VulnCheck: unobserved (no contribution recorded)
+- SOCRadar: unobserved (no contribution recorded)
+- Rapid7: unobserved (no contribution recorded)
+- GreyNoise: unobserved (no contribution recorded)
+- Unit 42: unobserved (no contribution recorded)
 
 ## Cross-Report Context
 
@@ -35,6 +44,12 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - GRCInsight: mode `current`, report date `2026-12-09`, generated `2026-12-09T12:30:31.785673Z`, checked `2026-12-09T16:24:16.985Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
+
+## Active Exploitation Signals
+
+Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) with multi-source reporting velocity across the 14-day digest window. Tiers prioritize defender review and do not assert unverified compromise.
+
+- **CVE-2026-142748** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | Active exploitation reported | Supporting items: [The Hacker News: Critical ASP.NET NemesIIS Flaw Draws Exploitation Attempts Just Hours After Disclosure](https://sentrydigest.ricomanifesto.com/archive/2026-12-09/#reporting-39733d752a9c); [Bleeping Computer: NemesIIS flaw exposes Microsoft IIS servers to zero-click attacks](https://sentrydigest.ricomanifesto.com/archive/2026-12-09/#reporting-ad9199cb8584); [The Hacker News: Microsoft Patches Critical ASP.NET Flaw (9.8) Enabling Unauthenticated RCE via One HTTP Request](https://sentrydigest.ricomanifesto.com/archive/2026-12-09/#reporting-26a85b116311)
 
 ## Briefing Items
 

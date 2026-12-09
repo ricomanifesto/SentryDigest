@@ -24,6 +24,11 @@ import {
   groupConnectionsBySourceFragment,
   writeReportingConnectionsArtifact,
 } from "./reporting-connections";
+import {
+  buildExploitationSignals,
+  loadPreservedExploitationTelemetry,
+  writeExploitationSignalsArtifact,
+} from "./exploitation-signals";
 
 export interface CleanupResult {
   readonly removedCurrent: number;
@@ -127,6 +132,7 @@ export function cleanVirtualEventArtifacts(
     "llms.txt",
     "digest-bundle.json",
     "connections-30d.json",
+    "cve-signals.json",
     "feed.xml",
     "feed-info.json",
     "config/news-sources.json",
@@ -185,11 +191,25 @@ export function cleanVirtualEventArtifacts(
       generatedAt,
     });
     const priorConnectionsByFragment = groupConnectionsBySourceFragment(connectionsSnapshot);
+    const preservedTelemetry = loadPreservedExploitationTelemetry(
+      path.join(stage, "cve-signals.json"),
+      generatedAt.toISOString().slice(0, 10),
+    );
+    const exploitationSignals = buildExploitationSignals({
+      outputRoot: stage,
+      newsItems: news,
+      generatedAt,
+      telemetry: preservedTelemetry,
+    });
     writeReportingConnectionsArtifact({
       outputRoot: stage,
       newsItems: news,
       generatedAt,
       snapshot: connectionsSnapshot,
+    });
+    writeExploitationSignalsArtifact({
+      outputRoot: stage,
+      snapshot: exploitationSignals,
     });
     fs.writeFileSync(
       path.join(stage, "index.html"),
@@ -197,6 +217,7 @@ export function cleanVirtualEventArtifacts(
         generatedAt,
         currentInsightCves,
         currentGrcFragments,
+        exploitationSignals,
         insightContext,
         grcSyncContext,
         priorConnectionsByFragment,
@@ -215,6 +236,7 @@ export function cleanVirtualEventArtifacts(
       currentInsightCves,
       currentGrcFragments,
       connections: connectionsSnapshot,
+      exploitationSignals,
     });
     const validation = validateArtifacts(stage);
     if (!validation.valid) {

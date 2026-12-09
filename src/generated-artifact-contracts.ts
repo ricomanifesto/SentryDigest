@@ -65,7 +65,7 @@ export const DASHBOARD_RSS_LINK_CONTRACT = Object.freeze({
   ]),
 });
 
-const DIGEST_CADENCE_HOURS = 6;
+const DIGEST_CADENCE_HOURS = 3;
 
 export const ISSUE_TRAIL_CONTRACT = Object.freeze({
   archiveHref: "./archive/",
@@ -147,6 +147,21 @@ export const PRIOR_COVERAGE_CONTRACT = Object.freeze({
   basisAttribute: "data-connection-basis",
   daysApartAttribute: "data-days-apart",
   targetIssueAttribute: "data-target-issue",
+});
+
+export const EXPLOITATION_SIGNALS_CONTRACT = Object.freeze({
+  ariaLabel: "Active Exploitation Signals",
+  headingText: "Active Exploitation Signals",
+  surfaceAttribute: "data-surface",
+  surfaceValue: "exploitation-signals",
+  sectionSelector: 'section[data-surface="exploitation-signals"]',
+  itemSelector: "li.exploitation-signal-item",
+  cveAttribute: "data-cve-id",
+  tierAttribute: "data-signal-tier",
+  jumpLinkSelector: "a.exploitation-signal-jump",
+  disclosureSelector: ".exploitation-signals-disclosure",
+  alternateHref: "/cve-signals.json",
+  alternateTitle: "Active Exploitation Signals",
 });
 
 export const FEED_METADATA_CONTRACT = Object.freeze({

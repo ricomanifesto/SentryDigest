@@ -56,6 +56,7 @@ var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
 var import_digest_bundle = require("./digest-bundle");
 var import_reporting_connections = require("./reporting-connections");
+var import_exploitation_signals = require("./exploitation-signals");
 var PUBLIC_ROOT = (0, import_public_site.emittedOrigin)("SentryDigest");
 var decodeArchiveManifest = import_effect_runtime.Schema.decodeUnknownResult(import_generated_artifact_contracts.ArchiveManifestSchema);
 var ARCHIVE_RENDER_CACHE_VERSION = 1;
@@ -367,17 +368,32 @@ function main() {
     generatedAt
   });
   const priorConnectionsByFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
+  const preservedTelemetry = (0, import_exploitation_signals.loadPreservedExploitationTelemetry)(
+    import_node_path.default.join(outputRoot, "cve-signals.json"),
+    generatedAt.toISOString().slice(0, 10)
+  );
+  const exploitationSignals = (0, import_exploitation_signals.buildExploitationSignals)({
+    outputRoot,
+    newsItems,
+    generatedAt,
+    telemetry: preservedTelemetry
+  });
   (0, import_reporting_connections.writeReportingConnectionsArtifact)({
     outputRoot,
     newsItems,
     generatedAt,
     snapshot: connectionsSnapshot
   });
+  (0, import_exploitation_signals.writeExploitationSignalsArtifact)({
+    outputRoot,
+    snapshot: exploitationSignals
+  });
   writeFileIfChangedSync(
     import_node_path.default.join(outputRoot, "index.html"),
     (0, import_render_news_html.generateHTML)(newsItems, {
       currentInsightCves,
       currentGrcFragments,
+      exploitationSignals,
       generatedAt,
       insightContext,
       grcSyncContext,
@@ -396,7 +412,8 @@ function main() {
     grcSyncContext,
     currentInsightCves,
     currentGrcFragments,
-    connections: connectionsSnapshot
+    connections: connectionsSnapshot,
+    exploitationSignals
   });
   console.log(`Rendered reader and ${result.issueDates.length} retained issues`);
 }

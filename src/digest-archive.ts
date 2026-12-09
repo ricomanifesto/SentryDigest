@@ -34,6 +34,11 @@ import {
   groupConnectionsBySourceFragment,
   writeReportingConnectionsArtifact,
 } from "./reporting-connections";
+import {
+  buildExploitationSignals,
+  loadPreservedExploitationTelemetry,
+  writeExploitationSignalsArtifact,
+} from "./exploitation-signals";
 import type { DescribedSourceHealth } from "./source-health";
 
 export { articleFragment, normalizeArticleUrl };
@@ -468,17 +473,32 @@ function main(): void {
     generatedAt,
   });
   const priorConnectionsByFragment = groupConnectionsBySourceFragment(connectionsSnapshot);
+  const preservedTelemetry = loadPreservedExploitationTelemetry(
+    path.join(outputRoot, "cve-signals.json"),
+    generatedAt.toISOString().slice(0, 10),
+  );
+  const exploitationSignals = buildExploitationSignals({
+    outputRoot,
+    newsItems,
+    generatedAt,
+    telemetry: preservedTelemetry,
+  });
   writeReportingConnectionsArtifact({
     outputRoot,
     newsItems,
     generatedAt,
     snapshot: connectionsSnapshot,
   });
+  writeExploitationSignalsArtifact({
+    outputRoot,
+    snapshot: exploitationSignals,
+  });
   writeFileIfChangedSync(
     path.join(outputRoot, "index.html"),
     generateHTML(newsItems, {
       currentInsightCves,
       currentGrcFragments,
+      exploitationSignals,
       generatedAt,
       insightContext,
       grcSyncContext,
@@ -498,6 +518,7 @@ function main(): void {
     currentInsightCves,
     currentGrcFragments,
     connections: connectionsSnapshot,
+    exploitationSignals,
   });
   console.log(`Rendered reader and ${result.issueDates.length} retained issues`);
 }

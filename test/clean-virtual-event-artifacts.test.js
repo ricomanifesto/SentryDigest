@@ -10,7 +10,7 @@ const { articleFragment } = require('../scripts/reporting-identity');
 const { GRC_REPORT_URL } = require('../scripts/current-grc-findings');
 
 const repoRoot = path.resolve(__dirname, '..');
-const basePaths = ['news-data.json', 'index.html', 'index.md', 'llms.txt', 'digest-bundle.json', 'connections-30d.json', 'feed.xml', 'feed-info.json', 'config', 'archive',
+const basePaths = ['news-data.json', 'index.html', 'index.md', 'llms.txt', 'digest-bundle.json', 'connections-30d.json', 'cve-signals.json', 'feed.xml', 'feed-info.json', 'config', 'archive',
   'sitemap.xml', 'sentryinsight-context.json', 'sentryinsight-findings.json', 'grcinsight-context.json'];
 const optionalPaths = ['grcinsight-findings.json'];
 
