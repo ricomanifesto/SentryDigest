@@ -72,6 +72,7 @@ var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
 var import_reporting_connections = require("./reporting-connections");
 var import_exploitation_signals = require("./exploitation-signals");
+var import_cve_discovery_leads = require("./cve-discovery-leads");
 var DIGEST_BUNDLE_SCHEMA_VERSION = 1;
 var SENTRYSEARCH_URL = "https://sentrysearch.ricomanifesto.com/";
 var PORTFOLIO_URL = "https://ricomanifesto.com/";
@@ -548,7 +549,8 @@ function renderMarkdownTwin(options) {
     currentInsightCves = null,
     currentGrcFragments = null,
     connections = null,
-    exploitationSignals = null
+    exploitationSignals = null,
+    cveDiscoveryLeads = null
   } = options;
   const siteOrigin = normalizeSiteOrigin(options.siteOrigin || import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl);
   const grcSyncInactive = grcSyncContext?.mode === "unavailable" || grcSyncContext?.mode === "stale";
@@ -567,6 +569,7 @@ function renderMarkdownTwin(options) {
     `- Machine Snapshot: ${siteOrigin}digest-bundle.json`,
     `- Prior Coverage (30d): ${siteOrigin}connections-30d.json`,
     `- Exploitation Signals (14d): ${siteOrigin}cve-signals.json`,
+    `- CVE Discovery Leads: ${siteOrigin}cve-discovery-leads.json`,
     `- RSS Feed: ${siteOrigin}feed.xml`,
     `- LLM Context Index: ${siteOrigin}llms.txt`,
     "",
@@ -595,6 +598,9 @@ function renderMarkdownTwin(options) {
     `- Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([${import_generated_artifact_contracts.NEWSLETTER_URL}](${import_generated_artifact_contracts.NEWSLETTER_URL}))`
   );
   const activeSignals = (0, import_exploitation_signals.getActiveExploitationSignals)(exploitationSignals);
+  const discoveryLeadsByCve = new Map(
+    (cveDiscoveryLeads?.cve_leads || []).map((group) => [group.cve_id, group.leads])
+  );
   if (exploitationSignals && activeSignals.length > 0) {
     lines.push("", "## Active Exploitation Signals", "");
     lines.push(sanitizeMarkdownText(exploitationSignals.epistemic_disclosure), "");
@@ -606,6 +612,13 @@ function renderMarkdownTwin(options) {
       lines.push(
         `- **${signal.cve_id}** (${sanitizeMarkdownText(signal.tier_label)}): ${sanitizeMarkdownText(attestations)} | Supporting items: ${jumpLinks}`
       );
+      const leads = discoveryLeadsByCve.get(signal.cve_id) || [];
+      if (leads.length > 0) {
+        const formattedLeads = leads.map(
+          (lead) => `[${escapeMarkdownLinkText(lead.label)}](${lead.url}) (${lead.lead_kind})`
+        ).join("; ");
+        lines.push(`  - Discovery leads (unverified): ${formattedLeads}`);
+      }
     }
   }
   lines.push(
@@ -700,6 +713,7 @@ function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SIT
     `- [Digest Bundle Snapshot](${siteOrigin}digest-bundle.json): Version-1 structured digest snapshot with canonical URLs, SHA-256 digests, reporting fragments, categories, and CVEs.`,
     `- [30-Day Prior Coverage Connections](${siteOrigin}connections-30d.json): Forward-only 30-day backward thread links across retained issues by shared CVE, direct source citation, or bounded entity correlation.`,
     `- [Active Exploitation Signals](${siteOrigin}cve-signals.json): Version-1 CVE exploitation-velocity signals fusing CISA KEV, ENISA EUVD, and FIRST EPSS with 14-day multi-publisher reporting velocity.`,
+    `- [CVE Discovery Leads (JSON)](${siteOrigin}cve-discovery-leads.json): Untrusted outbound primary-research, PoC, and vendor mitigation leads extracted for active CVEs.`,
     `- [Rolling News Data](${siteOrigin}news-data.json): Raw ordered JSON array of current briefing items.`,
     `- [RSS Feed](${siteOrigin}feed.xml): Generated RSS 2.0 feed for the rolling digest.`,
     `- [Feed Health Metadata](${siteOrigin}feed-info.json): Source contribution counts, quiet/stale health status, and lastUpdated timestamp.`,
@@ -763,6 +777,7 @@ function writeDigestBundleArtifacts(options) {
     currentGrcFragments: options.currentGrcFragments,
     connections: options.connections,
     exploitationSignals: options.exploitationSignals,
+    cveDiscoveryLeads: options.cveDiscoveryLeads,
     siteOrigin: options.siteOrigin
   });
   const llmsTxt = renderLlmsTxt(options.siteOrigin);
@@ -809,6 +824,13 @@ function main() {
     generatedAt,
     telemetry: preservedTelemetry
   });
+  const cveDiscoveryLeads = (0, import_cve_discovery_leads.buildCveDiscoveryLeads)({
+    outputRoot,
+    newsItems,
+    cveSignals: exploitationSignals,
+    config,
+    generatedAt
+  });
   const { bundle } = writeDigestBundleArtifacts({
     outputRoot,
     newsItems,
@@ -820,7 +842,8 @@ function main() {
     currentInsightCves,
     currentGrcFragments,
     connections: connectionsSnapshot,
-    exploitationSignals
+    exploitationSignals,
+    cveDiscoveryLeads
   });
   console.log(
     `Generated digest-bundle.json (${bundle.items.length} items for ${bundle.issue_date}), index.md, and llms.txt`

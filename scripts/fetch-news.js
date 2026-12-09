@@ -71,6 +71,7 @@ var import_source_health = require("./source-health");
 var import_digest_bundle = require("./digest-bundle");
 var import_reporting_connections = require("./reporting-connections");
 var import_exploitation_signals = require("./exploitation-signals");
+var import_cve_discovery_leads = require("./cve-discovery-leads");
 var indexHtmlPath = import_node_path.default.join(__dirname, "../index.html");
 var newsDataPath = import_node_path.default.join(__dirname, "../news-data.json");
 var configPath = import_node_path.default.join(__dirname, "../config/news-sources.json");
@@ -477,6 +478,11 @@ var fetchRSSFeedEffect = import_effect_runtime.Effect.fn("fetchRSSFeed")(functio
   });
   return (feed.items || []).map((article) => {
     const raw = article;
+    const outboundLinks = (0, import_cve_discovery_leads.extractOutboundLinksFromHtml)([
+      raw["content:encoded"],
+      article.content,
+      raw.description
+    ]);
     return {
       title: (0, import_feed_content_policy.normalizeFeedText)(article.title),
       link: article.link || "",
@@ -488,7 +494,8 @@ var fetchRSSFeedEffect = import_effect_runtime.Effect.fn("fetchRSSFeed")(functio
       source: source.name,
       summary: normalizeSummary(
         article.contentSnippet || article.content || raw.description || ""
-      )
+      ),
+      ...outboundLinks.length > 0 ? { outboundLinks } : {}
     };
   });
 });
@@ -604,17 +611,21 @@ function writeGeneratedNewsArtifacts(options) {
     }
   }
   const generatedNewsItems = assignFirstSeen(newsItems, previousItems, now);
-  (0, import_news_data_contract.assertNewsDataContract)(generatedNewsItems, sources, sourceConfig.maxNewsItems);
+  const serializableNewsItems = generatedNewsItems.map((item) => {
+    const { outboundLinks: _outboundLinks, ...rest } = item;
+    return rest;
+  });
+  (0, import_news_data_contract.assertNewsDataContract)(serializableNewsItems, sources, sourceConfig.maxNewsItems);
   (0, import_source_health.updateSourceContributionHistory)(
     config,
     sourceContributions,
-    generatedNewsItems
+    serializableNewsItems
   );
-  const sourceHealth = (0, import_source_health.collectSourceHealth)(generatedNewsItems, sources);
+  const sourceHealth = (0, import_source_health.collectSourceHealth)(serializableNewsItems, sources);
   const outputRoot = import_node_path.default.dirname(outputIndexHtmlPath);
   const connectionsSnapshot = (0, import_reporting_connections.buildReportingConnections)({
     outputRoot,
-    newsItems: generatedNewsItems,
+    newsItems: serializableNewsItems,
     generatedAt: now
   });
   const priorConnectionsByFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
@@ -624,10 +635,18 @@ function writeGeneratedNewsArtifacts(options) {
     generatedAt: now,
     telemetry: exploitationTelemetry
   });
-  const html = (0, import_render_news_html.generateHTML)(generatedNewsItems, {
+  const cveDiscoveryLeads = (0, import_cve_discovery_leads.buildCveDiscoveryLeads)({
+    outputRoot,
+    newsItems: generatedNewsItems,
+    cveSignals: exploitationSignals,
+    config,
+    generatedAt: now
+  });
+  const html = (0, import_render_news_html.generateHTML)(serializableNewsItems, {
     currentInsightCves,
     currentGrcFragments,
     exploitationSignals,
+    cveDiscoveryLeads,
     generatedAt: now,
     insightContext,
     grcSyncContext,
@@ -637,7 +656,7 @@ function writeGeneratedNewsArtifacts(options) {
   });
   (0, import_effect_runtime.writeFileAtomicSync)(outputIndexHtmlPath, html);
   logger.log("Generated index.html");
-  (0, import_effect_runtime.writeFileAtomicSync)(outputNewsDataPath, JSON.stringify(generatedNewsItems, null, 2));
+  (0, import_effect_runtime.writeFileAtomicSync)(outputNewsDataPath, JSON.stringify(serializableNewsItems, null, 2));
   logger.log("Generated news-data.json");
   updateConfigLastUpdated(config, now);
   import_node_fs.default.mkdirSync(import_node_path.default.dirname(outputConfigPath), { recursive: true });
@@ -645,7 +664,7 @@ function writeGeneratedNewsArtifacts(options) {
   logger.log("Updated config file with timestamp");
   (0, import_reporting_connections.writeReportingConnectionsArtifact)({
     outputRoot,
-    newsItems: generatedNewsItems,
+    newsItems: serializableNewsItems,
     generatedAt: now,
     snapshot: connectionsSnapshot
   });
@@ -653,12 +672,16 @@ function writeGeneratedNewsArtifacts(options) {
     outputRoot,
     snapshot: exploitationSignals
   });
+  (0, import_cve_discovery_leads.writeCveDiscoveryLeadsArtifact)({
+    outputRoot,
+    snapshot: cveDiscoveryLeads
+  });
   (0, import_digest_bundle.writeDigestBundleArtifacts)({
     outputRoot,
     digestBundlePath: outputDigestBundlePath,
     indexMdPath: outputIndexMdPath,
     llmsTxtPath: outputLlmsTxtPath,
-    newsItems: generatedNewsItems,
+    newsItems: serializableNewsItems,
     config,
     generatedAt: now,
     insightContext,
@@ -666,9 +689,12 @@ function writeGeneratedNewsArtifacts(options) {
     currentInsightCves,
     currentGrcFragments,
     connections: connectionsSnapshot,
-    exploitationSignals
+    exploitationSignals,
+    cveDiscoveryLeads
   });
-  logger.log("Generated connections-30d.json, cve-signals.json, digest-bundle.json, index.md, and llms.txt");
+  logger.log(
+    "Generated connections-30d.json, cve-signals.json, cve-discovery-leads.json, digest-bundle.json, index.md, and llms.txt"
+  );
 }
 async function main() {
   try {

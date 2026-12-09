@@ -544,10 +544,23 @@ function formatSignalAttestedPills(signal) {
   }
   return pills;
 }
-function renderExploitationSignals(snapshot, currentFragments) {
+function formatDiscoveryLeadKindLabel(kind) {
+  if (kind === "public_poc_or_repo") return "public PoC/repo";
+  if (kind === "vendor_advisory_or_waf") return "vendor advisory/WAF";
+  return "primary research";
+}
+function renderExploitationSignals(snapshot, currentFragments, discoveryLeads) {
   const active = (0, import_exploitation_signals.getActiveExploitationSignals)(snapshot);
   if (!snapshot || active.length === 0) {
     return "";
+  }
+  const leadsByCve = /* @__PURE__ */ new Map();
+  if (discoveryLeads && Array.isArray(discoveryLeads.cve_leads)) {
+    for (const group of discoveryLeads.cve_leads) {
+      if (group.leads.length > 0) {
+        leadsByCve.set(group.cve_id, group.leads);
+      }
+    }
   }
   const items = active.map((signal) => {
     const tierClass = escapeAttribute(signal.tier.replace(/_/g, "-"));
@@ -556,13 +569,21 @@ function renderExploitationSignals(snapshot, currentFragments) {
       (item) => `<a class="exploitation-signal-jump" href="${escapeAttribute(item.reporting_fragment)}" aria-label="Jump to ${escapeAttribute(`${item.source_name}: ${item.title}`)}">${escapeHtml(item.source_name)}</a>`
     ).join("");
     const jumpsHtml = jumpLinks ? `<div class="exploitation-signal-jumps" aria-label="Supporting briefing items"><span class="exploitation-signal-jumps-label">Sources:</span>${jumpLinks}</div>` : "";
+    const cveLeads = leadsByCve.get(signal.cve_id) || [];
+    const leadLinks = cveLeads.map((lead) => {
+      const href = safeArticleLink(lead.url);
+      if (href === "#") return "";
+      const detail = `${lead.label} (${formatDiscoveryLeadKindLabel(lead.lead_kind)})`;
+      return `<a href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer" class="exploitation-signal-lead" title="${escapeAttribute(detail)}" aria-label="${escapeAttribute(detail)}">${escapeHtml(lead.domain)}</a>`;
+    }).filter(Boolean).join(" ");
+    const leadsHtml = leadLinks ? `<div class="exploitation-signal-leads" aria-label="External discovery leads"><span class="exploitation-signal-jumps-label">Discovery leads (unverified):</span> ${leadLinks}</div>` : "";
     return `<li class="exploitation-signal-item" ${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.cveAttribute}="${escapeAttribute(signal.cve_id)}" ${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.tierAttribute}="${escapeAttribute(signal.tier)}">
           <div class="exploitation-signal-row">
             <strong class="exploitation-signal-cve">${escapeHtml(signal.cve_id)}</strong>
             <span class="exploitation-tier exploitation-tier-${tierClass}">${escapeHtml(signal.tier_label)}</span>
             <div class="exploitation-signal-pills">${pillsHtml}</div>
           </div>
-          ${jumpsHtml}
+          ${jumpsHtml}${leadsHtml}
         </li>`;
   }).join("");
   const countLabel = active.length === 1 ? "active CVE" : "active CVEs";
@@ -830,7 +851,7 @@ function generateHTML(newsItems, options = {}) {
       currentFragments.add(`#${(0, import_reporting_identity.articleFragment)(safeLink)}`);
     }
   }
-  const exploitationSignalsSection = view.kind === "current" ? renderExploitationSignals(options.exploitationSignals, currentFragments) : "";
+  const exploitationSignalsSection = view.kind === "current" ? renderExploitationSignals(options.exploitationSignals, currentFragments, options.cveDiscoveryLeads) : "";
   const exploitationSignalsCss = exploitationSignalsSection ? `
     .exploitation-signals { margin-top: 12px; }
     .exploitation-signals-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; max-width: 100%; min-height: 32px; padding: 6px 0; width: fit-content; }
@@ -852,10 +873,12 @@ function generateHTML(newsItems, options = {}) {
     [data-theme="dark"] .exploitation-tier-confirmed-exploited { background: rgba(245,158,11,0.18); color: #fde68a; }
     .exploitation-signal-pills { display: flex; flex-wrap: wrap; gap: 4px; }
     .exploitation-signal-pill { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); padding: 1px 8px; }
-    .exploitation-signal-jumps { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-small); }
+    .exploitation-signal-jumps, .exploitation-signal-leads { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-small); }
     .exploitation-signal-jumps-label { color: var(--muted); font-weight: 600; }
     .exploitation-signal-jump { color: var(--accent); font-weight: 600; text-decoration: none; }
     .exploitation-signal-jump:hover, .exploitation-signal-jump:focus-visible { text-decoration: underline; }
+    .exploitation-signal-lead { background: var(--chip); border-radius: 999px; color: var(--accent); font-weight: 600; padding: 1px 8px; text-decoration: none; }
+    .exploitation-signal-lead:hover, .exploitation-signal-lead:focus-visible { text-decoration: underline; }
     .exploitation-signals-disclosure { color: var(--muted); font-size: 0.8125rem; line-height: 1.35; margin: 6px 0 0; }` : "";
   const exploitationSignalsMobileCss = exploitationSignalsSection ? `
       .exploitation-signals { margin-top: 2px; }

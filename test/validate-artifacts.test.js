@@ -31,6 +31,10 @@ const {
 const {
   buildExploitationSignals,
 } = require('../scripts/exploitation-signals');
+const {
+  buildCveDiscoveryLeads,
+  CVE_DISCOVERY_LEADS_EPISTEMIC_DISCLOSURE,
+} = require('../scripts/cve-discovery-leads');
 const { validateArtifacts } = require('../scripts/validate-artifacts');
 
 function writeJson(filePath, value) {
@@ -446,9 +450,11 @@ function createFixture(overrides = {}) {
     }
   }
 
+  let builtSignalsForLeads = null;
   if (overrides.cveSignals !== undefined) {
     if (overrides.cveSignals !== null) {
       writeJson(path.join(repoRoot, 'cve-signals.json'), overrides.cveSignals);
+      builtSignalsForLeads = overrides.cveSignals;
     }
   } else {
     try {
@@ -458,8 +464,9 @@ function createFixture(overrides = {}) {
         generatedAt: feedInfoLastUpdated,
       });
       writeJson(path.join(repoRoot, 'cve-signals.json'), builtSignals);
+      builtSignalsForLeads = builtSignals;
     } catch {
-      writeJson(path.join(repoRoot, 'cve-signals.json'), {
+      const fallbackSignals = {
         schema_version: 1,
         contract: 'exploitation-signals',
         contract_version: 1,
@@ -473,6 +480,34 @@ function createFixture(overrides = {}) {
           first_epss: { status: 'offline', checked_at: null },
         },
         signals: [],
+      };
+      writeJson(path.join(repoRoot, 'cve-signals.json'), fallbackSignals);
+      builtSignalsForLeads = fallbackSignals;
+    }
+  }
+
+  if (overrides.cveDiscoveryLeads !== undefined) {
+    if (overrides.cveDiscoveryLeads !== null) {
+      writeJson(path.join(repoRoot, 'cve-discovery-leads.json'), overrides.cveDiscoveryLeads);
+    }
+  } else {
+    try {
+      const builtLeads = buildCveDiscoveryLeads({
+        outputRoot: repoRoot,
+        newsItems: Array.isArray(newsData) ? newsData : [],
+        cveSignals: builtSignalsForLeads,
+        config,
+        generatedAt: feedInfoLastUpdated,
+      });
+      writeJson(path.join(repoRoot, 'cve-discovery-leads.json'), builtLeads);
+    } catch {
+      writeJson(path.join(repoRoot, 'cve-discovery-leads.json'), {
+        schema_version: 1,
+        contract: 'cve-discovery-leads',
+        issue_date: '2026-06-17',
+        generated_at: feedInfoLastUpdated,
+        epistemic_disclosure: CVE_DISCOVERY_LEADS_EPISTEMIC_DISCLOSURE,
+        cve_leads: [],
       });
     }
   }

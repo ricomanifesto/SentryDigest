@@ -27,9 +27,13 @@ import {
 } from "./reporting-connections";
 import {
   buildExploitationSignals,
-  createOfflineTelemetrySnapshot,
+  loadPreservedExploitationTelemetry,
   writeExploitationSignalsArtifact,
 } from "./exploitation-signals";
+import {
+  buildCveDiscoveryLeads,
+  writeCveDiscoveryLeadsArtifact,
+} from "./cve-discovery-leads";
 
 export function rebuildOfflineArtifacts(options: { readonly outputRoot?: string } = {}): {
   readonly issueDate: string;
@@ -117,15 +121,31 @@ export function rebuildOfflineArtifacts(options: { readonly outputRoot?: string 
     snapshot: connectionsSnapshot,
   });
 
+  const preservedTelemetry = loadPreservedExploitationTelemetry(
+    path.join(outputRoot, "cve-signals.json"),
+    issueDate,
+  );
   const exploitationSignals = buildExploitationSignals({
     outputRoot,
     newsItems,
     generatedAt,
-    telemetry: createOfflineTelemetrySnapshot(),
+    telemetry: preservedTelemetry,
   });
   writeExploitationSignalsArtifact({
     outputRoot,
     snapshot: exploitationSignals,
+  });
+
+  const cveDiscoveryLeads = buildCveDiscoveryLeads({
+    outputRoot,
+    newsItems,
+    cveSignals: exploitationSignals,
+    config,
+    generatedAt,
+  });
+  writeCveDiscoveryLeadsArtifact({
+    outputRoot,
+    snapshot: cveDiscoveryLeads,
   });
 
   writeFileAtomicSync(
@@ -134,6 +154,7 @@ export function rebuildOfflineArtifacts(options: { readonly outputRoot?: string 
       currentInsightCves,
       currentGrcFragments,
       exploitationSignals,
+      cveDiscoveryLeads,
       generatedAt,
       insightContext,
       grcSyncContext,
@@ -155,6 +176,7 @@ export function rebuildOfflineArtifacts(options: { readonly outputRoot?: string 
     currentGrcFragments,
     connections: connectionsSnapshot,
     exploitationSignals,
+    cveDiscoveryLeads,
   });
 
   return {

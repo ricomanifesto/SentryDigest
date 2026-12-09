@@ -33,6 +33,7 @@ const PUBLIC_FILES = {
   'llms.txt': '# SentryDigest\n',
   'digest-bundle.json': '{"schema_version":1,"items":[]}\n',
   'connections-30d.json': '{"schema_version":1,"contract":"reporting-connections","contract_version":1,"connections":[]}\n',
+  'cve-discovery-leads.json': '{"schema_version":1,"contract":"cve-discovery-leads","cve_leads":[]}\n',
   'cve-signals.json': '{"schema_version":1,"contract":"exploitation-signals","contract_version":1,"signals":[]}\n',
   'archive/index.html': '<!doctype html><h1>Previous issues</h1>\n',
   'archive/2026-01-01/index.html': '<!doctype html><article id="reporting-aaaaaaaaaaaa"></article>\n',
@@ -572,6 +573,7 @@ test('content gate on committed content keeps the accepted build', async (t) => 
     'digest-bundle.json',
     'connections-30d.json',
     'cve-signals.json',
+    'cve-discovery-leads.json',
     'index.md',
     'llms.txt',
   ];

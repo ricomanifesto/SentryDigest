@@ -41,6 +41,7 @@ test('update workflow only stages generated artifacts and config metadata', () =
     'digest-bundle.json',
     'connections-30d.json',
     'cve-signals.json',
+    'cve-discovery-leads.json',
     'news-data.json',
     'feed.xml',
     'feed-info.json',

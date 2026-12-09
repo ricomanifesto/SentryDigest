@@ -17,6 +17,11 @@ import {
   type ExploitationSignalRecord,
   type ExploitationSignalsV1,
 } from "./exploitation-signals";
+import type {
+  CveDiscoveryLeadRecord,
+  CveDiscoveryLeadsV1,
+  DiscoveryLeadKind,
+} from "./cve-discovery-leads";
 import {
   formatConnectionBasisSummary,
   type ReportingConnection,
@@ -105,6 +110,7 @@ export interface GenerateHtmlOptions {
   readonly grcSyncContext?: GrcSyncContext | null;
   readonly priorConnectionsByFragment?: ReadonlyMap<string, ReadonlyArray<ReportingConnection>> | null;
   readonly exploitationSignals?: ExploitationSignalsV1 | null;
+  readonly cveDiscoveryLeads?: CveDiscoveryLeadsV1 | null;
 }
 
 interface PatternRule {
@@ -808,13 +814,28 @@ function formatSignalAttestedPills(signal: ExploitationSignalRecord): string[] {
   return pills;
 }
 
+function formatDiscoveryLeadKindLabel(kind: DiscoveryLeadKind): string {
+  if (kind === "public_poc_or_repo") return "public PoC/repo";
+  if (kind === "vendor_advisory_or_waf") return "vendor advisory/WAF";
+  return "primary research";
+}
+
 function renderExploitationSignals(
   snapshot: ExploitationSignalsV1 | null | undefined,
   currentFragments: ReadonlySet<string>,
+  discoveryLeads?: CveDiscoveryLeadsV1 | null,
 ): string {
   const active = getActiveExploitationSignals(snapshot);
   if (!snapshot || active.length === 0) {
     return "";
+  }
+  const leadsByCve = new Map<string, ReadonlyArray<CveDiscoveryLeadRecord>>();
+  if (discoveryLeads && Array.isArray(discoveryLeads.cve_leads)) {
+    for (const group of discoveryLeads.cve_leads) {
+      if (group.leads.length > 0) {
+        leadsByCve.set(group.cve_id, group.leads);
+      }
+    }
   }
   const items = active
     .map((signal) => {
@@ -832,13 +853,26 @@ function renderExploitationSignals(
       const jumpsHtml = jumpLinks
         ? `<div class="exploitation-signal-jumps" aria-label="Supporting briefing items"><span class="exploitation-signal-jumps-label">Sources:</span>${jumpLinks}</div>`
         : "";
+      const cveLeads = leadsByCve.get(signal.cve_id) || [];
+      const leadLinks = cveLeads
+        .map((lead) => {
+          const href = safeArticleLink(lead.url);
+          if (href === "#") return "";
+          const detail = `${lead.label} (${formatDiscoveryLeadKindLabel(lead.lead_kind)})`;
+          return `<a href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer" class="exploitation-signal-lead" title="${escapeAttribute(detail)}" aria-label="${escapeAttribute(detail)}">${escapeHtml(lead.domain)}</a>`;
+        })
+        .filter(Boolean)
+        .join(" ");
+      const leadsHtml = leadLinks
+        ? `<div class="exploitation-signal-leads" aria-label="External discovery leads"><span class="exploitation-signal-jumps-label">Discovery leads (unverified):</span> ${leadLinks}</div>`
+        : "";
       return `<li class="exploitation-signal-item" ${EXPLOITATION_SIGNALS_CONTRACT.cveAttribute}="${escapeAttribute(signal.cve_id)}" ${EXPLOITATION_SIGNALS_CONTRACT.tierAttribute}="${escapeAttribute(signal.tier)}">
           <div class="exploitation-signal-row">
             <strong class="exploitation-signal-cve">${escapeHtml(signal.cve_id)}</strong>
             <span class="exploitation-tier exploitation-tier-${tierClass}">${escapeHtml(signal.tier_label)}</span>
             <div class="exploitation-signal-pills">${pillsHtml}</div>
           </div>
-          ${jumpsHtml}
+          ${jumpsHtml}${leadsHtml}
         </li>`;
     })
     .join("");
@@ -1207,10 +1241,10 @@ export function generateHTML(
     }
   }
   const exploitationSignalsSection = view.kind === "current"
-    ? renderExploitationSignals(options.exploitationSignals, currentFragments)
+    ? renderExploitationSignals(options.exploitationSignals, currentFragments, options.cveDiscoveryLeads)
     : "";
   const exploitationSignalsCss = exploitationSignalsSection
-    ? `\n    .exploitation-signals { margin-top: 12px; }\n    .exploitation-signals-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; max-width: 100%; min-height: 32px; padding: 6px 0; width: fit-content; }\n    .exploitation-signals-summary:hover { color: var(--accent); }\n    .exploitation-signals-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }\n    .exploitation-signals-count { color: var(--muted); font-weight: 500; margin-left: 6px; }\n    .exploitation-signals-count strong { color: var(--accent); }\n    .exploitation-signals-body { background: var(--card); border: 1px solid var(--card-border); border-left: 4px solid #991b1b; border-radius: 8px; margin-top: 8px; min-width: 0; overflow-wrap: anywhere; padding: 10px 12px; }\n    [data-theme="dark"] .exploitation-signals-body { border-left-color: #f87171; }\n    .exploitation-signals-list { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }\n    .exploitation-signal-item { border-top: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 6px; }\n    .exploitation-signal-item:first-child { border-top: 0; padding-top: 0; }\n    .exploitation-signal-row { align-items: center; display: flex; flex-wrap: wrap; gap: 5px 8px; }\n    .exploitation-signal-cve { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: var(--text-small); }\n    .exploitation-tier { align-items: center; border-radius: 999px; display: inline-flex; font-size: var(--text-small); font-weight: 700; padding: 2px 8px; }\n    .exploitation-tier-going-wild { background: #fee2e2; color: #991b1b; }\n    .exploitation-tier-confirmed-exploited { background: #fef3c7; color: #92400e; }\n    [data-theme="dark"] .exploitation-tier-going-wild { background: rgba(239,68,68,0.18); color: #fecaca; }\n    [data-theme="dark"] .exploitation-tier-confirmed-exploited { background: rgba(245,158,11,0.18); color: #fde68a; }\n    .exploitation-signal-pills { display: flex; flex-wrap: wrap; gap: 4px; }\n    .exploitation-signal-pill { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); padding: 1px 8px; }\n    .exploitation-signal-jumps { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-small); }\n    .exploitation-signal-jumps-label { color: var(--muted); font-weight: 600; }\n    .exploitation-signal-jump { color: var(--accent); font-weight: 600; text-decoration: none; }\n    .exploitation-signal-jump:hover, .exploitation-signal-jump:focus-visible { text-decoration: underline; }\n    .exploitation-signals-disclosure { color: var(--muted); font-size: 0.8125rem; line-height: 1.35; margin: 6px 0 0; }`
+    ? `\n    .exploitation-signals { margin-top: 12px; }\n    .exploitation-signals-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; max-width: 100%; min-height: 32px; padding: 6px 0; width: fit-content; }\n    .exploitation-signals-summary:hover { color: var(--accent); }\n    .exploitation-signals-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }\n    .exploitation-signals-count { color: var(--muted); font-weight: 500; margin-left: 6px; }\n    .exploitation-signals-count strong { color: var(--accent); }\n    .exploitation-signals-body { background: var(--card); border: 1px solid var(--card-border); border-left: 4px solid #991b1b; border-radius: 8px; margin-top: 8px; min-width: 0; overflow-wrap: anywhere; padding: 10px 12px; }\n    [data-theme="dark"] .exploitation-signals-body { border-left-color: #f87171; }\n    .exploitation-signals-list { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }\n    .exploitation-signal-item { border-top: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 6px; }\n    .exploitation-signal-item:first-child { border-top: 0; padding-top: 0; }\n    .exploitation-signal-row { align-items: center; display: flex; flex-wrap: wrap; gap: 5px 8px; }\n    .exploitation-signal-cve { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: var(--text-small); }\n    .exploitation-tier { align-items: center; border-radius: 999px; display: inline-flex; font-size: var(--text-small); font-weight: 700; padding: 2px 8px; }\n    .exploitation-tier-going-wild { background: #fee2e2; color: #991b1b; }\n    .exploitation-tier-confirmed-exploited { background: #fef3c7; color: #92400e; }\n    [data-theme="dark"] .exploitation-tier-going-wild { background: rgba(239,68,68,0.18); color: #fecaca; }\n    [data-theme="dark"] .exploitation-tier-confirmed-exploited { background: rgba(245,158,11,0.18); color: #fde68a; }\n    .exploitation-signal-pills { display: flex; flex-wrap: wrap; gap: 4px; }\n    .exploitation-signal-pill { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); padding: 1px 8px; }\n    .exploitation-signal-jumps, .exploitation-signal-leads { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-small); }\n    .exploitation-signal-jumps-label { color: var(--muted); font-weight: 600; }\n    .exploitation-signal-jump { color: var(--accent); font-weight: 600; text-decoration: none; }\n    .exploitation-signal-jump:hover, .exploitation-signal-jump:focus-visible { text-decoration: underline; }\n    .exploitation-signal-lead { background: var(--chip); border-radius: 999px; color: var(--accent); font-weight: 600; padding: 1px 8px; text-decoration: none; }\n    .exploitation-signal-lead:hover, .exploitation-signal-lead:focus-visible { text-decoration: underline; }\n    .exploitation-signals-disclosure { color: var(--muted); font-size: 0.8125rem; line-height: 1.35; margin: 6px 0 0; }`
     : "";
   const exploitationSignalsMobileCss = exploitationSignalsSection
     ? `\n      .exploitation-signals { margin-top: 2px; }\n      .exploitation-signals-summary { min-height: 28px; padding: 3px 0; }`

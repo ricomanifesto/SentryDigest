@@ -51,6 +51,7 @@ var import_validate_artifacts = require("./validate-artifacts");
 var import_digest_bundle = require("./digest-bundle");
 var import_reporting_connections = require("./reporting-connections");
 var import_exploitation_signals = require("./exploitation-signals");
+var import_cve_discovery_leads = require("./cve-discovery-leads");
 function cleanVirtualEventArtifacts(options = {}) {
   const { outputRoot = import_node_path.default.resolve(__dirname, "..") } = options;
   const readJson = (relative) => JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, relative), "utf8"));
@@ -121,6 +122,7 @@ function cleanVirtualEventArtifacts(options = {}) {
     "digest-bundle.json",
     "connections-30d.json",
     "cve-signals.json",
+    "cve-discovery-leads.json",
     "feed.xml",
     "feed-info.json",
     "config/news-sources.json",
@@ -196,6 +198,17 @@ function cleanVirtualEventArtifacts(options = {}) {
       outputRoot: stage,
       snapshot: exploitationSignals
     });
+    const cveDiscoveryLeads = (0, import_cve_discovery_leads.buildCveDiscoveryLeads)({
+      outputRoot: stage,
+      newsItems: news,
+      cveSignals: exploitationSignals,
+      config,
+      generatedAt
+    });
+    (0, import_cve_discovery_leads.writeCveDiscoveryLeadsArtifact)({
+      outputRoot: stage,
+      snapshot: cveDiscoveryLeads
+    });
     import_node_fs.default.writeFileSync(
       import_node_path.default.join(stage, "index.html"),
       (0, import_render_news_html.generateHTML)(news, {
@@ -203,6 +216,7 @@ function cleanVirtualEventArtifacts(options = {}) {
         currentInsightCves,
         currentGrcFragments,
         exploitationSignals,
+        cveDiscoveryLeads,
         insightContext,
         grcSyncContext,
         priorConnectionsByFragment,
@@ -221,7 +235,8 @@ function cleanVirtualEventArtifacts(options = {}) {
       currentInsightCves,
       currentGrcFragments,
       connections: connectionsSnapshot,
-      exploitationSignals
+      exploitationSignals,
+      cveDiscoveryLeads
     });
     const validation = (0, import_validate_artifacts.validateArtifacts)(stage);
     if (!validation.valid) {

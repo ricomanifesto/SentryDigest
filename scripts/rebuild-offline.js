@@ -47,6 +47,7 @@ var import_grc_sync_context = require("./grc-sync-context");
 var import_digest_bundle = require("./digest-bundle");
 var import_reporting_connections = require("./reporting-connections");
 var import_exploitation_signals = require("./exploitation-signals");
+var import_cve_discovery_leads = require("./cve-discovery-leads");
 function rebuildOfflineArtifacts(options = {}) {
   const outputRoot = options.outputRoot || import_node_path.default.resolve(__dirname, "..");
   const newsDataPath = import_node_path.default.join(outputRoot, "news-data.json");
@@ -104,15 +105,30 @@ function rebuildOfflineArtifacts(options = {}) {
     generatedAt,
     snapshot: connectionsSnapshot
   });
+  const preservedTelemetry = (0, import_exploitation_signals.loadPreservedExploitationTelemetry)(
+    import_node_path.default.join(outputRoot, "cve-signals.json"),
+    issueDate
+  );
   const exploitationSignals = (0, import_exploitation_signals.buildExploitationSignals)({
     outputRoot,
     newsItems,
     generatedAt,
-    telemetry: (0, import_exploitation_signals.createOfflineTelemetrySnapshot)()
+    telemetry: preservedTelemetry
   });
   (0, import_exploitation_signals.writeExploitationSignalsArtifact)({
     outputRoot,
     snapshot: exploitationSignals
+  });
+  const cveDiscoveryLeads = (0, import_cve_discovery_leads.buildCveDiscoveryLeads)({
+    outputRoot,
+    newsItems,
+    cveSignals: exploitationSignals,
+    config,
+    generatedAt
+  });
+  (0, import_cve_discovery_leads.writeCveDiscoveryLeadsArtifact)({
+    outputRoot,
+    snapshot: cveDiscoveryLeads
   });
   (0, import_effect_runtime.writeFileAtomicSync)(
     import_node_path.default.join(outputRoot, "index.html"),
@@ -120,6 +136,7 @@ function rebuildOfflineArtifacts(options = {}) {
       currentInsightCves,
       currentGrcFragments,
       exploitationSignals,
+      cveDiscoveryLeads,
       generatedAt,
       insightContext,
       grcSyncContext,
@@ -139,7 +156,8 @@ function rebuildOfflineArtifacts(options = {}) {
     currentInsightCves,
     currentGrcFragments,
     connections: connectionsSnapshot,
-    exploitationSignals
+    exploitationSignals,
+    cveDiscoveryLeads
   });
   return {
     issueDate,

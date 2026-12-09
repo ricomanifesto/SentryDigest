@@ -67,6 +67,7 @@ var REQUIRED_FILES = Object.freeze([
   "contracts/portfolio-primitives-v1.json",
   "contracts/reporting-connections-v1.json",
   "contracts/reporting-identity-v1.json",
+  "cve-discovery-leads.json",
   "cve-signals.json",
   "digest-bundle.json",
   "feed-info.json",

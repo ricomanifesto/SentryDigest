@@ -10,13 +10,14 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
 - Exploitation Signals (14d): https://sentrydigest.ricomanifesto.com/cve-signals.json
+- CVE Discovery Leads: https://sentrydigest.ricomanifesto.com/cve-discovery-leads.json
 - RSS Feed: https://sentrydigest.ricomanifesto.com/feed.xml
 - LLM Context Index: https://sentrydigest.ricomanifesto.com/llms.txt
 
 ## Source Health Summary
 
-- Configured sources: 18
-- Enabled sources: 18
+- Configured sources: 20
+- Enabled sources: 20
 - Contributing sources: 11
 
 - Krebs on Security: active (1 items)
@@ -37,6 +38,8 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Rapid7: active (2 items)
 - GreyNoise: active (1 items)
 - Unit 42: active (1 items)
+- Wiz Research: unobserved (no contribution recorded)
+- Field Effect: unobserved (no contribution recorded)
 
 ## Cross-Report Context
 

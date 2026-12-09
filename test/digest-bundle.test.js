@@ -532,6 +532,7 @@ function copyDigestValidationFixture(sourceRoot, copyRoot) {
     'digest-bundle.json',
     'connections-30d.json',
     'cve-signals.json',
+    'cve-discovery-leads.json',
     'feed-info.json',
     'feed.xml',
     'index.html',
@@ -616,6 +617,7 @@ test('validateArtifacts copy fixture preserves optional grcinsight-findings.json
   const { writeDigestBundleArtifacts } = require('../scripts/digest-bundle');
   const { writeReportingConnectionsArtifact } = require('../scripts/reporting-connections');
   const { buildExploitationSignals, writeExploitationSignalsArtifact } = require('../scripts/exploitation-signals');
+  const { buildCveDiscoveryLeads, writeCveDiscoveryLeadsArtifact } = require('../scripts/cve-discovery-leads');
   const { getCurrentInsightCves, loadCurrentInsightFindings } = require('../scripts/current-insight-findings');
   const { loadInsightSyncContext } = require('../scripts/insight-sync-context');
   const { GRC_REPORT_URL, getCurrentGrcFragments } = require('../scripts/current-grc-findings');
@@ -661,6 +663,13 @@ test('validateArtifacts copy fixture preserves optional grcinsight-findings.json
     newsItems,
     generatedAt,
   });
+  const cveDiscoveryLeads = buildCveDiscoveryLeads({
+    outputRoot: sourceRoot,
+    newsItems,
+    cveSignals: exploitationSignals,
+    config,
+    generatedAt,
+  });
   fs.writeFileSync(
     path.join(sourceRoot, 'index.html'),
     generateHTML(newsItems, {
@@ -668,6 +677,7 @@ test('validateArtifacts copy fixture preserves optional grcinsight-findings.json
       currentInsightCves,
       currentGrcFragments,
       exploitationSignals,
+      cveDiscoveryLeads,
       insightContext,
       grcSyncContext,
       sourceHealth: feedInfo.sourceHealth,
@@ -682,6 +692,10 @@ test('validateArtifacts copy fixture preserves optional grcinsight-findings.json
     outputRoot: sourceRoot,
     snapshot: exploitationSignals,
   });
+  writeCveDiscoveryLeadsArtifact({
+    outputRoot: sourceRoot,
+    snapshot: cveDiscoveryLeads,
+  });
   writeDigestBundleArtifacts({
     outputRoot: sourceRoot,
     newsItems,
@@ -693,6 +707,7 @@ test('validateArtifacts copy fixture preserves optional grcinsight-findings.json
     currentInsightCves,
     currentGrcFragments,
     exploitationSignals,
+    cveDiscoveryLeads,
   });
 
   const copyRoot = makeTempDir(t, 'digest-bundle-grc-copy-');

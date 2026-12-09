@@ -73,6 +73,11 @@ import {
   validateExploitationSignals,
   type ExploitationSignalsV1,
 } from "./exploitation-signals";
+import {
+  validateCveDiscoveryLeads,
+  type CveDiscoveryLeadsV1,
+  type DiscoveryLeadSourceConfig,
+} from "./cve-discovery-leads";
 
 type CheerioApi = ReturnType<typeof cheerio.load>;
 type CheerioSelection = ReturnType<CheerioApi>;
@@ -1666,6 +1671,7 @@ function validateLlmsTxt(llmsTxt: string | null, failures: string[]): void {
     `${siteOrigin}digest-bundle.json`,
     `${siteOrigin}connections-30d.json`,
     `${siteOrigin}cve-signals.json`,
+    `${siteOrigin}cve-discovery-leads.json`,
     `${siteOrigin}news-data.json`,
     `${siteOrigin}feed.xml`,
     `${siteOrigin}feed-info.json`,
@@ -2139,6 +2145,73 @@ function validateRenderedExploitationSignals(
   }
 }
 
+function validateRenderedDiscoveryLeads(
+  indexHtml: string | null,
+  indexMd: string | null,
+  signalsSnapshot: ExploitationSignalsV1,
+  leadsSnapshot: CveDiscoveryLeadsV1,
+  failures: string[],
+): void {
+  const activeSignals = getActiveExploitationSignals(signalsSnapshot);
+  const leadsByCve = new Map(leadsSnapshot.cve_leads.map((group) => [group.cve_id, group.leads]));
+
+  if (indexHtml && activeSignals.length > 0) {
+    const $ = cheerio.load(indexHtml);
+    const section = $(EXPLOITATION_SIGNALS_CONTRACT.sectionSelector);
+    if (section.length === 1) {
+      activeSignals.forEach((signal) => {
+        const expectedLeads = leadsByCve.get(signal.cve_id) || [];
+        const item = section
+          .find(`${EXPLOITATION_SIGNALS_CONTRACT.itemSelector}[${EXPLOITATION_SIGNALS_CONTRACT.cveAttribute}="${signal.cve_id}"]`)
+          .first();
+        if (item.length === 0) return;
+        const leadsBlock = item.find(".exploitation-signal-leads");
+        if (expectedLeads.length === 0) {
+          if (leadsBlock.length > 0) {
+            fail(
+              failures,
+              `index.html exploitation signal ${signal.cve_id} rendered unexpected discovery leads`,
+            );
+          }
+          return;
+        }
+        if (leadsBlock.length !== 1) {
+          fail(
+            failures,
+            `index.html exploitation signal ${signal.cve_id} is missing discovery leads block`,
+          );
+          return;
+        }
+        const actualHrefs = leadsBlock
+          .find("a.exploitation-signal-lead")
+          .map((_, el) => $(el).attr("href") || "")
+          .get();
+        const expectedHrefs = expectedLeads.map((lead) => lead.url);
+        if (JSON.stringify(actualHrefs) !== JSON.stringify(expectedHrefs)) {
+          fail(
+            failures,
+            `index.html exploitation signal ${signal.cve_id} discovery lead hrefs ${JSON.stringify(actualHrefs)} must match ${JSON.stringify(expectedHrefs)}`,
+          );
+        }
+      });
+    }
+  }
+
+  if (indexMd && activeSignals.length > 0) {
+    for (const signal of activeSignals) {
+      const expectedLeads = leadsByCve.get(signal.cve_id) || [];
+      for (const lead of expectedLeads) {
+        if (!indexMd.includes(lead.url)) {
+          fail(
+            failures,
+            `index.md Active Exploitation Signals is missing discovery lead ${lead.url} for ${signal.cve_id}`,
+          );
+        }
+      }
+    }
+  }
+}
+
 export function validateArtifacts(
   repoRoot: string = path.join(__dirname, ".."),
 ): ValidateArtifactsResult {
@@ -2148,6 +2221,7 @@ export function validateArtifacts(
     digestBundle: path.join(repoRoot, "digest-bundle.json"),
     connections30d: path.join(repoRoot, "connections-30d.json"),
     cveSignals: path.join(repoRoot, "cve-signals.json"),
+    cveDiscoveryLeads: path.join(repoRoot, "cve-discovery-leads.json"),
     feedInfo: path.join(repoRoot, "feed-info.json"),
     feedXml: path.join(repoRoot, "feed.xml"),
     indexHtml: path.join(repoRoot, "index.html"),
@@ -2165,6 +2239,12 @@ export function validateArtifacts(
   const digestBundle = readJson("digest-bundle.json", artifacts.digestBundle, repoRoot, failures);
   const connections30d = readJson("connections-30d.json", artifacts.connections30d, repoRoot, failures);
   const cveSignals = readJson("cve-signals.json", artifacts.cveSignals, repoRoot, failures);
+  const cveDiscoveryLeads = readJson(
+    "cve-discovery-leads.json",
+    artifacts.cveDiscoveryLeads,
+    repoRoot,
+    failures,
+  );
   const feedInfo = readJson("feed-info.json", artifacts.feedInfo, repoRoot, failures);
   const feedXml = readText("feed.xml", artifacts.feedXml, repoRoot, failures);
   const indexHtml = readText("index.html", artifacts.indexHtml, repoRoot, failures);
@@ -2429,6 +2509,7 @@ export function validateArtifacts(
       );
     }
   }
+  let validatedSignalsSnapshot: ExploitationSignalsV1 | null = null;
   if (cveSignals !== null) {
     const signalFailures = validateExploitationSignals(cveSignals, {
       newsData: Array.isArray(newsData) ? newsData : null,
@@ -2438,10 +2519,30 @@ export function validateArtifacts(
     });
     failures.push(...signalFailures);
     if (signalFailures.length === 0) {
+      validatedSignalsSnapshot = cveSignals as ExploitationSignalsV1;
       validateRenderedExploitationSignals(
         indexHtml,
         indexMd,
-        cveSignals as ExploitationSignalsV1,
+        validatedSignalsSnapshot,
+        failures,
+      );
+    }
+  }
+  if (cveDiscoveryLeads !== null) {
+    const leadFailures = validateCveDiscoveryLeads(cveDiscoveryLeads, {
+      newsData: Array.isArray(newsData) ? newsData : null,
+      digestBundle: isPlainObject(digestBundle) ? digestBundle : null,
+      cveSignals: validatedSignalsSnapshot,
+      config: isPlainObject(config) ? (config as DiscoveryLeadSourceConfig) : null,
+      feedInfo: feedInfoRecord,
+    });
+    failures.push(...leadFailures);
+    if (leadFailures.length === 0 && validatedSignalsSnapshot) {
+      validateRenderedDiscoveryLeads(
+        indexHtml,
+        indexMd,
+        validatedSignalsSnapshot,
+        cveDiscoveryLeads as CveDiscoveryLeadsV1,
         failures,
       );
     }

@@ -29,6 +29,10 @@ import {
   loadPreservedExploitationTelemetry,
   writeExploitationSignalsArtifact,
 } from "./exploitation-signals";
+import {
+  buildCveDiscoveryLeads,
+  writeCveDiscoveryLeadsArtifact,
+} from "./cve-discovery-leads";
 
 export interface CleanupResult {
   readonly removedCurrent: number;
@@ -133,6 +137,7 @@ export function cleanVirtualEventArtifacts(
     "digest-bundle.json",
     "connections-30d.json",
     "cve-signals.json",
+    "cve-discovery-leads.json",
     "feed.xml",
     "feed-info.json",
     "config/news-sources.json",
@@ -211,6 +216,17 @@ export function cleanVirtualEventArtifacts(
       outputRoot: stage,
       snapshot: exploitationSignals,
     });
+    const cveDiscoveryLeads = buildCveDiscoveryLeads({
+      outputRoot: stage,
+      newsItems: news,
+      cveSignals: exploitationSignals,
+      config,
+      generatedAt,
+    });
+    writeCveDiscoveryLeadsArtifact({
+      outputRoot: stage,
+      snapshot: cveDiscoveryLeads,
+    });
     fs.writeFileSync(
       path.join(stage, "index.html"),
       generateHTML(news, {
@@ -218,6 +234,7 @@ export function cleanVirtualEventArtifacts(
         currentInsightCves,
         currentGrcFragments,
         exploitationSignals,
+        cveDiscoveryLeads,
         insightContext,
         grcSyncContext,
         priorConnectionsByFragment,
@@ -237,6 +254,7 @@ export function cleanVirtualEventArtifacts(
       currentGrcFragments,
       connections: connectionsSnapshot,
       exploitationSignals,
+      cveDiscoveryLeads,
     });
     const validation = validateArtifacts(stage);
     if (!validation.valid) {

@@ -209,6 +209,6 @@ test('committed news-sources.json configures multi-tier public feeds with expand
   const { failures, enabledRssSources, maxNewsItems } = validateSourceConfig(config);
 
   assert.deepEqual(failures, []);
-  assert.equal(enabledRssSources.length, 18);
+  assert.equal(enabledRssSources.length, 20);
   assert.equal(maxNewsItems, 45);
 });

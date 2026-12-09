@@ -39,6 +39,7 @@ const { collectSourceHealth, describeSourceHealth } = require('../scripts/source
 const { writeDigestBundleArtifacts } = require('../scripts/digest-bundle');
 const { writeReportingConnectionsArtifact } = require('../scripts/reporting-connections');
 const { writeExploitationSignalsArtifact } = require('../scripts/exploitation-signals');
+const { writeCveDiscoveryLeadsArtifact } = require('../scripts/cve-discovery-leads');
 
 const SAMPLE_ARTICLE_LINK = 'https://example.com/vendor-firmware-update';
 const SAMPLE_FRAGMENT = articleFragment(SAMPLE_ARTICLE_LINK);
@@ -579,9 +580,16 @@ test('validateArtifacts validates grcinsight-context.json, grcinsight-findings.j
     newsItems: newsData,
     generatedAt,
   });
-  writeExploitationSignalsArtifact({
+  const writtenSignals = writeExploitationSignalsArtifact({
     outputRoot: repoRoot,
     newsItems: newsData,
+    generatedAt,
+  });
+  writeCveDiscoveryLeadsArtifact({
+    outputRoot: repoRoot,
+    newsItems: newsData,
+    cveSignals: writtenSignals,
+    config: { sources, settings: { maxNewsItems: 30 } },
     generatedAt,
   });
   writeDigestBundleArtifacts({

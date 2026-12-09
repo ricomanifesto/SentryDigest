@@ -7,19 +7,19 @@
   </picture>
 </p>
 
-SentryDigest collects security news, primary advisories, and frontline MDR and exploit research from 18 RSS feeds and turns them into one short, source-linked briefing.
+SentryDigest collects security news, primary advisories, and frontline MDR and exploit research from 20 RSS feeds and turns them into one short, source-linked briefing.
 
 **[Read the latest digest](https://sentrydigest.ricomanifesto.com/)**
 
 ## What You Get
 
 - A dashboard with the newest 45 items, timestamps, source links, active exploitation signals, and feed-health notes.
-- Machine-readable snapshots including [`digest-bundle.json`](https://sentrydigest.ricomanifesto.com/digest-bundle.json), [`connections-30d.json`](https://sentrydigest.ricomanifesto.com/connections-30d.json), and [`cve-signals.json`](https://sentrydigest.ricomanifesto.com/cve-signals.json) (fusing CISA KEV, ENISA EUVD, and FIRST EPSS with 14-day multi-publisher velocity).
+- Machine-readable snapshots including [`digest-bundle.json`](https://sentrydigest.ricomanifesto.com/digest-bundle.json), [`connections-30d.json`](https://sentrydigest.ricomanifesto.com/connections-30d.json), [`cve-signals.json`](https://sentrydigest.ricomanifesto.com/cve-signals.json) (fusing CISA KEV, ENISA EUVD, and FIRST EPSS with 14-day multi-publisher velocity), and [`cve-discovery-leads.json`](https://sentrydigest.ricomanifesto.com/cve-discovery-leads.json) (unverified outbound primary-research, PoC, and vendor mitigation discovery leads).
 - An RSS feed at [`feed.xml`](https://sentrydigest.ricomanifesto.com/feed.xml).
 - Dated issues under [`archive/`](https://sentrydigest.ricomanifesto.com/archive/) so old links keep their original context.
 - Stable article links used by [SentryInsight](https://github.com/ricomanifesto/SentryInsight) and [GRCInsight](https://github.com/ricomanifesto/GRCInsight), plus links to [Security & GRC Notes](https://newsletter.ricomanifesto.com/).
 
-The 18 configured sources are Krebs on Security, The Hacker News, Bleeping Computer, Dark Reading, CISA Cybersecurity Advisories, Google Project Zero, Microsoft Security, Cloudflare Security, Trail of Bits, SANS Internet Storm Center, SentinelOne Labs, Huntress, watchTowr Labs, VulnCheck, SOCRadar, Rapid7, GreyNoise, and Unit 42. Their URLs and enabled state live in [`config/news-sources.json`](config/news-sources.json).
+The 20 configured sources are Krebs on Security, The Hacker News, Bleeping Computer, Dark Reading, CISA Cybersecurity Advisories, Google Project Zero, Microsoft Security, Cloudflare Security, Trail of Bits, SANS Internet Storm Center, SentinelOne Labs, Huntress, watchTowr Labs, VulnCheck, SOCRadar, Rapid7, GreyNoise, Unit 42, Wiz Research, and Field Effect. Their URLs and enabled state live in [`config/news-sources.json`](config/news-sources.json).
 
 ## Run It Locally
 
@@ -38,7 +38,7 @@ npm run generate-rss
 npm run generate-archive
 ```
 
-These commands update `index.html`, `index.md`, `llms.txt`, `digest-bundle.json`, `connections-30d.json`, `cve-signals.json`, `news-data.json`, `feed.xml`, `feed-info.json`, and the dated archive. They require network access to the configured feeds and public telemetry catalogs.
+These commands update `index.html`, `index.md`, `llms.txt`, `digest-bundle.json`, `connections-30d.json`, `cve-signals.json`, `cve-discovery-leads.json`, `news-data.json`, `feed.xml`, `feed-info.json`, and the dated archive. They require network access to the configured feeds and public telemetry catalogs.
 
 ## Configuration
 

@@ -57,6 +57,12 @@ import {
   type ExploitationTelemetryInput,
   type ExploitationTelemetrySnapshot,
 } from "./exploitation-signals";
+import {
+  buildCveDiscoveryLeads,
+  extractOutboundLinksFromHtml,
+  writeCveDiscoveryLeadsArtifact,
+  type OutboundLinkCandidate,
+} from "./cve-discovery-leads";
 
 export { normalizeFeedText };
 
@@ -93,6 +99,7 @@ export interface FetchedNewsArticle {
   readonly source: string;
   readonly summary: string;
   readonly firstSeen?: string;
+  readonly outboundLinks?: ReadonlyArray<OutboundLinkCandidate>;
 }
 
 export interface LoadedSourceConfig {
@@ -609,6 +616,11 @@ export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
 
   return (feed.items || []).map((article): FetchedNewsArticle => {
     const raw = article as unknown as Record<string, unknown>;
+    const outboundLinks = extractOutboundLinksFromHtml([
+      raw["content:encoded"],
+      article.content,
+      raw.description,
+    ]);
     return {
       title: normalizeFeedText(article.title),
       link: article.link || "",
@@ -621,6 +633,7 @@ export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
       summary: normalizeSummary(
         article.contentSnippet || article.content || raw.description || "",
       ),
+      ...(outboundLinks.length > 0 ? { outboundLinks } : {}),
     };
   });
 });
@@ -744,7 +757,12 @@ export async function fetchAllNews(
 }
 
 export function writeGeneratedNewsArtifacts(options: {
-  readonly newsItems: ReadonlyArray<RenderableArticle & { link: string }>;
+  readonly newsItems: ReadonlyArray<
+    RenderableArticle & {
+      link: string;
+      outboundLinks?: ReadonlyArray<OutboundLinkCandidate>;
+    }
+  >;
   readonly sourceConfig: LoadedSourceConfig;
   readonly indexHtmlPath?: string;
   readonly newsDataPath?: string;
@@ -798,20 +816,24 @@ export function writeGeneratedNewsArtifacts(options: {
   }
 
   const generatedNewsItems = assignFirstSeen(newsItems, previousItems, now);
+  const serializableNewsItems = generatedNewsItems.map((item) => {
+    const { outboundLinks: _outboundLinks, ...rest } = item;
+    return rest;
+  });
 
-  assertNewsDataContract(generatedNewsItems, sources, sourceConfig.maxNewsItems);
+  assertNewsDataContract(serializableNewsItems, sources, sourceConfig.maxNewsItems);
 
   updateSourceContributionHistory(
     config as { sources?: Array<{ name: string; enabled?: boolean; lastContributedAt?: string | null }> },
     sourceContributions,
-    generatedNewsItems,
+    serializableNewsItems,
   );
-  const sourceHealth = collectSourceHealth(generatedNewsItems, sources);
+  const sourceHealth = collectSourceHealth(serializableNewsItems, sources);
 
   const outputRoot = path.dirname(outputIndexHtmlPath);
   const connectionsSnapshot = buildReportingConnections({
     outputRoot,
-    newsItems: generatedNewsItems,
+    newsItems: serializableNewsItems,
     generatedAt: now,
   });
   const priorConnectionsByFragment = groupConnectionsBySourceFragment(connectionsSnapshot);
@@ -821,11 +843,19 @@ export function writeGeneratedNewsArtifacts(options: {
     generatedAt: now,
     telemetry: exploitationTelemetry,
   });
+  const cveDiscoveryLeads = buildCveDiscoveryLeads({
+    outputRoot,
+    newsItems: generatedNewsItems,
+    cveSignals: exploitationSignals,
+    config,
+    generatedAt: now,
+  });
 
-  const html = generateHTML(generatedNewsItems, {
+  const html = generateHTML(serializableNewsItems, {
     currentInsightCves,
     currentGrcFragments,
     exploitationSignals,
+    cveDiscoveryLeads,
     generatedAt: now,
     insightContext,
     grcSyncContext,
@@ -837,7 +867,7 @@ export function writeGeneratedNewsArtifacts(options: {
   writeFileAtomicSync(outputIndexHtmlPath, html);
   logger.log("Generated index.html");
 
-  writeFileAtomicSync(outputNewsDataPath, JSON.stringify(generatedNewsItems, null, 2));
+  writeFileAtomicSync(outputNewsDataPath, JSON.stringify(serializableNewsItems, null, 2));
   logger.log("Generated news-data.json");
 
   updateConfigLastUpdated(config, now);
@@ -847,7 +877,7 @@ export function writeGeneratedNewsArtifacts(options: {
 
   writeReportingConnectionsArtifact({
     outputRoot,
-    newsItems: generatedNewsItems,
+    newsItems: serializableNewsItems,
     generatedAt: now,
     snapshot: connectionsSnapshot,
   });
@@ -855,12 +885,16 @@ export function writeGeneratedNewsArtifacts(options: {
     outputRoot,
     snapshot: exploitationSignals,
   });
+  writeCveDiscoveryLeadsArtifact({
+    outputRoot,
+    snapshot: cveDiscoveryLeads,
+  });
   writeDigestBundleArtifacts({
     outputRoot,
     digestBundlePath: outputDigestBundlePath,
     indexMdPath: outputIndexMdPath,
     llmsTxtPath: outputLlmsTxtPath,
-    newsItems: generatedNewsItems,
+    newsItems: serializableNewsItems,
     config,
     generatedAt: now,
     insightContext,
@@ -869,8 +903,11 @@ export function writeGeneratedNewsArtifacts(options: {
     currentGrcFragments,
     connections: connectionsSnapshot,
     exploitationSignals,
+    cveDiscoveryLeads,
   });
-  logger.log("Generated connections-30d.json, cve-signals.json, digest-bundle.json, index.md, and llms.txt");
+  logger.log(
+    "Generated connections-30d.json, cve-signals.json, cve-discovery-leads.json, digest-bundle.json, index.md, and llms.txt",
+  );
 }
 
 async function main(): Promise<void> {
