@@ -38,6 +38,7 @@ __export(digest_archive_exports, {
   refreshArchivePresentation: () => refreshArchivePresentation,
   renderArchiveIndex: () => renderArchiveIndex,
   renderArchivePage: () => renderArchivePage,
+  runDigestArchive: () => runDigestArchive,
   writeDigestArchive: () => writeDigestArchive
 });
 module.exports = __toCommonJS(digest_archive_exports);
@@ -57,6 +58,7 @@ var import_grc_sync_context = require("./grc-sync-context");
 var import_digest_bundle = require("./digest-bundle");
 var import_reporting_connections = require("./reporting-connections");
 var import_exploitation_signals = require("./exploitation-signals");
+var import_cve_discovery_leads = require("./cve-discovery-leads");
 var PUBLIC_ROOT = (0, import_public_site.emittedOrigin)("SentryDigest");
 var decodeArchiveManifest = import_effect_runtime.Schema.decodeUnknownResult(import_generated_artifact_contracts.ArchiveManifestSchema);
 var ARCHIVE_RENDER_CACHE_VERSION = 1;
@@ -341,8 +343,9 @@ function writeDigestArchive(options) {
   writeSitemap(outputRoot, issueDates);
   return { issueDate, issueRoot, issueDates, articleCount: articles.length };
 }
-function main() {
-  const outputRoot = import_node_path.default.resolve(__dirname, "..");
+function runDigestArchive(options = {}) {
+  const outputRoot = options.outputRoot || import_node_path.default.resolve(__dirname, "..");
+  const presentationOnly = options.presentationOnly ?? false;
   const newsItems = JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, "news-data.json"), "utf8"));
   const feedInfo = JSON.parse(import_node_fs.default.readFileSync(import_node_path.default.join(outputRoot, "feed-info.json"), "utf8"));
   const configPath = import_node_path.default.join(outputRoot, "config/news-sources.json");
@@ -353,7 +356,7 @@ function main() {
   const grcContextPath = import_node_path.default.join(outputRoot, "grcinsight-context.json");
   const insightContext = (0, import_insight_sync_context.loadInsightSyncContext)(insightContextPath);
   const grcSyncContext = import_node_fs.default.existsSync(grcContextPath) ? (0, import_grc_sync_context.loadGrcSyncContext)(grcContextPath) : null;
-  const result = process.argv.includes("--presentation-only") ? { issueDates: refreshArchivePresentation(outputRoot) } : writeDigestArchive({
+  const result = presentationOnly ? { issueDates: refreshArchivePresentation(outputRoot) } : writeDigestArchive({
     newsItems,
     outputRoot,
     generatedAt: new Date(feedInfo.lastUpdated),
@@ -388,12 +391,24 @@ function main() {
     outputRoot,
     snapshot: exploitationSignals
   });
+  const cveDiscoveryLeads = (0, import_cve_discovery_leads.buildCveDiscoveryLeads)({
+    outputRoot,
+    newsItems,
+    cveSignals: exploitationSignals,
+    config,
+    generatedAt
+  });
+  (0, import_cve_discovery_leads.writeCveDiscoveryLeadsArtifact)({
+    outputRoot,
+    snapshot: cveDiscoveryLeads
+  });
   writeFileIfChangedSync(
     import_node_path.default.join(outputRoot, "index.html"),
     (0, import_render_news_html.generateHTML)(newsItems, {
       currentInsightCves,
       currentGrcFragments,
       exploitationSignals,
+      cveDiscoveryLeads,
       generatedAt,
       insightContext,
       grcSyncContext,
@@ -413,7 +428,14 @@ function main() {
     currentInsightCves,
     currentGrcFragments,
     connections: connectionsSnapshot,
-    exploitationSignals
+    exploitationSignals,
+    cveDiscoveryLeads
+  });
+  return { issueDates: result.issueDates };
+}
+function main() {
+  const result = runDigestArchive({
+    presentationOnly: process.argv.includes("--presentation-only")
   });
   console.log(`Rendered reader and ${result.issueDates.length} retained issues`);
 }
@@ -435,5 +457,6 @@ if (require.main === module) {
   refreshArchivePresentation,
   renderArchiveIndex,
   renderArchivePage,
+  runDigestArchive,
   writeDigestArchive
 });

@@ -39,6 +39,10 @@ import {
   loadPreservedExploitationTelemetry,
   writeExploitationSignalsArtifact,
 } from "./exploitation-signals";
+import {
+  buildCveDiscoveryLeads,
+  writeCveDiscoveryLeadsArtifact,
+} from "./cve-discovery-leads";
 import type { DescribedSourceHealth } from "./source-health";
 
 export { articleFragment, normalizeArticleUrl };
@@ -429,8 +433,12 @@ export function writeDigestArchive(options: {
   return { issueDate, issueRoot, issueDates, articleCount: articles.length };
 }
 
-function main(): void {
-  const outputRoot = path.resolve(__dirname, "..");
+export function runDigestArchive(options: {
+  readonly outputRoot?: string;
+  readonly presentationOnly?: boolean;
+} = {}): { readonly issueDates: string[] } {
+  const outputRoot = options.outputRoot || path.resolve(__dirname, "..");
+  const presentationOnly = options.presentationOnly ?? false;
   const newsItems = JSON.parse(fs.readFileSync(path.join(outputRoot, "news-data.json"), "utf8")) as RenderableArticle[];
   const feedInfo = JSON.parse(fs.readFileSync(path.join(outputRoot, "feed-info.json"), "utf8")) as {
     lastUpdated: string;
@@ -440,7 +448,13 @@ function main(): void {
   const configPath = path.join(outputRoot, "config/news-sources.json");
   const config = fs.existsSync(configPath)
     ? (JSON.parse(fs.readFileSync(configPath, "utf8")) as {
-        sources?: Array<{ name?: unknown; enabled?: unknown; type?: unknown; lastContributedAt?: string | null }>;
+        sources?: Array<{
+          name?: unknown;
+          url?: unknown;
+          enabled?: unknown;
+          type?: unknown;
+          lastContributedAt?: string | null;
+        }>;
         settings?: { lastUpdated?: unknown };
       })
     : null;
@@ -452,7 +466,7 @@ function main(): void {
   const grcSyncContext = fs.existsSync(grcContextPath)
     ? loadGrcSyncContext(grcContextPath)
     : null;
-  const result = process.argv.includes("--presentation-only")
+  const result = presentationOnly
     ? { issueDates: refreshArchivePresentation(outputRoot) }
     : writeDigestArchive({
         newsItems,
@@ -493,12 +507,24 @@ function main(): void {
     outputRoot,
     snapshot: exploitationSignals,
   });
+  const cveDiscoveryLeads = buildCveDiscoveryLeads({
+    outputRoot,
+    newsItems,
+    cveSignals: exploitationSignals,
+    config,
+    generatedAt,
+  });
+  writeCveDiscoveryLeadsArtifact({
+    outputRoot,
+    snapshot: cveDiscoveryLeads,
+  });
   writeFileIfChangedSync(
     path.join(outputRoot, "index.html"),
     generateHTML(newsItems, {
       currentInsightCves,
       currentGrcFragments,
       exploitationSignals,
+      cveDiscoveryLeads,
       generatedAt,
       insightContext,
       grcSyncContext,
@@ -519,6 +545,14 @@ function main(): void {
     currentGrcFragments,
     connections: connectionsSnapshot,
     exploitationSignals,
+    cveDiscoveryLeads,
+  });
+  return { issueDates: result.issueDates };
+}
+
+function main(): void {
+  const result = runDigestArchive({
+    presentationOnly: process.argv.includes("--presentation-only"),
   });
   console.log(`Rendered reader and ${result.issueDates.length} retained issues`);
 }
