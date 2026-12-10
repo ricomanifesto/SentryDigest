@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-10
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-10/
-- Last Updated: 2026-12-10T03:13:37.393Z
+- Last Updated: 2026-12-10T06:18:00.957Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -43,8 +43,8 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-09`, generated `2026-12-09T21:34:12Z`, checked `2026-12-10T03:13:25.111Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-10`, generated `2026-12-10T00:47:54.715562Z`, checked `2026-12-10T03:13:25.582Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-09`, generated `2026-12-09T21:34:12Z`, checked `2026-12-10T06:17:45.812Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-10`, generated `2026-12-10T00:47:54.715562Z`, checked `2026-12-10T06:17:46.326Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -210,8 +210,8 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ### 23. [Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://fieldeffect.com/blog/mass-exploitation-nemesiis-cve-2026-142748)
 
-- Source: Field Effect | Published: 2026-12-09T13:46:31.000Z | Severity: Elevated | Anchor: [#reporting-84d3dd553416](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-84d3dd553416) | Categories: Cloud, Exploitation, Identity, Vulnerability | CVEs: CVE-2026-142748
-- Summary: Update 4 - Dec. 10, 2026 @ 02:30 UTC: Researchers have published new details on follow-on activity after NemesIIS exploitation. Most exploited servers showed only automated code execution tests, but on a minority, threat actors moved to hands-on-keyboard activity, including on a domain controller, targeted cloud credentials, and deployed additional cryptomining and remote access tools.
+- Source: Field Effect | Published: 2026-12-09T13:46:31.000Z | Severity: Elevated | Anchor: [#reporting-84d3dd553416](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-84d3dd553416) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-142748
+- Summary: Update 5 - Dec. 10, 2026 @ 04:15 UTC: Field Effect has observed a threat actor exploit NemesIIS to deliver a PowerShell script designed to disable security tools and establish persistence on an affected IIS server. This is the first persistence-related activity Field Effect has observed in the campaign, marking a progression from command execution and reconnaissance to attempts to maintain access.
 - Handoffs: [SentryInsight (CVE analysis: CVE-2026-142748)](https://sentryinsight.ricomanifesto.com/#cve-2026-142748), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 24. [Researchers Chain Four gVisor Flaws to Escape Container Sandbox and Gain Host Root](https://thehackernews.com/2026/12/researchers-chain-four-gvisor-flaws-to.html)
