@@ -1,16 +1,133 @@
 {
   "schema_version": 2,
   "issue_date": "2026-12-10",
-  "generated_at": "2026-12-10T09:12:12.253Z",
+  "generated_at": "2026-12-10T12:16:01.226Z",
   "insight_context": {
     "schema_version": 2,
     "mode": "current",
-    "checked_at": "2026-12-10T09:11:57.135Z",
+    "checked_at": "2026-12-10T12:15:26.575Z",
     "report_date": "2026-12-09",
     "manifest_generated_at": "2026-12-09T21:34:12Z",
     "report_url": "https://sentryinsight.ricomanifesto.com/"
   },
   "articles": [
+    {
+      "id": "reporting-37d33bf973e6",
+      "title": "ChatGPT web and Codex are experiencing outages, OpenAI is rolling out a fix",
+      "link": "https://www.bleepingcomputer.com/news/artificial-intelligence/chatgpt-web-and-codex-are-experiencing-outages-openai-is-rolling-out-a-fix/",
+      "date": "2026-12-10T12:15:11.000Z",
+      "source": "Bleeping Computer",
+      "summary": "ChatGPT is experiencing elevated errors on the web, with users reporting difficulties loading conversations, accessing Projects, GPTs, and other features. OpenAI has also confirmed problems affecting Codex Web…",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-c9c8a96fca11",
+      "title": "Unpatched critical vulnerabilities in orjson",
+      "link": "https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/",
+      "date": "2026-12-10T12:00:00.000Z",
+      "source": "Trail of Bits",
+      "summary": "Unpatched vulnerabilities in orjson, a Python library for working with JSON, can allow arbitrary code execution when serializing untrusted data and allow attackers to alter what an application reads when parsing untrusted JSON. Trail of Bits and OpenAI independently found vulnerabilities in the library, and both teams demonstrated code execution in their tests. We consider these vulnerabilities to be a severe risk, as about 3,000 packages depend on orjson directly and 17,000 depend on it indirectly; the library is downloaded around eight million times per day. There is no patched upstream release of orjson. Despite repeated outreach attempts, the maintainer did not acknowledge or fix these vulnerabilities. Starting on August 6, 2026, Trail of Bits reached out to the maintainer twice, and OpenAI and CERT also tried to make contact. Seth Larson from the Python Software Foundation received only a single reply from the maintainer, and followed up several times. Meanwhile, the maintainer shipped two new orjson releases without fixing the reported issues. If you use orjson, migrate to the Python standard library’s json module or to pydantic_core if they meet your performance and API needs. If you can’t switch right away, use meteorjson, our temporary fork, while you plan a longer-term migration. Affected versions include the latest orjson 3.13.0 version, the entire 3.12.x and 3.11.x series, and releases going back at least to orjson 3.10.6 (released in July 2024). Older versions may also be affected, so do not downgrade as a workaround. What we demonstrated The vulnerabilities we found are exploitable under real-world conditions. The video below shows one of these exploits in a demo app: Video: An orjson exploit in a demo app Meanwhile, a cache-poisoning deserialization vulnerability offers a pathway to privilege escalation. OpenAI researchers discovered that a weak hash function in an orjson key-value caching optimization can be misused to forge or rewrite JSON payloads, both within a single deserialization operation and in a persistent fashion between multiple separate deserializations. Consider this example of orjson being used to process JWT payloads. The attacker is able to exploit the deserialization vulnerability to effectively forge a valid admin JWT token: import json, jwt, secrets # jwt from PyJWT import orjson jwt_key = secrets.token_bytes(32) # say the attacker can control a key name in the JWT payload, # either partially (e.g. a suffix) or fully attacker_chosen = \"tkim2bobgfja6gmln7n\" claims = {\"admin\": False, f\"group:{attacker_chosen}\": True} # the attacker obtains a valid JWT for that payload token = jwt.encode(claims, jwt_key, algorithm=\"HS256\") # the JWT is valid; deserializing with `json` produces the expected result. # but orjson's deserialization erroneously gives the user admin permissions! payload = jwt.api_jws.decode(token, jwt_key, algorithms=[\"HS256\"]) print(json.loads(payload)) # {'admin': False, 'group:tkim2bobgfja6gmln7n': True} print(orjson.loads(payload)) # {'admin': True} The orjson deserialization cache persists data across deserialization operations. Attackers can abuse the vulnerability we identified to induce collisions, evictions, and overwrites of cached key-values at will. This results in an extraordinary ability to manipulate the data deserialized from both attackers’ own requests, as well as requests from innocent users: import orjson # an earlier request puts \"admin\" in the worker's key cache orjson.loads(b'{\"admin\":false}') # a later request sends an unrelated key # which is deserialized as \"admin\"! print(orjson.loads(b'{\"group:tkim2bobgfja6gmln7n\":true}')) # {'admin': True} Our teams discovered these vulnerabilities using GPT-5.6, GPT-6, and GPT-6 Cyber. What meteorjson changes While we recommend migrating to the Python standard library’s json module or to pydantic_core, these options also come with performance and API considerations: orjson is approximately ten times faster than the standard JSON library in Python, and has built-in support for NumPy types (which is not built into other libraries). Because our attempts to collaborate with the maintainer were unsuccessful, and because some workloads depend on orjson’s capabilities, we chose to create meteorjson, a temporary fork. We will continue to patch other bugs as they’re discovered. meteorjson preserves the same API as orjson 3.13, and we tested it against major downstream dependencies. Its changes are limited to fixes for the vulnerabilities we found in the original orjson project (as well as some CI improvements). We also added a threat model based on the explicit trust boundaries assumed by the project. From now until May 31, 2027, Trail of Bits will fix confirmed security vulnerabilities in meteorjson, regardless of whether we discover them or receive reports from other researchers. We will consider porting new changes from upstream during our maintenance period if their usefulness justifies the time investment. Contact us if you’d like to discuss contributions or longer-term maintenance. Migrating to meteorjson You can install our migrate-orjson-to-meteorjson skill from our skills repository to ask your agent to perform the migration automatically for you. If you’d prefer to do it manually, first update your imports: # Linux (GNU sed) find . -type f -name '*.py' -exec sed -E -i \\ -e 's/^([[:space:]]*)import[[:space:]]+orjson([[:space:]]*(#.*)?)$/\\1import meteorjson as orjson\\2/' \\ -e 's/^([[:space:]]*)from[[:space:]]+orjson[[:space:]]+import([[:space:]]+)/\\1from meteorjson import\\2/' \\ {} + # macOS find . -type f -name '*.py' -exec sed -E -i '' \\ -e 's/^([[:space:]]*)import[[:space:]]+orjson([[:space:]]*(#.*)?)$/\\1import meteorjson as orjson\\2/' \\ -e 's/^([[:space:]]*)from[[:space:]]+orjson[[:space:]]+import([[:space:]]+)/\\1from meteorjson import\\2/' \\ {} + The command searches for every Python file in the project, and then replaces the import using two rules: import orjson → import meteorjson as orjson from orjson import → from meteorjson import Update other import forms manually, including aliased imports and imports containing multiple modules on a single line. Also, review the changes because these commands can also modify matching text inside multiline strings. Update your project’s dependencies too. If you use uv, run the following commands: uv add meteorjson uv remove orjson Or for requirements.txt: # Linux (GNU sed) sed -E -i \\ 's/^[[:space:]]*orjson([[:space:]]|\\[|[<>=!~;@#]|$).*/meteorjson>=3.12,<4/' \\ requirements.txt # macOS sed -E -i '' \\ 's/^[[:space:]]*orjson([[:space:]]|\\[|[<>=!~;@#]|$).*/meteorjson>=3.12,<4/' \\ requirements.txt While the command above should work in general, we recommend reviewing the changes and running your project’s entire test suite before publishing. Checking for transitive dependencies that use orjson After installing your project, run the following commands to check whether any of its transitive dependencies still require orjson: # With uv uv tree --frozen --invert --package orjson # With pip (assume inside virtual environment) python3 -m pip show orjson | grep \"Required-by: \" In the uv output, look for packages that depend on orjson. In the pip output, check whether the Required-by field lists any packages. If it does, look for an updated release of those packages that no longer requires orjson. If no suitable update is available, you can try a temporary compatibility shim. It installs an import hook that redirects orjson imports to meteorjson, including imports from third-party packages. The shim can fail if, for example, orjson loads before the hook runs, another import hook interferes, or a dependency relies on an API incompatible with orjson 3.13.0, among other reasons. # With uv uv add 'meteorjson[orjson]' # With pip python3 -m pip install 'meteorjson[orjson]' However, redirecting imports does not remove the original orjson package. If you use uv and want to exclude it from dependency resolution, add the following setting under [tool.uv] in pyproject.toml: [tool.uv] exclude-dependencies = [\"orjson\"] Then, sync and verify that the original package is no longer installed. What happens after the maintenance window closes? Trail of Bits will maintain meteorjson through May 31, 2027. We will explore transferring maintenance to another organization or finding a more sustainable way to support the fork. Neither ongoing support nor a handoff is guaranteed, so plan to migrate off meteorjson before the maintenance window closes. If you would like to discuss taking over the maintenance of meteorjson, or if you want help working through security reports for your own project, you can contact Trail of Bits. Acknowledgements We would like to thank everyone who helped with the disclosure or offered feedback on this post—in particular, Seth Larson, Jacob Finkelman, Vijay Sarvepalli, Facundo Tuesca, William Woodruff, Zanie Blue, Konstantin Schütze, Ee Durbin, Pieter Hooimeijer, Jelle Zijlstra, Kevin Liu, Charlie Marsh, Jamie Brim, Mikhail Sosonkin, and Drew Hintz. We would also like to acknowledge the hard work and dedication of open-source maintainers. Appendix: Disclosure timeline The disclosure timeline was as follows: July 25, 2026: Trail of Bits discovers the issue in orjson. August 6, 2026: Trail of Bits sends the first disclosure email to the orjson maintainer. August 14, 2026: Release of orjson 3.12.0 with a refactor of the code, but without fixing the issue. August 19, 2026: OpenAI independently discovers issues in orjson and contacts security engineers Jacob Finkelman (Rust Foundation) and Seth Larson (Python Software Foundation) for coordination help. August 19, 2026: Seth Larson sends an initial message to the maintainer about discovered vulnerabilities and requests a threat model. August 24, 2026: Seth Larson sends a follow-up. August 26, 2026: Seth Larson receives a reply from the maintainer. However, the maintainer neither confirms the vulnerabilities nor shares a threat model. Seth follows up the same day, requesting a threat model and asking whether the vulnerability reports would be accepted. September 4, 2026: Seth Larson follows up again. September 8, 2026: Seth Larson follows up and sets a November 17, 2026 deadline for the advisory. September 24, 2026: Trail of Bits follows up. September 29, 2026: Seth Larson follows up again. October 7, 2026: Release of orjson 3.13.0, without acknowledgment or fixes of the identified issues. October 14, 2026: Seth Larson follows up after the 3.13.0 release. October 15, 2026: OpenAI CNA assigns CVE-2026-111182, CVE-2026-111186, and CVE-2026-111189. October 26, 2026: Beginning of the disclosure process with CERT.org. November 2, 2026: CERT.org acknowledges the issues and assigns two CVE identifiers: CVE-2026-120505 and CVE-2026-120506. They also state that they were unable to reach the maintainer. November 17, 2026: Deadline expires without a further reply from the maintainer, 103 days from Trail of Bits’ disclosure and 90 days from OpenAI’s. November 23, 2026: OpenAI and Trail of Bits connect the independent discoveries and begin collaborating. December 10, 2026: Release of the public disclosure.",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-43396aac61ac",
+      "title": "IIS2Bleed (CVE-2026-145705) Leaks IIS machineKeys, Opens Path to RCE",
+      "link": "https://socradar.io/blog/iis2bleed-cve-2026-145705-http-sys-iis-machinekey-leak/",
+      "date": "2026-12-10T11:24:49.000Z",
+      "source": "SOCRadar",
+      "summary": "IIS2Bleed, tracked as CVE-2026-145705, is an out-of-bounds read in the Windows HTTP.sys driver that lets an unauthenticated attacker pull memory from an IIS server over HTTP/2 or HTTP/3. Microsoft classifies it as information disclosure, but the researchers behind it showed that on some ASP.NET sites the leak exposes web.config and an explicit machineKey, which is…",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-f0a3a819ef2f",
+      "title": "Glucose Monitor Bugs Could Open Door to Fatal Overdoses",
+      "link": "https://www.darkreading.com/vulnerabilities-threats/glucose-monitor-bugs-fatal-overdoses",
+      "date": "2026-12-10T11:20:00.000Z",
+      "source": "Dark Reading",
+      "summary": "Diabetes monitors can be hacked, but certain Chinese IoT vendors aren't rushing to fix them. This poses a real, if not likely, risk to diabetes patients, especially those using automatic insulin pumps.",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-7e27685ee076",
+      "title": "The Hacker's Toolkit Is Already on Your Endpoints — This Webinar Shows How to Spot It",
+      "link": "https://thehackernews.com/2026/12/the-hackers-toolkit-is-already-on-your.html",
+      "date": "2026-12-10T11:19:29.000Z",
+      "source": "The Hacker News",
+      "summary": "Your security team sees PowerShell running on an endpoint. It's a legitimate Windows utility, used every day by IT administrators. But this time, it could be an attacker. How would your team tell the difference? In Bitdefender's 2025 analysis of 700,000 incidents, living-off-the-land (LOTL) binaries appeared in 84% of attacks. Yet malicious activity represents only a tiny fraction of everyday…",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-32c8bd3798ed",
+      "title": "Cisco Secure Email Gateway CVE-2026-131530 Exploited for Root",
+      "link": "https://socradar.io/blog/cisco-secure-email-gateway-cve-2026-131530-exploited/",
+      "date": "2026-12-10T11:19:07.000Z",
+      "source": "SOCRadar",
+      "summary": "Attackers are exploiting CVE-2026-131530, a flaw in the Anti-Spam engine of Cisco Secure Email Gateway that lets an unauthenticated attacker run commands as root by sending a single crafted email. Cisco disclosed the bug on December 9, 2026, saying its Product Security Incident Response Team (PSIRT) became aware of active exploitation this month. CISA added…",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-b8596e950e8e",
+      "title": "F5 Confirms Exploitation of BIG-IP APM RCE and AI Guardrails Flaw",
+      "link": "https://socradar.io/blog/f5-big-ip-apm-cve-2026-145717-ai-guardrails-exploited/",
+      "date": "2026-12-10T11:07:31.000Z",
+      "source": "SOCRadar",
+      "summary": "F5 has confirmed attacks on two vulnerabilities: a critical unauthenticated code execution flaw in BIG-IP Access Policy Manager (APM) and a server-side request forgery (SSRF) bug in its AI Guardrails and AI Red Team products. F5 says it has learned that both have been exploited, but it has not described the attacks, named an actor…",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-e5778afaf4b2",
+      "title": "Microsoft fixes printing issues triggered by security updates",
+      "link": "https://www.bleepingcomputer.com/news/microsoft/microsoft-fixes-printing-issues-caused-by-november-windows-security-updates/",
+      "date": "2026-12-10T10:52:26.000Z",
+      "source": "Bleeping Computer",
+      "summary": "Microsoft has fixed a known issue that breaks printing for documents with complex formatting after installing the November 2026 Windows security updates…",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-1019b80de5e9",
+      "title": "Hackers Turn OpenCode AI Coding Agent Into an Attack Tool Using Fake CAPTCHAs",
+      "link": "https://thehackernews.com/2026/12/hackers-turn-opencode-ai-coding-agent.html",
+      "date": "2026-12-10T10:45:54.000Z",
+      "source": "The Hacker News",
+      "summary": "Microsoft haș disclosed details of a ClickFix campaign targeting cryptocurrency users to install a malicious browser extension and abuse a legitimate artificial intelligence (AI) coding agent. \"The campaign uses a fake CAPTCHA to instruct targets to paste a PowerShell command into the Windows Run dialog box,\" the tech giant said. \"The command downloads an installer that adds a malicious PDF…",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-c55f4b46f57a",
+      "title": "ISC Stormcast For Thursday, December 10th, 2026 https://isc.sans.edu/podcastdetail/10212, (Thu, Dec 10th)",
+      "link": "https://isc.sans.edu/diary/rss/33598",
+      "date": "2026-12-10T10:35:11.000Z",
+      "source": "SANS Internet Storm Center",
+      "summary": "(c) SANS Internet Storm Center. https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-372ed3155ea7",
+      "title": "Cloudflare’s forced withdrawal of 1.1.1.1 from Belgium",
+      "link": "https://blog.cloudflare.com/1111-withdrawal-from-belgium/",
+      "date": "2026-12-10T10:00:00.000Z",
+      "source": "Cloudflare Security",
+      "summary": "On January 2, 2027, as a result of a recent court order, Cloudflare will stop offering its public DNS resolver 1.1.1.1 to users in Belgium. We have serious concerns about the impact this will have on Internet users in Belgium, and about the broader implications for the open Internet. We are making this announcement now to try to raise awareness of the issue and minimize disruption.",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-fe0826486504",
+      "title": "Operation Kleptoparasite: 1.35M Cards Stolen From a Checker",
+      "link": "https://socradar.io/blog/operation-kleptoparasite-card-checker-breach/",
+      "date": "2026-12-10T09:45:45.000Z",
+      "source": "SOCRadar",
+      "summary": "SOCRadar Threat Research Unit (STRU) identified a payment card theft campaign in which a financially motivated threat actor compromised a commercial card validation service, one of the underground platforms fraudsters pay to test stolen cards, and exfiltrated the cards its customers had submitted, together with the validation result for each. STRU tracks the campaign as…",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
+    {
+      "id": "reporting-94a96fdcf5d6",
+      "title": "Cisco warns of new Secure Email Gateway zero-day exploited in attacks",
+      "link": "https://www.bleepingcomputer.com/news/security/cisco-warns-of-new-secure-email-gateway-zero-day-exploited-in-attacks/",
+      "date": "2026-12-10T09:44:22.000Z",
+      "source": "Bleeping Computer",
+      "summary": "Cisco warned customers to patch an actively exploited AsyncOS zero-day flaw that lets attackers gain root-level command execution on Secure Email Gateways…",
+      "firstSeen": "2026-12-10T12:15:27.792Z"
+    },
     {
       "id": "reporting-60e890dcc80c",
       "title": "Microsoft confirms Bluetooth issues after December Windows updates",
