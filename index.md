@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-12
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-12/
-- Last Updated: 2026-12-12T00:25:17.001Z
+- Last Updated: 2026-12-12T03:12:11.164Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -43,8 +43,8 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-11`, generated `2026-12-11T21:22:10Z`, checked `2026-12-12T00:25:03.736Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-11`, generated `2026-12-11T21:20:29.920977Z`, checked `2026-12-12T00:25:04.268Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-12`, generated `2026-12-12T00:38:52Z`, checked `2026-12-12T03:11:58.322Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-12`, generated `2026-12-12T00:37:57.942166Z`, checked `2026-12-12T03:11:59.624Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -73,7 +73,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: Microsoft Security | Published: 2026-12-11T21:40:18.000Z | Severity: Critical | Anchor: [#reporting-2db0cc67e949](https://sentrydigest.ricomanifesto.com/archive/2026-12-12/#reporting-2db0cc67e949) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-142748, CVE-2026-105519
 - Summary: Microsoft is tracking active exploitation of CVE-2026-142748 (ASP.NET on .NET Framework) and CVE-2026-105519 (IIS). Learn how the attacks work and how to patch, investigate, and detect them with Microsoft Defender. The post Critical ASP.NET and IIS vulnerabilities: Exploitation, mitigation, and Microsoft guidance appeared first on Microsoft Security Blog.
 - Earlier related coverage (30d): [NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748), (Thu, Dec 10th)](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-bb433345cad3) (1d earlier, 2026-12-10, same CVE: CVE-2026-105519, CVE-2026-142748); [NemesIIS: How the campaign evolved](https://sentrydigest.ricomanifesto.com/archive/2026-12-11/#reporting-cc78b31bda3d) (1d earlier, 2026-12-11, same CVE: CVE-2026-142748); [Critical Vulnerability Impacting ASP.NET and .NET Framework Requires Immediate Patching](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-0578992c795c) (1d earlier, 2026-12-10, same CVE: CVE-2026-142748)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-142748)](https://sentryinsight.ricomanifesto.com/#cve-2026-142748), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-142748)](https://sentryinsight.ricomanifesto.com/#cve-2026-142748), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 2. [International Police Take Down Chaos Ransomware, Arrest 4](https://www.darkreading.com/threat-intelligence/police-take-down-chaos-ransomware-arrest-4)
 
@@ -97,7 +97,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: Field Effect | Published: 2026-12-11T19:04:53.000Z | Severity: Elevated | Anchor: [#reporting-a9151d7c942f](https://sentrydigest.ricomanifesto.com/archive/2026-12-12/#reporting-a9151d7c942f) | Categories: Vulnerability
 - Summary: On December 8, 2026, Microsoft released security updates addressing two vulnerabilities affecting Internet Information Services (IIS) deployments:
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 6. [NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon "Green", (Fri, Dec 11th)](https://isc.sans.edu/diary/rss/33616)
 
@@ -122,13 +122,13 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: Dark Reading | Published: 2026-12-11T18:24:17.000Z | Severity: Elevated | Anchor: [#reporting-0ba5e5d8c094](https://sentrydigest.ricomanifesto.com/archive/2026-12-12/#reporting-0ba5e5d8c094) | Categories: Exploitation
 - Summary: Last week, GitHub closed one oft-exploited loophole in the workflow for public software repositories, but many still remain, say experts.
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 10. [Czech government shuts down IT systems to contain cyberattack](https://www.bleepingcomputer.com/news/security/czech-government-shuts-down-it-systems-to-contain-cyberattack/)
 
 - Source: Bleeping Computer | Published: 2026-12-11T18:20:25.000Z | Severity: Monitor | Anchor: [#reporting-7d1b3c3c2e08](https://sentrydigest.ricomanifesto.com/archive/2026-12-12/#reporting-7d1b3c3c2e08)
 - Summary: The Ministry of the Interior in Czechia has taken its IT systems offline as a precaution after a cyberattack described as "very serious and powerful."…
-- Handoffs: [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 11. [Unpatched critical orjson Python library flaws allow code execution](https://www.bleepingcomputer.com/news/security/unpatched-critical-orjson-python-library-flaws-allow-code-execution/)
 
