@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-13
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-13/
-- Last Updated: 2026-12-13T18:11:48.577Z
+- Last Updated: 2026-12-13T21:08:58.371Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -43,8 +43,8 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-13`, generated `2026-12-13T15:22:47Z`, checked `2026-12-13T18:11:36.403Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-13`, generated `2026-12-13T15:27:12.572603Z`, checked `2026-12-13T18:11:36.941Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-13`, generated `2026-12-13T18:24:24Z`, checked `2026-12-13T21:08:48.159Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-13`, generated `2026-12-13T18:24:54.315749Z`, checked `2026-12-13T21:08:48.682Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -82,7 +82,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: The Hacker News | Published: 2026-12-13T06:14:43.000Z | Severity: Elevated | Anchor: [#reporting-69e168621df9](https://sentrydigest.ricomanifesto.com/archive/2026-12-13/#reporting-69e168621df9) | Categories: Identity
 - Summary: A China-nexus threat actor has been observed leveraging lures related to the August 2026 Nepal-Tibet floods to target Tibetan organizations with an aim to deliver the Sliver implant. The targeted spear-phishing campaigns have been attributed to a cyber espionage group that Volexity tracks as StormBamboo (formerly StormCloud), which overlaps with clusters known as Bronze Highland…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 4. [EVE Online data breach exposes players' real-world identities](https://www.bleepingcomputer.com/news/security/eve-online-data-breach-exposes-players-real-world-identities/)
 
@@ -102,7 +102,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: Huntress | Published: 2026-12-12T16:00:00.000Z | Severity: Elevated | Anchor: [#reporting-43711e9b8a94](https://sentrydigest.ricomanifesto.com/archive/2026-12-13/#reporting-43711e9b8a94) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-142748
 - Summary: Huntress is seeing exploitation of NemesIIS (CVE-2026-142748) on IIS servers. Here is what we observed, how to hunt for it, and what to patch.
 - Earlier related coverage (30d): [NemesIIS: How the campaign evolved](https://sentrydigest.ricomanifesto.com/archive/2026-12-11/#reporting-cc78b31bda3d) (2d earlier, 2026-12-11, same CVE: CVE-2026-142748); [Critical Vulnerability Impacting ASP.NET and .NET Framework Requires Immediate Patching](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-0578992c795c) (2d earlier, 2026-12-10, same CVE: CVE-2026-142748); [Critical ASP.NET NemesIIS Flaw Under Mass Exploitation, Impacting Over 2,200 Hosts](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-07d2bfde15b0) (2d earlier, 2026-12-10, same CVE: CVE-2026-142748)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-142748)](https://sentryinsight.ricomanifesto.com/#cve-2026-142748), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-142748)](https://sentryinsight.ricomanifesto.com/#cve-2026-142748), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 7. [AI-powered cyberattacks can be disrupted by Tetris, Breakout](https://www.bleepingcomputer.com/news/security/ai-powered-cyberattacks-can-be-disrupted-by-tetris-breakout/)
 
@@ -120,7 +120,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: The Hacker News | Published: 2026-12-12T11:48:35.000Z | Severity: Elevated | Anchor: [#reporting-33205b2c90cc](https://sentrydigest.ricomanifesto.com/archive/2026-12-13/#reporting-33205b2c90cc) | Categories: Vulnerability
 - Summary: A flaw in Ledger devices can allow an attacker to derive a private key once that key has signed enough transactions, the hardware wallet maker said yesterday. It affects Taproot accounts that sent bitcoin using a Ledger Bitcoin app older than version 2.6.0, as well as 7 other apps that run on the devices. Updates are available, and users at risk are advised to install them and then move their…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 10. [HashiCorp Confirms HCP Terraform Breach Impacted Customers as Service Remains Offline](https://thehackernews.com/2026/12/hashicorp-confirms-hcp-terraform-breach.html)
 
@@ -191,7 +191,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: Unit 42 | Published: 2026-12-11T18:38:29.000Z | Severity: Critical | Anchor: [#reporting-2e140b33a217](https://sentrydigest.ricomanifesto.com/archive/2026-12-13/#reporting-2e140b33a217) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-142748, CVE-2026-145705, CVE-2026-105519
 - Summary: Analysis of Microsoft IIS flaws CVE-2026-142748 (NemesIIS), CVE-2026-145705 (IIS2Bleed) and CVE-2026-105519. Read the analysis and patching guidance. The post NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 12) appeared first on Unit 42.
 - Earlier related coverage (30d): [NemesIIS Update: What are our honeypots seeing so far (CVE-2026-142748), (Thu, Dec 10th)](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-bb433345cad3) (1d earlier, 2026-12-10, same CVE: CVE-2026-105519, CVE-2026-142748); [NemesIIS: How the campaign evolved](https://sentrydigest.ricomanifesto.com/archive/2026-12-11/#reporting-cc78b31bda3d) (1d earlier, 2026-12-11, same CVE: CVE-2026-142748); [Critical Vulnerability Impacting ASP.NET and .NET Framework Requires Immediate Patching](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-0578992c795c) (1d earlier, 2026-12-10, same CVE: CVE-2026-142748)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-142748)](https://sentryinsight.ricomanifesto.com/#cve-2026-142748), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-142748)](https://sentryinsight.ricomanifesto.com/#cve-2026-142748), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 21. [NemesIIS Exploitation Surges as Attackers Hunt for ASP.NET Keys](https://www.darkreading.com/vulnerabilities-threats/nemesiis-exploitation-surges-attackers-asp-net-keys)
 
@@ -328,7 +328,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: SANS Internet Storm Center | Published: 2026-12-11T12:37:07.000Z | Severity: Critical | Anchor: [#reporting-31f4553f1469](https://sentrydigest.ricomanifesto.com/archive/2026-12-13/#reporting-31f4553f1469) | Categories: Exploitation, Vulnerability | CVEs: CVE-2024-12847
 - Summary: Back in January 2025, I wrote a diary about a 12-year-old Netgear router vulnerability being actively exploited in the wild to install a Monero cryptocurrency miner [1]. The vulnerability was first disclosed in May 2013, but its CVE entry (CVE-2024-12847, CVSS 3.1 score 9.8) was formally assigned only on 10 January 2025. I wrapped up that diary by reminding everyone to take a moment to ensure their routers are up to date.
-- Handoffs: [SentryInsight (CVE analysis: CVE-2024-12847)](https://sentryinsight.ricomanifesto.com/#cve-2024-12847), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 43. [A Hat Tip to Dr. Johannes Ullrich, (Fri, Dec 11th)](https://isc.sans.edu/diary/rss/33608)
 
