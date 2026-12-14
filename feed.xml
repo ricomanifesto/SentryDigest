@@ -9,12 +9,188 @@
             <link>https://sentrydigest.ricomanifesto.com/</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Mon, 14 Dec 2026 12:15:55 GMT</lastBuildDate>
+        <lastBuildDate>Mon, 14 Dec 2026 18:11:44 GMT</lastBuildDate>
         <atom:link href="https://sentrydigest.ricomanifesto.com/feed.xml" rel="self" type="application/rss+xml"/>
-        <pubDate>Mon, 14 Dec 2026 12:15:55 GMT</pubDate>
+        <pubDate>Mon, 14 Dec 2026 18:11:44 GMT</pubDate>
         <language><![CDATA[en]]></language>
         <ttl>180</ttl>
-        <comment>News aggregated from: Bleeping Computer, The Hacker News, SOCRadar, SANS Internet Storm Center, Huntress, Microsoft Security, Dark Reading, Field Effect, Unit 42, Rapid7, Wiz Research, Cloudflare Security</comment>
+        <comment>News aggregated from: Cloudflare Security, The Hacker News, Rapid7, Bleeping Computer, Dark Reading, SOCRadar, Huntress, CISA Cybersecurity Advisories, SANS Internet Storm Center, Microsoft Security</comment>
+        <item>
+            <title><![CDATA[Building for the next era: Updates to Cloudflare’s Privacy Policy and Subscription Agreements]]></title>
+            <description><![CDATA[AI-driven attacks now move in minutes. We’ve updated our agreements, including to clarify how we power real-time defenses while keeping our customer privacy commitments intact.]]></description>
+            <link>https://blog.cloudflare.com/terms-and-privacy-policy-update/</link>
+            <guid isPermaLink="false">https://blog.cloudflare.com/terms-and-privacy-policy-update/</guid>
+            <category><![CDATA[Cloudflare Security]]></category>
+            <dc:creator><![CDATA[Cloudflare Security]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 17:16:25 GMT</pubDate>
+            <dc:source>Cloudflare Security</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication]]></title>
+            <description><![CDATA[Attackers impersonated over 100 trusted brands, including GitHub, Cisco, Accenture, Hilton, American Airlines, and UBS, in an active malicious campaign that abused Microsoft 365 to bypass email authentication checks and land on users' inboxes. The campaign, which started in October 2026, has been codenamed SoftSeal by Guardio. The activity is estimated to have sent tens of millions of fully…]]></description>
+            <link>https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html</link>
+            <guid isPermaLink="false">https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html</guid>
+            <category><![CDATA[The Hacker News]]></category>
+            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 17:01:55 GMT</pubDate>
+            <dc:source>The Hacker News</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[NIC Inventory Model: Vulnerability Data that Keeps Pace with Changing Networks]]></title>
+            <description><![CDATA[Networks don’t stand still. Operating systems rename interfaces, laptops move between docking stations, and network adapters get replaced. Each change can leave a vulnerability finding attached to an interface that no longer exists: an orphaned vulnerability. With the 8.64 release, Rapid7 vulnerability management introduces the NIC Inventory Model. On every authenticated scan, it refreshes each asset’s inventory of network interfaces, recognizes when an interface is gone, and closes the findings left behind. Your vulnerability data stays in line with your environment, and asset history is maintained. What is an orphaned vulnerability? An orphaned vulnerability is an open finding that can no longer be re-checked, because the network interface it was recorded on has disappeared from the asset. Rapid7 vulnerability management solutions track each finding down to the network interface, port, and protocol where it was found. That precision helps you determine exactly where a vulnerability exists, even as the environment changes, which is especially useful in situations where a service is vulnerable on one interface but not on another. Interfaces change identity in everyday operations, for example when: The operating system renames an interface, such as eth0 becoming ens5. A Windows network adapter’s ID (GUID) changes. A laptop moves to a different docking station or USB network adapter. A network card is replaced or removed. After such a change, scan results are recorded against the interface that exists now, while the finding on the old interface has nothing left to be checked against. The NIC Inventory Model closes that gap. Why it matters to security leaders Every remediation SLA, risk score, and board report starts from the same place: the list of open findings. When that list carries findings from interfaces that no longer exist, teams spend investigating findings no scan can re-check, instead of reducing risk." The NIC Inventory Model keeps that list aligned with each asset’s current network interfaces, and introduces the following benefits: More accurate counts Vulnerability counts, risk scores and dashboards no longer carry findings from interfaces that are gone. SLA reporting that reflects current interfaces Findings on interfaces that no longer exist close instead of aging into SLA exceptions. History that stays intact There’s no need to delete and rescan assets because scan history and tags are preserved. A cleaner baseline for leadership reporting The metrics your program reports on start from findings that reflect today’s interfaces. What it means for your team Vulnerability management administrators can stop deleting and rescanning assets, or raising SLA exceptions, to clear findings left on interfaces that no longer exist. Security analysts can enjoy fewer stale findings in your queue, so attention goes to findings that reflect the current environment. Risk and compliance teams enjoy SLA reporting without exceptions raised for findings on interfaces that no longer exist. IT and infrastructure teams see that findings left behind by OS upgrades, hardware refreshes and docking-station swaps close on the next authenticated scan. How does the NIC Inventory Model work? The scan engine reports every interface. During an authenticated scan, it lists the network interfaces on the asset (virtual, loopback, bonded and disabled included) and reports whether the list is complete. The Security Console compares that list with the interfaces it has on record for the asset. Findings on interfaces that are no longer present are closed. Interfaces still reported with an IPv4 address keep their findings, except in the closed-port case below. It also resolves two related cases: Closed ports If a port is no longer open on the asset’s primary interface (the interface whose address was scanned), findings on that port are closed. Duplicate findings A finding recorded with no interface, typically from mixing unauthenticated and authenticated scans, is closed when the same vulnerability is recorded on a named interface with the same port and protocol. There are no new screens, statuses or reports. Closed findings drop out of your existing vulnerability lists, dashboards, reports and risk scores. Findings are closed, not deleted, so the asset’s history is preserved. How does it avoid closing real vulnerabilities? When in doubt, findings stay open. The NIC Inventory Model closes findings only during an authenticated scan, and only when the evidence is complete. It is built to favor keeping a stale finding open over closing one that is still real. Findings are closed only after an authenticated scan confirms a complete interface list. If a credential fails or the list is incomplete, nothing is closed. No closures from unauthenticated scans, either, because they can’t see an asset’s full interface list. In addition, each interface is evaluated separately – a finding on one interface is never closed because it is missing from another interface on the same port. Finally, failures are contained. If a closure fails, those closures are rolled back and the scan still completes. They are evaluated again on the next authenticated scan. Every closure stores the reason it happened, which Rapid7 Support can retrieve. What does the NIC Inventory Model cover? Scenario Behavior Interface renamed, replaced, removed, or given a new Windows adapter ID Findings on the old interface are closed. Applies to primary and additional interfaces. Port closed on the asset’s primary interface Findings on that port are closed Duplicate findings from mixing unauthenticated and authenticated scans The duplicate is closed Port closed on an additional (non-primary) interface Findings stay open Service listening on all interfaces (0.0.0.0 or ::) Findings stay open Asset with more than 256 network interfaces Findings stay open Rapid7 Agent findings are not recorded per network interface, so they don’t create this kind of orphan, and the NIC Inventory Model does not apply to them. How do I get Rapid7's NIC Inventory Model? The NIC Inventory Model is included in release 8.64 of the Security Console and Scan Engine. It is generally available and turned off by default. Already using InsightVM or Nexpose? Upgrade to 8.64 and contact Rapid7 Support to get steps to turn it on for your Security Console. Once it is turned on, existing orphaned findings close on each asset’s next authenticated scan. There is no bulk cleanup job, and the cleanup itself needs no maintenance window. Assets that are not rescanned with authentication keep their existing findings.]]></description>
+            <link>https://www.rapid7.com/blog/post/pt-nic-inventory-model-vulnerability-data-keeps-pace-with-changing-networks</link>
+            <guid isPermaLink="false">https://www.rapid7.com/blog/post/pt-nic-inventory-model-vulnerability-data-keeps-pace-with-changing-networks</guid>
+            <category><![CDATA[Rapid7]]></category>
+            <dc:creator><![CDATA[Rapid7]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 16:57:52 GMT</pubDate>
+            <dc:source>Rapid7</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Police Seize Over 300 Servers and Domains, €3 Million in Akira Ransomware Takedown]]></title>
+            <description><![CDATA[An international law enforcement operation has announced the takedown of infrastructure operated by Akira, a notorious ransomware group responsible for hundreds of victims globally and hundreds of millions of dollars in extorted funds. The effort, carried out on December 9, 2026, also led to the arrest of an individual in Romania in connection with operating a bulletproof hosting provider for…]]></description>
+            <link>https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html</link>
+            <guid isPermaLink="false">https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html</guid>
+            <category><![CDATA[The Hacker News]]></category>
+            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 16:52:05 GMT</pubDate>
+            <dc:source>The Hacker News</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Akira ransomware disrupted in global takedown of 300 servers, domains]]></title>
+            <description><![CDATA[An international law enforcement operation targeting the Akira ransomware gang has led to the arrest of a suspected member in Romania, the seizure or disruption of more than 300 servers and domains, and the seizure of more than €3 million in cryptocurrency and fiat currency…]]></description>
+            <link>https://www.bleepingcomputer.com/news/security/akira-ransomware-disrupted-in-global-takedown-of-300-servers-domains/</link>
+            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/akira-ransomware-disrupted-in-global-takedown-of-300-servers-domains/</guid>
+            <category><![CDATA[Bleeping Computer]]></category>
+            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 16:36:17 GMT</pubDate>
+            <dc:source>Bleeping Computer</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[⚡ Recap: Microsoft IIS 0-Day, iPhone Spyware, Crypto Wallet Implants, Fake AI Tools and More]]></title>
+            <description><![CDATA[A lot of security advice boils down to checking who sent you something. This week, that wouldn't have helped much. Attackers used a plugin’s own notice board to spread malicious code. A cloud service asked an AI assistant to send over private data from a user’s computer. Some hardware wallets had been tampered with before buyers even opened the box. And attackers used a company’s own bots to…]]></description>
+            <link>https://thehackernews.com/2026/12/recap-microsoft-iis-0-day-iphone.html</link>
+            <guid isPermaLink="false">https://thehackernews.com/2026/12/recap-microsoft-iis-0-day-iphone.html</guid>
+            <category><![CDATA[The Hacker News]]></category>
+            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 15:37:39 GMT</pubDate>
+            <dc:source>The Hacker News</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Shai-Hulud Returns, This Time Targeting AI Agents]]></title>
+            <description><![CDATA[A variant of the supply chain worm has surfaced that targets AI coding agent configuration files, with more than 400 repositories across 50 GitHub accounts affected so far.]]></description>
+            <link>https://www.darkreading.com/cyberattacks-data-breaches/shai-hulud-returns-targeting-ai-agents</link>
+            <guid isPermaLink="false">https://www.darkreading.com/cyberattacks-data-breaches/shai-hulud-returns-targeting-ai-agents</guid>
+            <category><![CDATA[Dark Reading]]></category>
+            <dc:creator><![CDATA[Dark Reading]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 15:33:19 GMT</pubDate>
+            <dc:source>Dark Reading</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Backup is now a security control: Building the 2027 MSP stack]]></title>
+            <description><![CDATA[Ransomware attackers are targeting backup infrastructure to destroy recovery options before encrypting systems. Kaseya explains why MSPs must treat backups as a core security control and how integrating prevention, detection, and recovery can improve client resilience in 2027…]]></description>
+            <link>https://www.bleepingcomputer.com/news/security/backup-is-now-a-security-control-building-the-2027-msp-stack/</link>
+            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/backup-is-now-a-security-control-building-the-2027-msp-stack/</guid>
+            <category><![CDATA[Bleeping Computer]]></category>
+            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 15:01:11 GMT</pubDate>
+            <dc:source>Bleeping Computer</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[ShadowWraith: Microsoft Unpacks Secret Blizzard’s .NET Backdoor]]></title>
+            <description><![CDATA[Microsoft has published a reverse-engineering breakdown of the ShadowWraith backdoor and two companion tools used by Secret Blizzard, a Russian state actor whose activity overlaps with the group widely known as Turla. The December 11, 2026 analysis covers ShadowWraith, a three-process framework called FrostyStash, and a shared obfuscation library named FrostyMorph. The common thread is…]]></description>
+            <link>https://socradar.io/blog/shadowwraith-secret-blizzard-net-backdoor/</link>
+            <guid isPermaLink="false">https://socradar.io/blog/shadowwraith-secret-blizzard-net-backdoor/</guid>
+            <category><![CDATA[SOCRadar]]></category>
+            <dc:creator><![CDATA[SOCRadar]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 14:46:33 GMT</pubDate>
+            <dc:source>SOCRadar</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Microsoft 365 flaw let hackers spoof 100+ brands in phishing emails]]></title>
+            <description><![CDATA[Attackers sent more than 10 million phishing emails impersonating well-known brands that passed Microsoft 365 email authentication checks by exploiting a flaw in the service dubbed SoftSeal…]]></description>
+            <link>https://www.bleepingcomputer.com/news/security/microsoft-365-flaw-let-hackers-spoof-100-plus-brands-in-phishing-emails/</link>
+            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/microsoft-365-flaw-let-hackers-spoof-100-plus-brands-in-phishing-emails/</guid>
+            <category><![CDATA[Bleeping Computer]]></category>
+            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 14:04:56 GMT</pubDate>
+            <dc:source>Bleeping Computer</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Hostile Harbor Phishing Kit: Scripted Account Takeover | Huntress]]></title>
+            <description><![CDATA[Huntress is tracking an AiTM phishing kit that relays MFA and enrolls its own authenticator within seconds. See how it works and how to defend against it.]]></description>
+            <link>https://www.huntress.com/blog/hostile-harbor-phishing-kit</link>
+            <guid isPermaLink="false">https://www.huntress.com/blog/hostile-harbor-phishing-kit</guid>
+            <category><![CDATA[Huntress]]></category>
+            <dc:creator><![CDATA[Huntress]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 14:00:00 GMT</pubDate>
+            <dc:source>Huntress</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Researchers Identify Kryptos Logic as Supplier of Zero-Days Used in Predator Spyware Attacks]]></title>
+            <description><![CDATA[Kryptos Logic, a U.S. security company, supplied the zero-day exploits that Intellexa's Predator spyware used to break into phones from at least 2021 to 2024, Amnesty International's Security Lab and the investigative newsroom Lighthouse Reports reported today. The company confirms it worked with Intellexa and says it stopped after learning of U.S. Treasury sanctions on Intellexa, the first of…]]></description>
+            <link>https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html</link>
+            <guid isPermaLink="false">https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html</guid>
+            <category><![CDATA[The Hacker News]]></category>
+            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 13:16:33 GMT</pubDate>
+            <dc:source>The Hacker News</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS]]></title>
+            <description><![CDATA[Threat actors compromised "zotero-mcp-server," a Python package used for connecting artificial intelligence (AI) assistants to Zotero, to deliver a malware loader targeting Windows and macOS systems. "Zotero-mcp-server" is a Python package that allows AI assistants to directly interact with Zotero, a reference management application designed for collecting, organizing, and citing research…]]></description>
+            <link>https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html</link>
+            <guid isPermaLink="false">https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html</guid>
+            <category><![CDATA[The Hacker News]]></category>
+            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 13:16:08 GMT</pubDate>
+            <dc:source>The Hacker News</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Top 10 Cybersecurity Services MSSPs Offer]]></title>
+            <description><![CDATA[Managed security service providers help organizations operate security capabilities that are difficult to staff, maintain, or scale internally. The strongest engagements go beyond forwarding alerts. They combine technology, analysts, documented response authority, and measurable service levels to reduce risk. This guide covers ten services that address distinct security outcomes across governance, prevention, detection, response, and…]]></description>
+            <link>https://socradar.io/blog/top-cybersecurity-services-mssps-offer/</link>
+            <guid isPermaLink="false">https://socradar.io/blog/top-cybersecurity-services-mssps-offer/</guid>
+            <category><![CDATA[SOCRadar]]></category>
+            <dc:creator><![CDATA[SOCRadar]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 12:53:54 GMT</pubDate>
+            <dc:source>SOCRadar</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Microsoft: Windows Server 2016 reaches end of support next month]]></title>
+            <description><![CDATA[Microsoft has reminded admins that Windows Server 2016 will stop receiving security updates next month, when it reaches end of support…]]></description>
+            <link>https://www.bleepingcomputer.com/news/microsoft/microsoft-windows-server-2016-reaches-end-of-support-next-month/</link>
+            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/microsoft/microsoft-windows-server-2016-reaches-end-of-support-next-month/</guid>
+            <category><![CDATA[Bleeping Computer]]></category>
+            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 12:53:26 GMT</pubDate>
+            <dc:source>Bleeping Computer</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[G7 Cybersecurity Working Group Statement on Strengthening Small and Medium-Sized Enterprises’ Cybersecurity Capabilities]]></title>
+            <description><![CDATA[This joint statement from the Cybersecurity and Infrastructure Security Agency (CISA) and Group of Seven (G7) Cybersecurity Working Group partners recognizes the important role small and medium enterprises (SMEs) play in national economies, employment, and global supply chains. Cyber incidents affecting SMEs can disrupt business operations, harm economic stability, and reduce organizational resilience. SMEs face increasing cyber threats while navigating resource constraints, limited cybersecurity expertise, and digital dependencies that increase exposure and potential compromise. The statement highlights cybersecurity initiatives, resources, and tools used across G7 partner countries that can help strengthen SME cybersecurity. These include cyber hygiene guidance, cybersecurity maturity assessment tools, certifications, trusted service providers, secure products, insurance and banking incentives, and financial support programs. The statement calls for a collaborative, whole-of-ecosystem approach that provides SMEs with practical cybersecurity resources, recognizes and rewards stronger cybersecurity practices, and promotes Secure by Design technologies. SMEs implementing cybersecurity measures may experience reputational and commercial benefits—including increased customer trust, business continuity, financial resilience, and reduced legal and regulatory exposure. Visit CISA’s resources for small and medium businesses.]]></description>
+            <link>https://www.cisa.gov/resources-tools/resources/g7-cybersecurity-working-group-statement-strengthening-small-and-medium-sized-enterprises</link>
+            <guid isPermaLink="false">https://www.cisa.gov/resources-tools/resources/g7-cybersecurity-working-group-statement-strengthening-small-and-medium-sized-enterprises</guid>
+            <category><![CDATA[CISA Cybersecurity Advisories]]></category>
+            <dc:creator><![CDATA[CISA Cybersecurity Advisories]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+            <dc:source>CISA Cybersecurity Advisories</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
         <item>
             <title><![CDATA[Microsoft says December security updates may fail on some PCs]]></title>
             <description><![CDATA[Microsoft is investigating December 2026 security update installation failures affecting systems after installing updates released since October…]]></description>
@@ -24,6 +200,17 @@
             <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
             <pubDate>Mon, 14 Dec 2026 11:46:23 GMT</pubDate>
             <dc:source>Bleeping Computer</dc:source>
+            <dc:date>2026-12-14</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Your CI/CD Pipeline Has Production Access. Who Controls It?]]></title>
+            <description><![CDATA[CI/CD pipeline security requires controlling who can modify workflows, which production systems jobs can access and how deployment credentials are used. CI/CD workflows with production access should be governed like any other privileged identity. A typical deployment job might retrieve a cloud credential, publish a container image and update a production service. If a third-party component…]]></description>
+            <link>https://thehackernews.com/2026/12/your-cicd-pipeline-has-production.html</link>
+            <guid isPermaLink="false">https://thehackernews.com/2026/12/your-cicd-pipeline-has-production.html</guid>
+            <category><![CDATA[The Hacker News]]></category>
+            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
+            <pubDate>Mon, 14 Dec 2026 11:40:03 GMT</pubDate>
+            <dc:source>The Hacker News</dc:source>
             <dc:date>2026-12-14</dc:date>
         </item>
         <item>
@@ -292,7 +479,7 @@
         </item>
         <item>
             <title><![CDATA[International Police Take Down Chaos Ransomware, Arrest 4]]></title>
-            <description><![CDATA[It's the group's second takedown in two years. This time authorities seized less money but managed to apprehend a handful of members.]]></description>
+            <description><![CDATA[It's the second takedown of the group in two years. This time, authorities seized less money but managed to apprehend a handful of members.]]></description>
             <link>https://www.darkreading.com/threat-intelligence/police-take-down-chaos-ransomware-arrest-4</link>
             <guid isPermaLink="false">https://www.darkreading.com/threat-intelligence/police-take-down-chaos-ransomware-arrest-4</guid>
             <category><![CDATA[Dark Reading]]></category>
@@ -321,193 +508,6 @@
             <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
             <pubDate>Fri, 11 Dec 2026 19:28:28 GMT</pubDate>
             <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Understanding the IIS vulnerabilities: How they differ and what to fix]]></title>
-            <description><![CDATA[On December 8, 2026, Microsoft released security updates addressing two vulnerabilities affecting Internet Information Services (IIS) deployments:]]></description>
-            <link>https://fieldeffect.com/blog/iis-vulnerabilities-differences-mitigations</link>
-            <guid isPermaLink="false">https://fieldeffect.com/blog/iis-vulnerabilities-differences-mitigations</guid>
-            <category><![CDATA[Field Effect]]></category>
-            <dc:creator><![CDATA[Field Effect]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 19:04:53 GMT</pubDate>
-            <dc:source>Field Effect</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[NemesIIS Exploits Using Cmd-X Headers For Command Execution - Moving back to Infocon "Green", (Fri, Dec 11th)]]></title>
-            <description><![CDATA[We decided to move the Infocon back to "Green". As always, we use the Infocon to alert to changes and to draw attention to issues requiring immediate action. At this point, "NemesIIS", "IIS2Bleed," and related issues have reached "steady state". We will keep monitoring and may move back to "Yellow" if there are significant new developments.]]></description>
-            <link>https://isc.sans.edu/diary/rss/33616</link>
-            <guid isPermaLink="false">https://isc.sans.edu/diary/rss/33616</guid>
-            <category><![CDATA[SANS Internet Storm Center]]></category>
-            <dc:creator><![CDATA[SANS Internet Storm Center]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 18:57:58 GMT</pubDate>
-            <dc:source>SANS Internet Storm Center</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 12)]]></title>
-            <description><![CDATA[Analysis of Microsoft IIS flaws CVE-2026-142748 (NemesIIS), CVE-2026-145705 (IIS2Bleed) and CVE-2026-105519. Read the analysis and patching guidance. The post NemesIIS: Critical Unauthenticated Vulnerabilities in Microsoft IIS, ASP.NET Actively Exploited (Updated Dec 12) appeared first on Unit 42.]]></description>
-            <link>https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/</link>
-            <guid isPermaLink="false">https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/</guid>
-            <category><![CDATA[Unit 42]]></category>
-            <dc:creator><![CDATA[Unit 42]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 18:38:29 GMT</pubDate>
-            <dc:source>Unit 42</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[NemesIIS Exploitation Surges as Attackers Hunt for ASP.NET Keys]]></title>
-            <description><![CDATA[The critical flaw impacting Microsoft Internet Information Services (IIS) has been exploited in several thousand attacks so far, and patching may not be enough to fully mitigate the threat.]]></description>
-            <link>https://www.darkreading.com/vulnerabilities-threats/nemesiis-exploitation-surges-attackers-asp-net-keys</link>
-            <guid isPermaLink="false">https://www.darkreading.com/vulnerabilities-threats/nemesiis-exploitation-surges-attackers-asp-net-keys</guid>
-            <category><![CDATA[Dark Reading]]></category>
-            <dc:creator><![CDATA[Dark Reading]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 18:26:41 GMT</pubDate>
-            <dc:source>Dark Reading</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[GitHub Tightens Security For Development Workflows, But Threats Persist]]></title>
-            <description><![CDATA[Last week, GitHub closed one oft-exploited loophole in the workflow for public software repositories, but many still remain, say experts.]]></description>
-            <link>https://www.darkreading.com/application-security/github-tightens-development-workflows-threats-persist</link>
-            <guid isPermaLink="false">https://www.darkreading.com/application-security/github-tightens-development-workflows-threats-persist</guid>
-            <category><![CDATA[Dark Reading]]></category>
-            <dc:creator><![CDATA[Dark Reading]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 18:24:17 GMT</pubDate>
-            <dc:source>Dark Reading</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Czech government shuts down IT systems to contain cyberattack]]></title>
-            <description><![CDATA[The Ministry of the Interior in Czechia has taken its IT systems offline as a precaution after a cyberattack described as "very serious and powerful."…]]></description>
-            <link>https://www.bleepingcomputer.com/news/security/czech-government-shuts-down-it-systems-to-contain-cyberattack/</link>
-            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/czech-government-shuts-down-it-systems-to-contain-cyberattack/</guid>
-            <category><![CDATA[Bleeping Computer]]></category>
-            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 18:20:25 GMT</pubDate>
-            <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Unpatched critical orjson Python library flaws allow code execution]]></title>
-            <description><![CDATA[Multiple critical vulnerabilities in orjson, a popular Python library for processing JSON data, remain unpatched, and attackers could exploit them to escalate privileges, access sensitive information, and execute arbitrary code…]]></description>
-            <link>https://www.bleepingcomputer.com/news/security/unpatched-critical-orjson-python-library-flaws-allow-code-execution/</link>
-            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/unpatched-critical-orjson-python-library-flaws-allow-code-execution/</guid>
-            <category><![CDATA[Bleeping Computer]]></category>
-            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 17:48:35 GMT</pubDate>
-            <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[FL Studio tells users 'please update' to fix code execution flaw]]></title>
-            <description><![CDATA[Image-Line is emailing FL Studio users to install an 'important' security update fixing a code execution flaw in every version from FruityLoops 2.7 through 2026.1. Opening a crafted .flp project file can run code on a user's computer. The company says it had never seen a malicious project file until late 2026…]]></description>
-            <link>https://www.bleepingcomputer.com/news/security/fl-studio-tells-users-please-update-to-fix-code-execution-flaw/</link>
-            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/fl-studio-tells-users-please-update-to-fix-code-execution-flaw/</guid>
-            <category><![CDATA[Bleeping Computer]]></category>
-            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 17:30:58 GMT</pubDate>
-            <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Police seize Chaos ransomware sites, confirm link to BlackSuit]]></title>
-            <description><![CDATA[In a joint press release on December 8, the Oldenburg Public Prosecutor's Office and the Lower Saxony State Criminal Police Office (LKA) said investigators had continued monitoring the ransomware gang after the July 2025 BlackSuit takedown…]]></description>
-            <link>https://www.bleepingcomputer.com/news/security/police-seize-chaos-ransomware-sites-confirm-link-to-blacksuit/</link>
-            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/police-seize-chaos-ransomware-sites-confirm-link-to-blacksuit/</guid>
-            <category><![CDATA[Bleeping Computer]]></category>
-            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 17:09:20 GMT</pubDate>
-            <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[ShadowWraith & FrostyMorph: Reverse engineering Secret Blizzard’s .NET arsenal]]></title>
-            <description><![CDATA[To support their objective of gaining long-term access to target systems for intelligence collection, Russian state actor Secret Blizzard extensively uses sophisticated custom .NET-based espionage frameworks that incorporate modular architectures, layered communications, and custom obfuscation to maintain persistence and increase the complexity of analysis and detection. The post ShadowWraith & FrostyMorph: Reverse engineering Secret Blizzard’s .NET arsenal appeared first on Microsoft Security Blog.]]></description>
-            <link>https://www.microsoft.com/en-us/security/blog/2026/12/11/shadowwraith-frostymorph-reverse-engineering-secret-blizzards-net-arsenal/</link>
-            <guid isPermaLink="false">https://www.microsoft.com/en-us/security/blog/2026/12/11/shadowwraith-frostymorph-reverse-engineering-secret-blizzards-net-arsenal/</guid>
-            <category><![CDATA[Microsoft Security]]></category>
-            <dc:creator><![CDATA[Microsoft Security]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 17:00:00 GMT</pubDate>
-            <dc:source>Microsoft Security</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Hackers Exploit Critical Vite Flaw to Deploy Havoc via Shellcode Hidden in Battery Chemistry Data]]></title>
-            <description><![CDATA[Threat actors have been observed exploiting a critical security flaw in Vite, a frontend build tool and development server, to deliver a Rust-based shellcode loader designed to deploy the Havoc command-and-control (C2) framework on compromised hosts. The vulnerability in question is CVE-2026-140097 (CVSS score: 9.1), an improper escaping vulnerability in Vite that could be exploited to achieve…]]></description>
-            <link>https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html</link>
-            <guid isPermaLink="false">https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html</guid>
-            <category><![CDATA[The Hacker News]]></category>
-            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 16:41:37 GMT</pubDate>
-            <dc:source>The Hacker News</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Exploit-Agnostic WebShell Detections: How Rapid7 Caught NemesIIS (CVE-2026-142748) on Day Zero]]></title>
-            <description><![CDATA[Overview On December 8, 2026, Microsoft published a security advisory for CVE-2026-142748 (NemesIIS), a critical unauthenticated remote code execution vulnerability affecting ASP.NET on Microsoft .NET Framework (CVSSv3.1 9.8, CWE-94). Following reports of in-the-wild exploitation on December 9 and its addition to the CISA Known Exploited Vulnerabilities (KEV) catalog, Rapid7 observed active exploitation across customer environments. Rapid7’s existing behavioral detections identified and escalated this activity from day zero without requiring CVE-specific rule updates. Across more than 80 customer incidents, detections including Webshell - Discovery and User Enumeration, Webshell - IIS Spawns CMD For Reconnaissance, and Webshell - Commands Launched by Webserver surfaced post-exploitation activity immediately following initial payload execution. (For full vulnerability details, affected product matrices, mitigation guidance, and indicators of compromise, refer to Rapid7’s Emergent Threat Response advisory on CVE-2026-142748.) Detection strategy Vulnerability disclosures and exploit chains evolve rapidly, yet post-exploitation tradecraft on compromised web servers remains consistent. Rather than relying solely on exploit-specific signatures or dynamic indicators of compromise (IOCs), Rapid7’s Threat Intelligence and Detection Engineering (TIDE) team anchors detection logic on web server processes spawning unexpected child shells and executing follow-on reconnaissance, staging, or external callback actions. Because these rules evaluate attacker behavior after code execution is achieved, detection coverage is already active when newly disclosed remote code execution vulnerabilities emerge. Across both Windows and Linux environments, TIDE also focuses on modeling scripted and AI-assisted attacker tradecraft. Threat actors increasingly leverage large language models (LLMs) and automated tooling to execute rapid, structured post-exploitation commands immediately after gaining a foothold. To detect these workflows without relying on static command strings, TIDE engineers multi-stage composite rules that correlate initial access with behavioral indicators such as automated command output delimiters, temporary-directory staging, host and SSH enumeration, credential harvesting, and out-of-band webhook or DNS callbacks. Technical analysis During the initial wave of NemesIIS exploitation, Rapid7 observed threat actors executing immediate command-line reconnaissance from compromised IIS worker processes (w3wp.exe) to verify code execution, inspect privilege context, and map network reachability. Three behavioral detections accounted for the majority of high-confidence escalations. Anchoring on the web server process boundary Under normal operation, web server processes such as w3wp.exe, httpd.exe, nginx.exe, apache, tomcat, and coldfusion.exe serve HTTP requests within their application runtime and rarely spawn interactive command interpreters (cmd.exe, powershell.exe, pwsh.exe) or standalone system discovery utilities. Scoping detection logic to child processes originating from web server parents filters out routine administrative activity while maintaining coverage across common web stacks. Webshell - Discovery and User Enumeration Immediately after achieving remote code execution, automated exploitation frameworks and human operators run local discovery commands to confirm execution and evaluate user privileges. During NemesIIS intrusions, Rapid7 observed threat actors executing whoami commands wrapped in custom output delimiters (such as cmd /c whoami&echo RCE: and NEMESIIS-RCE:) directly from the web application context. Webshell - Discovery and User Enumeration monitors Windows web server processes (w3wp.exe, apache, tomcat, nginx.exe, httpd.exe, coldfusion.exe) spawning command shells (cmd.exe, powershell.exe, pwsh.exe) or native discovery binaries (whoami.exe, quser.exe) to execute situational awareness commands: Identity and active session checks: Execution of whoami or quser to determine current privilege levels and logged-on user sessions. Local and domain account enumeration: Invocations of net or net1 querying local or domain users and administrative groups (net user, net group, administrators, /domain). Host and OS profiling: PowerShell invocations running systeminfo to inspect operating system build details and patch levels. Webshell - IIS Spawns CMD For Reconnaissance Where broad web server rules cover multiple server daemons, Webshell - IIS Spawns CMD For Reconnaissance targets IIS-specific post-exploitation behavior in which w3wp.exe spawns cmd.exe to map network interfaces, shares, or local IIS configuration: Network and host mapping: Command lines invoking ipconfig, whoami, or ping to verify local network interfaces and internal connectivity. Share and domain discovery: Execution of net view, net share, net computer, net config, or net user (excluding administrative account modification flags) to enumerate accessible network resources. IIS configuration inspection: Invocations of appcmd.exe from w3wp.exe to inspect application pools, sites, or bindings, while excluding routine maintenance operations such as application pool recycling or standard site listing. Webshell - Network Utility Launched by Web Server During early exploitation waves of newly disclosed vulnerabilities, threat actors and scanning frameworks frequently use native network utilities as low-friction proof-of-execution checks and out-of-band (OOB) validation mechanisms. Webshell - Network Utility Launched by Web Server detects Windows web server processes launching ping or nslookup via the command line. In the wild, payloads commonly invoke nslookup against actor-controlled domains to confirm blind remote code execution via DNS queries, or ping to verify egress and internal lateral reachability. Detection rule Parent process scope Targeted post-exploitation behavior Webshell - Discovery and User Enumeration w3wp.exe, apache, tomcat, nginx.exe, httpd.exe, coldfusion.exe Privilege, session, domain group, and OS profiling (whoami, quser, net user/group, systeminfo) Webshell - IIS Spawns CMD For Reconnaissance w3wp.exe spawning cmd.exe Network and share enumeration (ipconfig, net view/share/computer) and non-routine appcmd.exe inspection Webshell - Network Utility Launched by Web Server w3wp.exe, apache, tomcat, nginx.exe, httpd.exe, coldfusion.exe Out-of-band DNS callbacks and reachability probing (nslookup, ping) Rapid7 customers InsightIDR and Managed Detection and Response InsightIDR and Managed Detection and Response customers receive out-of-the-box behavioral detection coverage across Windows and Linux web environments. Rapid7 recommends installing the Insight Agent on all applicable internet-facing web servers to ensure full visibility into process creation telemetry, alongside applying Microsoft’s security updates for CVE-2026-142748. Active behavioral WebShell detections deployed across customer environments include: Windows OS Webshell - Discovery and User Enumeration Webshell - IIS Spawns CMD For Reconnaissance Webshell - Network Utility Launched by Web Server WebShell - Suspicious Execution with Webhook DNS Callback Webshell - Commands Launched by Webserver Linux OS WebShell - AI Smells Post-Exploitation WebShell - Java Staging and Post-Exploitation WebShell - Linux Reconnaissance and Network Discovery WebShell - System Enumeration and Credential Harvesting…]]></description>
-            <link>https://www.rapid7.com/blog/post/ra-exploit-agnostic-webshell-detections-how-rapid7-caught-nemesiis-cve-2026-142748-on-day-zero</link>
-            <guid isPermaLink="false">https://www.rapid7.com/blog/post/ra-exploit-agnostic-webshell-detections-how-rapid7-caught-nemesiis-cve-2026-142748-on-day-zero</guid>
-            <category><![CDATA[Rapid7]]></category>
-            <dc:creator><![CDATA[Rapid7]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 16:27:18 GMT</pubDate>
-            <dc:source>Rapid7</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Preventing Active NemesIIS (CVE-2026-142748) Exploitation with the Wiz Runtime Sensor]]></title>
-            <description><![CDATA[Stop active NemesIIS exploitation attempts in real time and keep your IIS workloads online while your team patches and reboots.]]></description>
-            <link>https://www.wiz.io/blog/blocking-active-nemesiis-exploitation-with-the-wiz-sensor</link>
-            <guid isPermaLink="false">https://www.wiz.io/blog/blocking-active-nemesiis-exploitation-with-the-wiz-sensor</guid>
-            <category><![CDATA[Wiz Research]]></category>
-            <dc:creator><![CDATA[Wiz Research]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 16:13:38 GMT</pubDate>
-            <dc:source>Wiz Research</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Ahead of the deadline: How Cloudflare is upgrading your domain's cryptography]]></title>
-            <description><![CDATA[Newly disclosed cryptographic weaknesses are driving an urgent migration to post-quantum cryptography, and browsers will start rejecting P-256 CA keys starting in March 2027. Here is how Cloudflare is protecting your domains today and steps you can take for better security.]]></description>
-            <link>https://blog.cloudflare.com/pq-your-domain/</link>
-            <guid isPermaLink="false">https://blog.cloudflare.com/pq-your-domain/</guid>
-            <category><![CDATA[Cloudflare Security]]></category>
-            <dc:creator><![CDATA[Cloudflare Security]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 15:59:41 GMT</pubDate>
-            <dc:source>Cloudflare Security</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Telecom is a Production System: Closing the Enterprise Security Blind Spot]]></title>
-            <description><![CDATA[Enterprises invest heavily in securing endpoints, cloud infrastructure, and identity systems, yet mobile networks remain a significant security blind spot. Learn why businesses need to treat mobile connectivity as critical infrastructure and how to defend against threats at the carrier level…]]></description>
-            <link>https://www.bleepingcomputer.com/news/security/telecom-is-a-production-system-closing-the-enterprise-security-blind-spot/</link>
-            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/telecom-is-a-production-system-closing-the-enterprise-security-blind-spot/</guid>
-            <category><![CDATA[Bleeping Computer]]></category>
-            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 15:01:11 GMT</pubDate>
-            <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Introducing Wiz Supply Chain Gateway]]></title>
-            <description><![CDATA[AI coding agents install open-source packages at machine speed, creating new supply chain risks. Learn how Wiz Supply Chain Gateway blocks malicious npm and PyPI packages at install time using your policies and Wiz threat intelligence.]]></description>
-            <link>https://www.wiz.io/blog/introducing-wiz-supply-chain-gateway</link>
-            <guid isPermaLink="false">https://www.wiz.io/blog/introducing-wiz-supply-chain-gateway</guid>
-            <category><![CDATA[Wiz Research]]></category>
-            <dc:creator><![CDATA[Wiz Research]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 14:08:14 GMT</pubDate>
-            <dc:source>Wiz Research</dc:source>
-            <dc:date>2026-12-11</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Shadow AI: How MSPs Lead the AI Security Conversation]]></title>
-            <description><![CDATA[Shadow AI is putting your clients' data at risk. Learn how MSPs can start the AI governance conversation and become the guardrail clients need.]]></description>
-            <link>https://www.huntress.com/blog/shadow-ai-msp-security-conversation</link>
-            <guid isPermaLink="false">https://www.huntress.com/blog/shadow-ai-msp-security-conversation</guid>
-            <category><![CDATA[Huntress]]></category>
-            <dc:creator><![CDATA[Huntress]]></dc:creator>
-            <pubDate>Fri, 11 Dec 2026 14:00:00 GMT</pubDate>
-            <dc:source>Huntress</dc:source>
             <dc:date>2026-12-11</dc:date>
         </item>
     </channel>
