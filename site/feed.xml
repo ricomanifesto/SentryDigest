@@ -9,12 +9,111 @@
             <link>https://sentrydigest.ricomanifesto.com/</link>
         </image>
         <generator>RSS for Node</generator>
-        <lastBuildDate>Wed, 16 Dec 2026 15:07:42 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 16 Dec 2026 18:09:12 GMT</lastBuildDate>
         <atom:link href="https://sentrydigest.ricomanifesto.com/feed.xml" rel="self" type="application/rss+xml"/>
-        <pubDate>Wed, 16 Dec 2026 15:07:42 GMT</pubDate>
+        <pubDate>Wed, 16 Dec 2026 18:09:12 GMT</pubDate>
         <language><![CDATA[en]]></language>
         <ttl>180</ttl>
-        <comment>News aggregated from: Bleeping Computer, Dark Reading, Cloudflare Security, SentinelOne Labs, Rapid7, Wiz Research, The Hacker News, SOCRadar, SANS Internet Storm Center, Krebs on Security, VulnCheck, Huntress, Field Effect, Microsoft Security, Unit 42</comment>
+        <comment>News aggregated from: Rapid7, The Hacker News, Bleeping Computer, Wiz Research, Dark Reading, SANS Internet Storm Center, Cloudflare Security, SentinelOne Labs, SOCRadar, Krebs on Security, VulnCheck, Huntress, Field Effect</comment>
+        <item>
+            <title><![CDATA[CVE-2026-131524, Critical RCE Vulnerability in Cisco ASA and FTD]]></title>
+            <description><![CDATA[Overview On December 16, 2026, Cisco confirmed active exploitation of CVE-2026-131524, a critical remote code execution (RCE) vulnerability in the VPN web server shared by Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Cisco Secure Firewall Threat Defense (FTD) Software. Cisco’s Product Security Incident Response Team (PSIRT) learned of the exploitation in November 2026. CVE-2026-131524 is a heap-based buffer overflow (CWE-122) with a CVSS v3.1 base score of 10.0. By sending crafted HTTP requests to the VPN web server, an unauthenticated remote attacker could execute arbitrary code as root or crash the device, causing a denial of service (DoS). Cisco has released patches for CVE-2026-131524 and states that no workarounds are available. Rapid7 strongly recommends that organizations upgrade affected devices on an emergency basis and investigate them for signs of prior compromise. Mitigation guidance Affected configurations ASA and FTD devices are vulnerable if they run an affected software release and have at least one of the following VPN features enabled. Administrators can use show running-config to check for either configuration. VPN feature What to look for in the running configuration SSL VPN An enable line under webvpn IKEv2 Remote Access VPN with client services crypto ikev2 enable client-services port Cisco confirmed that Secure Firewall Management Center (FMC) Software is unaffected. Affected and fixed versions Administrators can enter their platform and installed release in the Cisco Software Checker to determine whether CVE-2026-131524 affects their devices. Cisco’s September 2026 hardening releases fixed CVE-2026-131524. Those releases do not address four additional SSL VPN vulnerabilities Cisco disclosed on December 16, tracked as CVE-2026-131525, CVE-2026-131526, CVE-2026-131527, and CVE-2026-131529. To address all five vulnerabilities, Cisco recommends following the fixed software guidance in its December SSL VPN advisory. Software branch September fix for CVE-2026-131524 Upgrade guidance for all five vulnerabilities ASA 9.16 9.16.4.103 Migrate to a fixed release ASA 9.18 9.18.4.94 Migrate to a fixed release ASA 9.20 9.20.4.49 9.20.4.54 ASA 9.22 9.22.3.26 9.22.3.50 ASA 9.23 9.23.1.47 Migrate to a fixed release ASA 9.24 9.24.1.26 9.24.10.3 FTD 7.0 7.0.10 Migrate to a fixed release FTD 7.2 7.2.12 Migrate to a fixed release FTD 7.4 7.4.8 Apply hot fix 7.4.12-HZ-3 FTD 7.6 7.6.6 Apply hot fix 7.6.10-ES-1 FTD 7.7 7.7.13 Migrate to a fixed release FTD 10.0 10.0.2 Migrate to a fixed release Cisco also identifies vulnerable builds of ASA 9.19 and FTD 7.3 but does not list a fixed release for either branch in the September or December tables. Organizations running those versions should consult Cisco Software Checker for upgrade guidance. Rapid7 customers Exposure Command, Vulnerability Management, and Nexpose customers Exposure Command, Vulnerability Management, and Nexpose customers can assess exposure to CVE-2026-131524 using an authenticated vulnerability check available in a future content release. Updates December 16, 2026: Initial publication.]]></description>
+            <link>https://www.rapid7.com/blog/post/etr-cve-2026-131524-critical-rce-vulnerability-in-cisco-asa-and-ftd</link>
+            <guid isPermaLink="false">https://www.rapid7.com/blog/post/etr-cve-2026-131524-critical-rce-vulnerability-in-cisco-asa-and-ftd</guid>
+            <category><![CDATA[Rapid7]]></category>
+            <dc:creator><![CDATA[Rapid7]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 17:31:30 GMT</pubDate>
+            <dc:source>Rapid7</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself]]></title>
+            <description><![CDATA[Germany's Federal Office for Information Security (BSI) has begun displaying a warning on the screens of Android devices infected with Keenadu, a backdoor that ships from the factory in the firmware and preinstalled apps of low-cost tablets. The agency said it sends commands to the malware itself, over connections it has rerouted to its own servers, and the malware draws the warning on the…]]></description>
+            <link>https://thehackernews.com/2026/12/germany-sends-security-alerts-to.html</link>
+            <guid isPermaLink="false">https://thehackernews.com/2026/12/germany-sends-security-alerts-to.html</guid>
+            <category><![CDATA[The Hacker News]]></category>
+            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 17:00:55 GMT</pubDate>
+            <dc:source>The Hacker News</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Hackers Breach Julia Programming Language CI Systems, Steal AWS Keys and PyPI Tokens]]></title>
+            <description><![CDATA[Attackers stole live secrets from the continuous integration (CI) systems that build and ship the Julia programming language, including 4 AWS access keys and 2 PyPI publishing tokens, the project's maintainers disclosed this week. The access issue has been mitigated, and the maintainers do not believe users need to take any action. The project's own checks have turned up no tampered artifacts…]]></description>
+            <link>https://thehackernews.com/2026/12/hackers-breach-julia-programming.html</link>
+            <guid isPermaLink="false">https://thehackernews.com/2026/12/hackers-breach-julia-programming.html</guid>
+            <category><![CDATA[The Hacker News]]></category>
+            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 16:56:17 GMT</pubDate>
+            <dc:source>The Hacker News</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[RandReaper UEFI data wiper poses as Windows CHKDSK while erasing drives]]></title>
+            <description><![CDATA[A Rust-based UEFI wiper named 'RandReaper' was deployed in a destructive attack against an Israeli company, designed to erase data on fixed and removable drives while disguising the activity as a legitimate Windows CHKDSK operation…]]></description>
+            <link>https://www.bleepingcomputer.com/news/security/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-erasing-drives/</link>
+            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-erasing-drives/</guid>
+            <category><![CDATA[Bleeping Computer]]></category>
+            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 16:46:07 GMT</pubDate>
+            <dc:source>Bleeping Computer</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Collaborating with Google DeepMind on Gemini Titanium, a frontier cybersecurity model]]></title>
+            <description><![CDATA[How Wiz worked with Google DeepMind to train Gemini Titanium, a frontier cybersecurity model for AI pentesting and cyber defense]]></description>
+            <link>https://www.wiz.io/blog/gemini-titanium-offensive-security-wiz</link>
+            <guid isPermaLink="false">https://www.wiz.io/blog/gemini-titanium-offensive-security-wiz</guid>
+            <category><![CDATA[Wiz Research]]></category>
+            <dc:creator><![CDATA[Wiz Research]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 16:00:03 GMT</pubDate>
+            <dc:source>Wiz Research</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
+        <item>
+            <title><![CDATA['Operation Fake Badge' Targets Israelis for Remote System Takeover]]></title>
+            <description><![CDATA[The phishing campaign uses phony police lures and a legitimate RMM tool as a payload in an attack designed to blend in with typical enterprise operations.]]></description>
+            <link>https://www.darkreading.com/cyberattacks-data-breaches/operation-fake-badge-targets-israelis-remote-system-takeover</link>
+            <guid isPermaLink="false">https://www.darkreading.com/cyberattacks-data-breaches/operation-fake-badge-targets-israelis-remote-system-takeover</guid>
+            <category><![CDATA[Dark Reading]]></category>
+            <dc:creator><![CDATA[Dark Reading]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 15:48:55 GMT</pubDate>
+            <dc:source>Dark Reading</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[Thank You, Johannes: Twenty-Five Years of ISC Diaries, (Wed, Dec 16th)]]></title>
+            <description><![CDATA[I'm back on handler duty today for a reason. Dr. Johannes Ullrich, Dean of Research at SANS.edu, retires on December 31. Ed Skoudis invited us former handlers back for a day this month to say thank you, and I said yes before I finished reading the email.]]></description>
+            <link>https://isc.sans.edu/diary/rss/33632</link>
+            <guid isPermaLink="false">https://isc.sans.edu/diary/rss/33632</guid>
+            <category><![CDATA[SANS Internet Storm Center]]></category>
+            <dc:creator><![CDATA[SANS Internet Storm Center]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 15:38:20 GMT</pubDate>
+            <dc:source>SANS Internet Storm Center</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[CISA warns of critical VMware vCenter Server flaw exploited in attacks]]></title>
+            <description><![CDATA[The U.S. Cybersecurity and Infrastructure Security Agency (CISA) is warning that attackers are exploiting two critical vulnerabilities in VMware vCenter Server and ONLYOFFICE Workspace to gain unauthenticated access and execute arbitrary commands…]]></description>
+            <link>https://www.bleepingcomputer.com/news/security/cisa-warns-of-critical-vmware-vcenter-server-flaw-exploited-in-attacks/</link>
+            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/cisa-warns-of-critical-vmware-vcenter-server-flaw-exploited-in-attacks/</guid>
+            <category><![CDATA[Bleeping Computer]]></category>
+            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 15:28:51 GMT</pubDate>
+            <dc:source>Bleeping Computer</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
+        <item>
+            <title><![CDATA[New Pendlock Rust Backdoor Runs Only on Attacker-Approved Computers to Evade Detection]]></title>
+            <description><![CDATA[Cybersecurity researchers have disclosed details of a new Rust backdoor called Pendlock that executes only on machines the operator has approved. The backdoor, according to Bitdefender, has been detected in two intrusions at a U.K. and an Italian organization. The malware was first detected in October 2026. "The stager fingerprints the host and waits as the server holds it in 'pending,' and…]]></description>
+            <link>https://thehackernews.com/2026/12/new-pendlock-rust-backdoor-runs-only-on.html</link>
+            <guid isPermaLink="false">https://thehackernews.com/2026/12/new-pendlock-rust-backdoor-runs-only-on.html</guid>
+            <category><![CDATA[The Hacker News]]></category>
+            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 15:16:11 GMT</pubDate>
+            <dc:source>The Hacker News</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
         <item>
             <title><![CDATA[The Real Challenge Isn’t the Deadline; It’s Knowing Your Exposure]]></title>
             <description><![CDATA[As CISA's Known Exploited Vulnerabilities catalog grows, security teams face increasing pressure to quickly determine their actual exposure. RapidFort explains how runtime visibility, continuous vulnerability intelligence, and container hardening can help teams prioritize remediation…]]></description>
@@ -324,6 +423,17 @@
             <dc:date>2026-12-16</dc:date>
         </item>
         <item>
+            <title><![CDATA[From one SBOM line to a patch plan: tracing PHP2Shell through VulnCheck Package Intelligence]]></title>
+            <description><![CDATA[No summary available]]></description>
+            <link>https://www.vulncheck.com/blog/php2shell-package-intelligence</link>
+            <guid isPermaLink="false">https://www.vulncheck.com/blog/php2shell-package-intelligence</guid>
+            <category><![CDATA[VulnCheck]]></category>
+            <dc:creator><![CDATA[VulnCheck]]></dc:creator>
+            <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+            <dc:source>VulnCheck</dc:source>
+            <dc:date>2026-12-16</dc:date>
+        </item>
+        <item>
             <title><![CDATA[Kryptos Logic's Ties to Intellexa Reveals Scope of Spyware Ecosystem]]></title>
             <description><![CDATA[The cybersecurity firm that helped curb the WannaCry ransomware attacks was behind several dangerous spyware exploits like DarkSword, according to new research.]]></description>
             <link>https://www.darkreading.com/threat-intelligence/kryptos-logics-ties-intellexa-reveals-scope-spyware-ecosystem</link>
@@ -398,116 +508,6 @@
             <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
             <pubDate>Tue, 15 Dec 2026 20:53:52 GMT</pubDate>
             <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[NemesIIS Aftermath: What Attackers Ran on 6,000 IIS Servers, Seen Without an Agent]]></title>
-            <description><![CDATA[Wiz Research used agentless scanning to find NemesIIS exploitation, and the exact commands attackers executed, across more than 6,000 cloud IIS servers.]]></description>
-            <link>https://www.wiz.io/blog/nemesiis-aftermath-agentless-post-exploitation</link>
-            <guid isPermaLink="false">https://www.wiz.io/blog/nemesiis-aftermath-agentless-post-exploitation</guid>
-            <category><![CDATA[Wiz Research]]></category>
-            <dc:creator><![CDATA[Wiz Research]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 20:19:30 GMT</pubDate>
-            <dc:source>Wiz Research</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[AI-powered attack hijacked DEUTZ SerDia updates to push infostealer]]></title>
-            <description><![CDATA[Hundreds of organizations have been affected by a supply-chain attack that compromised the update infrastructure for SerDia, software used to diagnose DEUTZ engines, and delivered information-stealing malware…]]></description>
-            <link>https://www.bleepingcomputer.com/news/security/ai-powered-attack-hijacked-deutz-serdia-updates-to-push-infostealer/</link>
-            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/ai-powered-attack-hijacked-deutz-serdia-updates-to-push-infostealer/</guid>
-            <category><![CDATA[Bleeping Computer]]></category>
-            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 20:00:03 GMT</pubDate>
-            <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Microsoft named an Overall Leader in the KuppingerCole Analysts Leadership Compass AI-SPM 2026]]></title>
-            <description><![CDATA[Discover how Microsoft is helping organizations manage AI security risks across agents, identities, sensitive data, and cloud environments, following its recognition in the KuppingerCole Leadership Compass for AI-SPM. The post Microsoft named an Overall Leader in the KuppingerCole Analysts Leadership Compass AI-SPM 2026 appeared first on Microsoft Security Blog.]]></description>
-            <link>https://www.microsoft.com/en-us/security/blog/2026/12/15/microsoft-named-an-overall-leader-in-the-kuppingercole-analysts-leadership-compass-ai-spm-2026/</link>
-            <guid isPermaLink="false">https://www.microsoft.com/en-us/security/blog/2026/12/15/microsoft-named-an-overall-leader-in-the-kuppingercole-analysts-leadership-compass-ai-spm-2026/</guid>
-            <category><![CDATA[Microsoft Security]]></category>
-            <dc:creator><![CDATA[Microsoft Security]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 19:15:00 GMT</pubDate>
-            <dc:source>Microsoft Security</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Self-Spreading NemesIIS Worm Targeting Vulnerable Servers]]></title>
-            <description><![CDATA[AutoHunt NemesIIS could speed up attacks on the critical Microsoft .NET flaw that is already under widespread exploitation.]]></description>
-            <link>https://www.darkreading.com/vulnerabilities-threats/self-spreading-nemesiis-worm-vulnerable-servers</link>
-            <guid isPermaLink="false">https://www.darkreading.com/vulnerabilities-threats/self-spreading-nemesiis-worm-vulnerable-servers</guid>
-            <category><![CDATA[Dark Reading]]></category>
-            <dc:creator><![CDATA[Dark Reading]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 17:46:26 GMT</pubDate>
-            <dc:source>Dark Reading</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Bex Supply Chain Attack Dumps Production Secrets Into Public GitHub Actions Logs]]></title>
-            <description><![CDATA[Cybersecurity researchers have identified a software supply chain attack targeting the "bex-co/bex" repository to exfiltrate secrets through GitHub Actions build logs. The malicious commits made to the repository "plant credential-harvesting hooks in four continuous integration (CI) scripts and patch the repository's own log redactor to let the stolen data through — converting its public GitHub…]]></description>
-            <link>https://thehackernews.com/2026/12/bex-supply-chain-attack-dumps.html</link>
-            <guid isPermaLink="false">https://thehackernews.com/2026/12/bex-supply-chain-attack-dumps.html</guid>
-            <category><![CDATA[The Hacker News]]></category>
-            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 16:22:43 GMT</pubDate>
-            <dc:source>The Hacker News</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Phishing kit hijacks 2,800 Microsoft 365 accounts in automated attacks]]></title>
-            <description><![CDATA[A phishing kit called Hostile Harbor has been used to automate more than 2,800 Microsoft 365 account takeovers across 265 organizations, establishing persistent access in just 18 seconds…]]></description>
-            <link>https://www.bleepingcomputer.com/news/security/phishing-kit-hijacks-2-800-microsoft-365-accounts-in-automated-attacks/</link>
-            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/phishing-kit-hijacks-2-800-microsoft-365-accounts-in-automated-attacks/</guid>
-            <category><![CDATA[Bleeping Computer]]></category>
-            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 16:18:25 GMT</pubDate>
-            <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Flawed Signatures Let Researchers Recover 678 Bitcoin Taproot Private Keys That Held 103 BTC]]></title>
-            <description><![CDATA[Signatures generated by unidentified signing software carried a hidden pattern that allowed researchers to work out 678 Bitcoin Taproot private keys, according to a study dated late last week. Those keys held about 102.83 BTC in August, and each key alone is sufficient to move any Bitcoin it holds. The researchers never used the keys, and they are not publishing them or the addresses they…]]></description>
-            <link>https://thehackernews.com/2026/12/flawed-signatures-let-researchers.html</link>
-            <guid isPermaLink="false">https://thehackernews.com/2026/12/flawed-signatures-let-researchers.html</guid>
-            <category><![CDATA[The Hacker News]]></category>
-            <dc:creator><![CDATA[The Hacker News]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 16:10:25 GMT</pubDate>
-            <dc:source>The Hacker News</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Trend Micro discloses data breach after NemesIIS attacks]]></title>
-            <description><![CDATA[Cybersecurity company Trend Micro warns it suffered a data breach after threat actors exploited the widely targeted Microsoft IIS NemesIIS vulnerability to steal customer information, including partner portal credentials…]]></description>
-            <link>https://www.bleepingcomputer.com/news/security/trend-micro-discloses-data-breach-after-nemesiis-attacks/</link>
-            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/trend-micro-discloses-data-breach-after-nemesiis-attacks/</guid>
-            <category><![CDATA[Bleeping Computer]]></category>
-            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 16:00:30 GMT</pubDate>
-            <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Cloud security: Credentials can be rotated, but trust can't]]></title>
-            <description><![CDATA[The HCP Terraform security incident highlights the risks of cloud environments that trust external CI/CD platforms to issue credentials. Token Security explains why credential rotation alone is insufficient and how organizations can investigate, restrict, and revoke federated trust relationships…]]></description>
-            <link>https://www.bleepingcomputer.com/news/security/cloud-security-credentials-can-be-rotated-but-trust-cant/</link>
-            <guid isPermaLink="false">https://www.bleepingcomputer.com/news/security/cloud-security-credentials-can-be-rotated-but-trust-cant/</guid>
-            <category><![CDATA[Bleeping Computer]]></category>
-            <dc:creator><![CDATA[Bleeping Computer]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 15:01:11 GMT</pubDate>
-            <dc:source>Bleeping Computer</dc:source>
-            <dc:date>2026-12-15</dc:date>
-        </item>
-        <item>
-            <title><![CDATA[Blockchain-Powered Malware: How 16 Open VSX Extensions Turned Ethereum into C2]]></title>
-            <description><![CDATA[Our analysis of 16 malicious Open VSX Solidity extensions using Ethereum smart contracts for C2 and JPEG-embedded Trojans loaded directly into memory. The post Blockchain-Powered Malware: How 16 Open VSX Extensions Turned Ethereum into C2 appeared first on Unit 42.]]></description>
-            <link>https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/</link>
-            <guid isPermaLink="false">https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/</guid>
-            <category><![CDATA[Unit 42]]></category>
-            <dc:creator><![CDATA[Unit 42]]></dc:creator>
-            <pubDate>Tue, 15 Dec 2026 15:00:08 GMT</pubDate>
-            <dc:source>Unit 42</dc:source>
             <dc:date>2026-12-15</dc:date>
         </item>
     </channel>

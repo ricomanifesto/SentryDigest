@@ -869,7 +869,6 @@
         localStorage.setItem(themeKey, dark ? 'light' : 'dark');
       });
 
-
       const q = (sel) => document.querySelector(sel);
       const qa = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel));
       const search = q('#search');
@@ -923,13 +922,31 @@
         handoffFilter: 'Handoff',
       };
 
-      function applyQueryState(){
+      function readQueryFilterState(){
         const params = new URLSearchParams(window.location.search);
+        const state = {};
+        Object.keys(filterParams).forEach(function(key){
+          const raw = params.get(filterParams[key]);
+          state[key] = raw === null ? '' : raw;
+        });
+        return state;
+      }
+
+      function applyQueryState(){
+        const state = readQueryFilterState();
         Object.keys(filterParams).forEach(function(key){
           const control = filterControls[key];
           if (!control) return;
-          const value = params.get(filterParams[key]);
-          if (value !== null) control.value = value;
+          const nextValue = state[key];
+          if (control.tagName === 'SELECT') {
+            const options = control.options ? Array.prototype.slice.call(control.options) : [];
+            const hasOption = nextValue === '' || options.some(function(option){
+              return option.value === nextValue;
+            });
+            control.value = hasOption ? nextValue : '';
+          } else {
+            control.value = nextValue;
+          }
         });
       }
 
@@ -947,7 +964,10 @@
         });
         const nextSearch = params.toString();
         const nextUrl = window.location.pathname + (nextSearch ? '?' + nextSearch : '') + window.location.hash;
-        window.history.replaceState(null, '', nextUrl);
+        const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+        if (nextUrl !== currentUrl) {
+          window.history.replaceState(null, '', nextUrl);
+        }
       }
 
       function getControlLabel(control){
