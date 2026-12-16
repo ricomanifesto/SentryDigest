@@ -170,8 +170,11 @@ export const FEED_METADATA_CONTRACT = Object.freeze({
   maxTimestampDriftMs: 5 * 60 * 1000,
 });
 
+export const FEED_INFO_SCHEMA_VERSION = 1 as const;
+
 export const FEED_INFO_CONTRACT = Object.freeze({
   publicFeedUrl: `${DIGEST_ROOT}feed.xml`,
+  schemaVersion: FEED_INFO_SCHEMA_VERSION,
   title: "SentryDigest RSS Feed",
 });
 
@@ -194,6 +197,7 @@ export const SITE_METADATA_CONTRACT = Object.freeze({
 });
 
 export const FeedInfoSchema = Schema.Struct({
+  schema_version: Schema.Literal(FEED_INFO_SCHEMA_VERSION),
   title: Schema.Literal(FEED_INFO_CONTRACT.title),
   url: Schema.Literal(FEED_INFO_CONTRACT.publicFeedUrl),
   itemCount: Schema.Int.pipe(Schema.check(Schema.isGreaterThanOrEqualTo(0))),

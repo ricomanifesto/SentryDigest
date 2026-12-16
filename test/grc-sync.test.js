@@ -534,6 +534,7 @@ test('validateArtifacts validates grcinsight-context.json, grcinsight-findings.j
   writeJson('grcinsight-findings.json', MANIFEST);
   writeJson('grcinsight-context.json', grcContext);
   writeJson('feed-info.json', {
+    schema_version: FEED_INFO_CONTRACT.schemaVersion,
     title: FEED_INFO_CONTRACT.title,
     url: FEED_INFO_CONTRACT.publicFeedUrl,
     itemCount: newsData.length,

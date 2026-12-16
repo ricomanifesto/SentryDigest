@@ -309,6 +309,7 @@ function createFixture(overrides = {}) {
     },
   );
   writeJson(path.join(repoRoot, 'feed-info.json'), {
+    schema_version: FEED_INFO_CONTRACT.schemaVersion,
     title: FEED_INFO_CONTRACT.title,
     url: FEED_INFO_CONTRACT.publicFeedUrl,
     itemCount: overrides.feedInfoItemCount ?? newsData.length,
@@ -351,6 +352,7 @@ function createFixture(overrides = {}) {
     },
   };
   const fixtureFeedInfo = {
+    schema_version: FEED_INFO_CONTRACT.schemaVersion,
     title: FEED_INFO_CONTRACT.title,
     url: FEED_INFO_CONTRACT.publicFeedUrl,
     itemCount: overrides.feedInfoItemCount ?? newsData.length,
@@ -762,6 +764,27 @@ test('validateArtifacts rejects malformed feed-info identity fields', () => {
   assert.equal(result.valid, false);
   assert.match(result.failures.join('\n'), /feed-info\.json title must match the feed info contract/);
   assert.match(result.failures.join('\n'), /feed-info\.json url must match the public SentryDigest feed URL/);
+});
+
+test('validateArtifacts rejects missing, non-integer, and unsupported feed-info schema_version values', () => {
+  for (const [label, schemaVersion] of [
+    ['missing', undefined],
+    ['string', '1'],
+    ['boolean', true],
+    ['float', 1.5],
+    ['unsupported integer', 2],
+  ]) {
+    const repoRoot = createFixture({
+      feedInfo: {
+        schema_version: schemaVersion,
+      },
+    });
+
+    const result = validateArtifacts(repoRoot);
+
+    assert.equal(result.valid, false, label);
+    assert.match(result.failures.join('\n'), /feed-info\.json schema_version must be 1/, label);
+  }
 });
 
 test('validateArtifacts rejects malformed RSS channel identity fields', () => {

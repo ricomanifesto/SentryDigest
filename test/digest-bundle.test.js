@@ -109,6 +109,7 @@ const SAMPLE_CONFIG = {
 };
 
 const SAMPLE_FEED_INFO = {
+  schema_version: 1,
   title: 'SentryDigest RSS Feed',
   url: 'https://sentrydigest.ricomanifesto.com/feed.xml',
   itemCount: 2,

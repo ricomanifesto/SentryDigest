@@ -687,6 +687,10 @@ export function validateArtifacts(
   }
 
   if (feedInfoRecord && Array.isArray(newsData)) {
+    if (feedInfoRecord.schema_version !== FEED_INFO_CONTRACT.schemaVersion) {
+      fail(failures, `feed-info.json schema_version must be ${FEED_INFO_CONTRACT.schemaVersion}`);
+    }
+
     if (feedInfoRecord.title !== FEED_INFO_CONTRACT.title) {
       fail(failures, "feed-info.json title must match the feed info contract");
     }

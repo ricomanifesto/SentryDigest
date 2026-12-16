@@ -29,6 +29,7 @@ __export(generated_artifact_contracts_exports, {
   DIGEST_LEGEND_CONTRACT: () => DIGEST_LEGEND_CONTRACT,
   EXPLOITATION_SIGNALS_CONTRACT: () => EXPLOITATION_SIGNALS_CONTRACT,
   FEED_INFO_CONTRACT: () => FEED_INFO_CONTRACT,
+  FEED_INFO_SCHEMA_VERSION: () => FEED_INFO_SCHEMA_VERSION,
   FEED_METADATA_CONTRACT: () => FEED_METADATA_CONTRACT,
   FeedInfoSchema: () => FeedInfoSchema,
   HANDOFF_DESTINATION_CONTRACT: () => HANDOFF_DESTINATION_CONTRACT,
@@ -201,8 +202,10 @@ var FEED_METADATA_CONTRACT = Object.freeze({
   issueTrailTimeSelector: `${ISSUE_TRAIL_CONTRACT.navSelector} ${ISSUE_TRAIL_CONTRACT.updatedTimeSelector}`,
   maxTimestampDriftMs: 5 * 60 * 1e3
 });
+var FEED_INFO_SCHEMA_VERSION = 1;
 var FEED_INFO_CONTRACT = Object.freeze({
   publicFeedUrl: `${DIGEST_ROOT}feed.xml`,
+  schemaVersion: FEED_INFO_SCHEMA_VERSION,
   title: "SentryDigest RSS Feed"
 });
 var RSS_CHANNEL_CONTRACT = Object.freeze({
@@ -222,6 +225,7 @@ var SITE_METADATA_CONTRACT = Object.freeze({
   title: "SentryDigest | Cybersecurity News"
 });
 var FeedInfoSchema = import_effect_runtime.Schema.Struct({
+  schema_version: import_effect_runtime.Schema.Literal(FEED_INFO_SCHEMA_VERSION),
   title: import_effect_runtime.Schema.Literal(FEED_INFO_CONTRACT.title),
   url: import_effect_runtime.Schema.Literal(FEED_INFO_CONTRACT.publicFeedUrl),
   itemCount: import_effect_runtime.Schema.Int.pipe(import_effect_runtime.Schema.check(import_effect_runtime.Schema.isGreaterThanOrEqualTo(0))),
@@ -277,6 +281,7 @@ function formatSourceShortcutStatus(label, count, options = {}) {
   DIGEST_LEGEND_CONTRACT,
   EXPLOITATION_SIGNALS_CONTRACT,
   FEED_INFO_CONTRACT,
+  FEED_INFO_SCHEMA_VERSION,
   FEED_METADATA_CONTRACT,
   FeedInfoSchema,
   HANDOFF_DESTINATION_CONTRACT,

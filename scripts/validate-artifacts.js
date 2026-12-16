@@ -508,6 +508,9 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
     failures.push(...(0, import_news_data_contract.collectNewsDataFailures)(newsData, enabledSources, maxNewsItems));
   }
   if (feedInfoRecord && Array.isArray(newsData)) {
+    if (feedInfoRecord.schema_version !== import_generated_artifact_contracts.FEED_INFO_CONTRACT.schemaVersion) {
+      (0, import_artifact_inspection.fail)(failures, `feed-info.json schema_version must be ${import_generated_artifact_contracts.FEED_INFO_CONTRACT.schemaVersion}`);
+    }
     if (feedInfoRecord.title !== import_generated_artifact_contracts.FEED_INFO_CONTRACT.title) {
       (0, import_artifact_inspection.fail)(failures, "feed-info.json title must match the feed info contract");
     }

@@ -106,6 +106,7 @@ function generateRSSFeed(options = {}) {
   (0, import_effect_runtime.writeFileAtomicSync)(rssOutputPath, xml);
   logger.log(`Generated RSS feed at ${rssOutputPath}`);
   const feedInfo = import_effect_runtime.Schema.decodeUnknownSync(import_generated_artifact_contracts.FeedInfoSchema)({
+    schema_version: import_generated_artifact_contracts.FEED_INFO_CONTRACT.schemaVersion,
     title: import_generated_artifact_contracts.FEED_INFO_CONTRACT.title,
     url: import_generated_artifact_contracts.FEED_INFO_CONTRACT.publicFeedUrl,
     itemCount: newsData.length,

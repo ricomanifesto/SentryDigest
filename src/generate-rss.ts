@@ -105,6 +105,7 @@ export function generateRSSFeed(options: GenerateRssOptions = {}): GenerateRssRe
   logger.log(`Generated RSS feed at ${rssOutputPath}`);
 
   const feedInfo = Schema.decodeUnknownSync(FeedInfoSchema)({
+    schema_version: FEED_INFO_CONTRACT.schemaVersion,
     title: FEED_INFO_CONTRACT.title,
     url: FEED_INFO_CONTRACT.publicFeedUrl,
     itemCount: newsData.length,

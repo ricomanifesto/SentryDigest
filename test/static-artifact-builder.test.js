@@ -40,7 +40,7 @@ const PUBLIC_FILES = {
   'archive/2026-01-02/index.html': '<!doctype html><article id="reporting-bbbbbbbbbbbb"></article>\n',
   'archive/2026-01-02/index.json': '{"schema_version":1,"issue_date":"2026-01-02","articles":[]}\n',
   'feed.xml': '<?xml version="1.0"?><rss version="2.0"><channel></channel></rss>\n',
-  'feed-info.json': '{"lastUpdated":"2026-01-02T00:00:00Z"}\n',
+  'feed-info.json': '{"schema_version":1,"lastUpdated":"2026-01-02T00:00:00Z"}\n',
   'grcinsight-context.json': '{"schema_version":1,"mode":"unavailable"}\n',
   'news-data.json': '[]\n',
   'sentryinsight-findings.json': '{"schema_version":1}\n',

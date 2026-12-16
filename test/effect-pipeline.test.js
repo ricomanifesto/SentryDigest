@@ -18,6 +18,8 @@ const {
 const { NewsArticleSchema } = require('../scripts/news-data-contract');
 const {
   ArchiveManifestSchema,
+  FEED_INFO_CONTRACT,
+  FEED_INFO_SCHEMA_VERSION,
   FeedInfoSchema,
 } = require('../scripts/generated-artifact-contracts');
 const { CurrentInsightFindingsSchema } = require('../scripts/current-insight-findings');
@@ -155,9 +157,38 @@ test('Effect Schema contracts decode valid payloads and reject invalid shapes', 
     ),
   );
 
+  assert.equal(FEED_INFO_SCHEMA_VERSION, 1);
+  assert.equal(FEED_INFO_CONTRACT.schemaVersion, 1);
+  assert.ok(
+    Result.isSuccess(
+      Schema.decodeUnknownResult(FeedInfoSchema)({
+        schema_version: 1,
+        title: FEED_INFO_CONTRACT.title,
+        url: FEED_INFO_CONTRACT.publicFeedUrl,
+        itemCount: 0,
+        sources: [],
+        sourceHealth: [],
+        lastUpdated: '2026-11-23T12:00:00.000Z',
+      }),
+    ),
+  );
+  for (const invalidSchemaVersion of [undefined, '1', 2, true, 1.5]) {
+    const candidate = {
+      title: FEED_INFO_CONTRACT.title,
+      url: FEED_INFO_CONTRACT.publicFeedUrl,
+      itemCount: 0,
+      sources: [],
+      sourceHealth: [],
+      lastUpdated: '2026-11-23T12:00:00.000Z',
+      ...(invalidSchemaVersion === undefined ? {} : { schema_version: invalidSchemaVersion }),
+    };
+    assert.ok(Result.isFailure(Schema.decodeUnknownResult(FeedInfoSchema)(candidate)));
+  }
+
   assert.ok(
     Result.isFailure(
       Schema.decodeUnknownResult(FeedInfoSchema)({
+        schema_version: 1,
         title: 'Wrong Title',
         url: 'https://example.com/feed.xml',
         itemCount: -1,
