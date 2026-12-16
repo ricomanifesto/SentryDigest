@@ -57,6 +57,25 @@ test('change validation runs the repository check and blocks high or critical np
   }
 });
 
+test('news completion checks main with read-only permissions and default checkout', () => {
+  const workflow = parse(readWorkflow('validate.yml'));
+  assert.equal(parse(readWorkflow('update-news.yml')).name, 'Update Cybersecurity News');
+  assert.deepEqual(workflow.on.workflow_run, {
+    workflows: ['Update Cybersecurity News'],
+    types: ['completed'],
+    branches: ['main'],
+  });
+  assert.ok(Object.hasOwn(workflow.on, 'merge_group'));
+  assert.deepEqual(workflow.permissions, { contents: 'read' });
+  for (const [name, job] of Object.entries(workflow.jobs)) {
+    assert.equal(job.permissions, undefined, name);
+    const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'));
+    assert.equal(checkouts.length, 1, name);
+    assert.deepEqual(checkouts[0].with, { 'persist-credentials': false }, name);
+    assert.doesNotMatch(JSON.stringify(job), /github\.event\.|github\.head_ref|secrets\.|download-artifact/);
+  }
+});
+
 test('Dependabot groups weekly npm and Actions version updates', () => {
   const { updates } = parse(fs.readFileSync(path.join(ROOT, '.github/dependabot.yml'), 'utf8'));
   assert.deepEqual(updates.map(update => update['package-ecosystem']).sort(), ['github-actions', 'npm']);
