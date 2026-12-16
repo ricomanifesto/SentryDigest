@@ -42,7 +42,8 @@ class ContractVerifierTests(unittest.TestCase):
         for verifier in VERIFIERS:
             with self.subTest(verifier=verifier.name):
                 reference = verifier.with_name(
-                    verifier.name.replace("-verifier-", "-").removesuffix(".py") + ".json"
+                    verifier.name.replace("-verifier-", "-").removesuffix(".py")
+                    + ".json"
                 )
                 local = self.root / reference.name
                 command = (
@@ -118,7 +119,9 @@ class ContractVerifierTests(unittest.TestCase):
                 manifest = root / "contract.json"
                 digest = hashlib.sha256(entry.read_bytes()).hexdigest()
                 manifest.write_text(
-                    json.dumps({"publication_kit_files": {"publication/cli.js": digest}})
+                    json.dumps(
+                        {"publication_kit_files": {"publication/cli.js": digest}}
+                    )
                 )
                 command = (
                     "verify-publication-kit",
@@ -134,5 +137,9 @@ class ContractVerifierTests(unittest.TestCase):
                 entry.unlink()
                 entry.symlink_to(manifest)
                 failures = self.assert_cli(verifier, 3, *command)
-                for message in ("symlinks refused", "missing files", "unexpected files"):
+                for message in (
+                    "symlinks refused",
+                    "missing files",
+                    "unexpected files",
+                ):
                     self.assertIn(message, failures)

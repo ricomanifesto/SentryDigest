@@ -395,34 +395,34 @@ test('portfolio-primitives contract and verifier v2 bytes are immutable', () => 
 test('contracts/README.md inventories every workflow enforcing portfolio-primitives v1 and v2', () => {
   const readme = fs.readFileSync(path.join(REPO_ROOT, 'contracts', 'README.md'), 'utf8');
   const v2Heading = '### Workflows That Enforce Portfolio Primitives Version 2';
+  const v1Heading = '### Workflows That Enforce Portfolio Primitives Version 1';
   const v2Index = readme.indexOf(v2Heading);
+  const v1Index = readme.indexOf(v1Heading);
   assert.ok(v2Index >= 0, `missing heading: ${v2Heading}`);
-  const v2Section = readme.slice(v2Index);
-  for (const bullet of [
-    '- SentryDigest: `.github/workflows/validate.yml`',
-    '- SentryDigest: `.github/workflows/publish-production.yml`',
-  ]) {
-    assert.ok(v2Section.includes(bullet), `missing v2 workflow inventory bullet: ${bullet}`);
-  }
+  assert.ok(v1Index > v2Index, `missing heading after v2: ${v1Heading}`);
 
-  const heading = '### Workflows That Enforce Portfolio Primitives Version 1';
-  const headingIndex = readme.indexOf(heading);
-  assert.ok(headingIndex >= 0, `missing heading: ${heading}`);
-
-  const section = readme.slice(headingIndex);
-  const expectedBullets = [
+  const v2Section = readme.slice(v2Index, v1Index);
+  const expectedV2Bullets = [
     '- SentryDigest: `.github/workflows/validate.yml`',
     '- SentryDigest: `.github/workflows/publish-production.yml`',
     '- SentryInsight: `.github/workflows/validate.yml`',
     '- SentryInsight: `.github/workflows/generate-report.yml`',
     '- GRCInsight: `.github/workflows/ci.yml`',
     '- GRCInsight: `.github/workflows/generate-report.yml`',
+  ];
+  for (const bullet of expectedV2Bullets) {
+    assert.ok(v2Section.includes(bullet), `missing v2 workflow inventory bullet: ${bullet}`);
+  }
+
+  const nextSectionIndex = readme.indexOf('\n## ', v1Index);
+  const v1Section = nextSectionIndex >= 0 ? readme.slice(v1Index, nextSectionIndex) : readme.slice(v1Index);
+  const expectedV1Bullets = [
     '- SentrySearch: `.github/workflows/ci.yml`',
     '- rico: `.github/workflows/deploy.yml`',
   ];
 
-  for (const bullet of expectedBullets) {
-    assert.ok(section.includes(bullet), `missing workflow inventory bullet: ${bullet}`);
+  for (const bullet of expectedV1Bullets) {
+    assert.ok(v1Section.includes(bullet), `missing v1 workflow inventory bullet: ${bullet}`);
   }
 });
 

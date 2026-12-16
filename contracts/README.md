@@ -67,15 +67,13 @@ Subcommands:
 
 - SentryDigest: `.github/workflows/validate.yml`
 - SentryDigest: `.github/workflows/publish-production.yml`
-
-### Workflows That Enforce Portfolio Primitives Version 1
-
-- SentryDigest: `.github/workflows/validate.yml`
-- SentryDigest: `.github/workflows/publish-production.yml`
 - SentryInsight: `.github/workflows/validate.yml`
 - SentryInsight: `.github/workflows/generate-report.yml`
 - GRCInsight: `.github/workflows/ci.yml`
 - GRCInsight: `.github/workflows/generate-report.yml`
+
+### Workflows That Enforce Portfolio Primitives Version 1
+
 - SentrySearch: `.github/workflows/ci.yml`
 - rico: `.github/workflows/deploy.yml`
 
