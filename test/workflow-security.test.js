@@ -203,3 +203,57 @@ test('operational invocations use current trusted main and reject source overrid
   }
   assert.notEqual(world.run({ invocation: 'unknown', source: '' }).status, 0);
 });
+
+test('no checkout leaves credentials behind for builds, tests or artifact uploads', () => {
+  for (const file of fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(name => /\.ya?ml$/.test(name))) {
+    for (const job of Object.values(parse(readWorkflow(file)).jobs)) {
+      for (const step of job.steps ?? []) {
+        if (step.uses?.startsWith('actions/checkout@')) {
+          assert.equal(step.with?.['persist-credentials'], false, file + ': ' + step.name);
+        }
+      }
+    }
+  }
+});
+
+test('only Git writers receive an ephemeral repository-scoped helper, including publisher subprocesses', (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-credentials-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const repository = 'example/digest';
+  const server = 'https://github.com';
+  const token = 'synthetic-test-value';
+  const env = {
+    PATH: process.env.PATH, GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_GLOBAL: os.devNull,
+    GIT_CONFIG_NOSYSTEM: '1', HOME: directory,
+  };
+  const lookup = (url, config) => spawnSync('git', ['credential', 'fill'], {
+    input: 'url=' + url + '\n\n', cwd: directory, encoding: 'utf8', env: { ...env, ...config },
+  });
+  for (const [file, writer] of [
+    ['update-news.yml', 'Commit and push if changes'],
+    ['publish-production.yml', 'Run publisher'],
+  ]) {
+    const workflow = parse(readWorkflow(file));
+    const steps = Object.values(workflow.jobs).flatMap(job => job.steps ?? []);
+    const writerSteps = steps.filter(step => step.env?.PUSH_TOKEN);
+    assert.deepEqual(writerSteps.map(step => step.name), [writer]);
+    const settings = writerSteps[0].env;
+    assert.equal(settings.PUSH_TOKEN, '${{ github.token }}');
+    const config = { PUSH_TOKEN: token };
+    for (const [key, value] of Object.entries(settings)) {
+      if (!key.startsWith('GIT_CONFIG_')) continue;
+      config[key] = value.replaceAll('${{ github.server_url }}', server).replaceAll('${{ github.repository }}', repository);
+    }
+    for (const suffix of ['', '.git']) {
+      const result = lookup(server + '/' + repository + suffix, config);
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(result.stdout, /^username=x-access-token$/m);
+      assert.ok(result.stdout.includes('password=' + token + '\n'));
+    }
+    for (const url of [server + '/example/other', 'https://other.invalid/' + repository]) {
+      assert.notEqual(lookup(url, config).status, 0, url);
+    }
+    assert.notEqual(lookup(server + '/' + repository, {}).status, 0);
+    assert.deepEqual(fs.readdirSync(directory), []);
+  }
+});

@@ -9,10 +9,7 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const SRC_DIR = path.join(REPO_ROOT, "src");
 const SCRIPTS_DIR = path.join(REPO_ROOT, "scripts");
 
-const SHEBANG_ENTRIES = new Set([
-  "build-static-artifact.ts",
-  "serve-static-artifact.ts",
-]);
+const SHEBANG_ENTRIES = new Set(["build-static-artifact.ts", "serve-static-artifact.ts"]);
 
 const BUNDLED_RUNTIME_ENTRY = "effect-runtime.ts";
 
@@ -47,7 +44,8 @@ export function listTypeScriptEntries(srcDir = SRC_DIR) {
   if (!fs.existsSync(srcDir)) {
     return [];
   }
-  return fs.readdirSync(srcDir, { withFileTypes: true })
+  return fs
+    .readdirSync(srcDir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts"))
     .map((entry) => entry.name)
     .sort();
@@ -86,11 +84,7 @@ export async function compileEntry(entryName, srcDir = SRC_DIR) {
   return output;
 }
 
-export async function buildAll({
-  check = false,
-  srcDir = SRC_DIR,
-  scriptsDir = SCRIPTS_DIR,
-} = {}) {
+export async function buildAll({ check = false, srcDir = SRC_DIR, scriptsDir = SCRIPTS_DIR } = {}) {
   const entries = listTypeScriptEntries(srcDir);
   const drifted = [];
   const built = [];

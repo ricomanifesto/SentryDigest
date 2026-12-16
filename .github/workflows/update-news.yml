@@ -35,6 +35,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/main
+          persist-credentials: false
 
       - name: Refresh branch head
         run: git pull --ff-only origin main
@@ -123,6 +124,16 @@ jobs:
       
       - name: Commit and push if changes
         id: commit
+        env:
+          # Git reads these settings only for this step. Handle both checkout URL forms.
+          PUSH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_COUNT: '2'
+          GIT_CONFIG_KEY_0: credential.${{ github.server_url }}/${{ github.repository }}.helper
+          GIT_CONFIG_VALUE_0: >-
+            !f() { if [ "$1" = get ]; then printf "username=x-access-token\npassword=%s\n" "$PUSH_TOKEN"; fi; }; f
+          GIT_CONFIG_KEY_1: credential.${{ github.server_url }}/${{ github.repository }}.git.helper
+          GIT_CONFIG_VALUE_1: >-
+            !f() { if [ "$1" = get ]; then printf "username=x-access-token\npassword=%s\n" "$PUSH_TOKEN"; fi; }; f
         run: |
           git add index.html index.md llms.txt digest-bundle.json connections-30d.json cve-signals.json cve-discovery-leads.json news-data.json feed.xml feed-info.json sentryinsight-findings.json sentryinsight-context.json grcinsight-context.json config/news-sources.json archive sitemap.xml
           if [ -f grcinsight-findings.json ]; then

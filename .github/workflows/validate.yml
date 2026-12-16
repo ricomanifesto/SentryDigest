@@ -62,11 +62,6 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: npm ci --no-audit
-      - name: Install Ruff
-        run: |
-          python3 -m venv "$RUNNER_TEMP/ruff"
-          "$RUNNER_TEMP/ruff/bin/python" -m pip install ruff==0.17.7
-          echo "$RUNNER_TEMP/ruff/bin" >> "$GITHUB_PATH"
-      - run: npx playwright install --with-deps chromium
+      - name: Install repository tools and Chromium
+        run: scripts/bootstrap.py --with-deps
       - run: npm run check

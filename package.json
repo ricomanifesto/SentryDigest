@@ -15,7 +15,9 @@
     "test:browser": "playwright test",
     "test:site": "npm run syntax && npm run validate && npm run test:browser",
     "test": "npm run test:unit && npm run test:site",
-    "check": "tsc --noEmit && eslint src scripts/*.mjs && ruff check contracts && jscpd --min-lines 10 --min-tokens 100 --threshold 1.5 --fail-on-empty src scripts/*.mjs && node scripts/build-ts.mjs --check && c8 npm run test:unit && npm run test:site"
+    "format": "prettier --write 'scripts/*.mjs' && .venv/bin/ruff format scripts test",
+    "format:check": "prettier --check 'scripts/*.mjs' && .venv/bin/ruff format --check scripts test",
+    "check": "tsc --noEmit && eslint src scripts/*.mjs && npm run format:check && knip --include files,dependencies,devDependencies && .venv/bin/ruff check contracts scripts test && .venv/bin/mypy && .venv/bin/vulture && .venv/bin/coverage run -m unittest discover -s test && .venv/bin/coverage report && jscpd --min-lines 10 --min-tokens 100 --threshold 1.5 --fail-on-empty src scripts/*.mjs && node scripts/build-ts.mjs --check && c8 npm run test:unit && npm run test:site"
   },
   "keywords": [
     "cybersecurity",
@@ -40,6 +42,8 @@
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "jscpd": "5.4.3",
+    "knip": "6.56.0",
+    "prettier": "3.10.3",
     "typescript": "7.0.2",
     "yaml": "2.9.1"
   },
@@ -63,5 +67,33 @@
     "lines": 80,
     "functions": 75,
     "branches": 72
+  },
+  "knip": {
+    "entry": [
+      "src/build-static-artifact.ts",
+      "src/check-js-syntax.ts",
+      "src/clean-virtual-event-artifacts.ts",
+      "src/digest-archive.ts",
+      "src/digest-content-identity.ts",
+      "src/digest-bundle.ts",
+      "src/fetch-news.ts",
+      "src/generate-rss.ts",
+      "src/rebuild-offline.ts",
+      "src/serve-static-artifact.ts",
+      "src/serve-static.ts",
+      "src/sync-grc-findings.ts",
+      "src/sync-insight-findings.ts",
+      "src/validate-artifacts.ts",
+      "scripts/*.mjs",
+      "test/*.test.js"
+    ],
+    "project": [
+      "src/**/*.ts",
+      "scripts/*.mjs",
+      "test/**/*.js"
+    ]
+  },
+  "prettier": {
+    "printWidth": 110
   }
 }

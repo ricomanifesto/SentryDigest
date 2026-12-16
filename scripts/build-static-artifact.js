@@ -136,6 +136,7 @@ var IMPLEMENTATION_FILE = /(\.(py|go|sh|ya?ml|toml|lock|map)|^package(-lock)?\.j
 var PRIVATE_EVIDENCE = /(receipt|screenshot|\.log$)/i;
 var FULL_COMMIT_ID = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
 var VALIDATOR = "scripts/validate-artifacts.js";
+var TOOL_ROOT = import_node_path.default.resolve(__dirname, "..");
 var POINTER = "current.json";
 var LOCK = ".lock";
 var STAGING_PREFIX = ".staging-";
@@ -588,15 +589,14 @@ function validatorDependencies(git, entries, revision, dependencies) {
   }
   const [lockBytes] = readPinnedBlobs(git, [lockEntry.oid]);
   const pinned = JSON.parse(lockBytes.toString("utf8"));
-  const toolRoot = import_node_path.default.resolve(__dirname, "..");
   const trusted = JSON.parse(
-    import_node_fs.default.readFileSync(import_node_path.default.join(toolRoot, "package-lock.json"), "utf8")
+    import_node_fs.default.readFileSync(import_node_path.default.join(TOOL_ROOT, "package-lock.json"), "utf8")
   );
   const pending = [...dependencies].map((name) => `node_modules/${name}`);
   const roots = /* @__PURE__ */ new Set();
   while (pending.length > 0) {
     const packagePath = pending.shift();
-    const root = import_node_path.default.join(toolRoot, ...packagePath.split("/"));
+    const root = import_node_path.default.join(TOOL_ROOT, ...packagePath.split("/"));
     if (roots.has(root)) continue;
     const locked = trusted.packages?.[packagePath];
     if (!locked || !locked.integrity || !(0, import_node_util.isDeepStrictEqual)(pinned.packages?.[packagePath], locked)) {
@@ -620,8 +620,8 @@ function validatorDependencies(git, entries, revision, dependencies) {
   }
   const modules = Object.fromEntries(
     [...dependencies].map((name) => {
-      const resolved = require.resolve(name, { paths: [toolRoot] });
-      if (!isWithin(resolved, import_node_path.default.join(toolRoot, "node_modules", name))) {
+      const resolved = require.resolve(name, { paths: [TOOL_ROOT] });
+      if (!isWithin(resolved, import_node_path.default.join(TOOL_ROOT, "node_modules", name))) {
         fail(`trusted validator dependency ${name} is outside the tool installation`);
       }
       return [name, resolved];
@@ -634,7 +634,7 @@ function validatorDependencies(git, entries, revision, dependencies) {
       path: VALIDATOR,
       package_lock_blob: lockEntry.oid,
       dependencies: [...roots].map((root) => {
-        const packagePath = import_node_path.default.relative(toolRoot, root).split(import_node_path.default.sep).join("/");
+        const packagePath = import_node_path.default.relative(TOOL_ROOT, root).split(import_node_path.default.sep).join("/");
         const { version, integrity } = trusted.packages[packagePath];
         return { path: packagePath, version, integrity };
       }).sort((left, right) => comparePaths(left.path, right.path))
@@ -670,10 +670,28 @@ var VALIDATOR_RUNNER = [
   "const result = validateArtifacts(artifactDir);",
   "process.stdout.write(JSON.stringify({ valid: result.valid === true, failures: result.failures || [] }));"
 ].join("\n");
+function verifyTrustedValidator(files) {
+  for (const [relativePath, pinned] of files) {
+    const parts = relativePath.split("/");
+    let installed = TOOL_ROOT;
+    for (const [index, part] of parts.entries()) {
+      installed = import_node_path.default.join(installed, part);
+      const stat = import_node_fs.default.lstatSync(installed, { throwIfNoEntry: false });
+      const valid = index === parts.length - 1 ? stat?.isFile() : stat?.isDirectory();
+      if (!valid || !isWithin(installed, TOOL_ROOT)) {
+        fail(`trusted builder requires a regular validator file at ${relativePath} without symbolic links`);
+      }
+    }
+    if (import_node_fs.default.realpathSync(installed) !== installed || !import_node_fs.default.readFileSync(installed).equals(pinned)) {
+      fail(`validator module ${relativePath} differs from the trusted builder; use a matching trusted installation`);
+    }
+  }
+}
 function runRepositoryValidator(options) {
   const { git, entries, revision, stage, commands } = options;
   const validatorRoot = import_node_path.default.join(stage, "validator");
   const { files, dependencies } = validatorClosure(git, entries, revision);
+  verifyTrustedValidator(files);
   const { modules, roots, receipt } = validatorDependencies(git, entries, revision, dependencies);
   const pinnedFiles = [];
   for (const [relativePath, bytes] of files) {
@@ -682,8 +700,13 @@ function runRepositoryValidator(options) {
   }
   const artifactDir = import_node_path.default.join(stage, "artifact");
   const validatorPath = import_node_path.default.join(validatorRoot, ...VALIDATOR.split("/"));
+  const permissions = [
+    "--permission",
+    ...[artifactDir, validatorRoot, ...roots].map((root) => `--allow-fs-read=${root}`)
+  ];
   const argv = [
     process.execPath,
+    ...permissions,
     "-e",
     VALIDATOR_RUNNER,
     validatorPath,
@@ -693,11 +716,11 @@ function runRepositoryValidator(options) {
   const completed = import_node_child_process.default.spawnSync(argv[0], argv.slice(1), {
     cwd: stage,
     encoding: "utf8",
-    env: { ...process.env, NODE_PATH: "", NODE_OPTIONS: "" },
+    env: {},
     maxBuffer: 64 * 1024 * 1024
   });
   commands.push({
-    argv: [argv[0], "-e", "<run validateArtifacts>", validatorPath, artifactDir],
+    argv: [argv[0], ...permissions, "-e", "<run validateArtifacts>", validatorPath, artifactDir],
     exit_status: completed.status ?? 1
   });
   import_node_fs.default.rmSync(validatorRoot, { recursive: true, force: true });
@@ -929,10 +952,13 @@ function buildStaticArtifact(options) {
           stage,
           commands
         });
-        const staticDigest = assertDeployLayout(import_node_path.default.join(stage, "deploy"), artifact.digest, limits);
         const buildRelative = `builds/${artifact.digest}`;
         const buildDir = import_node_path.default.join(outputRoot, "builds", artifact.digest);
         if (hooks.beforePromote) hooks.beforePromote();
+        if (inventoryOf(artifactDir, limits).digest !== artifact.digest) {
+          fail("staged artifact no longer matches its validated inventory digest");
+        }
+        const staticDigest = assertDeployLayout(import_node_path.default.join(stage, "deploy"), artifact.digest, limits);
         import_node_fs.default.mkdirSync(import_node_path.default.dirname(buildDir), { recursive: true });
         let reusedExistingBuild = false;
         if (import_node_fs.default.existsSync(buildDir)) {

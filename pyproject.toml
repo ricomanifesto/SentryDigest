@@ -15,3 +15,35 @@ extend-ignore-names = ["CanonicalArtifactUnavailable"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 17
+
+[tool.mypy]
+strict = true
+cache_dir = ".cache/mypy"
+files = ["contracts", "scripts", "test"]
+
+# typeshed declares urlopen's response as Any. The shared, byte-verified
+# scripts return response.read() as bytes, covered by the binary fetch test.
+[[tool.mypy.overrides]]
+module = [
+  "digest-bundle-verifier-v1",
+  "exploitation-signals-verifier-v1",
+  "portfolio-primitives-verifier-v1",
+  "reporting-connections-verifier-v1",
+  "reporting-identity-verifier-v1",
+]
+warn_return_any = false
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.vulture]
+paths = ["contracts", "scripts", "test"]
+
+[tool.coverage.run]
+branch = true
+source = ["contracts"]
+data_file = ".cache/python.coverage"
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true

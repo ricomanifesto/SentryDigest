@@ -107,6 +107,7 @@ const FULL_COMMIT_ID = /^([0-9a-f]{40}|[0-9a-f]{64})$/;
 // The repository's own artifact validator, run from the pinned revision against
 // the staged artifact before promotion.
 const VALIDATOR = "scripts/validate-artifacts.js";
+const TOOL_ROOT = path.resolve(__dirname, "..");
 const POINTER = "current.json";
 const LOCK = ".lock";
 const STAGING_PREFIX = ".staging-";
@@ -668,15 +669,14 @@ function validatorDependencies(
   }
   const [lockBytes] = readPinnedBlobs(git, [lockEntry.oid]);
   const pinned = JSON.parse(lockBytes.toString("utf8")) as PackageLock;
-  const toolRoot = path.resolve(__dirname, "..");
   const trusted = JSON.parse(
-    fs.readFileSync(path.join(toolRoot, "package-lock.json"), "utf8"),
+    fs.readFileSync(path.join(TOOL_ROOT, "package-lock.json"), "utf8"),
   ) as PackageLock;
   const pending = [...dependencies].map((name) => `node_modules/${name}`);
   const roots = new Set<string>();
   while (pending.length > 0) {
     const packagePath = pending.shift()!;
-    const root = path.join(toolRoot, ...packagePath.split("/"));
+    const root = path.join(TOOL_ROOT, ...packagePath.split("/"));
     if (roots.has(root)) continue;
     const locked = trusted.packages?.[packagePath];
     if (!locked || !locked.integrity || !isDeepStrictEqual(pinned.packages?.[packagePath], locked)) {
@@ -703,8 +703,8 @@ function validatorDependencies(
   }
   const modules = Object.fromEntries(
     [...dependencies].map((name) => {
-      const resolved = require.resolve(name, { paths: [toolRoot] });
-      if (!isWithin(resolved, path.join(toolRoot, "node_modules", name))) {
+      const resolved = require.resolve(name, { paths: [TOOL_ROOT] });
+      if (!isWithin(resolved, path.join(TOOL_ROOT, "node_modules", name))) {
         fail(`trusted validator dependency ${name} is outside the tool installation`);
       }
       return [name, resolved];
@@ -718,7 +718,7 @@ function validatorDependencies(
       package_lock_blob: lockEntry.oid,
       dependencies: [...roots]
         .map((root) => {
-          const packagePath = path.relative(toolRoot, root).split(path.sep).join("/");
+          const packagePath = path.relative(TOOL_ROOT, root).split(path.sep).join("/");
           const { version, integrity } = trusted.packages![packagePath];
           return { path: packagePath, version, integrity };
         })
@@ -757,6 +757,26 @@ const VALIDATOR_RUNNER = [
   "process.stdout.write(JSON.stringify({ valid: result.valid === true, failures: result.failures || [] }));",
 ].join("\n");
 
+// The selected revision supplies content, never new executable code. Check
+// every relative module against the installation before staging any of them.
+function verifyTrustedValidator(files: ReadonlyMap<string, Buffer>): void {
+  for (const [relativePath, pinned] of files) {
+    const parts = relativePath.split("/");
+    let installed = TOOL_ROOT;
+    for (const [index, part] of parts.entries()) {
+      installed = path.join(installed, part);
+      const stat = fs.lstatSync(installed, { throwIfNoEntry: false });
+      const valid = index === parts.length - 1 ? stat?.isFile() : stat?.isDirectory();
+      if (!valid || !isWithin(installed, TOOL_ROOT)) {
+        fail(`trusted builder requires a regular validator file at ${relativePath} without symbolic links`);
+      }
+    }
+    if (fs.realpathSync(installed) !== installed || !fs.readFileSync(installed).equals(pinned)) {
+      fail(`validator module ${relativePath} differs from the trusted builder; use a matching trusted installation`);
+    }
+  }
+}
+
 function runRepositoryValidator(options: {
   readonly git: GitRunner;
   readonly entries: ReadonlyArray<TreeEntry>;
@@ -767,6 +787,7 @@ function runRepositoryValidator(options: {
   const { git, entries, revision, stage, commands } = options;
   const validatorRoot = path.join(stage, "validator");
   const { files, dependencies } = validatorClosure(git, entries, revision);
+  verifyTrustedValidator(files);
   const { modules, roots, receipt } = validatorDependencies(git, entries, revision, dependencies);
   const pinnedFiles: string[] = [];
   for (const [relativePath, bytes] of files) {
@@ -775,8 +796,15 @@ function runRepositoryValidator(options: {
   }
   const artifactDir = path.join(stage, "artifact");
   const validatorPath = path.join(validatorRoot, ...VALIDATOR.split("/"));
+  // Only run code from a trusted revision. Node permissions limit accidental
+  // access and side effects, but cannot make untrusted validator code safe.
+  const permissions = [
+    "--permission",
+    ...[artifactDir, validatorRoot, ...roots].map((root) => `--allow-fs-read=${root}`),
+  ];
   const argv = [
     process.execPath,
+    ...permissions,
     "-e",
     VALIDATOR_RUNNER,
     validatorPath,
@@ -786,11 +814,11 @@ function runRepositoryValidator(options: {
   const completed = childProcess.spawnSync(argv[0], argv.slice(1), {
     cwd: stage,
     encoding: "utf8",
-    env: { ...process.env, NODE_PATH: "", NODE_OPTIONS: "" },
+    env: {},
     maxBuffer: 64 * 1024 * 1024,
   });
   commands.push({
-    argv: [argv[0], "-e", "<run validateArtifacts>", validatorPath, artifactDir],
+    argv: [argv[0], ...permissions, "-e", "<run validateArtifacts>", validatorPath, artifactDir],
     exit_status: completed.status ?? 1,
   });
   fs.rmSync(validatorRoot, { recursive: true, force: true });
@@ -1068,11 +1096,14 @@ export function buildStaticArtifact(options: BuildStaticArtifactOptions) {
           stage,
           commands,
         });
-        const staticDigest = assertDeployLayout(path.join(stage, "deploy"), artifact.digest, limits);
         const buildRelative = `builds/${artifact.digest}`;
         const buildDir = path.join(outputRoot, "builds", artifact.digest);
 
         if (hooks.beforePromote) hooks.beforePromote();
+        if (inventoryOf(artifactDir, limits).digest !== artifact.digest) {
+          fail("staged artifact no longer matches its validated inventory digest");
+        }
+        const staticDigest = assertDeployLayout(path.join(stage, "deploy"), artifact.digest, limits);
         fs.mkdirSync(path.dirname(buildDir), { recursive: true });
         let reusedExistingBuild = false;
         if (fs.existsSync(buildDir)) {

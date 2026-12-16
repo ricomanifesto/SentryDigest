@@ -115,6 +115,7 @@ jobs:
         with:
           ref: ${{ steps.source.outputs.source_sha }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
@@ -146,6 +147,15 @@ jobs:
 
       - name: Run publisher
         env:
+          # Git reads these settings only for this step. Handle both checkout URL forms.
+          PUSH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_COUNT: '2'
+          GIT_CONFIG_KEY_0: credential.${{ github.server_url }}/${{ github.repository }}.helper
+          GIT_CONFIG_VALUE_0: >-
+            !f() { if [ "$1" = get ]; then printf "username=x-access-token\npassword=%s\n" "$PUSH_TOKEN"; fi; }; f
+          GIT_CONFIG_KEY_1: credential.${{ github.server_url }}/${{ github.repository }}.git.helper
+          GIT_CONFIG_VALUE_1: >-
+            !f() { if [ "$1" = get ]; then printf "username=x-access-token\npassword=%s\n" "$PUSH_TOKEN"; fi; }; f
           INVOCATION: ${{ inputs.invocation }}
           SOURCE_SHA: ${{ steps.source.outputs.source_sha }}
           RELEASE_KEY: ${{ inputs.release_key }}

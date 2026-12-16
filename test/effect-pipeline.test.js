@@ -364,3 +364,13 @@ test('static artifact path classifier excludes TypeScript source and config', ()
   assert.equal(classifyTrackedPath('scripts/build-ts.mjs'), 'exclude');
   assert.equal(classifyTrackedPath('scripts/effect-runtime.js'), 'exclude');
 });
+
+test('only compiled TypeScript entries are marked as generated JavaScript', async () => {
+  const { listTypeScriptEntries } = await import('../scripts/build-ts.mjs');
+  const scriptsDir = path.join(__dirname, '..', 'scripts');
+  const outputs = fs.readdirSync(scriptsDir).filter(file => file.endsWith('.js')).sort();
+  assert.deepEqual(outputs, listTypeScriptEntries().map(name => name.replace(/\.ts$/, '.js')));
+  const attributes = fs.readFileSync(path.join(scriptsDir, '.gitattributes'), 'utf8');
+  assert.match(attributes, /^\/\*\.js linguist-generated=true$/m);
+  assert.equal(classifyTrackedPath('scripts/.gitattributes'), 'exclude');
+});

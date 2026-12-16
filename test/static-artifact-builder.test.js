@@ -10,7 +10,6 @@ const BUILDER = path.join(__dirname, '..', 'scripts', 'build-static-artifact.js'
 const {
   DEPLOY_CONFIG,
   assertWellFormedXml,
-  buildStaticArtifact,
   classifyTrackedPath,
   readCurrentBuild,
 } = require('../scripts/build-static-artifact');
@@ -100,9 +99,32 @@ function commitAll(source, message) {
   return git(source, 'rev-parse', 'HEAD');
 }
 
+// Install a separate, trusted copy of the production builder. Test fixtures
+// supply known validator bytes directly, never by deriving trust from --source.
+function installFixtureModule(fixture, relativePath, contents) {
+  writeFile(fixture.toolRoot, relativePath, contents);
+  writeFile(fixture.source, relativePath, contents);
+}
+
+function installParserDependencies(fixture) {
+  const root = path.join(__dirname, '..');
+  const lock = fs.readFileSync(path.join(root, 'package-lock.json'));
+  writeFile(fixture.toolRoot, 'package-lock.json', lock);
+  for (const [name, entry] of Object.entries(JSON.parse(lock).packages)) {
+    if (!name || entry.dev || name.includes('/node_modules/')) continue;
+    fs.cpSync(path.join(root, name), path.join(fixture.toolRoot, name), { recursive: true });
+  }
+}
+
 function createSource(t) {
   const workspace = makeTempDir(t, 'digest-artifact-');
   const source = path.join(workspace, 'source');
+  const toolRoot = path.join(workspace, 'tool');
+  const builder = path.join(toolRoot, 'scripts', 'build-static-artifact.js');
+  fs.mkdirSync(path.dirname(builder), { recursive: true });
+  fs.copyFileSync(BUILDER, builder);
+  fs.copyFileSync(path.join(path.dirname(BUILDER), 'effect-runtime.js'), path.join(toolRoot, 'scripts/effect-runtime.js'));
+  writeFile(toolRoot, 'scripts/validate-artifacts.js', PRIVATE_OR_SOURCE_FILES['scripts/validate-artifacts.js']);
   fs.mkdirSync(source);
   git(source, 'init', '--quiet', '--initial-branch=main');
   for (const [relativePath, contents] of Object.entries({ ...PUBLIC_FILES, ...PRIVATE_OR_SOURCE_FILES })) {
@@ -111,6 +133,8 @@ function createSource(t) {
   const revision = commitAll(source, 'fixture');
   return {
     workspace,
+    toolRoot,
+    builder,
     source,
     revision,
     output: path.join(workspace, 'store'),
@@ -156,7 +180,7 @@ function afterXmlDeclaration(insert) {
 }
 
 function build(fixture, overrides = {}) {
-  return buildStaticArtifact({
+  return require(fixture.builder ?? BUILDER).buildStaticArtifact({
     source: fixture.source,
     revision: fixture.revision,
     output: fixture.output,
@@ -369,7 +393,7 @@ test('keeps the accepted build when promotion fails before or during the pointer
 
 function runChildBuild(fixture, revision, hookSource) {
   const script = `
-    const { buildStaticArtifact } = require(${JSON.stringify(BUILDER)});
+    const { buildStaticArtifact } = require(${JSON.stringify(fixture.builder)});
     buildStaticArtifact({
       source: ${JSON.stringify(fixture.source)},
       revision: ${JSON.stringify(revision)},
@@ -486,6 +510,47 @@ test('builds a revision that commits the static artifact tooling without publish
   for (const relativePath of Object.keys(tooling)) assert.ok(result.excludedPaths.includes(relativePath), relativePath);
 });
 
+test('pinned validation has read-only inputs and no access to publisher settings or process creation', (t) => {
+  const fixture = createSource(t);
+  installFixtureModule(fixture, 'scripts/validate-artifacts.js', `
+    exports.validateArtifacts = (artifactDir) => {
+      const failures = [];
+      if (process.env.DIGEST_PUBLISHER_SENTINEL) failures.push('inherited publisher settings');
+      const permission = process.permission;
+      if (!permission?.has('fs.read', artifactDir)) failures.push('missing read access');
+      if (permission?.has('fs.read', require('node:path').dirname(artifactDir))) failures.push('broad read access');
+      if (permission?.has('fs.write', artifactDir)) failures.push('write access');
+      if (permission?.has('child') || permission?.has('worker')) failures.push('process creation');
+      return { valid: !failures.length, failures };
+    };
+  `);
+  const revision = commitAll(fixture.source, 'check validator execution settings');
+  const previous = process.env.DIGEST_PUBLISHER_SENTINEL;
+  process.env.DIGEST_PUBLISHER_SENTINEL = 'synthetic';
+  try {
+    assert.ok(build({ ...fixture, revision }).inventoryDigest);
+  } finally {
+    if (previous === undefined) delete process.env.DIGEST_PUBLISHER_SENTINEL;
+    else process.env.DIGEST_PUBLISHER_SENTINEL = previous;
+  }
+});
+
+test('rejects a changed staged payload after validation and retains the previous pointer', (t) => {
+  const fixture = createSource(t);
+  const accepted = build(fixture);
+  writeFile(fixture.source, 'news-data.json', '[{"id":"next"}]\n');
+  const revision = commitAll(fixture.source, 'next issue');
+  const hooks = {
+    beforePromote() {
+      const stage = fs.readdirSync(fixture.output).find(name => name.startsWith('.staging-'));
+      writeFile(path.join(fixture.output, stage, 'artifact'), 'news-data.json', '[]\n');
+    },
+  };
+  assert.throws(() => build({ ...fixture, revision }, { hooks }), /staged artifact.*digest/);
+  assert.equal(readCurrentBuild(fixture.output).inventoryDigest, accepted.inventoryDigest);
+  assert.deepEqual(fs.readdirSync(path.join(fixture.output, 'builds')), [accepted.inventoryDigest]);
+});
+
 test('the pinned validator refuses undeclared bare and absolute module dependencies', (t) => {
   for (const dependency of ['validator-helper', 'absolute']) {
     const fixture = createSource(t);
@@ -493,7 +558,7 @@ test('the pinned validator refuses undeclared bare and absolute module dependenc
     writeFile(fixture.workspace, 'helper.js', 'exports.valid = true;\n');
     writeFile(fixture.source, 'node_modules/validator-helper/index.js', 'exports.valid = true;\n');
     const request = dependency === 'absolute' ? helper : dependency;
-    writeFile(fixture.source, 'scripts/validate-artifacts.js', `const helper = require(${JSON.stringify(request)});\nexports.validateArtifacts = () => ({ valid: helper.valid, failures: [] });\n`);
+    installFixtureModule(fixture, 'scripts/validate-artifacts.js', `const helper = require(${JSON.stringify(request)});\nexports.validateArtifacts = () => ({ valid: helper.valid, failures: [] });\n`);
     const revision = commitAll(fixture.source, 'validator dependency');
 
     assert.throws(() => build({ ...fixture, revision }), /validator.*dependency.*not permitted|not permitted.*validator/i);
@@ -504,8 +569,9 @@ test('the pinned validator refuses undeclared bare and absolute module dependenc
 test('the pinned validator uses the trusted parser instead of source or NODE_PATH modules', (t) => {
   for (const ambient of ['source', 'NODE_PATH']) {
     const fixture = createSource(t);
+    installParserDependencies(fixture);
     writeFile(fixture.source, 'package-lock.json', fs.readFileSync(path.join(__dirname, '..', 'package-lock.json')));
-    writeFile(fixture.source, 'scripts/validate-artifacts.js', "const parser = require('cheerio');\nexports.validateArtifacts = () => ({ valid: typeof parser.load === 'function', failures: ['trusted parser expected'] });\n");
+    installFixtureModule(fixture, 'scripts/validate-artifacts.js', "const parser = require('cheerio');\nexports.validateArtifacts = () => ({ valid: typeof parser.load === 'function', failures: ['trusted parser expected'] });\n");
     const revision = commitAll(fixture.source, 'parser validator');
     const modules = ambient === 'source' ? path.join(fixture.source, 'node_modules') : path.join(fixture.workspace, 'ambient-modules');
     writeFile(modules, 'cheerio/package.json', '{"name":"cheerio","main":"index.js"}\n');
@@ -527,10 +593,11 @@ test('the pinned validator uses the trusted parser instead of source or NODE_PAT
 
 test('the pinned validator refuses parser lockfiles incompatible with the trusted dependency tree', (t) => {
   const fixture = createSource(t);
+  installParserDependencies(fixture);
   const lock = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package-lock.json')));
   lock.packages['node_modules/cheerio'].integrity = 'fixture-incompatible-integrity';
   writeFile(fixture.source, 'package-lock.json', JSON.stringify(lock));
-  writeFile(fixture.source, 'scripts/validate-artifacts.js', "require('cheerio');\nexports.validateArtifacts = () => ({ valid: true, failures: [] });\n");
+  installFixtureModule(fixture, 'scripts/validate-artifacts.js', "require('cheerio');\nexports.validateArtifacts = () => ({ valid: true, failures: [] });\n");
   const revision = commitAll(fixture.source, 'incompatible parser lock');
 
   assert.throws(() => build({ ...fixture, revision }), /package-lock\.json.*incompatible|dependency.*lock.*match/i);
@@ -538,12 +605,64 @@ test('the pinned validator refuses parser lockfiles incompatible with the truste
 
 test('relative validator modules are loaded from the pinned revision', (t) => {
   const fixture = createSource(t);
-  writeFile(fixture.source, 'scripts/validate-artifacts.js', "const helper = require('./validator-helper');\nexports.validateArtifacts = () => ({ valid: helper.valid, failures: [] });\n");
-  writeFile(fixture.source, 'scripts/validator-helper.js', 'exports.valid = true;\n');
+  installFixtureModule(fixture, 'scripts/validate-artifacts.js', "const helper = require('./validator-helper');\nexports.validateArtifacts = () => ({ valid: helper.valid, failures: [] });\n");
+  installFixtureModule(fixture, 'scripts/validator-helper.js', 'exports.valid = true;\n');
   const revision = commitAll(fixture.source, 'relative validator helper');
   writeFile(fixture.source, 'scripts/validator-helper.js', 'exports.valid = false;\n');
 
   assert.ok(build({ ...fixture, revision }).inventoryDigest);
+});
+
+test('API and CLI reject a changed validator entry or helper without replacing a good build', (t) => {
+  const fixture = createSource(t);
+  const validator = 'scripts/validate-artifacts.js';
+  const helper = 'scripts/validator-helper.js';
+  installFixtureModule(fixture, validator, "const check = require('./validator-helper');\nexports.validateArtifacts = check;\n");
+  installFixtureModule(fixture, helper, "module.exports = () => ({ valid: true, failures: [] });\n");
+  fixture.revision = commitAll(fixture.source, 'trusted fixture modules');
+  const accepted = build(fixture);
+  const cli = revision => childProcess.spawnSync(process.execPath, [
+    fixture.builder, '--source', fixture.source, '--revision', revision,
+    '--output', fixture.output, '--receipts', fixture.receipts,
+  ], { cwd: fixture.source, encoding: 'utf8', env: GIT_ENV });
+  const good = cli(fixture.revision);
+  assert.equal(good.status, 0, good.stderr);
+  assert.equal(JSON.parse(good.stdout).inventory_digest, accepted.inventoryDigest);
+  for (const name of [validator, helper]) {
+    fs.appendFileSync(path.join(fixture.source, name), '// changed\n');
+    const revision = commitAll(fixture.source, 'different validator bytes');
+    const mismatch = /differs from the trusted builder/;
+    assert.throws(() => build({ ...fixture, revision }), mismatch);
+    const result = cli(revision);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, mismatch);
+    assert.ok(result.stderr.includes(name));
+    assert.equal(readCurrentBuild(fixture.output).sourceRevision, fixture.revision);
+    git(fixture.source, 'restore', '--source', fixture.revision, '--staged', '--worktree', name);
+  }
+});
+
+test('every validator dependency must be a regular file inside the trusted installation', (t) => {
+  const fixture = createSource(t);
+  const helper = 'scripts/lib/helper.js';
+  installFixtureModule(fixture, 'scripts/validate-artifacts.js', "exports.validateArtifacts = require('./lib/helper');\n");
+  const contents = 'module.exports = () => ({ valid: true, failures: [] });\n';
+  writeFile(fixture.source, helper, contents);
+  fixture.revision = commitAll(fixture.source, 'nested dependency');
+  const trusted = path.join(fixture.toolRoot, helper);
+  const refused = () => assert.throws(() => build(fixture), /trusted builder.*helper\.js/);
+  refused();
+  fs.mkdirSync(trusted, { recursive: true });
+  refused();
+  fs.rmdirSync(trusted);
+  const other = path.join(fixture.workspace, 'outside');
+  writeFile(other, 'helper.js', contents);
+  fs.symlinkSync(path.join(other, 'helper.js'), trusted);
+  refused();
+  fs.rmSync(path.dirname(trusted), { recursive: true });
+  fs.symlinkSync(other, path.dirname(trusted), 'dir');
+  refused();
+  assert.equal(fs.existsSync(path.join(fixture.output, 'current.json')), false);
 });
 
 // Real committed content and the real repository validator, from a disposable clone.

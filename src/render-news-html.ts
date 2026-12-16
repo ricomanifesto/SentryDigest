@@ -1,13 +1,11 @@
 import {
   DASHBOARD_RSS_LINK_CONTRACT,
-  DIGEST_LEGEND_CONTRACT,
   EXPLOITATION_SIGNALS_CONTRACT,
   FEED_INFO_CONTRACT,
   formatSourceShortcutStatus,
   HANDOFF_DESTINATION_CONTRACT,
   ISSUE_TRAIL_CONTRACT,
   NEWSLETTER_URL,
-  OPERATOR_LANE_CONTRACT,
   PRIOR_COVERAGE_CONTRACT,
   SITE_METADATA_CONTRACT,
   SOURCE_COVERAGE_CONTRACT,
@@ -22,10 +20,7 @@ import type {
   CveDiscoveryLeadsV1,
   DiscoveryLeadKind,
 } from "./cve-discovery-leads";
-import {
-  formatConnectionBasisSummary,
-  type ReportingConnection,
-} from "./reporting-connections";
+import { formatConnectionBasisSummary, type ReportingConnection } from "./reporting-connections";
 import {
   collectSourceHealth,
   describeSourceHealth,
@@ -33,59 +28,48 @@ import {
 } from "./source-health";
 import { articleFragment } from "./reporting-identity";
 import { INSIGHT_REPORT_URL } from "./current-insight-findings";
-import {
-  GRC_REPORT_URL,
-  getCurrentGrcFragments,
-  type CurrentGrcFindings,
-} from "./current-grc-findings";
+import { getCurrentGrcFragments, type CurrentGrcFindings } from "./current-grc-findings";
 import { assertNoVirtualEventPromotions } from "./feed-content-policy";
-import { Predicate, isPlainObject } from "./effect-runtime";
 import type { InsightSyncContext } from "./insight-sync-context";
 import type { GrcSyncContext } from "./grc-sync-context";
+import {
+  type RenderableArticle,
+  safeArticleLink,
+  deriveArticleFacets,
+  GRC_HANDOFF_CUE,
+  toFragmentSet,
+  isGrcCitedArticle,
+  deriveHandoffCues,
+  getHandoffDestination,
+  describeHandoffDestination,
+  getArticleTime,
+  deriveAgeBucket,
+  collectFacetFilterOptions,
+  collectSourceSignalLegend,
+  collectHandoffCueLegend,
+  collectOperatorLanes,
+} from "./article-facets";
+import { renderReaderScript } from "./render-reader-script";
 
-export interface RenderableArticle {
-  readonly title?: string;
-  readonly link?: string;
-  readonly date?: string | Date | number;
-  readonly source?: string;
-  readonly summary?: string;
-  readonly firstSeen?: string | Date | number;
-}
-
-export interface ArticleFacets {
-  readonly severity: "Critical" | "Elevated" | "Monitor";
-  readonly tags: string[];
-  readonly vendors: string[];
-  readonly sourceSignal: string;
-}
-
-export interface AgeBucket {
-  readonly label: "Fresh" | "Recent" | "Older" | "Undated";
-  readonly detail: string;
-}
-
-export interface FacetFilterOptions {
-  readonly severities: string[];
-  readonly tags: string[];
-  readonly vendors: string[];
-  readonly ageBuckets: string[];
-  readonly handoffCues: string[];
-}
-
-export interface SourceCoverageItem {
-  readonly source: string;
-  readonly count: number;
-}
-
-export interface OperatorLane {
-  readonly cue: string;
-  readonly label: string;
-  readonly count: number;
-  readonly latestTitle: string;
-  readonly latestLink: string;
-  readonly destination: string;
-  readonly destinationLabel: string;
-}
+export {
+  type RenderableArticle,
+  type ArticleFacets,
+  type AgeBucket,
+  type FacetFilterOptions,
+  type SourceCoverageItem,
+  type OperatorLane,
+  safeArticleLink,
+  deriveArticleFacets,
+  isGrcCitedArticle,
+  deriveHandoffCues,
+  extractArticleCves,
+  getHandoffDestination,
+  describeHandoffDestination,
+  deriveAgeBucket,
+  collectFacetFilterOptions,
+  collectSourceCoverage,
+  collectOperatorLanes,
+} from "./article-facets";
 
 export interface ArchiveIssueSummary {
   readonly issue_date: string;
@@ -113,20 +97,6 @@ export interface GenerateHtmlOptions {
   readonly cveDiscoveryLeads?: CveDiscoveryLeadsV1 | null;
 }
 
-interface PatternRule {
-  readonly label: string;
-  readonly pattern: RegExp;
-}
-
-interface HandoffCueRule {
-  readonly label: string;
-  readonly matches: (context: {
-    readonly article: RenderableArticle;
-    readonly facets: ArticleFacets;
-    readonly text: string;
-  }) => boolean;
-}
-
 export function escapeHtml(value: unknown): string {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -138,377 +108,6 @@ export function escapeHtml(value: unknown): string {
 
 function escapeAttribute(value: unknown): string {
   return escapeHtml(value).replace(/`/g, "&#96;");
-}
-
-export function safeArticleLink(value: unknown): string {
-  try {
-    const url = new URL(String(value));
-    if (url.protocol === "http:" || url.protocol === "https:") {
-      return url.toString();
-    }
-  } catch {
-    // Invalid feed links render as inert anchors.
-  }
-  return "#";
-}
-
-const TOPIC_RULES: ReadonlyArray<PatternRule> = [
-  { label: "Ransomware", pattern: /\b(ransomware|extortion|encryptor)\b/i },
-  { label: "Vulnerability", pattern: /\b(cve-\d{4}-\d+|vulnerabilities|vulnerability|zero-day|0-day|flaw|patch|patched|critical bug)\b/i },
-  { label: "Exploitation", pattern: /\b(exploit|exploited|exploiting|exploitation|in the wild|active attacks?)\b/i },
-  { label: "Data Breach", pattern: /\b(data breach|data[- ]theft|breach|leaks?|leaked data|stolen (?:customer )?(?:data|records|credentials?)|steal credentials?|stealing credentials?|exposed data|credential theft)\b/i },
-  { label: "Identity", pattern: /\b(identity|credentials?|passwords?|oauth|sso|mfa|phishing)\b/i },
-  { label: "Cloud", pattern: /\b(cloud|aws|azure|gcp|kubernetes|container)\b/i },
-  { label: "Malware", pattern: /\b(malware|trojan|backdoor|loader|spyware|botnet)\b/i },
-  { label: "Supply Chain", pattern: /\b(supply chain|dependency confusion|dependency hijacking|dependency attack|dependency compromise|malicious packages?|backdoored packages?|compromised packages?|tampered packages?|npm|pypi|github actions?)\b/i },
-  { label: "Compliance", pattern: /\b(compliance|regulator|regulation|privacy|gdpr|sec\b|audit)\b/i },
-  { label: "AI Security", pattern: /\b(ai|llm|machine learning|prompt injection|model)\b/i },
-  { label: "Cryptography", pattern: /\b(post-quantum|pqc|cnsa|ml-kem|ml-dsa|ecdsa|certificate authority|root store|tls\b|pki\b)\b/i },
-];
-
-const VENDOR_RULES: ReadonlyArray<PatternRule> = [
-  { label: "Microsoft", pattern: /\b(microsoft|windows|microsoft exchange|azure|entra|office 365|m365)\b/i },
-  { label: "Google", pattern: /\b(google|android|chrome|gmail|workspace|gcp)\b/i },
-  { label: "Apple", pattern: /\b(apple|macos|safari|iphone|ipad)\b/i },
-  { label: "Cisco", pattern: /\b(cisco|ios xe|asa|ftd|duo)\b/i },
-  { label: "Fortinet", pattern: /\b(fortinet|fortigate|fortios)\b/i },
-  { label: "Palo Alto", pattern: /\b(palo alto|pan-os|globalprotect)\b/i },
-  { label: "Okta", pattern: /\b(okta|auth0)\b/i },
-  { label: "AWS", pattern: /\b(aws|amazon web services)\b/i },
-  { label: "Kubernetes", pattern: /\b(kubernetes|k8s)\b/i },
-  { label: "VMware", pattern: /\b(vmware|vcenter|esxi)\b/i },
-  { label: "Ivanti", pattern: /\b(ivanti|connect secure|pulse secure)\b/i },
-  { label: "Atlassian", pattern: /\b(atlassian|confluence|jira|bitbucket)\b/i },
-  { label: "GitHub", pattern: /\b(github|gitlab actions?)\b/i },
-  { label: "OpenAI", pattern: /\b(openai|chatgpt)\b/i },
-];
-
-const SOURCE_SIGNAL_RULES: ReadonlyArray<PatternRule> = [
-  { label: "Vendor advisory", pattern: /\b(microsoft|google|apple|cisco|fortinet|palo alto|okta|aws|amazon|github|atlassian|vmware|ivanti|openai|cloudflare)\b/i },
-  { label: "Research team", pattern: /\b(unit 42|talos|mandiant|trail of bits|sans internet storm center|isc\.sans\.edu|threat intelligence|research|labs|team)\b/i },
-  { label: "Industry media", pattern: /\b(securityweek|bleepingcomputer|the hacker news|dark reading|krebsonsecurity|threatpost|wired|therecord)\b/i },
-];
-const SOURCE_SIGNAL_DETAILS = DIGEST_LEGEND_CONTRACT.sourceSignalDetails;
-
-const HANDOFF_CUE_RULES: ReadonlyArray<HandoffCueRule> = [
-  {
-    label: "SentryInsight: incident watch",
-    matches: ({ facets, text }) => (
-      facets.severity === "Critical"
-      || facets.tags.some((tag) => ["Ransomware", "Data Breach", "Identity"].includes(tag))
-      || /\b(incident response|intrusion|compromise|stolen credentials?|credential theft)\b/i.test(text)
-    ),
-  },
-  {
-    label: "SentryInsight: vuln triage",
-    matches: ({ facets, text }) => (
-      facets.tags.some((tag) => ["Vulnerability", "Exploitation"].includes(tag))
-      || /\bcve-\d{4}-\d+\b/i.test(text)
-    ),
-  },
-  {
-    label: "SentryInsight: vendor watch",
-    matches: ({ facets }) => facets.vendors.length > 0 || facets.sourceSignal === "Vendor advisory",
-  },
-  {
-    label: "GRCInsight: governance watch",
-    matches: ({ facets, text }) => (
-      facets.tags.includes("Compliance")
-      || /\b(grc|governance|compliance|regulator|regulatory|privacy|gdpr|sec\b|filings?|audit)\b/i.test(text)
-    ),
-  },
-];
-
-const AGE_BUCKET_ORDER = ["Fresh", "Recent", "Older", "Undated"];
-const HANDOFF_CUE_ORDER = HANDOFF_CUE_RULES.map((rule) => rule.label).concat("SentryInsight: monitor");
-const HANDOFF_CUE_DETAILS = DIGEST_LEGEND_CONTRACT.handoffCueDetails;
-const INVALID_FEED_DATE_FALLBACK_TIME = new Date("1970-01-01T00:00:00.000Z").getTime();
-const OPERATOR_LANE_RULES = OPERATOR_LANE_CONTRACT.lanes;
-
-function matchesRule(text: string, rule: PatternRule): boolean {
-  return rule.pattern.test(text);
-}
-
-function deriveSeverity(text: string, tags: ReadonlyArray<string>): "Critical" | "Elevated" | "Monitor" {
-  const criticalPattern = /\b(ransomware|zero-day|0-day|actively exploited|active exploitation|in the wild|critical bug|critical vulnerability|critical vulnerabilities|data breach|data[- ]theft|mass compromise|breach)\b/i;
-  if (criticalPattern.test(text) || tags.includes("Ransomware") || tags.includes("Data Breach")) {
-    return "Critical";
-  }
-
-  const elevatedTags = ["Vulnerability", "Exploitation", "Identity", "Malware", "Supply Chain"];
-  if (tags.some((tag) => elevatedTags.includes(tag))) {
-    return "Elevated";
-  }
-
-  return "Monitor";
-}
-
-export function deriveArticleFacets(article: RenderableArticle): ArticleFacets {
-  const safeLink = safeArticleLink(article.link);
-  const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
-  const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
-  const tags = TOPIC_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label).slice(0, 4);
-  const vendors = VENDOR_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label).slice(0, 3);
-  const sourceSignal = SOURCE_SIGNAL_RULES.find((rule) => matchesRule(`${article.source || ""} ${host}`, rule))?.label || "General source";
-  const severity = deriveSeverity(text, tags);
-
-  return {
-    severity,
-    tags,
-    vendors,
-    sourceSignal,
-  };
-}
-
-const GRC_HANDOFF_CUE = "GRCInsight: governance watch";
-const GRC_CITED_DESTINATION_LABEL = "cited in current report";
-
-function toFragmentSet(
-  fragments: Iterable<string> | null | undefined,
-): Set<string> | null {
-  if (fragments === null || fragments === undefined) {
-    return null;
-  }
-  return fragments instanceof Set ? fragments : new Set(fragments);
-}
-
-export function isGrcCitedArticle(
-  article: RenderableArticle | undefined,
-  currentGrcFragments: Iterable<string> | null | undefined = null,
-): boolean {
-  const knownFragments = toFragmentSet(currentGrcFragments);
-  if (!knownFragments || knownFragments.size === 0 || !article?.link) {
-    return false;
-  }
-  const safeLink = safeArticleLink(article.link);
-  if (safeLink === "#") {
-    return false;
-  }
-  try {
-    return knownFragments.has(articleFragment(safeLink));
-  } catch {
-    return false;
-  }
-}
-
-export function deriveHandoffCues(
-  article: RenderableArticle,
-  currentGrcFragments: Iterable<string> | null | undefined = null,
-): string[] {
-  const safeLink = safeArticleLink(article.link);
-  const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
-  const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
-  const facets = deriveArticleFacets(article);
-  const groundedGrc = isGrcCitedArticle(article, currentGrcFragments);
-  const cues = HANDOFF_CUE_RULES
-    .filter((rule) =>
-      rule.matches({ article, facets, text })
-      || (groundedGrc && rule.label === GRC_HANDOFF_CUE),
-    )
-    .map((rule) => rule.label);
-
-  return cues.length > 0 ? cues : ["SentryInsight: monitor"];
-}
-
-export function extractArticleCves(article: RenderableArticle | null | undefined): string[] {
-  const text = `${article?.title || ""} ${article?.summary || ""} ${article?.link || ""}`;
-  return Array.from(new Set(
-    (text.match(/\bCVE-\d{4}-\d{4,}\b/gi) || []).map((cve) => cve.toUpperCase()),
-  ));
-}
-
-export function getHandoffDestination(
-  cue: string,
-  article: RenderableArticle | undefined,
-  currentInsightCves: Iterable<string> | null | undefined = null,
-): string | undefined {
-  if (cue === GRC_HANDOFF_CUE) {
-    return GRC_REPORT_URL;
-  }
-  const destination = HANDOFF_DESTINATION_CONTRACT.destinations[cue];
-  if (!destination || cue !== HANDOFF_DESTINATION_CONTRACT.cveContextCue) {
-    return destination;
-  }
-
-  const cves = extractArticleCves(article);
-  const knownCves = currentInsightCves === null || currentInsightCves === undefined
-    ? null
-    : currentInsightCves instanceof Set
-      ? currentInsightCves
-      : new Set(currentInsightCves);
-  const cve = knownCves === null
-    ? cves[0]
-    : cves.find((candidate) => knownCves.has(candidate));
-  return cve ? `${destination}#${cve.toLowerCase()}` : destination;
-}
-
-export function describeHandoffDestination(
-  destination: string | undefined,
-  currentInsightCves: Iterable<string> | null | undefined = null,
-  options: {
-    readonly cue?: string;
-    readonly article?: RenderableArticle;
-    readonly currentGrcFragments?: Iterable<string> | null;
-  } = {},
-): string {
-  if (
-    options.cue === GRC_HANDOFF_CUE
-    && isGrcCitedArticle(options.article, options.currentGrcFragments)
-  ) {
-    return GRC_CITED_DESTINATION_LABEL;
-  }
-  const fragment = destination && new URL(destination).hash;
-  if (!fragment) return "general report";
-  const cve = fragment.slice(1).toUpperCase();
-  return currentInsightCves == null ? `CVE reference: ${cve}` : `CVE analysis: ${cve}`;
-}
-
-function getArticleTime(articleDate: unknown): number {
-  return new Date(articleDate as string | number | Date).getTime();
-}
-
-function getSortableArticleTime(articleDate: unknown): number {
-  const articleTime = getArticleTime(articleDate);
-  if (!Number.isFinite(articleTime) || articleTime === INVALID_FEED_DATE_FALLBACK_TIME) {
-    return Number.NEGATIVE_INFINITY;
-  }
-
-  return articleTime;
-}
-
-export function deriveAgeBucket(
-  articleDate: unknown,
-  generatedAt: Date | string | number = new Date(),
-): AgeBucket {
-  const now = new Date(generatedAt);
-  const dateTime = getArticleTime(articleDate);
-  if (!Number.isFinite(dateTime) || dateTime === INVALID_FEED_DATE_FALLBACK_TIME || !Number.isFinite(now.getTime())) {
-    return {
-      label: "Undated",
-      detail: "date unavailable",
-    };
-  }
-
-  const ageMs = Math.max(0, now.getTime() - dateTime);
-  const ageMinutes = Math.floor(ageMs / (60 * 1000));
-  const ageHours = Math.floor(ageMs / (60 * 60 * 1000));
-  const ageDays = Math.floor(ageMs / (24 * 60 * 60 * 1000));
-
-  const detail = ageHours < 1
-    ? `${ageMinutes}m old`
-    : ageHours < 24
-      ? `${ageHours}h old`
-      : `${ageDays}d old`;
-
-  if (ageHours < 6) {
-    return { label: "Fresh", detail };
-  }
-
-  if (ageDays < 4) {
-    return { label: "Recent", detail };
-  }
-
-  return { label: "Older", detail };
-}
-
-export function collectFacetFilterOptions(
-  newsItems: ReadonlyArray<RenderableArticle>,
-  generatedAt: Date | string | number = new Date(),
-): FacetFilterOptions {
-  const severities = new Set<string>();
-  const tags = new Set<string>();
-  const vendors = new Set<string>();
-  const ageBuckets = new Set<string>();
-
-  newsItems.forEach((article) => {
-    const facets = deriveArticleFacets(article);
-    severities.add(facets.severity);
-    facets.tags.forEach((tag) => tags.add(tag));
-    facets.vendors.forEach((vendor) => vendors.add(vendor));
-    ageBuckets.add(deriveAgeBucket(article.date, generatedAt).label);
-  });
-
-  const severityOrder = ["Critical", "Elevated", "Monitor"];
-  return {
-    severities: severityOrder.filter((severity) => severities.has(severity)),
-    tags: Array.from(tags).sort((left, right) => left.localeCompare(right)),
-    vendors: Array.from(vendors).sort((left, right) => left.localeCompare(right)),
-    ageBuckets: AGE_BUCKET_ORDER.filter((bucket) => ageBuckets.has(bucket)),
-    handoffCues: HANDOFF_CUE_ORDER,
-  };
-}
-
-export function collectSourceCoverage(
-  newsItems: ReadonlyArray<unknown>,
-  sourceNames: ReadonlyArray<string> = [],
-): SourceCoverageItem[] {
-  const counts = new Map<string, number>();
-  sourceNames.forEach((source) => {
-    if (source) {
-      counts.set(source, 0);
-    }
-  });
-  newsItems.forEach((article) => {
-    if (!isPlainObject(article)) {
-      return;
-    }
-
-    const source = Predicate.isString(article.source) && article.source
-      ? article.source
-      : "Unknown source";
-    counts.set(source, (counts.get(source) || 0) + 1);
-  });
-
-  return Array.from(counts.entries())
-    .map(([source, count]) => ({ source, count }))
-    .sort((left, right) => right.count - left.count || left.source.localeCompare(right.source));
-}
-
-function collectSourceSignalLegend(newsItems: ReadonlyArray<RenderableArticle>) {
-  const presentSignals = new Set(newsItems.map((article) => deriveArticleFacets(article).sourceSignal));
-  const signalOrder = SOURCE_SIGNAL_RULES.map((rule) => rule.label).concat("General source");
-
-  return signalOrder
-    .filter((label) => presentSignals.has(label))
-    .map((label) => ({
-      label,
-      detail: SOURCE_SIGNAL_DETAILS[label],
-    }));
-}
-
-function collectHandoffCueLegend() {
-  return HANDOFF_CUE_ORDER.map((label) => ({
-    label,
-    detail: HANDOFF_CUE_DETAILS[label],
-  }));
-}
-
-export function collectOperatorLanes(
-  newsItems: ReadonlyArray<RenderableArticle>,
-  currentInsightCves: Iterable<string> | null | undefined = null,
-  currentGrcFragments: Iterable<string> | null | undefined = null,
-): OperatorLane[] {
-  return OPERATOR_LANE_RULES.map((lane) => {
-    const matchingArticles = newsItems
-      .filter((article) => deriveHandoffCues(article, currentGrcFragments).includes(lane.cue))
-      .sort((left, right) => getSortableArticleTime(right.date) - getSortableArticleTime(left.date));
-    const latestArticle = matchingArticles[0];
-    const destination = getHandoffDestination(lane.cue, latestArticle, currentInsightCves) || "";
-
-    return {
-      cue: lane.cue,
-      label: lane.label,
-      count: matchingArticles.length,
-      latestTitle: latestArticle ? (latestArticle.title || "") : "",
-      latestLink: latestArticle ? safeArticleLink(latestArticle.link) : "#",
-      destination,
-      destinationLabel: describeHandoffDestination(destination, currentInsightCves, {
-        cue: lane.cue,
-        article: latestArticle,
-        currentGrcFragments,
-      }),
-    };
-  }).filter((lane) => lane.count > 0);
 }
 
 function renderSelectOptions(values: ReadonlyArray<string>): string {
@@ -1249,9 +848,6 @@ export function generateHTML(
   const exploitationSignalsMobileCss = exploitationSignalsSection
     ? `\n      .exploitation-signals { margin-top: 2px; }\n      .exploitation-signals-summary { min-height: 28px; padding: 3px 0; }`
     : "";
-  const exploitationSignalsScript = exploitationSignalsSection
-    ? `\n      const expPanel = q('#exploitationSignalsPanel');\n      if (expPanel && window.matchMedia && window.matchMedia('(min-width: 641px)').matches) expPanel.open = true;`
-    : "";
   const priorCoverageCss = hasRenderedPriorCoverage
     ? `\n    .prior-coverage { border-bottom: 1px solid var(--card-border); margin-bottom: 2px; min-width: 0; padding-bottom: 8px; }\n    .prior-coverage-heading { color: var(--fg); font-size: var(--text-small); font-weight: 700; margin-bottom: 4px; }\n    .prior-coverage-list { display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 0; padding: 0; }\n    .prior-coverage-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }\n    .prior-coverage-link { color: var(--accent); font-size: var(--text-small); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }\n    .prior-coverage-link:hover, .prior-coverage-link:focus-visible { text-decoration: underline; }\n    .prior-coverage-meta { color: var(--muted); font-size: var(--text-small); line-height: 1.35; }`
     : "";
@@ -1572,424 +1168,11 @@ export function generateHTML(
     </div>
   </footer>
 
-  <script>
-    (function(){
-      const root = document.documentElement;
-      const themeKey = 'sentrydigest:theme';
-      const saved = localStorage.getItem(themeKey);
-      root.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
-      const btn = document.getElementById('themeToggle');
-      btn && btn.addEventListener('click', function(){
-        const dark = root.getAttribute('data-theme') === 'dark';
-        root.setAttribute('data-theme', dark ? 'light' : 'dark');
-        localStorage.setItem(themeKey, dark ? 'light' : 'dark');
-      });
-
-      ${archiveIndex ? "return;" : ""}
-      const q = (sel) => document.querySelector(sel);
-      const qa = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel));
-      const search = q('#search');
-      const sourceFilter = q('#sourceFilter');
-      const severityFilter = q('#severityFilter');
-      const tagFilter = q('#tagFilter');
-      const vendorFilter = q('#vendorFilter');
-      const ageFilter = q('#ageFilter');
-      const handoffFilter = q('#handoffFilter');
-      const emptyFilteredState = q('#emptyFilteredState');
-      const emptyFilteredMessage = q('#emptyFilteredMessage');
-      const activeFilters = q('#activeFilters');
-      const filterStatusAnnouncement = q('#filterStatusAnnouncement');
-      const resetFilters = q('#resetFilters');
-      const emptyResetFilters = q('#emptyResetFilters');
-      const advancedFilters = q('#advancedFilters');${exploitationSignalsScript}
-      const filterInsights = q('#filterInsights');
-      const sourceFilterStatus = q('${SOURCE_COVERAGE_CONTRACT.statusSelector}');
-      const operatorLanes = qa('.operator-lane');
-      const sourceCoverageButtons = qa('${SOURCE_COVERAGE_CONTRACT.buttonSelector}');
-      const stats = q('#stats');
-      const cards = qa('article.news-item');
-      const cadenceStatus = q('${ISSUE_TRAIL_CONTRACT.cadenceSelector}');
-      const cadenceLabel = cadenceStatus && cadenceStatus.querySelector('${ISSUE_TRAIL_CONTRACT.cadenceLabelSelector}');
-      const digestUpdatedTime = q('${ISSUE_TRAIL_CONTRACT.updatedTimeSelector}');
-      const filterParams = {
-        search: 'q',
-        sourceFilter: 'source',
-        severityFilter: 'severity',
-        tagFilter: 'tag',
-        vendorFilter: 'vendor',
-        ageFilter: 'age',
-        handoffFilter: 'handoff',
-      };
-      const filterControls = {
-        search,
-        sourceFilter,
-        severityFilter,
-        tagFilter,
-        vendorFilter,
-        ageFilter,
-        handoffFilter,
-      };
-      const filterLabels = {
-        search: 'Search',
-        sourceFilter: 'Source',
-        severityFilter: 'Severity',
-        tagFilter: 'Topic',
-        vendorFilter: 'Vendor',
-        ageFilter: 'Age',
-        handoffFilter: 'Handoff',
-      };
-
-      function applyQueryState(){
-        const params = new URLSearchParams(window.location.search);
-        Object.keys(filterParams).forEach(function(key){
-          const control = filterControls[key];
-          if (!control) return;
-          const value = params.get(filterParams[key]);
-          if (value !== null) control.value = value;
-        });
-      }
-
-      function syncQueryState(){
-        if (!window.history || !window.history.replaceState) return;
-        const params = new URLSearchParams(window.location.search);
-        Object.keys(filterParams).forEach(function(key){
-          const control = filterControls[key];
-          const value = control && control.value || '';
-          if (value) {
-            params.set(filterParams[key], value);
-          } else {
-            params.delete(filterParams[key]);
-          }
-        });
-        const nextSearch = params.toString();
-        const nextUrl = window.location.pathname + (nextSearch ? '?' + nextSearch : '') + window.location.hash;
-        window.history.replaceState(null, '', nextUrl);
-      }
-
-      function getControlLabel(control){
-        if (!control) return '';
-        if (control.tagName === 'SELECT' && control.selectedOptions && control.selectedOptions.length > 0) {
-          return control.selectedOptions[0].textContent || control.value;
-        }
-        return control.value || '';
-      }
-
-      function renderActiveFilters(){
-        if (!activeFilters) return;
-        const activeFiltersList = Object.keys(filterControls)
-          .map(function(key){
-            const control = filterControls[key];
-            const value = control && control.value || '';
-            const label = getControlLabel(control);
-            return value ? { key, label } : null;
-          })
-          .filter(Boolean);
-        activeFilters.textContent = '';
-        activeFilters.hidden = activeFiltersList.length === 0;
-        if (resetFilters) resetFilters.hidden = activeFiltersList.length === 0;
-        activeFiltersList.forEach(function(activeFilter){
-          const key = activeFilter.key;
-          const label = activeFilter.label;
-          const chip = document.createElement('span');
-          chip.className = 'active-filter-chip';
-          chip.setAttribute('role', 'listitem');
-          const chipText = document.createElement('span');
-          chipText.textContent = filterLabels[key] + ': ' + label;
-          const clearButton = document.createElement('button');
-          clearButton.className = 'active-filter-clear';
-          clearButton.type = 'button';
-          clearButton.setAttribute('data-filter-key', key);
-          clearButton.setAttribute('aria-label', 'Clear ' + filterLabels[key] + ': ' + label + ' filter');
-          clearButton.textContent = '×';
-          chip.appendChild(chipText);
-          chip.appendChild(clearButton);
-          activeFilters.appendChild(chip);
-        });
-      }
-
-      function incrementCount(counts, value){
-        if (!value) return;
-        counts[value] = (counts[value] || 0) + 1;
-      }
-
-      function collectListCounts(counts, rawValue){
-        (rawValue || '').split(',').filter(Boolean).forEach(function(value){
-          incrementCount(counts, value);
-        });
-      }
-
-      function appendInsightGroup(label, counts, limit){
-        const entries = Object.keys(counts)
-          .map(function(value){ return { value, count: counts[value] }; })
-          .sort(function(a, b){ return b.count - a.count || a.value.localeCompare(b.value); })
-          .slice(0, limit);
-        entries.forEach(function(entry){
-          const chip = document.createElement('span');
-          chip.className = 'filter-insight-chip';
-          chip.textContent = label + ': ' + entry.value + ' ' + entry.count;
-          filterInsights.appendChild(chip);
-        });
-      }
-
-      function renderFilterInsights(visibleCards, hasAnyFilter){
-        if (!filterInsights) return;
-        filterInsights.textContent = '';
-        filterInsights.hidden = visibleCards.length === 0 || !hasAnyFilter;
-        if (visibleCards.length === 0 || !hasAnyFilter) return;
-        const label = document.createElement('span');
-        label.className = 'filter-insights-label';
-        label.textContent = 'Current results';
-        filterInsights.appendChild(label);
-        const severityCounts = {};
-        const topicCounts = {};
-        const vendorCounts = {};
-        const handoffCounts = {};
-        visibleCards.forEach(function(card){
-          incrementCount(severityCounts, card.getAttribute('data-severity'));
-          collectListCounts(topicCounts, card.getAttribute('data-tags'));
-          collectListCounts(vendorCounts, card.getAttribute('data-vendors'));
-          collectListCounts(handoffCounts, card.getAttribute('data-handoff-cues'));
-        });
-        appendInsightGroup('Severity', severityCounts, 3);
-        appendInsightGroup('Topic', topicCounts, 3);
-        appendInsightGroup('Vendor', vendorCounts, 3);
-        appendInsightGroup('Handoff', handoffCounts, 2);
-      }
-
-      function getEmptyFilteredMessage(src, hasComposedFilters){
-        const sourceLabel = src ? getControlLabel(sourceFilter) : '';
-        return sourceLabel && hasComposedFilters ? 'No ' + sourceLabel + ' articles match the current filters.' : 'No articles match the current filters.';
-      }
-
-      function renderEmptyFilteredState(visible, src, hasComposedFilters){
-        if (!emptyFilteredState) return;
-        emptyFilteredState.hidden = visible !== 0;
-        if (visible !== 0) return;
-        const messageTarget = emptyFilteredMessage || emptyFilteredState;
-        messageTarget.textContent = getEmptyFilteredMessage(src, hasComposedFilters);
-      }
-
-      function getFilterStatusText(visible, total, actionLabel, emptyFilteredStatusText){
-        const totalArticleLabel = total === 1 ? 'article' : 'articles';
-        const resultText = emptyFilteredStatusText ? emptyFilteredStatusText + ' Showing ' + visible + ' of ' + total + ' ' + totalArticleLabel + '.' : 'Showing ' + visible + ' of ' + total + ' ' + totalArticleLabel + '.';
-        return actionLabel ? actionLabel + ' ' + resultText : resultText;
-      }
-
-      function focusFilterRecoveryTarget(){
-        if (search && typeof search.focus === 'function') search.focus();
-      }
-
-      function focusActiveFilterRecoveryTarget(preferredIndex){
-        const remainingClearButtons = activeFilters ? Array.from(activeFilters.querySelectorAll('.active-filter-clear')) : [];
-        const nextClearButton = remainingClearButtons[Math.min(preferredIndex, remainingClearButtons.length - 1)];
-        if (nextClearButton && typeof nextClearButton.focus === 'function') {
-          nextClearButton.focus();
-          return;
-        }
-        focusFilterRecoveryTarget();
-      }
-
-      function focusSourceShortcutRecoveryTarget(source){
-        const targetButton = sourceCoverageButtons.find(function(button){
-          return button.getAttribute('${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') === source;
-        });
-        if (targetButton && typeof targetButton.focus === 'function') {
-          targetButton.focus();
-          return;
-        }
-        focusFilterRecoveryTarget();
-      }
-
-      function updateOperatorLanes(visibleCards){
-        operatorLanes.forEach(function(lane){
-          const cue = lane.getAttribute('data-lane-cue');
-          const countTarget = lane.querySelector('[data-lane-count]');
-          const linkTarget = lane.querySelector('[data-lane-link]');
-          const emptyTarget = lane.querySelector('[data-lane-empty]');
-          const destinationTarget = lane.querySelector('[data-lane-destination]');
-          const destinationLabel = lane.querySelector('[data-lane-destination-label]');
-          const matchingCards = visibleCards.filter(function(card){
-            return card.getAttribute('data-handoff-cues').split(',').filter(Boolean).includes(cue);
-          });
-          const itemLabel = matchingCards.length === 1 ? 'item' : 'items';
-          const latestLink = matchingCards[0] && matchingCards[0].querySelector('.news-title a');
-          if (countTarget) {
-            const strongCount = document.createElement('strong');
-            strongCount.textContent = matchingCards.length;
-            countTarget.textContent = '';
-            countTarget.appendChild(strongCount);
-            countTarget.appendChild(document.createTextNode(' ' + itemLabel));
-          }
-          if (linkTarget) {
-            linkTarget.hidden = !latestLink;
-            linkTarget.textContent = latestLink ? latestLink.textContent : '';
-            if (latestLink) {
-              linkTarget.setAttribute('href', latestLink.getAttribute('href'));
-            } else {
-              linkTarget.removeAttribute('href');
-            }
-          }
-          const handoff = matchingCards[0] && Array.from(matchingCards[0].querySelectorAll('[data-handoff-cue]'))
-            .find(function(link){ return link.getAttribute('data-handoff-cue') === cue; });
-          if (destinationTarget) {
-            if (handoff) {
-              destinationTarget.setAttribute('href', handoff.getAttribute('href'));
-              if (destinationLabel) destinationLabel.textContent = '· ' + handoff.getAttribute('data-destination-label');
-            } else {
-              destinationTarget.removeAttribute('href');
-              if (destinationLabel) destinationLabel.textContent = '';
-            }
-          }
-          if (emptyTarget) emptyTarget.hidden = Boolean(latestLink);
-        });
-      }
-
-      const freshHours = 6;
-
-      function updateCadenceHealth(){
-        if (!cadenceStatus || !cadenceLabel || !digestUpdatedTime) return;
-        const updatedAt = Date.parse(digestUpdatedTime.getAttribute('datetime') || '');
-        const cadenceHours = Number(cadenceStatus.getAttribute('${ISSUE_TRAIL_CONTRACT.cadenceHoursAttribute}'));
-        if (!Number.isFinite(updatedAt) || !Number.isFinite(cadenceHours) || cadenceHours <= 0) return;
-        const cadenceDeadlineMs = cadenceHours * 60 * 60 * 1000;
-        const isOverdue = Date.now() - updatedAt > cadenceDeadlineMs;
-        cadenceStatus.setAttribute('${ISSUE_TRAIL_CONTRACT.cadenceStateAttribute}', isOverdue ? '${ISSUE_TRAIL_CONTRACT.cadenceOverdueState}' : '${ISSUE_TRAIL_CONTRACT.cadenceCurrentState}');
-        cadenceLabel.textContent = isOverdue ? '${ISSUE_TRAIL_CONTRACT.cadenceOverdueText}' : '${ISSUE_TRAIL_CONTRACT.cadenceText}';
-      }
-
-      function getAgeState(publishedAt){
-        const publishedTime = new Date(publishedAt).getTime();
-        if (!Number.isFinite(publishedTime) || publishedTime === ${INVALID_FEED_DATE_FALLBACK_TIME}) {
-          return { label: 'Undated', detail: 'date unavailable' };
-        }
-        const ageMs = Math.max(0, ${retained ? new Date(generatedAt).getTime() : "Date.now()"} - publishedTime);
-        const ageMinutes = Math.floor(ageMs / (60 * 1000));
-        const ageHours = Math.floor(ageMs / (60 * 60 * 1000));
-        const ageDays = Math.floor(ageMs / (24 * 60 * 60 * 1000));
-        const detail = ageHours < 1 ? ageMinutes + 'm old' : ageHours < 24 ? ageHours + 'h old' : ageDays + 'd old';
-        const label = ageHours < freshHours ? 'Fresh' : ageDays < 4 ? 'Recent' : 'Older';
-        return { label, detail };
-      }
-
-      function updateFreshness(){
-        cards.forEach(function(card){
-          const age = getAgeState(card.getAttribute('data-published-at'));
-          const labelTarget = card.querySelector('[data-age-label]');
-          const detailTarget = card.querySelector('[data-age-detail]');
-          card.setAttribute('data-age-bucket', age.label);
-          if (labelTarget) labelTarget.textContent = age.label;
-          if (detailTarget) detailTarget.textContent = age.detail;
-        });
-      }
-
-      function update(statusActionLabel){
-        const term = (search && search.value || '').toLowerCase().trim();
-        const src = sourceFilter && sourceFilter.value || '';
-        const severity = severityFilter && severityFilter.value || '';
-        const tag = tagFilter && tagFilter.value || '';
-        const vendor = vendorFilter && vendorFilter.value || '';
-        const age = ageFilter && ageFilter.value || '';
-        const handoff = handoffFilter && handoffFilter.value || '';
-        let visible = 0;
-        const visibleCards = [];
-        cards.forEach(card => {
-          const matchesText = !term || (card.getAttribute('data-title').toLowerCase().includes(term) || card.getAttribute('data-summary').toLowerCase().includes(term));
-          const matchesSource = !src || card.getAttribute('data-source') === src;
-          const matchesSeverity = !severity || card.getAttribute('data-severity') === severity;
-          const matchesTag = !tag || card.getAttribute('data-tags').split(',').filter(Boolean).includes(tag);
-          const matchesVendor = !vendor || card.getAttribute('data-vendors').split(',').filter(Boolean).includes(vendor);
-          const matchesAge = !age || card.getAttribute('data-age-bucket') === age;
-          const matchesHandoff = !handoff || card.getAttribute('data-handoff-cues').split(',').filter(Boolean).includes(handoff);
-          const show = matchesText && matchesSource && matchesSeverity && matchesTag && matchesVendor && matchesAge && matchesHandoff;
-          card.style.display = show ? '' : 'none';
-          if (show) {
-            visible++;
-            visibleCards.push(card);
-          }
-        });
-        const total = ${totalItems};
-        const srcCount = ${uniqueSources.length};
-        const articleLabel = visible === 1 ? 'article' : 'articles';
-        const hasComposedFilters = Boolean(term || severity || tag || vendor || age || handoff);
-        const hasAdvancedFilters = Boolean(severity || tag || vendor || age || handoff);
-        const hasAnyFilter = Boolean(term || src || hasAdvancedFilters);
-        const safeStatusActionLabel = typeof statusActionLabel === 'string' ? statusActionLabel : '';
-        const emptyFilteredStatusText = visible === 0 ? getEmptyFilteredMessage(src, hasComposedFilters) : '';
-        if (stats) {
-          stats.hidden = !hasAnyFilter;
-          stats.textContent = 'Showing ' + visible + ' of ' + total + ' articles from ' + srcCount + ' sources';
-        }
-        if (advancedFilters && hasAdvancedFilters) advancedFilters.open = true;
-        if (filterStatusAnnouncement) filterStatusAnnouncement.textContent = getFilterStatusText(visible, total, safeStatusActionLabel, emptyFilteredStatusText);
-        renderEmptyFilteredState(visible, src, hasComposedFilters);
-        sourceCoverageButtons.forEach(function(button){
-          button.setAttribute('aria-pressed', button.getAttribute('${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') === src ? 'true' : 'false');
-        });
-        if (sourceFilterStatus) {
-          const countLabel = hasComposedFilters ? (articleLabel === 'article' ? 'filtered article' : 'filtered articles') : articleLabel;
-          sourceFilterStatus.textContent = (src ? '${SOURCE_COVERAGE_CONTRACT.statusTextPrefix}' + getControlLabel(sourceFilter) : '${SOURCE_COVERAGE_CONTRACT.statusAllSourcesText}') + ' (' + visible + ' ' + countLabel + ')';
-        }
-        renderActiveFilters();
-        renderFilterInsights(visibleCards, hasAnyFilter);
-        updateOperatorLanes(visibleCards);
-        syncQueryState();
-      }
-      if (search) search.addEventListener('input', debounce(update, 120));
-      [sourceFilter, severityFilter, tagFilter, vendorFilter, ageFilter, handoffFilter].forEach(function(filter){
-        if (filter) filter.addEventListener('change', update);
-      });
-      sourceCoverageButtons.forEach(function(button){
-        button.addEventListener('click', function(){
-          if (!sourceFilter) return;
-          const source = button.getAttribute('${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}') || '';
-          const nextSource = sourceFilter.value === source ? '' : source;
-          sourceFilter.value = nextSource;
-          const sourceFilterAction = nextSource ? 'Source filter: ' + getControlLabel(sourceFilter) + '.' : 'Source filter cleared.';
-          update(sourceFilterAction);
-          focusSourceShortcutRecoveryTarget(source);
-        });
-      });
-      function clearFilters(options){
-        Object.keys(filterControls).forEach(function(key){
-          const control = filterControls[key];
-          if (control) control.value = '';
-        });
-        const shouldFocusRecoveryTarget = options && options.focusRecoveryTarget;
-        update('Filters reset.');
-        if (shouldFocusRecoveryTarget) focusFilterRecoveryTarget();
-      }
-      if (activeFilters) activeFilters.addEventListener('click', function(event){
-        const target = event.target;
-        if (!target || !target.matches || !target.matches('.active-filter-clear')) return;
-        const key = target.getAttribute('data-filter-key');
-        const clearButtonsBefore = activeFilters ? Array.from(activeFilters.querySelectorAll('.active-filter-clear')) : [];
-        const clearedIndex = clearButtonsBefore.indexOf(target);
-        const hasRemainingActiveFilters = clearButtonsBefore.length > 1;
-        const clearedLabel = filterLabels[key] || 'Selected';
-        const clearedValue = filterControls[key] ? getControlLabel(filterControls[key]) : '';
-        const clearedStatus = clearedValue ? 'Cleared ' + clearedLabel + ': ' + clearedValue + ' filter.' : 'Cleared ' + clearedLabel + ' filter.';
-        if (filterControls[key]) filterControls[key].value = '';
-        update(clearedStatus);
-        hasRemainingActiveFilters ? focusActiveFilterRecoveryTarget(clearedIndex) : focusFilterRecoveryTarget();
-      });
-      if (resetFilters) resetFilters.addEventListener('click', function(){ clearFilters({ focusRecoveryTarget: true }); });
-      if (emptyResetFilters) emptyResetFilters.addEventListener('click', function(){ clearFilters({ focusRecoveryTarget: true }); });
-
-      window.addEventListener('pageshow', function(){ applyQueryState(); update(); });
-      window.addEventListener('popstate', function(){ applyQueryState(); update(); });
-      applyQueryState();
-      updateCadenceHealth();
-      updateFreshness();
-      update();
-      window.setInterval(function(){
-        updateCadenceHealth();
-        updateFreshness();
-        if (ageFilter && ageFilter.value) update();
-      }, 60 * 1000);
-
-      function debounce(fn, wait){ let t; return function(){ clearTimeout(t); t=setTimeout(fn, wait); } }
-    })();
-  </script>
+${renderReaderScript({
+    archiveIndex, retained, generatedAt, totalItems,
+    sourceCount: uniqueSources.length,
+    showSignals: Boolean(exploitationSignalsSection),
+  })}
 </body>
 </html>
 `;

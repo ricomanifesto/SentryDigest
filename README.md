@@ -23,18 +23,16 @@ The 20 configured sources are Krebs on Security, The Hacker News, Bleeping Compu
 
 ## Run It Locally
 
-Use Node.js `^24.11.0` and Python 3.11 or later. From the repository root, install the dependencies and run the checks in a Bash shell.
+Use Node.js `^24.11.0` and Python 3.11 or later with `venv`. Run these commands from the repository root on macOS or Linux.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install ruff==0.17.7
-npm ci
-npx playwright install chromium
+scripts/bootstrap.py
 npm run check
 ```
 
-Keep the virtual environment active so `npm run check` can find Ruff. The checks use the committed digest. To refresh it from live sources, run the following commands in order.
+Setup installs the Python checks into `.venv` from the hash-pinned `scripts/requirements.txt`, runs `npm ci` and installs Chromium. The Linux CI runner uses `scripts/bootstrap.py --with-deps` to install Chromium's system packages too. The check uses `.venv` directly.
+
+The checks use the committed digest. To refresh it from live sources, run the following commands in order.
 
 ```bash
 npm run fetch
@@ -86,7 +84,11 @@ The cross-repository article-link rules live in [`contracts/README.md`](contract
 npm run check
 ```
 
-This checks TypeScript types, runs ESLint and Ruff, checks for duplicate code, verifies compiled scripts against their TypeScript sources, and measures unit test coverage. It also runs JavaScript syntax checks, generated-file validation, and Chromium tests at desktop and mobile sizes. It checks counts, dates, URLs, source health, archive links, downstream handoffs, ordering, and common reader-facing regressions.
+TypeScript and mypy check types. ESLint and Ruff check code quality. Vulture flags unused Python code. Knip flags unused Node dependencies and files unreachable from the configured entry points. The publication kit loads `digest-content-identity` dynamically, so it has an explicit entry in `package.json`.
+
+Run `npm run format` to format hand-written Node tools (`scripts/*.mjs`) with Prettier and local Python tools and tests with Ruff. The formatter leaves generated JavaScript and the shared, byte-verified Python scripts in `contracts/` alone.
+
+The check looks for duplicate code and verifies compiled scripts against their TypeScript sources. It enforces unit test coverage for JavaScript and a 90% coverage floor including branches for the Python verifiers. It also runs JavaScript syntax checks, generated-file validation and Chromium tests at desktop and mobile sizes. It checks counts, dates, URLs, source health, archive links, downstream handoffs, ordering, and common reader-facing regressions.
 
 For a shorter run, `npm test` runs the unit tests and site checks against the existing scripts. After editing `src/`, run `npm run build` to refresh those scripts before testing.
 
@@ -100,7 +102,9 @@ node scripts/build-static-artifact.js --revision "$(git rev-parse HEAD)" --outpu
 
 The store and the receipts directory must be outside the repository. Before a build is accepted, every JSON and XML file must parse and the artifact must pass that commit's own `scripts/validate-artifacts.js`. Each build is written once to `builds/<sha256>/`, holding `artifact/` and a prebuilt `deploy/.vercel/output/` layout whose config is only `{"version": 3}`. `current.json` names the accepted build. A failed, interrupted or concurrent build leaves the accepted build in place. A killed build leaves `.lock`, which an operator removes after confirming no builder is running.
 
-Run `npm ci` in the builder checkout before building. The validator loads local modules from the pinned Git revision. Cheerio and its locked dependency tree are the only third-party modules the validator can load, and they come from the builder's installation. The pinned revision's `package-lock.json` must match those parser dependency entries. This requirement also applies to older revisions. The external build receipt records the pinned lockfile blob and the parser dependency versions and integrity values. The validator runs as trusted repository code under the build user's privileges.
+Run `npm ci` in the builder checkout before building. The builder verifies the pinned validator and every local module it loads against the corresponding file in the trusted builder installation. It rejects missing files, symbolic links and byte differences before starting the validator. The `--source` option selects the content repository and cannot change the trusted installation. To build a historical issue whose validator differs from the current one, use a matching trusted builder. Cheerio and its locked dependency tree are the only third-party modules the validator can load, and they come from the builder's installation. The pinned revision's `package-lock.json` must match those parser dependency entries. This requirement also applies to older revisions. The external build receipt records the pinned lockfile blob and the parser dependency versions and integrity values.
+
+Build only a trusted revision. The production workflow checks the requested commit against freshly fetched `main` before selecting it. The local builder accepts a full commit ID and leaves the trust decision to the caller. It starts the validator without publisher credentials and uses Node 24 permissions to grant read access to staged content, pinned validator files and the locked parser dependencies. It grants no filesystem writes or child processes. These limits do not make untrusted code safe to run. Before promotion, the builder checks both the staged content and the deploy layout against the original inventory digest.
 
 `npm test` covers the builder and its loopback server with temporary repositories. To accept a built store:
 

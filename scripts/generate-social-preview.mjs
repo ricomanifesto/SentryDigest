@@ -21,7 +21,7 @@ const CRC_TABLE = (() => {
   for (let i = 0; i < 256; i += 1) {
     let c = i;
     for (let bit = 0; bit < 8; bit += 1) {
-      c = (c & 1) !== 0 ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
     }
     table[i] = c >>> 0;
   }
@@ -149,8 +149,20 @@ function downsample2xToRgb(decoded) {
       const sx1 = sx0 + bpp;
       const dst = dstRow + x * 3;
       rgb[dst] = (pixels[row0 + sx0] + pixels[row0 + sx1] + pixels[row1 + sx0] + pixels[row1 + sx1] + 2) >> 2;
-      rgb[dst + 1] = (pixels[row0 + sx0 + 1] + pixels[row0 + sx1 + 1] + pixels[row1 + sx0 + 1] + pixels[row1 + sx1 + 1] + 2) >> 2;
-      rgb[dst + 2] = (pixels[row0 + sx0 + 2] + pixels[row0 + sx1 + 2] + pixels[row1 + sx0 + 2] + pixels[row1 + sx1 + 2] + 2) >> 2;
+      rgb[dst + 1] =
+        (pixels[row0 + sx0 + 1] +
+          pixels[row0 + sx1 + 1] +
+          pixels[row1 + sx0 + 1] +
+          pixels[row1 + sx1 + 1] +
+          2) >>
+        2;
+      rgb[dst + 2] =
+        (pixels[row0 + sx0 + 2] +
+          pixels[row0 + sx1 + 2] +
+          pixels[row1 + sx0 + 2] +
+          pixels[row1 + sx1 + 2] +
+          2) >>
+        2;
     }
   }
   return rgb;
