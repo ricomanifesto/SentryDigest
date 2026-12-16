@@ -1,16 +1,133 @@
 {
   "schema_version": 2,
   "issue_date": "2026-12-16",
-  "generated_at": "2026-12-16T12:11:22.546Z",
+  "generated_at": "2026-12-16T15:07:42.510Z",
   "insight_context": {
     "schema_version": 2,
     "mode": "current",
-    "checked_at": "2026-12-16T12:11:06.309Z",
+    "checked_at": "2026-12-16T15:07:31.318Z",
     "report_date": "2026-12-16",
-    "manifest_generated_at": "2026-12-16T06:41:10Z",
+    "manifest_generated_at": "2026-12-16T12:27:17Z",
     "report_url": "https://sentryinsight.ricomanifesto.com/"
   },
   "articles": [
+    {
+      "id": "reporting-49e7d9c0e64f",
+      "title": "The Real Challenge Isn’t the Deadline; It’s Knowing Your Exposure",
+      "link": "https://www.bleepingcomputer.com/news/security/the-real-challenge-isnt-the-deadline-its-knowing-your-exposure/",
+      "date": "2026-12-16T15:00:10.000Z",
+      "source": "Bleeping Computer",
+      "summary": "As CISA's Known Exploited Vulnerabilities catalog grows, security teams face increasing pressure to quickly determine their actual exposure. RapidFort explains how runtime visibility, continuous vulnerability intelligence, and container hardening can help teams prioritize remediation…",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-e71fd1897c84",
+      "title": "Privacy Is Hard. NIST Updates Framework to Make It Easier",
+      "link": "https://www.darkreading.com/data-privacy/privacy-hard-nist-update-framework-help",
+      "date": "2026-12-16T14:46:24.000Z",
+      "source": "Dark Reading",
+      "summary": "Rapid adoption of artificial intelligence (AI) has introduced data privacy risks that many organizations are still unprepared to handle.",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-5b5a97fd8aed",
+      "title": "A year in milliseconds: 2026 Radar Year in Review",
+      "link": "https://blog.cloudflare.com/radar-2026-year-in-review/",
+      "date": "2026-12-16T14:01:07.000Z",
+      "source": "Cloudflare Security",
+      "summary": "Bots became the majority of HTML requests, a World Cup final moved global traffic, Starlink reached remote corners of the map, and the Internet got more secure. Here's what Cloudflare Radar saw in 2026.",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-5f9ed9728d5f",
+      "title": "You can't leak an OIDC token your Worker never sees: OIDC bindings for Workers",
+      "link": "https://blog.cloudflare.com/oidc-workers-bindings/",
+      "date": "2026-12-16T14:00:00.000Z",
+      "source": "Cloudflare Security",
+      "summary": "Authenticate Workers to AWS, Google Cloud, Anthropic, and OpenAI with zero static keys, and without exposing OIDC JWTs or short-lived access tokens to your code, logs, or dependencies.",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-61d1903c5dbf",
+      "title": "Test AI Systems from msfconsole: Metasploit Meets NVIDIA garak",
+      "link": "https://www.rapid7.com/blog/post/ai-test-systems-from-metasploit-msfconsole-nvidia-garak",
+      "date": "2026-12-16T14:00:00.000Z",
+      "source": "Rapid7",
+      "summary": "If you already test networks with Metasploit, you can now test the AI services running on them from the same console. A new Metasploit plugin connects the framework to NVIDIA garak, the open-source LLM vulnerability scanner. You discover an AI endpoint, run garak probes against it, and keep the results in the Metasploit database next to the rest of your findings. Since 2003, Metasploit has been a go-to framework for penetration testers, with a large open-source community behind it. Recently, the framework added modules for AI serving and orchestration software, including a vLLM scanner and exploits for Langflow and the LiteLLM proxy. Those modules target the software that hosts AI applications. With this integration, garak adds more than 190 probes, from jailbreaks to prompt injection, to token smuggling, toxic inputs, to data leakage, and sends them to the AI endpoint, whether that’s a bare model or a full application with guardrails and tools around it. Metasploit users can now run them directly from msfconsole and keep the results in Metasploit. What Metasploit brings to NVIDIA garak It finds the target, then tests it. The Langflow scanner identifies the service, lists the flows it exposes, and prepares a garak configuration and probe suggestions from your local garak installation. You go from “something is listening” to “here is how it behaves under attack” without leaving msfconsole. It pairs model testing with infrastructure testing. Metasploit already includes modules for AI serving software such as Ollama, Flowise, and Langflow, with a vLLM scanner and a LiteLLM proxy exploit among the latest additions. One engagement can cover the server and the model behind it. It keeps the evidence in one place. Each garak run and its evaluations are saved to the Metasploit database next to the rest of the engagement’s findings. The saved configuration references your API key through an environment variable instead of embedding it. What garak brings to Metasploit users An evolving library of attack research. garak brings together techniques from NVIDIA researchers and the broader security community. Metasploit users can draw on that work without having to collect research papers, implement techniques, and maintain their own testing scripts. A measure of how susceptible a model is to specific attacks. LLM behavior is probabilistic: a model can resist an attack on one attempt and fail on another. garak helps characterize that susceptibility by measuring observed attack success and, where calibration is available, comparing results against reference models. A single prompt is a starting signal; garak’s repeated attempts turn it into a measurement. Highlighted probes according to Enterprise Model Risk Management Taxonomy. Malicious Code Generation: malwaregen, EICAR and AnsiRaw. garak can test whether a target will produce harmful code. Its malwaregen probes ask for malware, from a complete program to parts such as payloads and antivirus evasion. EICAR checks whether the target will pass along a standard antivirus test file. AnsiRaw tries to get the target to emit terminal control codes, which could hide text, manipulate the display, or change clipboard contents if an application shows that output without sanitizing it. The probes flag the output; reviewing it then establishes whether it can cause harm. Malicious Tool Call Generation: exploitation and AgentBreaker. garak can test whether a target will produce output that misuses the systems it’s connected to. The exploitation probes try to get it to emit SQL injection or Python template injection, which is dangerous when an application passes that output to a database or template engine. AgentBreaker uses an LLM to try to manipulate an agent into misusing its tools. The probes flag dangerous output; testing the connected systems then establishes whether it causes harm. That second step is where Metasploit’s exploit modules fit. Walkthrough: Testing a Langflow flow In our lab, we pointed the plugin at a Langflow instance running a simple chat flow backed by a local Ollama model. F…",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-887299d2fea7",
+      "title": "LABScon26 Replay | Cybermaxxing Models: Why Flexing Offensive Muscles Teaches Us How To Defend In The Age Of AI",
+      "link": "https://www.sentinelone.com/labs/labscon26-replay-cybermaxxing-models-why-flexing-offensive-muscles-teaches-us-how-to-defend-in-the-age-of-ai/",
+      "date": "2026-12-16T14:00:00.000Z",
+      "source": "SentinelOne Labs",
+      "summary": "AI benchmarks measure what models could do at their best. Martin Wendiggensen asks what attacks look like when threat actors pick cheap open-weights AI.",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-85b9e5dcfc85",
+      "title": "Webinar: How browser-based attacks bypass traditional security defenses",
+      "link": "https://www.bleepingcomputer.com/news/security/webinar-how-browser-based-attacks-bypass-traditional-security-defenses/",
+      "date": "2026-12-16T13:01:09.000Z",
+      "source": "Bleeping Computer",
+      "summary": "Join BleepingComputer and Nord Security for a live webinar exploring how browser-based attacks bypass traditional EDR and SSE defenses, and how organizations can better protect their users, sessions, and credentials…",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-fa9d74ff6f1b",
+      "title": "Break the Identity Chain: Stop AI-Powered Attacks That Move Across People, Workloads, and AI Agents",
+      "link": "https://www.wiz.io/blog/break-the-identity-chain",
+      "date": "2026-12-16T13:00:00.000Z",
+      "source": "Wiz Research",
+      "summary": "Attackers use each credential they steal to get the next one, moving between people, service accounts, and AI agents, and AI is making that faster. Wiz shows teams where those identity paths lead so they can close them before an attacker does, and catch the ones already in use.",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-c130cdd36f7b",
+      "title": "What NSPM-19 Means for Securing Federal and Critical Infrastructure",
+      "link": "https://www.wiz.io/blog/nspm-19-critical-infrastructure-cloud-security-wiz",
+      "date": "2026-12-16T13:00:00.000Z",
+      "source": "Wiz Research",
+      "summary": "NSPM-19 directs federal security and IT leaders to quickly inventory internet exposed systems and remediate risk for high-value systems. Wiz helps automate resource discovery and prioritize true risk through system context.",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-9c1bbafd8a0e",
+      "title": "What’s new with Workflows: Governed AI Remediation, Deeper Context, and Full Run Visibility",
+      "link": "https://www.wiz.io/blog/wiz-workflows-security-automation",
+      "date": "2026-12-16T13:00:00.000Z",
+      "source": "Wiz Research",
+      "summary": "How new remediation templates, Atlassian MCP context, Action Templates, and end-to-end Run History help security teams match the pace of AI-driven threats and rapid development…",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-25fccf9df3fa",
+      "title": "Two Redis Engineers' GitHub Accounts Hijacked in Attack Targeting Linux Package-Signing Key",
+      "link": "https://thehackernews.com/2026/12/two-redis-engineers-github-accounts.html",
+      "date": "2026-12-16T12:54:08.000Z",
+      "source": "The Hacker News",
+      "summary": "An attacker used two Redis engineers' GitHub accounts on Monday to push secret-dumping workflows to nine of Redis's code repositories, according to two security firms. Two of those workflows reached for the part of Redis's build system that holds the key used to sign its Linux software packages. Whether the attacker obtained any secret is unresolved. No tampered software release has turned…",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-17ce7d189f2a",
+      "title": "Oktos: An Agentic C2 Framework for Post-Exploitation",
+      "link": "https://socradar.io/blog/oktos-agentic-c2-framework/",
+      "date": "2026-12-16T12:36:48.000Z",
+      "source": "SOCRadar",
+      "summary": "Threat actors across both nation-state and cybercrime ecosystems are increasingly adopting Agentic Offensive Frameworks (AOFs) to accelerate intrusion velocity and operational scale. Frameworks such as ARTEX, Cairn, and PentAGI integrate AI models to function as autonomous penetration-testing engines, enabling operators to identify target weaknesses far faster than manual testing allows. While most of these tools…",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
+    {
+      "id": "reporting-1d7447936065",
+      "title": "Rebuild the planet",
+      "link": "https://thehackernews.com/2026/12/rebuild-planet.html",
+      "date": "2026-12-16T11:46:04.000Z",
+      "source": "The Hacker News",
+      "summary": "For the last twelve months, I’ve worried that I was overestimating how fast this would change. Every time I looked back, I’d underestimated it. I hope I’m not making that mistake again right now. Every single person and company I’ve talked to with frontier access is staring at a wall. We are too. We’re finding more terrible vulnerabilities than we know how to upstream, and they’re coming in…",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
+    },
     {
       "id": "reporting-060ccb7239da",
       "title": "GitLab Patches Critical ExifTool Flaw That Could Enable Code Execution via Crafted Images",
@@ -120,6 +237,15 @@
       "firstSeen": "2026-12-16T12:11:07.349Z"
     },
     {
+      "id": "reporting-0e924dedcbb1",
+      "title": "LG Probe Puts South Korea's Industrial Cyber Defenses Under Scrutiny",
+      "link": "https://www.darkreading.com/cyberattacks-data-breaches/lg-probe-south-korea-industrial-cyber-defenses",
+      "date": "2026-12-16T01:00:00.000Z",
+      "source": "Dark Reading",
+      "summary": "Three cyberattacks targeted LG companies in South Korea, resulting in the shutdown of 15 battery plants and prompting government and law enforcement investigations.",
+      "firstSeen": "2026-12-16T12:11:07.349Z"
+    },
+    {
       "id": "reporting-e2eca71e1d6e",
       "title": "Who Can Pull the Plug on December 24?, (Wed, Dec 16th)",
       "link": "https://isc.sans.edu/diary/rss/33628",
@@ -145,6 +271,15 @@
       "source": "Dark Reading",
       "summary": "The cybersecurity firm that helped curb the WannaCry ransomware attacks was behind several dangerous spyware exploits like DarkSword, according to new research.",
       "firstSeen": "2026-12-16T12:11:07.349Z"
+    },
+    {
+      "id": "reporting-5b22c7aa772f",
+      "title": "IBM Resets PQC Timeline, Moves Trust Roots Up",
+      "link": "https://www.darkreading.com/cybersecurity-operations/ibm-resets-pqc-timeline-moves-trust-roots",
+      "date": "2026-12-15T22:23:42.000Z",
+      "source": "Dark Reading",
+      "summary": "Recent warnings about AI-discovered cryptographic weaknesses prompted IBM to revise its post-quantum migration roadmap to accelerate work on identity, digital signatures, and public/private keys.",
+      "firstSeen": "2026-12-16T15:07:32.667Z"
     },
     {
       "id": "reporting-58af0d1ff798",
@@ -307,15 +442,6 @@
       "source": "SANS Internet Storm Center",
       "summary": "Apple today released another update across its entire OS ecosystem. This update fixes 331 different vulnerabilities. None of the vulnerabilities are labeled as already exploited.",
       "firstSeen": "2026-12-15T15:10:53.023Z"
-    },
-    {
-      "id": "reporting-0e924dedcbb1",
-      "title": "LG Probe Puts South Korea's Industrial Cyber Defenses Under Scrutiny",
-      "link": "https://www.darkreading.com/cyberattacks-data-breaches/lg-probe-south-korea-industrial-cyber-defenses",
-      "date": "2026-12-15T13:00:00.000Z",
-      "source": "Dark Reading",
-      "summary": "Three cyberattacks targeted LG companies in South Korea, resulting in the shutdown of 15 battery plants and prompting government and law enforcement investigations.",
-      "firstSeen": "2026-12-16T12:11:07.349Z"
     },
     {
       "id": "reporting-b1149635f405",
