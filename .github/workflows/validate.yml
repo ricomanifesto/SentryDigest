@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  unit:
-    name: Unit tests and syntax
+  publication:
+    name: Publication kit parity and tests
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -26,9 +26,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: npm ci
-      - run: npm run test:unit
-      - run: npm run syntax
+      - run: npm ci --no-audit
       - name: Typecheck and verify built publication kit
         run: |
           node publication/build.mjs --typecheck
@@ -38,8 +36,8 @@ jobs:
       - name: Run publication kit tests
         run: node --test --test-concurrency=1 publication/test/*.test.js
 
-  artifacts:
-    name: Feed and archive validation
+  audit:
+    name: Dependency audit
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -50,13 +48,12 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: npm ci
-      - run: npm run validate
+      - run: npm audit --audit-level=high
 
-  browser:
-    name: Chromium regression tests
+  check:
+    name: Repository checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,6 +62,11 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - run: npm ci
+      - run: npm ci --no-audit
+      - name: Install Ruff
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ruff"
+          "$RUNNER_TEMP/ruff/bin/python" -m pip install ruff==0.17.7
+          echo "$RUNNER_TEMP/ruff/bin" >> "$GITHUB_PATH"
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npm run check

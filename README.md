@@ -23,14 +23,18 @@ The 20 configured sources are Krebs on Security, The Hacker News, Bleeping Compu
 
 ## Run It Locally
 
-Use Node.js 24 and install Chromium for the browser checks:
+Use Node.js `^24.11.0` and Python 3.11 or later. From the repository root, install the dependencies and run the checks in a Bash shell.
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install ruff==0.17.7
 npm ci
 npx playwright install chromium
+npm run check
 ```
 
-Fetch the feeds and rebuild the published files:
+Keep the virtual environment active so `npm run check` can find Ruff. The checks use the committed digest. To refresh it from live sources, run the following commands in order.
 
 ```bash
 npm run fetch
@@ -57,6 +61,8 @@ Each entry in `config/news-sources.json` has this shape:
 
 Feed URLs must use HTTP or HTTPS on the default port and target public hosts. The fetcher rejects credentials and validates DNS answers used by each connection and every redirect destination. Each feed has a 10-second per-request fetch deadline, bounded exponential retries for transient transport failures, at most five redirects, and a 5 MiB response-body limit. A feed that exceeds a limit fails independently, so successful sources can still refresh the digest.
 
+New digests check the full summary for excluded content, then limit each selected summary to 4,096 UTF-16 code units, including a trailing ellipsis when shortened. Follow the source link for the full advisory. Downstream analysis can miss CVEs or other signals mentioned only in the omitted text.
+
 ## Development & Build
 
 The backend pipeline is authored in strict TypeScript with Effect-TS under `src/` and compiled deterministically with `esbuild` into CommonJS `scripts/*.js` entrypoints:
@@ -65,6 +71,8 @@ The backend pipeline is authored in strict TypeScript with Effect-TS under `src/
 npm run typecheck
 npm run build
 ```
+
+See the [architecture](ARCHITECTURE.md) for the data flow and [design decisions](DECISIONS.md) for the tradeoffs behind it. To report a vulnerability, follow the [security policy](SECURITY.md).
 
 ## Automation
 
@@ -75,10 +83,12 @@ The cross-repository article-link rules live in [`contracts/README.md`](contract
 ## Validation
 
 ```bash
-npm test
+npm run check
 ```
 
-This runs unit tests, JavaScript syntax, TypeScript typecheck, and compiled-script sync checks, generated-file validation, and Chromium tests at desktop and mobile sizes. It checks counts, dates, URLs, source health, archive links, downstream handoffs, ordering, and common reader-facing regressions.
+This checks TypeScript types, runs ESLint and Ruff, checks for duplicate code, verifies compiled scripts against their TypeScript sources, and measures unit test coverage. It also runs JavaScript syntax checks, generated-file validation, and Chromium tests at desktop and mobile sizes. It checks counts, dates, URLs, source health, archive links, downstream handoffs, ordering, and common reader-facing regressions.
+
+For a shorter run, `npm test` runs the unit tests and site checks against the existing scripts. After editing `src/`, run `npm run build` to refresh those scripts before testing.
 
 ## Static Artifact
 

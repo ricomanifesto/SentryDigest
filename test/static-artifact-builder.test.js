@@ -465,6 +465,11 @@ test('classifies every tracked and candidate path of this repository', () => {
 test('builds a revision that commits the static artifact tooling without publishing it', (t) => {
   const fixture = createSource(t);
   const tooling = {
+    'ARCHITECTURE.md': '# Architecture\n',
+    'DECISIONS.md': '# Decisions\n',
+    'SECURITY.md': '# Security\n',
+    'eslint.config.mjs': 'export default [];\n',
+    'pyproject.toml': '[tool.ruff]\n',
     'playwright.artifact.config.js': 'module.exports = {};\n',
     'scripts/build-static-artifact.js': '// builder\n',
     'scripts/serve-static-artifact.js': '// server\n',

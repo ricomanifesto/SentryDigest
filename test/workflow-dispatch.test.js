@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { parse } = require('yaml');
 const { ISSUE_TRAIL_CONTRACT } = require('../scripts/generated-artifact-contracts');
 
 const workflowPath = path.join(__dirname, '../.github/workflows/update-news.yml');
@@ -99,9 +100,10 @@ test('config pushes only run the updater from main', () => {
 });
 
 test('update workflow declares minimum token permissions for artifact commits', () => {
-  const workflow = readWorkflow();
+  const workflow = parse(readWorkflow());
 
-  assert.match(workflow, /^permissions:\n\s+contents: write\s*$/m);
+  assert.deepEqual(workflow.permissions, { contents: 'read' });
+  assert.deepEqual(workflow.jobs['update-news'].permissions, { contents: 'write' });
 });
 
 test('update workflow serializes generated artifact updates', () => {

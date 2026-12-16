@@ -12,7 +12,7 @@ on:
   workflow_dispatch:  # Allow manual triggering
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: update-news
@@ -23,6 +23,9 @@ jobs:
   update-news:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
     outputs:
       commit_sha: ${{ steps.commit.outputs.commit_sha }}
       head_sha: ${{ steps.commit.outputs.head_sha }}
@@ -175,3 +178,6 @@ jobs:
       source_sha: ${{ needs.update-news.outputs.head_sha }}
     secrets:
       REPO_ACCESS_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN }}
+    # The reusable publisher cannot elevate its caller's token.
+    permissions:
+      contents: write

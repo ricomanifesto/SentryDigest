@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { parse } = require('yaml');
 
 const ROOT = path.join(__dirname, '..');
 const readWorkflow = (name) => fs.readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8');
@@ -22,6 +23,50 @@ function provenanceShell() {
   assert.ok(script, 'provenance must be runner shell, independent of requested repository code');
   return script[1].split('\n').map((line) => line.replace(/^ {10}/, '')).join('\n');
 }
+
+test('workflows default to read-only, bound runner time and restrict write access to main', () => {
+  const writers = new Set(['update-news.yml/update-news', 'update-news.yml/publish', 'publish-production.yml/publish']);
+  for (const file of fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(name => /\.ya?ml$/.test(name))) {
+    const workflow = parse(readWorkflow(file));
+    assert.deepEqual(workflow.permissions, { contents: 'read' }, file);
+    for (const [name, job] of Object.entries(workflow.jobs)) {
+      const id = file + '/' + name;
+      if (writers.has(id)) {
+        assert.equal(job.if, "github.ref == 'refs/heads/main'", id);
+      } else {
+        assert.deepEqual(job.permissions ?? workflow.permissions, { contents: 'read' }, id);
+      }
+      if (job.steps) {
+        const minutes = job['timeout-minutes'];
+        assert.ok(Number.isInteger(minutes) && minutes > 0 && minutes < 180, id);
+      }
+    }
+  }
+});
+
+test('change validation runs the repository check and blocks high or critical npm advisories', () => {
+  const workflow = parse(readWorkflow('validate.yml'));
+  assert.ok(Object.hasOwn(workflow.on, 'pull_request'));
+  assert.deepEqual(workflow.on.push.branches, ['main']);
+  const steps = Object.values(workflow.jobs).flatMap(job => job.steps);
+  for (const command of ['npm run check', 'npm audit --audit-level=high']) {
+    const matching = steps.filter(step => step.run === command);
+    assert.equal(matching.length, 1, command);
+    assert.equal(matching[0].if, undefined, command);
+    assert.ok(!matching[0]['continue-on-error'], command);
+  }
+});
+
+test('Dependabot groups weekly npm and Actions version updates', () => {
+  const { updates } = parse(fs.readFileSync(path.join(ROOT, '.github/dependabot.yml'), 'utf8'));
+  assert.deepEqual(updates.map(update => update['package-ecosystem']).sort(), ['github-actions', 'npm']);
+  for (const update of updates) {
+    assert.equal(update.directory, '/');
+    assert.equal(update.schedule.interval, 'weekly');
+    assert.equal(update['open-pull-requests-limit'], 1);
+    assert.deepEqual(Object.values(update.groups), [{ 'applies-to': 'version-updates', patterns: ['*'] }]);
+  }
+});
 
 test('privileged workflow actions use the reviewed immutable upstream commits', () => {
   for (const file of ['publish-production.yml', 'update-news.yml']) {

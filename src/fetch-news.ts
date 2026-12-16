@@ -258,6 +258,24 @@ export function normalizeSummary(value: unknown): string {
   return summary;
 }
 
+const MAX_SUMMARY_LENGTH = 4096;
+const summaryGraphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
+
+function limitSnapshotSummary(article: FetchedNewsArticle): FetchedNewsArticle {
+  const { summary } = article;
+  if (summary.length <= MAX_SUMMARY_LENGTH) return article;
+
+  // Reserve one code unit for the ellipsis. Include the next full code point
+  // when checking the boundary, without segmenting a potentially huge advisory.
+  const prefix = summary.slice(0, MAX_SUMMARY_LENGTH + 1);
+  const end = summaryGraphemes.segment(prefix).containing(MAX_SUMMARY_LENGTH - 1)!.index;
+  // An ellipsis creates a word boundary. Don't let the signal extractor
+  // mistake the leading digits of a longer token for a complete CVE.
+  const retained = prefix.slice(0, end);
+  const text = /\w/.test(summary[end]) ? retained.replace(/\bCVE-\d{4}-\d+$/i, "") : retained;
+  return { ...article, summary: `${text.trimEnd()}…` };
+}
+
 export function assignFirstSeen<T extends { link: string; firstSeen?: unknown; date?: unknown }>(
   newsItems: ReadonlyArray<T>,
   previousNewsItems: ReadonlyArray<unknown> = [],
@@ -715,7 +733,7 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
     );
   }
 
-  let allNews = allNewsArrays.flat();
+  const allNews = allNewsArrays.flat();
 
   if (allNews.length === 0) {
     return yield* Effect.fail(
@@ -723,12 +741,11 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
     );
   }
 
-  // Sort newest-first and cap to maxNewsItems
+  // Keep full text for exclusions above. Only shorten the selected articles.
   allNews.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  allNews = allNews.slice(0, sourceConfig.maxNewsItems);
 
   return {
-    newsItems: allNews,
+    newsItems: allNews.slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary),
     sourceContributions,
   };
 });

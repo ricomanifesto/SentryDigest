@@ -1,5 +1,6 @@
 const path = require('node:path');
 const { test, expect, devices } = require('@playwright/test');
+const { captureFullPage } = require('../browser/full-page-screenshot');
 
 const screenshotDirectory = process.env.STATIC_ARTIFACT_SCREENSHOTS;
 const expectedDigest = process.env.STATIC_ARTIFACT_DIGEST;
@@ -23,7 +24,7 @@ async function capture(page, testInfo, name) {
   const target = screenshotDirectory
     ? path.join(screenshotDirectory, `sentrydigest-${name}.png`)
     : testInfo.outputPath(`${name}.png`);
-  await page.screenshot({ path: target, fullPage: true });
+  await captureFullPage(page, target);
 }
 
 async function datedIssues(request) {

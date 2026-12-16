@@ -16,6 +16,7 @@ const {
   updateConfigLastUpdated,
   writeGeneratedNewsArtifacts,
 } = require('../scripts/fetch-news');
+const { extractValidCvesFromItem } = require('../scripts/exploitation-signals');
 const {
   collectFacetFilterOptions,
   collectOperatorLanes,
@@ -142,6 +143,90 @@ test('fetchNewsSnapshot records the newest contribution from every successful so
     { name: 'Busy Source', lastContributedAt: '2026-08-13T18:00:00.000Z' },
     { name: 'Quiet Source', lastContributedAt: '2026-08-01T12:00:00.000Z' },
   ]);
+});
+
+test('fetchAllNews preserves summaries through 4,096 UTF-16 units and never splits a grapheme', async () => {
+  const summaries = [
+    'Routine advisory.',
+    'a'.repeat(4096),
+    'b'.repeat(4097),
+    `${'c'.repeat(4094)}🔒end`,
+    `${'d'.repeat(4094)}e\u0301nd`,
+    `${'e'.repeat(4092)}👩‍💻end`,
+  ];
+  const articles = summaries.map((summary, index) => ({
+    title: 'Patch advisory',
+    link: `https://example.com/advisory/${index}`,
+    date: new Date('2026-08-13T18:00:00.000Z'),
+    source: 'Vendor',
+    summary,
+  }));
+  const items = await fetchAllNews({
+    sourceConfig: { enabledRssSources: [{ name: 'Vendor' }], maxNewsItems: 10 },
+    fetchFeed: async () => articles,
+  });
+
+  assert.deepEqual(articles.map((article) => article.summary), summaries);
+  assert.deepEqual(items.slice(0, 2), articles.slice(0, 2));
+  assert.equal(items[2].summary, `${'b'.repeat(4095)}…`);
+  assert.equal(items[3].summary, `${'c'.repeat(4094)}…`);
+  assert.equal(items[4].summary, `${'d'.repeat(4094)}…`);
+  assert.equal(items[5].summary, `${'e'.repeat(4092)}…`);
+});
+
+test('fetchAllNews never turns a cut-off CVE into a different signal', async () => {
+  const cases = [
+    ['CVE-2026-1234', '5 applies.', []],
+    ['cve-2026-12345', '6 applies.', []],
+    ['CVE-2026-1234', 'extra text.', []],
+    ['CVE-2026-1234', '_suffix.', []],
+    [`CVE-2026-${'9'.repeat(4000)}`, '99 applies.', []],
+    ['CVE-2026-12345', ' applies.', ['CVE-2026-12345']],
+    ['cve-2026-1234', ', also affected.', ['CVE-2026-1234']],
+  ];
+  const articles = cases.map(([before, after], index) => ({
+    title: 'Patch advisory',
+    link: `https://example.com/advisory/${index}`,
+    date: new Date('2026-08-13T18:00:00.000Z'),
+    source: 'Vendor',
+    summary: `${'a'.repeat(4094 - before.length)} ${before}${after}`,
+  }));
+  const items = await fetchAllNews({
+    sourceConfig: { enabledRssSources: [{ name: 'Vendor' }], maxNewsItems: 10 },
+    fetchFeed: async () => articles,
+  });
+
+  assert.deepEqual(extractValidCvesFromItem(articles[0]), ['CVE-2026-12345']);
+  assert.deepEqual(items.map(extractValidCvesFromItem), cases.map(([, , expected]) => expected));
+});
+
+test('fetchNewsSnapshot excludes promotions before bounding advisory text and keeps source links', async () => {
+  const advisory = {
+    title: 'Vendor advisory',
+    link: 'https://example.com/advisory',
+    date: new Date('2026-08-13T18:00:00.000Z'),
+    source: 'Vendor',
+    summary: 'Patch now. '.repeat(100000),
+    firstSeen: '2026-08-13T19:00:00.000Z',
+    outboundLinks: [{ url: 'https://example.com/releases', label: 'Release notes' }],
+  };
+  const promotion = {
+    ...advisory,
+    link: 'https://example.com/promotion',
+    date: new Date('2026-08-14T18:00:00.000Z'),
+    summary: `${'Introduction. '.repeat(400)}[Virtual Event]`,
+  };
+  const snapshot = await fetchNewsSnapshot({
+    sourceConfig: { enabledRssSources: [{ name: 'Vendor' }], maxNewsItems: 1 },
+    fetchFeed: async () => [promotion, advisory],
+  });
+
+  assert.deepEqual(snapshot.sourceContributions, [
+    { name: 'Vendor', lastContributedAt: advisory.date.toISOString() },
+  ]);
+  assert.equal(snapshot.newsItems[0].summary.length, 4096);
+  assert.deepEqual(snapshot.newsItems, [{ ...advisory, summary: `${advisory.summary.slice(0, 4095)}…` }]);
+  assert.match(generateHTML(snapshot.newsItems), /class="summary-continuation" href="https:\/\/example\.com\/advisory"/);
 });
 
 test('normalizeFeedDate preserves valid feed dates', () => {

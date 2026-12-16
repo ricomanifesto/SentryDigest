@@ -2,6 +2,7 @@ const { emittedOrigin } = require('../../scripts/public-site');
 const fs = require('node:fs');
 const path = require('node:path');
 const { expect, test } = require('@playwright/test');
+const { captureFullPage } = require('./full-page-screenshot');
 const { generateHTML } = require('../../scripts/render-news-html');
 const { renderArchivePage } = require('../../scripts/digest-archive');
 const { assertInsightSyncContext } = require('../../scripts/insight-sync-context');
@@ -123,7 +124,7 @@ test('rendered digest shows cards and preserves its core interactions', async ({
 
   await expect(page.locator('a.handoff-cue').first()).toHaveAttribute('href', /^https:\/\/(sentryinsight|grcinsight)\.ricomanifesto\.com\//);
   expect(runtimeFailures).toEqual([]);
-  await page.screenshot({ path: path.join(screenshotDirectory, 'digest-desktop.png'), fullPage: true });
+  await captureFullPage(page, path.join(screenshotDirectory, 'digest-desktop.png'));
 });
 
 test('defaults to light when the operating system prefers dark', async ({ browser }) => {
@@ -134,7 +135,7 @@ test('defaults to light when the operating system prefers dark', async ({ browse
   await page.goto('/');
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.screenshot({ path: path.join(screenshotDirectory, 'digest-desktop-light.png'), fullPage: true });
+  await captureFullPage(page, path.join(screenshotDirectory, 'digest-desktop-light.png'));
   await page.locator('#themeToggle').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
@@ -164,7 +165,7 @@ test('mobile digest has no horizontal overflow', async ({ page }) => {
     await expect(mobileExpPanel).not.toHaveAttribute('open', '');
   }
   expect(runtimeFailures).toEqual([]);
-  await page.screenshot({ path: path.join(screenshotDirectory, 'digest-mobile.png'), fullPage: true });
+  await captureFullPage(page, path.join(screenshotDirectory, 'digest-mobile.png'));
 });
 
 test('pre-rendered cards remain readable without JavaScript', async ({ browser }) => {
@@ -242,7 +243,7 @@ test('an open digest names when its cadence falls behind', async ({ browser }) =
   await expect(cadence).toHaveAttribute('data-cadence-state', 'overdue');
   await expect(cadence.locator('[data-cadence-label]')).toHaveText('running behind its 3h cadence');
   expect(runtimeFailures).toEqual([]);
-  await page.screenshot({ path: path.join(screenshotDirectory, 'digest-overdue-cadence.png'), fullPage: true });
+  await captureFullPage(page, path.join(screenshotDirectory, 'digest-overdue-cadence.png'));
   await context.close();
 });
 
@@ -279,7 +280,7 @@ test('first degraded day stays actionable without JavaScript', async ({ browser 
     emittedOrigin('SentryInsight'),
   );
   expect(runtimeFailures).toEqual([]);
-  await page.screenshot({ path: path.join(screenshotDirectory, 'digest-stale-context.png'), fullPage: true });
+  await captureFullPage(page, path.join(screenshotDirectory, 'digest-stale-context.png'));
   await context.close();
 });
 
@@ -337,10 +338,7 @@ for (const provenance of ['retained', 'production']) {
     );
     expect(overflow).toBeLessThanOrEqual(1);
     expect(runtimeFailures).toEqual([]);
-    await page.screenshot({
-      path: path.join(screenshotDirectory, `digest-archive-${provenance}-mobile.png`),
-      fullPage: true,
-    });
+    await captureFullPage(page, path.join(screenshotDirectory, `digest-archive-${provenance}-mobile.png`));
     await context.close();
   });
 }

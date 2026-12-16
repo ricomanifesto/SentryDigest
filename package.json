@@ -13,7 +13,9 @@
     "validate": "node scripts/validate-artifacts.js",
     "test:unit": "node --test test/*.test.js",
     "test:browser": "playwright test",
-    "test": "npm run test:unit && npm run syntax && npm run validate && npm run test:browser"
+    "test:site": "npm run syntax && npm run validate && npm run test:browser",
+    "test": "npm run test:unit && npm run test:site",
+    "check": "tsc --noEmit && eslint src scripts/*.mjs && ruff check contracts && jscpd --min-lines 10 --min-tokens 100 --threshold 1.5 --fail-on-empty src scripts/*.mjs && node scripts/build-ts.mjs --check && c8 npm run test:unit && npm run test:site"
   },
   "keywords": [
     "cybersecurity",
@@ -29,9 +31,37 @@
     "rss-parser": "^3.13.0"
   },
   "devDependencies": {
+    "@babel/core": "8.1.8",
+    "@babel/eslint-parser": "8.1.8",
+    "@babel/plugin-syntax-typescript": "8.1.5",
     "@playwright/test": "1.62.1",
     "@types/node": "26.6.11",
+    "c8": "12.0.0",
     "esbuild": "0.28.2",
-    "typescript": "7.0.2"
+    "eslint": "10.17.0",
+    "jscpd": "5.4.3",
+    "typescript": "7.0.2",
+    "yaml": "2.9.1"
+  },
+  "engines": {
+    "node": "^24.11.0"
+  },
+  "c8": {
+    "all": true,
+    "src": "scripts",
+    "include": [
+      "scripts/*.js"
+    ],
+    "exclude": [
+      "scripts/effect-runtime.js"
+    ],
+    "reports-dir": ".cache/coverage",
+    "reporter": [
+      "text-summary"
+    ],
+    "check-coverage": true,
+    "lines": 80,
+    "functions": 75,
+    "branches": 72
   }
 }

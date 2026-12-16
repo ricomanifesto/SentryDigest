@@ -194,6 +194,17 @@ function normalizeSummary(value) {
   }
   return summary;
 }
+var MAX_SUMMARY_LENGTH = 4096;
+var summaryGraphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
+function limitSnapshotSummary(article) {
+  const { summary } = article;
+  if (summary.length <= MAX_SUMMARY_LENGTH) return article;
+  const prefix = summary.slice(0, MAX_SUMMARY_LENGTH + 1);
+  const end = summaryGraphemes.segment(prefix).containing(MAX_SUMMARY_LENGTH - 1).index;
+  const retained = prefix.slice(0, end);
+  const text = /\w/.test(summary[end]) ? retained.replace(/\bCVE-\d{4}-\d+$/i, "") : retained;
+  return { ...article, summary: `${text.trimEnd()}…` };
+}
 function assignFirstSeen(newsItems, previousNewsItems = [], generatedAt = /* @__PURE__ */ new Date()) {
   const generatedAtIso = new Date(generatedAt).toISOString();
   const previousByLink = new Map(
@@ -551,16 +562,15 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
       new Error(`Failed to fetch all ${sources.length} enabled RSS sources`)
     );
   }
-  let allNews = allNewsArrays.flat();
+  const allNews = allNewsArrays.flat();
   if (allNews.length === 0) {
     return yield* import_effect_runtime.Effect.fail(
       new Error("No publishable news remains after feed content exclusions; retaining existing artifacts")
     );
   }
   allNews.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  allNews = allNews.slice(0, sourceConfig.maxNewsItems);
   return {
-    newsItems: allNews,
+    newsItems: allNews.slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary),
     sourceContributions
   };
 });

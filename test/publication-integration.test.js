@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { parse } = require('yaml');
 
 const ROOT = path.join(__dirname, '..');
 const read = (relativePath) => fs.readFileSync(path.join(ROOT, relativePath), 'utf8');
@@ -192,12 +193,14 @@ test('the static builder excludes the publication tooling from the payload', () 
   }
 });
 
-test('the publisher workflow is serialized, explicit and the only content-write path', () => {
+test('the publisher workflow is serialized, explicit and scopes writes to the publish job', () => {
   const workflow = read('.github/workflows/publish-production.yml');
   assert.match(workflow, /^on:\n {2}workflow_call:/m);
   assert.match(workflow, /^ {2}workflow_dispatch:/m);
   assert.doesNotMatch(workflow, /^ {2}(push|schedule|repository_dispatch|pull_request):/m);
-  assert.match(workflow, /^permissions:\n {2}contents: write\n/m);
+  const publisher = parse(workflow);
+  assert.deepEqual(publisher.permissions, { contents: 'read' });
+  assert.deepEqual(publisher.jobs.publish.permissions, { contents: 'write' });
   assert.doesNotMatch(workflow, /actions: write|id-token|secrets: inherit/);
   assert.match(workflow, /concurrency:\n {2}group: publish-production\n {2}cancel-in-progress: false/);
   assert.match(workflow, /ref: \$\{\{ steps\.source\.outputs\.source_sha \}\}/);
@@ -219,6 +222,8 @@ test('the update workflow hands the post-push commit to the publisher and gates 
     assert.match(workflow.slice(index, index + 200), /if: steps\.commit\.outputs\.changes_made == 'true' && steps\.authority\.outputs\.mode != 'active'/);
   }
   assert.match(workflow, /publish:\n\s+if: github\.ref == 'refs\/heads\/main'\n\s+needs: update-news\n\s+uses: \.\/\.github\/workflows\/publish-production\.yml\n\s+with:\n\s+invocation: publish\n\s+source_sha: \$\{\{ needs\.update-news\.outputs\.head_sha \}\}\n\s+secrets:\n\s+REPO_ACCESS_TOKEN: \$\{\{ secrets\.REPO_ACCESS_TOKEN \}\}/);
-  assert.match(workflow, /^permissions:\n {2}contents: write\n/m);
+  const caller = parse(workflow);
+  assert.deepEqual(caller.permissions, { contents: 'read' });
+  assert.deepEqual(caller.jobs.publish.permissions, { contents: 'write' });
   assert.doesNotMatch(workflow, /actions: write/);
 });

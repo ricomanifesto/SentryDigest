@@ -2,6 +2,7 @@ const { emittedOrigin } = require('../../scripts/public-site');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test, expect } = require('@playwright/test');
+const { captureFullPage } = require('./full-page-screenshot');
 const { generateHTML } = require('../../scripts/render-news-html');
 const { renderArchivePage, renderArchiveIndex } = require('../../scripts/digest-archive');
 const { articleFragment } = require('../../scripts/reporting-identity');
@@ -69,7 +70,7 @@ for (const width of [1440, 390]) {
     await page.goto('/archive/2026-10-04/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     fs.mkdirSync(path.join(process.cwd(), 'test-results/screenshots'), { recursive: true });
-    await page.screenshot({ path: `test-results/screenshots/archive-reader-${width}.png`, fullPage: true });
+    await captureFullPage(page, `test-results/screenshots/archive-reader-${width}.png`);
     expect(errors).toEqual([]);
   });
 }

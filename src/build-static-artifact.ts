@@ -57,17 +57,22 @@ const PUBLIC_PREFIXES = Object.freeze(["assets/"]);
 const EXCLUDED_FILES = Object.freeze(
   new Set([
     ".gitignore",
+    "ARCHITECTURE.md",
+    "DECISIONS.md",
     "README.md",
+    "SECURITY.md",
     "contracts/README.md",
     "contracts/digest-bundle-verifier-v1.py",
     "contracts/exploitation-signals-verifier-v1.py",
     "contracts/portfolio-primitives-verifier-v1.py",
     "contracts/reporting-connections-verifier-v1.py",
     "contracts/reporting-identity-verifier-v1.py",
+    "eslint.config.mjs",
     "package-lock.json",
     "package.json",
     "playwright.artifact.config.js",
     "playwright.config.js",
+    "pyproject.toml",
     "tsconfig.json",
   ]),
 );
