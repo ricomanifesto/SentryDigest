@@ -2,13 +2,145 @@
   "schema_version": 1,
   "issue_date": "2026-12-16",
   "issue_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/",
-  "generated_at": "2026-12-16T15:07:42.510Z",
+  "generated_at": "2026-12-16T18:09:12.701Z",
   "source_health_summary": {
     "configured_sources": 20,
     "enabled_sources": 20,
-    "contributing_sources": 15
+    "contributing_sources": 13
   },
   "items": [
+    {
+      "url": "https://www.rapid7.com/blog/post/etr-cve-2026-131524-critical-rce-vulnerability-in-cisco-asa-and-ftd",
+      "canonical_url_sha256": "979a9be083d54e48e84257dadb1f1f6c1e8df80fb95c1acf53cd53b938ad3c94",
+      "reporting_fragment": "#reporting-979a9be083d5",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-979a9be083d5",
+      "title": "CVE-2026-131524, Critical RCE Vulnerability in Cisco ASA and FTD",
+      "summary": "Overview On December 16, 2026, Cisco confirmed active exploitation of CVE-2026-131524, a critical remote code execution (RCE) vulnerability in the VPN web server shared by Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Cisco Secure Firewall Threat Defense (FTD) Software. Cisco’s Product Security Incident Response Team (PSIRT) learned of the exploitation in November 2026. CVE-2026-131524 is a heap-based buffer overflow (CWE-122) with a CVSS v3.1 base score of 10.0. By sending crafted HTTP requests to the VPN web server, an unauthenticated remote attacker could execute arbitrary code as root or crash the device, causing a denial of service (DoS). Cisco has released patches for CVE-2026-131524 and states that no workarounds are available. Rapid7 strongly recommends that organizations upgrade affected devices on an emergency basis and investigate them for signs of prior compromise. Mitigation guidance Affected configurations ASA and FTD devices are vulnerable if they run an affected software release and have at least one of the following VPN features enabled. Administrators can use show running-config to check for either configuration. VPN feature What to look for in the running configuration SSL VPN An enable line under webvpn IKEv2 Remote Access VPN with client services crypto ikev2 enable client-services port Cisco confirmed that Secure Firewall Management Center (FMC) Software is unaffected. Affected and fixed versions Administrators can enter their platform and installed release in the Cisco Software Checker to determine whether CVE-2026-131524 affects their devices. Cisco’s September 2026 hardening releases fixed CVE-2026-131524. Those releases do not address four additional SSL VPN vulnerabilities Cisco disclosed on December 16, tracked as CVE-2026-131525, CVE-2026-131526, CVE-2026-131527, and CVE-2026-131529. To address all five vulnerabilities, Cisco recommends following the fixed software guidance in its December SSL VPN advisory. Software branch September fix for CVE-2026-131524 Upgrade guidance for all five vulnerabilities ASA 9.16 9.16.4.103 Migrate to a fixed release ASA 9.18 9.18.4.94 Migrate to a fixed release ASA 9.20 9.20.4.49 9.20.4.54 ASA 9.22 9.22.3.26 9.22.3.50 ASA 9.23 9.23.1.47 Migrate to a fixed release ASA 9.24 9.24.1.26 9.24.10.3 FTD 7.0 7.0.10 Migrate to a fixed release FTD 7.2 7.2.12 Migrate to a fixed release FTD 7.4 7.4.8 Apply hot fix 7.4.12-HZ-3 FTD 7.6 7.6.6 Apply hot fix 7.6.10-ES-1 FTD 7.7 7.7.13 Migrate to a fixed release FTD 10.0 10.0.2 Migrate to a fixed release Cisco also identifies vulnerable builds of ASA 9.19 and FTD 7.3 but does not list a fixed release for either branch in the September or December tables. Organizations running those versions should consult Cisco Software Checker for upgrade guidance. Rapid7 customers Exposure Command, Vulnerability Management, and Nexpose customers Exposure Command, Vulnerability Management, and Nexpose customers can assess exposure to CVE-2026-131524 using an authenticated vulnerability check available in a future content release. Updates December 16, 2026: Initial publication.",
+      "source_name": "Rapid7",
+      "published_at": "2026-12-16T17:31:30.000Z",
+      "categories": [
+        "Exploitation",
+        "Vulnerability"
+      ],
+      "cves": [
+        "CVE-2026-131524",
+        "CVE-2026-131525",
+        "CVE-2026-131526",
+        "CVE-2026-131527",
+        "CVE-2026-131529"
+      ]
+    },
+    {
+      "url": "https://thehackernews.com/2026/12/germany-sends-security-alerts-to.html",
+      "canonical_url_sha256": "a55e01e3a2a41ea8a86e6d4dea3b834bdb703c208eaa26275333b0f046ff60ba",
+      "reporting_fragment": "#reporting-a55e01e3a2a4",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-a55e01e3a2a4",
+      "title": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself",
+      "summary": "Germany's Federal Office for Information Security (BSI) has begun displaying a warning on the screens of Android devices infected with Keenadu, a backdoor that ships from the factory in the firmware and preinstalled apps of low-cost tablets. The agency said it sends commands to the malware itself, over connections it has rerouted to its own servers, and the malware draws the warning on the…",
+      "source_name": "The Hacker News",
+      "published_at": "2026-12-16T17:00:55.000Z",
+      "categories": [
+        "Malware"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://thehackernews.com/2026/12/hackers-breach-julia-programming.html",
+      "canonical_url_sha256": "af2ba41796a2337980b53ee640b6c4b80c0927a1b20534fb95c2400d2e3d1e96",
+      "reporting_fragment": "#reporting-af2ba41796a2",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-af2ba41796a2",
+      "title": "Hackers Breach Julia Programming Language CI Systems, Steal AWS Keys and PyPI Tokens",
+      "summary": "Attackers stole live secrets from the continuous integration (CI) systems that build and ship the Julia programming language, including 4 AWS access keys and 2 PyPI publishing tokens, the project's maintainers disclosed this week. The access issue has been mitigated, and the maintainers do not believe users need to take any action. The project's own checks have turned up no tampered artifacts…",
+      "source_name": "The Hacker News",
+      "published_at": "2026-12-16T16:56:17.000Z",
+      "categories": [
+        "Cloud",
+        "Data Breach",
+        "Supply Chain"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://www.bleepingcomputer.com/news/security/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-erasing-drives/",
+      "canonical_url_sha256": "cac03681124e0dfcebffe16cfcc725bc0f11ce3385487c7d1fd270ebed6d50e8",
+      "reporting_fragment": "#reporting-cac03681124e",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-cac03681124e",
+      "title": "RandReaper UEFI data wiper poses as Windows CHKDSK while erasing drives",
+      "summary": "A Rust-based UEFI wiper named 'RandReaper' was deployed in a destructive attack against an Israeli company, designed to erase data on fixed and removable drives while disguising the activity as a legitimate Windows CHKDSK operation…",
+      "source_name": "Bleeping Computer",
+      "published_at": "2026-12-16T16:46:07.000Z",
+      "categories": [],
+      "cves": []
+    },
+    {
+      "url": "https://www.wiz.io/blog/gemini-titanium-offensive-security-wiz",
+      "canonical_url_sha256": "06e7a94b163287a7a2599f5b589d836ba5292cbd2b348d579e6b125599f99d86",
+      "reporting_fragment": "#reporting-06e7a94b1632",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-06e7a94b1632",
+      "title": "Collaborating with Google DeepMind on Gemini Titanium, a frontier cybersecurity model",
+      "summary": "How Wiz worked with Google DeepMind to train Gemini Titanium, a frontier cybersecurity model for AI pentesting and cyber defense",
+      "source_name": "Wiz Research",
+      "published_at": "2026-12-16T16:00:03.000Z",
+      "categories": [
+        "AI Security"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://www.darkreading.com/cyberattacks-data-breaches/operation-fake-badge-targets-israelis-remote-system-takeover",
+      "canonical_url_sha256": "f1a739c16276000cdedee09ea61078b0d1678e0569faa0a0c03eed3660b2d498",
+      "reporting_fragment": "#reporting-f1a739c16276",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-f1a739c16276",
+      "title": "'Operation Fake Badge' Targets Israelis for Remote System Takeover",
+      "summary": "The phishing campaign uses phony police lures and a legitimate RMM tool as a payload in an attack designed to blend in with typical enterprise operations.",
+      "source_name": "Dark Reading",
+      "published_at": "2026-12-16T15:48:55.000Z",
+      "categories": [
+        "Identity"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://isc.sans.edu/diary/rss/33632",
+      "canonical_url_sha256": "993b0a0dad4577cb526a83bacbd74ae42ecd619f600301a92858a10f7e1cc5c6",
+      "reporting_fragment": "#reporting-993b0a0dad45",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-993b0a0dad45",
+      "title": "Thank You, Johannes: Twenty-Five Years of ISC Diaries, (Wed, Dec 16th)",
+      "summary": "I'm back on handler duty today for a reason. Dr. Johannes Ullrich, Dean of Research at SANS.edu, retires on December 31. Ed Skoudis invited us former handlers back for a day this month to say thank you, and I said yes before I finished reading the email.",
+      "source_name": "SANS Internet Storm Center",
+      "published_at": "2026-12-16T15:38:20.000Z",
+      "categories": [],
+      "cves": []
+    },
+    {
+      "url": "https://www.bleepingcomputer.com/news/security/cisa-warns-of-critical-vmware-vcenter-server-flaw-exploited-in-attacks/",
+      "canonical_url_sha256": "3e6b682001d0a82b979496807c4516afc540db0d8d2c8a40c0f7d4d44258236b",
+      "reporting_fragment": "#reporting-3e6b682001d0",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-3e6b682001d0",
+      "title": "CISA warns of critical VMware vCenter Server flaw exploited in attacks",
+      "summary": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) is warning that attackers are exploiting two critical vulnerabilities in VMware vCenter Server and ONLYOFFICE Workspace to gain unauthenticated access and execute arbitrary commands…",
+      "source_name": "Bleeping Computer",
+      "published_at": "2026-12-16T15:28:51.000Z",
+      "categories": [
+        "Exploitation",
+        "Vulnerability"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://thehackernews.com/2026/12/new-pendlock-rust-backdoor-runs-only-on.html",
+      "canonical_url_sha256": "2d18873c0a8c1d40c6cdd42829a63a0b6a0c9007f47c9c4521c97ce4f7530539",
+      "reporting_fragment": "#reporting-2d18873c0a8c",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-2d18873c0a8c",
+      "title": "New Pendlock Rust Backdoor Runs Only on Attacker-Approved Computers to Evade Detection",
+      "summary": "Cybersecurity researchers have disclosed details of a new Rust backdoor called Pendlock that executes only on machines the operator has approved. The backdoor, according to Bitdefender, has been detected in two intrusions at a U.K. and an Italian organization. The malware was first detected in October 2026. \"The stager fingerprints the host and waits as the server holds it in 'pending,' and…",
+      "source_name": "The Hacker News",
+      "published_at": "2026-12-16T15:16:11.000Z",
+      "categories": [
+        "Malware"
+      ],
+      "cves": []
+    },
     {
       "url": "https://www.bleepingcomputer.com/news/security/the-real-challenge-isnt-the-deadline-its-knowing-your-exposure/",
       "canonical_url_sha256": "49e7d9c0e64f60afc6b9f699a3e42a1885576ab686394a6c877292ea9ba788b9",
@@ -409,6 +541,20 @@
       "cves": []
     },
     {
+      "url": "https://www.vulncheck.com/blog/php2shell-package-intelligence",
+      "canonical_url_sha256": "8789ec2562a1c389f08a0ceca4acf1c9a33d7e1aad849077d40f1510fc872b1d",
+      "reporting_fragment": "#reporting-8789ec2562a1",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-8789ec2562a1",
+      "title": "From one SBOM line to a patch plan: tracing PHP2Shell through VulnCheck Package Intelligence",
+      "summary": "",
+      "source_name": "VulnCheck",
+      "published_at": "2026-12-16T00:00:00.000Z",
+      "categories": [
+        "Vulnerability"
+      ],
+      "cves": []
+    },
+    {
       "url": "https://www.darkreading.com/threat-intelligence/kryptos-logics-ties-intellexa-reveals-scope-spyware-ecosystem",
       "canonical_url_sha256": "4c0c92c619fa0fe41a69f231bd3ebd2f01febd93117a5b18dba2e441dbb67868",
       "reporting_fragment": "#reporting-4c0c92c619fa",
@@ -515,155 +661,6 @@
       "published_at": "2026-12-15T20:53:52.000Z",
       "categories": [
         "Data Breach"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.wiz.io/blog/nemesiis-aftermath-agentless-post-exploitation",
-      "canonical_url_sha256": "2c69c9e59826e0d67b0903d54e9a01fdac03cda3d6ca6533d8285e0b32feb26b",
-      "reporting_fragment": "#reporting-2c69c9e59826",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-2c69c9e59826",
-      "title": "NemesIIS Aftermath: What Attackers Ran on 6,000 IIS Servers, Seen Without an Agent",
-      "summary": "Wiz Research used agentless scanning to find NemesIIS exploitation, and the exact commands attackers executed, across more than 6,000 cloud IIS servers.",
-      "source_name": "Wiz Research",
-      "published_at": "2026-12-15T20:19:30.000Z",
-      "categories": [
-        "Cloud",
-        "Exploitation"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.bleepingcomputer.com/news/security/ai-powered-attack-hijacked-deutz-serdia-updates-to-push-infostealer/",
-      "canonical_url_sha256": "d7f0924d219c0d15cb9be52d54c5b05d9873491678d4d4a1b3335c497bb961b9",
-      "reporting_fragment": "#reporting-d7f0924d219c",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-d7f0924d219c",
-      "title": "AI-powered attack hijacked DEUTZ SerDia updates to push infostealer",
-      "summary": "Hundreds of organizations have been affected by a supply-chain attack that compromised the update infrastructure for SerDia, software used to diagnose DEUTZ engines, and delivered information-stealing malware…",
-      "source_name": "Bleeping Computer",
-      "published_at": "2026-12-15T20:00:03.000Z",
-      "categories": [
-        "AI Security",
-        "Malware"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/15/microsoft-named-an-overall-leader-in-the-kuppingercole-analysts-leadership-compass-ai-spm-2026/",
-      "canonical_url_sha256": "ff54bb598a14b0133036aef9970f1ca1281a75ea6c1cc531e9ca4038a3f5d2eb",
-      "reporting_fragment": "#reporting-ff54bb598a14",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-ff54bb598a14",
-      "title": "Microsoft named an Overall Leader in the KuppingerCole Analysts Leadership Compass AI-SPM 2026",
-      "summary": "Discover how Microsoft is helping organizations manage AI security risks across agents, identities, sensitive data, and cloud environments, following its recognition in the KuppingerCole Leadership Compass for AI-SPM. The post Microsoft named an Overall Leader in the KuppingerCole Analysts Leadership Compass AI-SPM 2026 appeared first on Microsoft Security Blog.",
-      "source_name": "Microsoft Security",
-      "published_at": "2026-12-15T19:15:00.000Z",
-      "categories": [
-        "AI Security",
-        "Cloud"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.darkreading.com/vulnerabilities-threats/self-spreading-nemesiis-worm-vulnerable-servers",
-      "canonical_url_sha256": "68e2ce8211dea1548f5525b69fd5f038cae65490261c58cddd0afd6df4af6ab9",
-      "reporting_fragment": "#reporting-68e2ce8211de",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-68e2ce8211de",
-      "title": "Self-Spreading NemesIIS Worm Targeting Vulnerable Servers",
-      "summary": "AutoHunt NemesIIS could speed up attacks on the critical Microsoft .NET flaw that is already under widespread exploitation.",
-      "source_name": "Dark Reading",
-      "published_at": "2026-12-15T17:46:26.000Z",
-      "categories": [
-        "Exploitation",
-        "Vulnerability"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://thehackernews.com/2026/12/bex-supply-chain-attack-dumps.html",
-      "canonical_url_sha256": "4697d64897f313bef5b501c9340fe28b53900dfd68bb47c215028526c23be64c",
-      "reporting_fragment": "#reporting-4697d64897f3",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-4697d64897f3",
-      "title": "Bex Supply Chain Attack Dumps Production Secrets Into Public GitHub Actions Logs",
-      "summary": "Cybersecurity researchers have identified a software supply chain attack targeting the \"bex-co/bex\" repository to exfiltrate secrets through GitHub Actions build logs. The malicious commits made to the repository \"plant credential-harvesting hooks in four continuous integration (CI) scripts and patch the repository's own log redactor to let the stolen data through — converting its public GitHub…",
-      "source_name": "The Hacker News",
-      "published_at": "2026-12-15T16:22:43.000Z",
-      "categories": [
-        "Data Breach",
-        "Identity",
-        "Supply Chain",
-        "Vulnerability"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.bleepingcomputer.com/news/security/phishing-kit-hijacks-2-800-microsoft-365-accounts-in-automated-attacks/",
-      "canonical_url_sha256": "0200a934a9174ce3cafe920f089618222d28a9c5c4869e5b7dd7c30ab12ef696",
-      "reporting_fragment": "#reporting-0200a934a917",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-0200a934a917",
-      "title": "Phishing kit hijacks 2,800 Microsoft 365 accounts in automated attacks",
-      "summary": "A phishing kit called Hostile Harbor has been used to automate more than 2,800 Microsoft 365 account takeovers across 265 organizations, establishing persistent access in just 18 seconds…",
-      "source_name": "Bleeping Computer",
-      "published_at": "2026-12-15T16:18:25.000Z",
-      "categories": [
-        "Identity"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://thehackernews.com/2026/12/flawed-signatures-let-researchers.html",
-      "canonical_url_sha256": "53894a3d6465ef2930269f9906e2c63b109f4450927eb5f4ce74ef57e1afbf56",
-      "reporting_fragment": "#reporting-53894a3d6465",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-53894a3d6465",
-      "title": "Flawed Signatures Let Researchers Recover 678 Bitcoin Taproot Private Keys That Held 103 BTC",
-      "summary": "Signatures generated by unidentified signing software carried a hidden pattern that allowed researchers to work out 678 Bitcoin Taproot private keys, according to a study dated late last week. Those keys held about 102.83 BTC in August, and each key alone is sufficient to move any Bitcoin it holds. The researchers never used the keys, and they are not publishing them or the addresses they…",
-      "source_name": "The Hacker News",
-      "published_at": "2026-12-15T16:10:25.000Z",
-      "categories": [],
-      "cves": []
-    },
-    {
-      "url": "https://www.bleepingcomputer.com/news/security/trend-micro-discloses-data-breach-after-nemesiis-attacks/",
-      "canonical_url_sha256": "14a6436aaf2efbe57532a4a22a85c160b34bfe205630e025a99732dea93c1704",
-      "reporting_fragment": "#reporting-14a6436aaf2e",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-14a6436aaf2e",
-      "title": "Trend Micro discloses data breach after NemesIIS attacks",
-      "summary": "Cybersecurity company Trend Micro warns it suffered a data breach after threat actors exploited the widely targeted Microsoft IIS NemesIIS vulnerability to steal customer information, including partner portal credentials…",
-      "source_name": "Bleeping Computer",
-      "published_at": "2026-12-15T16:00:30.000Z",
-      "categories": [
-        "Data Breach",
-        "Exploitation",
-        "Identity",
-        "Vulnerability"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.bleepingcomputer.com/news/security/cloud-security-credentials-can-be-rotated-but-trust-cant/",
-      "canonical_url_sha256": "6a8be1d8e01ebc48615314183d8f379674c86cb9c89b692b9a385a64c8898ca8",
-      "reporting_fragment": "#reporting-6a8be1d8e01e",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-6a8be1d8e01e",
-      "title": "Cloud security: Credentials can be rotated, but trust can't",
-      "summary": "The HCP Terraform security incident highlights the risks of cloud environments that trust external CI/CD platforms to issue credentials. Token Security explains why credential rotation alone is insufficient and how organizations can investigate, restrict, and revoke federated trust relationships…",
-      "source_name": "Bleeping Computer",
-      "published_at": "2026-12-15T15:01:11.000Z",
-      "categories": [
-        "Cloud",
-        "Identity"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://unit42.paloaltonetworks.com/open-vsx-solidity-malware-ethereum/",
-      "canonical_url_sha256": "c5edd0aacf710741c89a9bdd40c86e3587283c9dc0a444e84ca53c30b602698b",
-      "reporting_fragment": "#reporting-c5edd0aacf71",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-c5edd0aacf71",
-      "title": "Blockchain-Powered Malware: How 16 Open VSX Extensions Turned Ethereum into C2",
-      "summary": "Our analysis of 16 malicious Open VSX Solidity extensions using Ethereum smart contracts for C2 and JPEG-embedded Trojans loaded directly into memory. The post Blockchain-Powered Malware: How 16 Open VSX Extensions Turned Ethereum into C2 appeared first on Unit 42.",
-      "source_name": "Unit 42",
-      "published_at": "2026-12-15T15:00:08.000Z",
-      "categories": [
-        "Malware"
       ],
       "cves": []
     }
