@@ -93,6 +93,9 @@ function rebuildOfflineArtifacts(options = {}) {
       (0, import_effect_runtime.writeFileAtomicSync)(currentArchiveHtmlPath, renderedArchiveHtml);
     }
   }
+  if (issueDates.length > 0) {
+    (0, import_digest_archive.writeArchiveIndex)(outputRoot);
+  }
   const connectionsSnapshot = (0, import_reporting_connections.buildReportingConnections)({
     outputRoot,
     newsItems,

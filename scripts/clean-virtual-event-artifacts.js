@@ -85,7 +85,7 @@ function cleanVirtualEventArtifacts(options = {}) {
         removed: excluded.length
       });
     }
-    return { issue_date: issueDate, article_count: articles.length };
+    return (0, import_digest_archive.summarizeArchiveIssue)(issueDate, articles);
   });
   for (const source of config.sources) {
     const previousTimestamp = (0, import_source_health.normalizeContributionTimestamp)(source.lastContributedAt);

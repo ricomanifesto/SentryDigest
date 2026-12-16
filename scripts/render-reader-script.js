@@ -25,6 +25,111 @@ __export(render_reader_script_exports, {
 module.exports = __toCommonJS(render_reader_script_exports);
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
 var import_article_facets = require("./article-facets");
+function renderArchiveIndexScript() {
+  return `      const searchInput = document.getElementById('archiveSearch');
+      const sourceSelect = document.getElementById('archiveSourceFilter');
+      const resetButton = document.getElementById('archiveResetFilters');
+      const emptyResetButton = document.getElementById('archiveEmptyResetFilters');
+      const statusLine = document.getElementById('archiveFilterStatus');
+      const emptyPanel = document.getElementById('archiveEmptyFiltered');
+      const emptyMessage = document.getElementById('archiveEmptyFilteredMessage');
+      const issueItems = Array.prototype.slice.call(document.querySelectorAll('#archiveIssues > li.archive-issue-item'));
+      const totalIssues = issueItems.length;
+      const issueWord = totalIssues === 1 ? 'issue' : 'issues';
+
+      function hydrateArchiveQuery(){
+        const params = new URLSearchParams(window.location.search);
+        if (searchInput) searchInput.value = params.get('q') || '';
+        if (sourceSelect) {
+          const candidateSource = params.get('source') || '';
+          const hasOption = Array.prototype.some.call(sourceSelect.options || [], function(option){
+            return option.value === candidateSource;
+          });
+          sourceSelect.value = hasOption ? candidateSource : '';
+        }
+      }
+
+      function syncArchiveQuery(queryValue, sourceValue){
+        if (!window.history || !window.history.replaceState) return;
+        const params = new URLSearchParams(window.location.search);
+        if (queryValue) {
+          params.set('q', queryValue);
+        } else {
+          params.delete('q');
+        }
+        if (sourceValue) {
+          params.set('source', sourceValue);
+        } else {
+          params.delete('source');
+        }
+        const nextSearch = params.toString();
+        const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+        const nextUrl = window.location.pathname + (nextSearch ? '?' + nextSearch : '') + window.location.hash;
+        if (nextUrl !== currentUrl) {
+          window.history.replaceState(null, '', nextUrl);
+        }
+      }
+
+      function updateArchiveFilter(statusPrefix){
+        const rawQuery = searchInput && searchInput.value ? searchInput.value.trim() : '';
+        const tokens = rawQuery ? rawQuery.toLowerCase().split(/\\s+/).filter(Boolean) : [];
+        const selectedSource = sourceSelect && sourceSelect.value ? sourceSelect.value : '';
+        let visibleCount = 0;
+
+        issueItems.forEach(function(item){
+          const haystack = item.getAttribute('data-search') || '';
+          const matchesQuery = tokens.length === 0 || tokens.every(function(token){
+            return haystack.includes(token);
+          });
+          const itemSources = (item.getAttribute('data-sources') || '').split('|').filter(Boolean);
+          const matchesSource = !selectedSource || itemSources.includes(selectedSource);
+          const visible = matchesQuery && matchesSource;
+          item.hidden = !visible;
+          item.style.display = visible ? '' : 'none';
+          if (visible) visibleCount += 1;
+        });
+
+        const noMatchText = selectedSource && rawQuery
+          ? 'No retained issues from ' + selectedSource + ' match the current filters.'
+          : 'No retained issues match the current filters.';
+        if (emptyPanel) {
+          emptyPanel.hidden = visibleCount !== 0;
+        }
+        if (emptyMessage && visibleCount === 0) {
+          emptyMessage.textContent = noMatchText;
+        }
+        if (statusLine) {
+          const baseStatus = 'Showing ' + visibleCount + ' of ' + totalIssues + ' retained ' + issueWord + '.';
+          const withEmpty = visibleCount === 0 ? noMatchText + ' ' + baseStatus : baseStatus;
+          statusLine.textContent = typeof statusPrefix === 'string' && statusPrefix
+            ? statusPrefix + ' ' + withEmpty
+            : withEmpty;
+        }
+        syncArchiveQuery(rawQuery, selectedSource);
+      }
+
+      function resetArchiveFilters(){
+        if (searchInput) searchInput.value = '';
+        if (sourceSelect) sourceSelect.value = '';
+        updateArchiveFilter('Filters reset.');
+        if (searchInput && typeof searchInput.focus === 'function') searchInput.focus();
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function(){ updateArchiveFilter(''); });
+        searchInput.addEventListener('search', function(){ updateArchiveFilter(''); });
+      }
+      if (sourceSelect) {
+        sourceSelect.addEventListener('change', function(){ updateArchiveFilter(''); });
+      }
+      if (resetButton) resetButton.addEventListener('click', resetArchiveFilters);
+      if (emptyResetButton) emptyResetButton.addEventListener('click', resetArchiveFilters);
+
+      window.addEventListener('pageshow', function(){ hydrateArchiveQuery(); updateArchiveFilter(''); });
+      window.addEventListener('popstate', function(){ hydrateArchiveQuery(); updateArchiveFilter(''); });
+      hydrateArchiveQuery();
+      updateArchiveFilter('');`;
+}
 function renderReaderScript({
   archiveIndex,
   retained,
@@ -47,6 +152,8 @@ function renderReaderScript({
       });`;
   if (archiveIndex) {
     return `${themeBootstrap}
+
+${renderArchiveIndexScript()}
     })();
   </script>`;
   }

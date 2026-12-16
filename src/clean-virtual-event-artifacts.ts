@@ -9,6 +9,7 @@ import {
   listDigestIssueDates,
   renderArchiveIndex,
   renderArchivePage,
+  summarizeArchiveIssue,
   type DigestArchiveManifest,
 } from "./digest-archive";
 import { generateRSSFeed } from "./generate-rss";
@@ -90,7 +91,7 @@ export function cleanVirtualEventArtifacts(
         removed: excluded.length,
       });
     }
-    return { issue_date: issueDate, article_count: articles.length };
+    return summarizeArchiveIssue(issueDate, articles);
   });
 
   // Only repair history proven to reference excluded records, using retained evidence.

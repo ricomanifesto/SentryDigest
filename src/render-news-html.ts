@@ -74,6 +74,9 @@ export {
 export interface ArchiveIssueSummary {
   readonly issue_date: string;
   readonly article_count: number;
+  readonly sources?: ReadonlyArray<string>;
+  readonly cves?: ReadonlyArray<string>;
+  readonly headlines?: ReadonlyArray<string>;
 }
 
 export type DigestView =
@@ -706,10 +709,87 @@ export function renderInsightContext(context: InsightSyncContext | null | undefi
   return `<p class="insight-context" data-context-mode="${safeMode}" role="status">${message}</p>`;
 }
 
+const MAX_VISIBLE_ARCHIVE_SOURCES = 5;
+const MAX_VISIBLE_ARCHIVE_CVES = 4;
+
+function renderArchiveIndexSection(issues: ReadonlyArray<ArchiveIssueSummary>): string {
+  const retainedSources = Array.from(
+    new Set(
+      issues.flatMap((issue) =>
+        (issue.sources || []).map((source) => source.trim()).filter(Boolean),
+      ),
+    ),
+  ).sort();
+  const totalIssues = issues.length;
+  const issueWord = totalIssues === 1 ? "issue" : "issues";
+  const issueItems = issues
+    .slice()
+    .reverse()
+    .map((issue) => {
+      const formattedDate = formatIssueDate(new Date(`${issue.issue_date}T00:00:00Z`));
+      const sources = Array.from(
+        new Set((issue.sources || []).map((source) => source.trim()).filter(Boolean)),
+      ).sort();
+      const cves = Array.from(
+        new Set((issue.cves || []).map((cve) => cve.trim().toUpperCase()).filter(Boolean)),
+      ).sort();
+      const headlines = (issue.headlines || []).map((headline) => headline.trim()).filter(Boolean);
+      const searchText = [issue.issue_date, formattedDate, ...sources, ...cves, ...headlines]
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+      const headlineHtml = headlines.length > 0
+        ? `<p class="archive-issue-headline">${escapeHtml(headlines[0])}</p>`
+        : "";
+      const visibleSources = sources.slice(0, MAX_VISIBLE_ARCHIVE_SOURCES);
+      const extraSources = sources.length - visibleSources.length;
+      const sourcesHtml = sources.length > 0
+        ? `<div class="archive-issue-sources"><span class="archive-meta-label">Sources:</span> ${escapeHtml(visibleSources.join(", "))}${extraSources > 0 ? ` +${extraSources} more` : ""}</div>`
+        : "";
+      const visibleCves = cves.slice(0, MAX_VISIBLE_ARCHIVE_CVES);
+      const extraCves = cves.length - visibleCves.length;
+      const cveBadges = visibleCves
+        .map((cve) => `<span class="archive-cve-badge">${escapeHtml(cve)}</span>`)
+        .join("");
+      const cvesHtml = cves.length > 0
+        ? `<div class="archive-issue-cves" aria-label="Mentioned CVEs">${cveBadges}${extraCves > 0 ? `<span class="archive-cve-more">+${extraCves} more ${extraCves === 1 ? "CVE" : "CVEs"}</span>` : ""}</div>`
+        : "";
+      const metaHtml = sourcesHtml || cvesHtml
+        ? `<div class="archive-issue-meta">${sourcesHtml}${cvesHtml}</div>`
+        : "";
+      return `<li class="archive-issue-item" data-issue-date="${escapeAttribute(issue.issue_date)}" data-sources="${escapeAttribute(sources.join("|"))}" data-cves="${escapeAttribute(cves.join(","))}" data-search="${escapeAttribute(searchText)}"><div class="archive-issue-header"><a class="archive-issue-link" href="./${escapeAttribute(issue.issue_date)}/">${escapeHtml(formattedDate)}</a><span class="archive-issue-count">${issue.article_count} reporting item${issue.article_count === 1 ? "" : "s"}</span></div>${headlineHtml}${metaHtml}</li>`;
+    })
+    .join("");
+
+  return `<nav class="issue-trail" aria-label="Digest navigation"><a href="../">Current digest</a></nav>
+    <section class="archive-controls" aria-label="Filter retained issues">
+      <div class="archive-controls-row">
+        <div class="search archive-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="7.5" stroke="currentColor" stroke-width="2"/></svg>
+          <label class="sr-only" for="archiveSearch">Search retained issues</label>
+          <input id="archiveSearch" type="search" placeholder="Search issues by headline, CVE, or date" autocomplete="off" />
+        </div>
+        <label class="sr-only" for="archiveSourceFilter">Filter retained issues by source</label>
+        <select id="archiveSourceFilter" class="select archive-source-select">
+          <option value="">All sources</option>
+          ${renderSelectOptions(retainedSources)}
+        </select>
+        <button type="button" id="archiveResetFilters" class="btn archive-reset-btn">Reset filters</button>
+      </div>
+      <p id="archiveFilterStatus" class="archive-filter-status" role="status" aria-live="polite" aria-atomic="true">Showing ${totalIssues} of ${totalIssues} retained ${issueWord}.</p>
+    </section>
+    <div id="archiveEmptyFiltered" class="empty-filtered" hidden>
+      <p id="archiveEmptyFilteredMessage" class="empty-filtered-message">No retained issues match the current filters.</p>
+      <button type="button" id="archiveEmptyResetFilters" class="btn empty-reset-filters">Reset filters</button>
+    </div>
+    <ol class="archive-issues" id="archiveIssues">${issueItems}</ol>`;
+}
+
 /**
  * Shared reader for the rolling digest, a retained issue, or the issue index.
  * options.view: { kind: 'current' } | { kind: 'issue', issueDate: string }
- *   | { kind: 'archive', issues: Array<{ issue_date: string, article_count: number }> }
+ *   | { kind: 'archive', issues: Array<ArchiveIssueSummary> }
  * Retained callers supply the manifest generation time; no article data is fetched.
  */
 export function generateHTML(
@@ -740,8 +820,7 @@ export function generateHTML(
       ? "SentryDigest · retained daily context"
       : `${ISSUE_TRAIL_CONTRACT.cadenceHours}-hour security feed triage · source health & report handoffs`;
   const issueList = archiveIndex
-    ? `<nav class="issue-trail" aria-label="Digest navigation"><a href="../">Current digest</a></nav>
-    <ol class="archive-issues">${view.issues.slice().reverse().map((issue) => `<li><a href="./${escapeAttribute(issue.issue_date)}/">${formatIssueDate(new Date(`${issue.issue_date}T00:00:00Z`))}</a> <span>${issue.article_count} reporting item${issue.article_count === 1 ? "" : "s"}</span></li>`).join("")}</ol>`
+    ? renderArchiveIndexSection(view.issues)
     : "";
   const sourceNames = Array.isArray(options.sourceNames) ? options.sourceNames : [];
   const uniqueSources = Array.from(
@@ -850,6 +929,12 @@ export function generateHTML(
     : "";
   const priorCoverageCss = hasRenderedPriorCoverage
     ? `\n    .prior-coverage { border-bottom: 1px solid var(--card-border); margin-bottom: 2px; min-width: 0; padding-bottom: 8px; }\n    .prior-coverage-heading { color: var(--fg); font-size: var(--text-small); font-weight: 700; margin-bottom: 4px; }\n    .prior-coverage-list { display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 0; padding: 0; }\n    .prior-coverage-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }\n    .prior-coverage-link { color: var(--accent); font-size: var(--text-small); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }\n    .prior-coverage-link:hover, .prior-coverage-link:focus-visible { text-decoration: underline; }\n    .prior-coverage-meta { color: var(--muted); font-size: var(--text-small); line-height: 1.35; }`
+    : "";
+  const archiveSearchCss = archiveIndex
+    ? `\n    .archive-controls { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 14px; }\n    .archive-controls-row { align-items: stretch; display: flex; flex-wrap: wrap; gap: 10px; }\n    .archive-search { flex: 1 1 280px; min-width: 0; }\n    .archive-search input { min-width: 0; width: 100%; }\n    .archive-source-select { flex: 0 1 240px; max-width: 100%; min-width: 0; }\n    .archive-reset-btn { flex: 0 0 auto; }\n    .archive-filter-status { color: var(--muted); font-size: var(--text-small); margin: 0; }\n    .archive-issues { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 0; }\n    .archive-issues li.archive-issue-item { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; padding: 14px 16px; }\n    .archive-issues li.archive-issue-item[hidden] { display: none; }\n    .archive-issue-header { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; }\n    .archive-issue-link { color: var(--accent); font-size: var(--text-title); font-weight: 700; text-decoration: none; }\n    .archive-issue-link:hover, .archive-issue-link:focus-visible { text-decoration: underline; }\n    .archive-issues .archive-issue-count { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); font-weight: 600; padding: 2px 10px; white-space: nowrap; }\n    .archive-issue-headline { color: var(--fg); font-size: var(--text-small); line-height: 1.45; margin: 0; overflow-wrap: anywhere; }\n    .archive-issue-meta { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; min-width: 0; }\n    .archive-issue-sources { color: var(--muted); font-size: var(--text-small); line-height: 1.4; overflow-wrap: anywhere; }\n    .archive-issues .archive-meta-label { color: var(--fg); font-weight: 600; }\n    .archive-issue-cves { display: flex; flex-wrap: wrap; gap: 6px; }\n    .archive-issues .archive-cve-badge { background: var(--chip); border-radius: 999px; color: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8125rem; font-weight: 600; padding: 2px 8px; }\n    .archive-issues .archive-cve-more { color: var(--muted); font-size: 0.8125rem; padding: 2px 4px; }`
+    : "";
+  const archiveSearchMobileCss = archiveIndex
+    ? `\n      .archive-controls { padding: 12px; }\n      .archive-controls-row { flex-direction: column; }\n      .archive-search, .archive-source-select, .archive-reset-btn { flex: 1 1 auto; width: 100%; }\n      .archive-issues li.archive-issue-item { border-radius: 8px; padding: 12px; }`
     : "";
   const rootAlternateLinks = view.kind === "current"
     ? `\n  <link rel="alternate" type="text/markdown" href="/index.md" title="Markdown Twin">\n  <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context Index">\n  <link rel="alternate" type="application/json" href="${EXPLOITATION_SIGNALS_CONTRACT.alternateHref}" title="${EXPLOITATION_SIGNALS_CONTRACT.alternateTitle}">`
@@ -1036,7 +1121,7 @@ export function generateHTML(
     .archive-issues { list-style: none; padding: 0; }
     .archive-issues li { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding: 1rem 0; border-bottom: 1px solid var(--card-border); }
     .archive-issues a { color: var(--accent); font-weight: 600; }
-    .archive-issues span { color: var(--muted); }
+    .archive-issues span { color: var(--muted); }${archiveSearchCss}
     .item-permalink { color: var(--accent); font-weight: 600; text-decoration: none; }
     .item-permalink:hover, .item-permalink:focus-visible { text-decoration: underline; }
     .badge-new { color: #15803d; font-size: var(--text-small); font-weight: 600; }
@@ -1085,7 +1170,7 @@ export function generateHTML(
       .operator-lane-link, .operator-lane-story, .operator-lane-empty { grid-column: 1 / -1; min-width: 0; }
       .operator-lane-link, .operator-lane-story { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .news-container { grid-template-columns: minmax(0, 1fr); }
-      .news-item { border-radius: 6px; }
+      .news-item { border-radius: 6px; }${archiveSearchMobileCss}
     }
   </style>
 </head>

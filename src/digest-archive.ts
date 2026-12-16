@@ -68,13 +68,15 @@ export type DigestArchiveManifest = DigestArchiveManifestV1 | DigestArchiveManif
 
 const decodeArchiveManifest = Schema.decodeUnknownResult(ArchiveManifestSchema);
 
-const ARCHIVE_RENDER_CACHE_VERSION = 1;
+const ARCHIVE_RENDER_CACHE_VERSION = 2;
 const ARCHIVE_RENDER_CACHE_FILENAME = "digest-archive-v1.json";
 const MAX_RENDER_CACHE_ENTRIES = 512;
+const ARCHIVE_CVE_PATTERN = /\bCVE-\d{4}-\d{4,}\b/gi;
 const TOOL_ROOT = path.resolve(__dirname, "..");
 const RENDERER_DIGEST_FILES = [
   "scripts/digest-archive.js",
   "scripts/render-news-html.js",
+  "scripts/render-reader-script.js",
   "scripts/generated-artifact-contracts.js",
   "scripts/public-site.js",
   "scripts/source-health.js",
@@ -90,6 +92,13 @@ const RENDERER_DIGEST_FILES = [
 interface ArchiveRenderCacheEntry {
   readonly htmlSha256: string;
   readonly articleCount: number;
+  readonly sources: ReadonlyArray<string>;
+  readonly cves: ReadonlyArray<string>;
+  readonly headlines: ReadonlyArray<string>;
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
 function sha256Buffer(data: string | Buffer): string {
@@ -141,10 +150,16 @@ function loadArchiveRenderCache(cachePath: string): Map<string, ArchiveRenderCac
         && typeof value.articleCount === "number"
         && Number.isInteger(value.articleCount)
         && value.articleCount >= 0
+        && isStringArray(value.sources)
+        && isStringArray(value.cves)
+        && isStringArray(value.headlines)
       ) {
         entries.set(key, {
           htmlSha256: value.htmlSha256,
           articleCount: value.articleCount,
+          sources: value.sources,
+          cves: value.cves,
+          headlines: value.headlines,
         });
       }
     }
@@ -235,11 +250,48 @@ export function listDigestIssueDates(outputRoot: string): string[] {
     : [];
 }
 
+export function summarizeArchiveIssue(
+  issueDate: string,
+  articles: ReadonlyArray<RenderableArticle>,
+): ArchiveIssueSummary {
+  const sources = new Set<string>();
+  const cves = new Set<string>();
+  const headlines: string[] = [];
+  const seenHeadlines = new Set<string>();
+
+  for (const article of articles) {
+    const source = typeof article.source === "string" ? article.source.trim() : "";
+    if (source) {
+      sources.add(source);
+    }
+    const title = typeof article.title === "string" ? article.title.trim() : "";
+    if (title && !seenHeadlines.has(title)) {
+      seenHeadlines.add(title);
+      headlines.push(title);
+    }
+    const summary = typeof article.summary === "string" ? article.summary : "";
+    const cveMatches = `${title} ${summary}`.match(ARCHIVE_CVE_PATTERN);
+    if (cveMatches) {
+      for (const match of cveMatches) {
+        cves.add(match.toUpperCase());
+      }
+    }
+  }
+
+  return {
+    issue_date: issueDate,
+    article_count: articles.length,
+    sources: Array.from(sources).sort(),
+    cves: Array.from(cves).sort(),
+    headlines,
+  };
+}
+
 export function renderArchiveIndex(issues: ReadonlyArray<ArchiveIssueSummary>): string {
   return generateHTML([], { view: { kind: "archive", issues } });
 }
 
-function writeArchiveIndex(
+export function writeArchiveIndex(
   outputRoot: string,
   precomputedIssues?: ReadonlyArray<ArchiveIssueSummary>,
 ): string[] {
@@ -248,8 +300,8 @@ function writeArchiveIndex(
     : listDigestIssueDates(outputRoot).map((issueDate) => {
         const manifest = JSON.parse(
           fs.readFileSync(path.join(outputRoot, "archive", issueDate, "index.json"), "utf8"),
-        ) as { articles: unknown[] };
-        return { issue_date: issueDate, article_count: manifest.articles.length };
+        ) as { articles: RenderableArticle[] };
+        return summarizeArchiveIssue(issueDate, manifest.articles);
       });
   writeFileIfChangedSync(path.join(outputRoot, "archive", "index.html"), renderArchiveIndex(issues));
   return issues.map((issue) => issue.issue_date);
@@ -343,7 +395,13 @@ export function refreshArchivePresentation(outputRoot: string): string[] {
         // Refresh insertion order for bounded LRU eviction.
         cacheEntries.delete(cacheKey);
         cacheEntries.set(cacheKey, cached);
-        issueSummaries.push({ issue_date: issueDate, article_count: cached.articleCount });
+        issueSummaries.push({
+          issue_date: issueDate,
+          article_count: cached.articleCount,
+          sources: cached.sources,
+          cves: cached.cves,
+          headlines: cached.headlines,
+        });
         continue;
       }
     }
@@ -353,15 +411,19 @@ export function refreshArchivePresentation(outputRoot: string): string[] {
     if (existingHtmlBytes === null || !existingHtmlBytes.equals(htmlBytes)) {
       writeFileAtomicSync(htmlPath, htmlBytes);
     }
+    const summary = summarizeArchiveIssue(issueDate, manifest.articles);
     if (cacheKey !== null) {
       cacheEntries.delete(cacheKey);
       cacheEntries.set(cacheKey, {
         htmlSha256: sha256Buffer(htmlBytes),
-        articleCount: manifest.articles.length,
+        articleCount: summary.article_count,
+        sources: summary.sources ?? [],
+        cves: summary.cves ?? [],
+        headlines: summary.headlines ?? [],
       });
       cacheDirty = true;
     }
-    issueSummaries.push({ issue_date: issueDate, article_count: manifest.articles.length });
+    issueSummaries.push(summary);
   }
 
   writeArchiveIndex(outputRoot, issueSummaries);

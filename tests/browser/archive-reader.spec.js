@@ -117,3 +117,118 @@ test('retained issue keeps source, full summary, identity and adjacent links wit
   await expect(page.locator('.subtitle')).toHaveText('Digest for October 3, 2026');
   await context.close();
 });
+
+const enrichedArchiveIssues = [
+  {
+    issue_date: '2026-10-03',
+    article_count: 2,
+    sources: ['Bleeping Computer', 'Unit 42'],
+    cves: ['CVE-2026-11111'],
+    headlines: ['Gateway zero-day CVE-2026-11111 under active scan', 'Ransomware group targets healthcare'],
+  },
+  {
+    issue_date: '2026-10-04',
+    article_count: 3,
+    sources: ['Cloudflare Security', 'Example'],
+    cves: ['CVE-2026-88779'],
+    headlines: ['NetScaler CVE-2026-88779 actively exploited', 'Workers OIDC token isolation'],
+  },
+  {
+    issue_date: '2026-10-05',
+    article_count: 2,
+    sources: ['Unit 42', 'Wiz Research'],
+    cves: ['CVE-2026-55555'],
+    headlines: ['Kubernetes RBAC privilege escalation advisory', 'Cloud identity chain hardening'],
+  },
+];
+
+async function enrichedArchiveFixtures(context) {
+  const html = renderArchiveIndex(enrichedArchiveIssues);
+  await context.route(/^http:\/\/127\.0\.0\.1:4173\/archive\/(?:\?.*)?$/, route =>
+    route.fulfill({ contentType: 'text/html', body: html }),
+  );
+  await context.route(/\/archive\/2026-10-0[345]\//, route => {
+    const date = new URL(route.request().url()).pathname.split('/')[2];
+    return route.fulfill({
+      contentType: 'text/html',
+      body: renderArchivePage({
+        schema_version: 1,
+        issue_date: date,
+        generated_at: `${date}T15:00:00Z`,
+        articles: articles.map(article => ({ ...article, id: articleFragment(article.link) })),
+      }, dates),
+    });
+  });
+}
+
+for (const width of [1280, 375]) {
+  test(`archive index filters locally by headline, CVE, source, URL state, and theme at ${width}px`, async ({ context, page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setViewportSize({ width, height: 900 });
+    await enrichedArchiveFixtures(context);
+
+    // Initial URL hydration via ?q=...&source=...
+    await page.goto('/archive/?q=cve-2026-88779&source=Cloudflare+Security');
+    await expect(page.locator('#archiveSearch')).toHaveValue('cve-2026-88779');
+    await expect(page.locator('#archiveSourceFilter')).toHaveValue('Cloudflare Security');
+    await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveCount(1);
+    await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveAttribute('data-issue-date', '2026-10-04');
+    await expect(page.locator('#archiveFilterStatus')).toHaveText('Showing 1 of 3 retained issues.');
+
+    // Reset restores all issues, clears URL params, and moves focus to #archiveSearch
+    await page.locator('#archiveResetFilters').click();
+    await expect(page.locator('#archiveSearch')).toBeFocused();
+    await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveCount(3);
+    await expect(page.locator('#archiveFilterStatus')).toContainText('Filters reset. Showing 3 of 3 retained issues.');
+    expect(new URL(page.url()).search).toBe('');
+
+    // Headline keyword search
+    await page.locator('#archiveSearch').fill('Kubernetes');
+    await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveCount(1);
+    await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveAttribute('data-issue-date', '2026-10-05');
+    await expect(page).toHaveURL(/q=Kubernetes/);
+
+    // Source dropdown filter + empty match recovery panel
+    await page.locator('#archiveSourceFilter').selectOption('Cloudflare Security');
+    await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveCount(0);
+    await expect(page.locator('#archiveEmptyFiltered')).toBeVisible();
+    await expect(page.locator('#archiveFilterStatus')).toContainText('Showing 0 of 3 retained issues.');
+    await page.locator('#archiveEmptyResetFilters').click();
+    await expect(page.locator('#archiveSearch')).toBeFocused();
+    await expect(page.locator('#archiveEmptyFiltered')).toBeHidden();
+    await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveCount(3);
+
+    // Source-only filter matches multiple issues
+    await page.locator('#archiveSourceFilter').selectOption('Unit 42');
+    await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveCount(2);
+    await expect(page).toHaveURL(/source=Unit\+42|source=Unit%2042/);
+    await page.locator('#archiveResetFilters').click();
+
+    // Unknown ?source= parameter clamps cleanly to All sources without blanking the select
+    await page.goto('/archive/?source=Unknown+Feed');
+    await expect(page.locator('#archiveSourceFilter')).toHaveValue('');
+    expect(await page.locator('#archiveSourceFilter').evaluate(el => el.selectedIndex)).toBe(0);
+    await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveCount(3);
+    await expect(page.locator('#archiveFilterStatus')).toHaveText('Showing 3 of 3 retained issues.');
+
+    // Check zero horizontal overflow in both light and dark themes
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    await page.locator('#themeToggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('archive index remains readable and navigable without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  await enrichedArchiveFixtures(context);
+  const page = await context.newPage();
+  await page.goto('/archive/');
+  await expect(page.locator('#archiveIssues > li.archive-issue-item')).toHaveCount(3);
+  await expect(page.locator('#archiveEmptyFiltered')).toBeHidden();
+  await page.getByRole('link', { name: 'October 4, 2026', exact: true }).click();
+  await expect(page.locator('.subtitle')).toHaveText('Digest for October 4, 2026');
+  await context.close();
+});

@@ -7,6 +7,7 @@ import { generateHTML, type RenderableArticle } from "./render-news-html";
 import {
   listDigestIssueDates,
   renderArchivePage,
+  writeArchiveIndex,
   type DigestArchiveManifest,
 } from "./digest-archive";
 import {
@@ -106,6 +107,10 @@ export function rebuildOfflineArtifacts(options: { readonly outputRoot?: string 
     if (existingArchiveHtml !== renderedArchiveHtml) {
       writeFileAtomicSync(currentArchiveHtmlPath, renderedArchiveHtml);
     }
+  }
+
+  if (issueDates.length > 0) {
+    writeArchiveIndex(outputRoot);
   }
 
   const connectionsSnapshot = buildReportingConnections({

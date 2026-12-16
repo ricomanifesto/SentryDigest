@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const cheerio = require('cheerio');
-const { renderArchivePage, renderArchiveIndex, refreshArchivePresentation } = require('../scripts/digest-archive');
+const { renderArchivePage, renderArchiveIndex, refreshArchivePresentation, writeArchiveIndex, summarizeArchiveIssue } = require('../scripts/digest-archive');
 const { generateHTML } = require('../scripts/render-news-html');
 const { articleFragment } = require('../scripts/reporting-identity');
 
@@ -99,4 +99,135 @@ test('historical context links use the emitted origin without rewriting snapshot
   assert.equal($('.insight-context-link').attr('href'), emittedOrigin('SentryInsight'));
   assert.equal($('.insight-context time').attr('datetime'), historical.insight_context.manifest_generated_at);
   assert.equal(JSON.stringify(historical), before);
+});
+
+test('renderArchiveIndex renders local search controls, enriched metadata, and backward-compatible summaries', () => {
+  const minimal = cheerio.load(renderArchiveIndex([{ issue_date: '2026-10-04', article_count: 1 }]));
+  assert.equal(minimal('section.archive-controls[aria-label="Filter retained issues"]').length, 1);
+  assert.equal(minimal('#archiveSearch').attr('type'), 'search');
+  assert.equal(minimal('#archiveSourceFilter option').length, 1);
+  assert.equal(minimal('#archiveResetFilters').attr('type'), 'button');
+  assert.equal(minimal('#archiveFilterStatus').text().trim(), 'Showing 1 of 1 retained issue.');
+  assert.equal(minimal('#archiveEmptyFiltered[hidden]').length, 1);
+  assert.equal(minimal('ol.archive-issues#archiveIssues li.archive-issue-item').length, 1);
+  assert.equal(minimal('li.archive-issue-item').attr('data-issue-date'), '2026-10-04');
+  assert.equal(minimal('li.archive-issue-item').attr('data-sources'), '');
+  assert.equal(minimal('li.archive-issue-item').attr('data-cves'), '');
+  assert.equal(minimal('li.archive-issue-item').attr('data-search'), '2026-10-04 october 4, 2026');
+  assert.equal(minimal('.archive-issue-headline').length, 0);
+  assert.equal(minimal('.archive-issue-meta').length, 0);
+
+  const enrichedHtml = renderArchiveIndex([
+    {
+      issue_date: '2026-10-03',
+      article_count: 2,
+      sources: ['Unit 42', 'Bleeping Computer'],
+      cves: ['cve-2026-22222', 'CVE-2026-11111'],
+      headlines: ['Zero-day patch issued for gateway', 'Ransomware update'],
+    },
+    {
+      issue_date: '2026-10-04',
+      article_count: 6,
+      sources: ['Wiz Research', 'Unit 42', 'Rapid7', 'Dark Reading', 'Cloudflare Security', 'Bleeping Computer'],
+      cves: ['CVE-2026-88779', 'CVE-2026-88780', 'CVE-2026-88781', 'CVE-2026-88782', 'CVE-2026-88783'],
+      headlines: ['NetScaler CVE-2026-88779 actively exploited', 'Second headline'],
+    },
+  ]);
+  assert.doesNotMatch(enrichedHtml, /fetch\(/);
+  const $ = cheerio.load(enrichedHtml);
+  const sourceOptions = $('#archiveSourceFilter option').map((_, el) => $(el).attr('value')).get();
+  assert.deepEqual(sourceOptions, [
+    '',
+    'Bleeping Computer',
+    'Cloudflare Security',
+    'Dark Reading',
+    'Rapid7',
+    'Unit 42',
+    'Wiz Research',
+  ]);
+  assert.equal($('#archiveFilterStatus').text().trim(), 'Showing 2 of 2 retained issues.');
+
+  const items = $('#archiveIssues > li.archive-issue-item');
+  assert.equal(items.length, 2);
+  const newest = items.eq(0);
+  assert.equal(newest.attr('data-issue-date'), '2026-10-04');
+  assert.equal(
+    newest.attr('data-sources'),
+    'Bleeping Computer|Cloudflare Security|Dark Reading|Rapid7|Unit 42|Wiz Research',
+  );
+  assert.equal(
+    newest.attr('data-cves'),
+    'CVE-2026-88779,CVE-2026-88780,CVE-2026-88781,CVE-2026-88782,CVE-2026-88783',
+  );
+  assert.match(newest.attr('data-search'), /netscaler cve-2026-88779 actively exploited/);
+  assert.match(newest.attr('data-search'), /second headline/);
+  assert.match(newest.attr('data-search'), /wiz research/);
+  assert.equal(newest.find('.archive-issue-headline').text().trim(), 'NetScaler CVE-2026-88779 actively exploited');
+  assert.match(newest.find('.archive-issue-sources').text(), /\+1 more/);
+  assert.equal(newest.find('.archive-cve-badge').length, 4);
+  assert.equal(newest.find('.archive-cve-more').text().trim(), '+1 more CVE');
+});
+
+test('summarizeArchiveIssue and cached refreshArchivePresentation preserve enriched index metadata', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archive-index-enrich-'));
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archive-index-cache-'));
+  const previousCacheDir = process.env.SENTRYDIGEST_CACHE_DIR;
+  process.env.SENTRYDIGEST_CACHE_DIR = cacheDir;
+  t.after(() => {
+    if (previousCacheDir === undefined) delete process.env.SENTRYDIGEST_CACHE_DIR;
+    else process.env.SENTRYDIGEST_CACHE_DIR = previousCacheDir;
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(cacheDir, { recursive: true, force: true });
+  });
+
+  const summary = summarizeArchiveIssue('2026-10-04', [
+    {
+      title: '  NetScaler cve-2026-88779 actively exploited  ',
+      summary: 'Follow-up mentions CVE-2026-10001 and CVE-2026-88779.',
+      source: '  Unit 42 ',
+    },
+    {
+      title: 'Cloud identity briefing',
+      summary: 'No CVE mentioned here.',
+      source: 'Bleeping Computer',
+    },
+  ]);
+  assert.deepEqual(summary, {
+    issue_date: '2026-10-04',
+    article_count: 2,
+    sources: ['Bleeping Computer', 'Unit 42'],
+    cves: ['CVE-2026-10001', 'CVE-2026-88779'],
+    headlines: ['NetScaler cve-2026-88779 actively exploited', 'Cloud identity briefing'],
+  });
+
+  const dir = path.join(root, 'archive', '2026-10-04');
+  fs.mkdirSync(dir, { recursive: true });
+  const manifestPath = path.join(dir, 'index.json');
+  const rawManifest = JSON.stringify({
+    schema_version: 1,
+    issue_date: '2026-10-04',
+    generated_at: '2026-10-04T15:00:00.000Z',
+    articles: [
+      { ...article, id: articleFragment(article.link), summary: 'Details on cve-2026-99001 and CVE-2026-88779.' },
+    ],
+  }, null, 2);
+  fs.writeFileSync(manifestPath, rawManifest);
+
+  // Cold refresh populates archive/index.html and render cache.
+  refreshArchivePresentation(root);
+  const coldHtml = fs.readFileSync(path.join(root, 'archive', 'index.html'), 'utf8');
+  const $cold = cheerio.load(coldHtml);
+  assert.equal($cold('li.archive-issue-item').attr('data-sources'), 'Example');
+  assert.equal($cold('li.archive-issue-item').attr('data-cves'), 'CVE-2026-88779,CVE-2026-99001');
+  assert.match($cold('li.archive-issue-item').attr('data-search'), /netscaler cve-2026-88779 actively exploited/);
+
+  // Warm cached refresh must preserve identical enriched archive/index.html and leave index.json untouched.
+  refreshArchivePresentation(root);
+  assert.equal(fs.readFileSync(path.join(root, 'archive', 'index.html'), 'utf8'), coldHtml);
+  assert.equal(fs.readFileSync(manifestPath, 'utf8'), rawManifest);
+
+  // Direct writeArchiveIndex without precomputed summaries also produces identical enriched HTML.
+  fs.unlinkSync(path.join(root, 'archive', 'index.html'));
+  writeArchiveIndex(root);
+  assert.equal(fs.readFileSync(path.join(root, 'archive', 'index.html'), 'utf8'), coldHtml);
 });
