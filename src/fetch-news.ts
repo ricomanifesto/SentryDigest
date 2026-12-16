@@ -677,10 +677,20 @@ export interface FetchNewsSnapshotOptions {
     readonly maxNewsItems: number;
   };
   readonly fetchFeed?: (source: EnabledRssSource) => Promise<FetchedNewsArticle[]>;
+  readonly previousNewsItems?: ReadonlyArray<FetchedNewsArticle>;
   readonly logger?: { error: (...args: unknown[]) => void; log?: (...args: unknown[]) => void };
   readonly concurrency?: number;
   readonly configPath?: string;
   readonly now?: Date;
+}
+
+export interface SourceFetchObservation {
+  readonly name: string;
+  readonly fetchSucceeded: boolean;
+  readonly error: string | null;
+  readonly fetchedEligibleCount: number;
+  readonly retainedFallbackCount: number;
+  readonly selectedItemCount: number;
 }
 
 export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* (
@@ -689,6 +699,7 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
   const {
     sourceConfig = loadSourceConfig(options),
     fetchFeed = fetchRSSFeed,
+    previousNewsItems = [],
     logger = console,
     concurrency = DEFAULT_FETCH_CONCURRENCY,
   } = options;
@@ -706,28 +717,62 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
 
   const allNewsArrays: FetchedNewsArticle[][] = [];
   const sourceContributions: SourceContribution[] = [];
+  const rawObservations: Array<{
+    readonly name: string;
+    readonly fetchSucceeded: boolean;
+    readonly error: string | null;
+    readonly fetchedEligibleCount: number;
+    readonly retainedFallbackCount: number;
+  }> = [];
+  let successfulLiveFetchCount = 0;
 
   fetchResults.forEach((result, index) => {
+    const sourceName = sources[index].name;
     if (Result.isSuccess(result)) {
+      successfulLiveFetchCount += 1;
       const eligibleArticles = result.success.filter((article) => !isVirtualEventPromotion(article));
       allNewsArrays.push(eligibleArticles);
       sourceContributions.push({
-        name: sources[index].name,
+        name: sourceName,
         lastContributedAt: newestContributionTimestamp(
           eligibleArticles.map((article) => article?.date),
         ),
+      });
+      rawObservations.push({
+        name: sourceName,
+        fetchSucceeded: true,
+        error: null,
+        fetchedEligibleCount: eligibleArticles.length,
+        retainedFallbackCount: 0,
       });
       return;
     }
 
     const reason = result.failure;
+    const errorMessage = extractErrorMessage(reason);
     logger.error(
-      `Error fetching from ${sources[index].name}:`,
-      extractErrorMessage(reason),
+      `Error fetching from ${sourceName}:`,
+      errorMessage,
     );
+    const retainedArticles = previousNewsItems.filter(
+      (article) =>
+        Boolean(article)
+        && article.source === sourceName
+        && !isVirtualEventPromotion(article),
+    );
+    if (retainedArticles.length > 0) {
+      allNewsArrays.push(retainedArticles);
+    }
+    rawObservations.push({
+      name: sourceName,
+      fetchSucceeded: false,
+      error: errorMessage,
+      fetchedEligibleCount: 0,
+      retainedFallbackCount: retainedArticles.length,
+    });
   });
 
-  if (allNewsArrays.length === 0) {
+  if (successfulLiveFetchCount === 0) {
     return yield* Effect.fail(
       new Error(`Failed to fetch all ${sources.length} enabled RSS sources`),
     );
@@ -744,15 +789,27 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
   // Keep full text for exclusions above. Only shorten the selected articles.
   allNews.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
+  const newsItems = allNews.slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
+  const selectedCounts = new Map<string, number>();
+  for (const item of newsItems) {
+    selectedCounts.set(item.source, (selectedCounts.get(item.source) || 0) + 1);
+  }
+  const sourceObservations: SourceFetchObservation[] = rawObservations.map((observation) => ({
+    ...observation,
+    selectedItemCount: selectedCounts.get(observation.name) || 0,
+  }));
+
   return {
-    newsItems: allNews.slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary),
+    newsItems,
     sourceContributions,
+    sourceObservations,
   };
 });
 
 export async function fetchNewsSnapshot(options: FetchNewsSnapshotOptions = {}): Promise<{
   readonly newsItems: FetchedNewsArticle[];
   readonly sourceContributions: SourceContribution[];
+  readonly sourceObservations: SourceFetchObservation[];
 }> {
   const exit = await Effect.runPromiseExit(fetchNewsSnapshotEffect(options));
   if (Exit.isFailure(exit)) {
@@ -934,7 +991,30 @@ async function main(): Promise<void> {
     const sources = sourceConfig.enabledRssSources;
 
     console.log("Fetching news...");
-    const snapshot = await fetchNewsSnapshot({ sourceConfig });
+    let existingNewsItems: FetchedNewsArticle[] = [];
+    try {
+      if (fs.existsSync(newsDataPath)) {
+        const parsed = JSON.parse(fs.readFileSync(newsDataPath, "utf8")) as unknown;
+        if (Array.isArray(parsed)) {
+          existingNewsItems = parsed
+            .filter((item): item is Record<string, unknown> => isPlainObject(item) && Predicate.isString(item.source))
+            .map((item) => ({
+              title: String(item.title ?? ""),
+              link: String(item.link ?? ""),
+              date: normalizeFeedDate(item.date),
+              source: String(item.source),
+              summary: String(item.summary ?? ""),
+              ...(Predicate.isString(item.firstSeen) ? { firstSeen: item.firstSeen } : {}),
+            }));
+        }
+      }
+    } catch {
+      existingNewsItems = [];
+    }
+    const snapshot = await fetchNewsSnapshot({
+      sourceConfig,
+      previousNewsItems: existingNewsItems,
+    });
     console.log(`Fetched ${snapshot.newsItems.length} news items from ${sources.length} active sources`);
 
     const insightSnapshotPath = path.join(__dirname, "../sentryinsight-findings.json");

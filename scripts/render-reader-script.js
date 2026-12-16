@@ -33,10 +33,7 @@ function renderReaderScript({
   sourceCount,
   showSignals
 }) {
-  const exploitationSignalsScript = showSignals ? `
-      const expPanel = q('#exploitationSignalsPanel');
-      if (expPanel && window.matchMedia && window.matchMedia('(min-width: 641px)').matches) expPanel.open = true;` : "";
-  return `  <script>
+  const themeBootstrap = `  <script>
     (function(){
       const root = document.documentElement;
       const themeKey = 'sentrydigest:theme';
@@ -47,9 +44,17 @@ function renderReaderScript({
         const dark = root.getAttribute('data-theme') === 'dark';
         root.setAttribute('data-theme', dark ? 'light' : 'dark');
         localStorage.setItem(themeKey, dark ? 'light' : 'dark');
-      });
+      });`;
+  if (archiveIndex) {
+    return `${themeBootstrap}
+    })();
+  </script>`;
+  }
+  const exploitationSignalsScript = showSignals ? `
+      const expPanel = q('#exploitationSignalsPanel');
+      if (expPanel && window.matchMedia && window.matchMedia('(min-width: 641px)').matches) expPanel.open = true;` : "";
+  return `${themeBootstrap}
 
-      ${archiveIndex ? "return;" : ""}
       const q = (sel) => document.querySelector(sel);
       const qa = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel));
       const search = q('#search');
@@ -103,13 +108,31 @@ function renderReaderScript({
         handoffFilter: 'Handoff',
       };
 
-      function applyQueryState(){
+      function readQueryFilterState(){
         const params = new URLSearchParams(window.location.search);
+        const state = {};
+        Object.keys(filterParams).forEach(function(key){
+          const raw = params.get(filterParams[key]);
+          state[key] = raw === null ? '' : raw;
+        });
+        return state;
+      }
+
+      function applyQueryState(){
+        const state = readQueryFilterState();
         Object.keys(filterParams).forEach(function(key){
           const control = filterControls[key];
           if (!control) return;
-          const value = params.get(filterParams[key]);
-          if (value !== null) control.value = value;
+          const nextValue = state[key];
+          if (control.tagName === 'SELECT') {
+            const options = control.options ? Array.prototype.slice.call(control.options) : [];
+            const hasOption = nextValue === '' || options.some(function(option){
+              return option.value === nextValue;
+            });
+            control.value = hasOption ? nextValue : '';
+          } else {
+            control.value = nextValue;
+          }
         });
       }
 
@@ -127,7 +150,10 @@ function renderReaderScript({
         });
         const nextSearch = params.toString();
         const nextUrl = window.location.pathname + (nextSearch ? '?' + nextSearch : '') + window.location.hash;
-        window.history.replaceState(null, '', nextUrl);
+        const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+        if (nextUrl !== currentUrl) {
+          window.history.replaceState(null, '', nextUrl);
+        }
       }
 
       function getControlLabel(control){

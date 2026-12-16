@@ -1173,3 +1173,90 @@ test('generateHTML leaves short summaries as plain escaped content', () => {
   assert.doesNotMatch(html, /<details class="summary-disclosure"/);
   assert.doesNotMatch(html, /<p class="news-summary summary-full"/);
 });
+
+test('fetchNewsSnapshot retains prior non-promotion articles for a single failed source and records observations', async () => {
+  const sourceConfig = {
+    enabledRssSources: [
+      { name: 'Healthy Source' },
+      { name: 'Flaky Source' },
+    ],
+    maxNewsItems: 10,
+  };
+  const previousNewsItems = [
+    {
+      title: 'Retained advisory from prior snapshot',
+      link: 'https://example.com/flaky-retained',
+      date: new Date('2026-08-12T10:00:00.000Z'),
+      source: 'Flaky Source',
+      summary: 'Prior security reporting.',
+    },
+    {
+      title: '[Virtual Event] Register now',
+      link: 'https://example.com/flaky-promo',
+      date: new Date('2026-08-13T10:00:00.000Z'),
+      source: 'Flaky Source',
+      summary: 'Promotional webinar.',
+    },
+    {
+      title: 'Old healthy item',
+      link: 'https://example.com/old-healthy',
+      date: new Date('2026-08-11T10:00:00.000Z'),
+      source: 'Healthy Source',
+      summary: 'Should not duplicate live fetch.',
+    },
+  ];
+
+  const snapshot = await fetchNewsSnapshot({
+    sourceConfig,
+    previousNewsItems,
+    fetchFeed: async (source) => {
+      if (source.name === 'Flaky Source') {
+        throw new Error('upstream timeout');
+      }
+      return [{
+        title: 'Fresh healthy advisory',
+        link: 'https://example.com/fresh-healthy',
+        date: new Date('2026-08-13T12:00:00.000Z'),
+        source: source.name,
+        summary: 'Current item.',
+      }];
+    },
+    logger: { error() {} },
+  });
+
+  assert.deepEqual(
+    snapshot.newsItems.map((item) => item.link),
+    ['https://example.com/fresh-healthy', 'https://example.com/flaky-retained'],
+  );
+  assert.deepEqual(snapshot.sourceObservations, [
+    {
+      name: 'Healthy Source',
+      fetchSucceeded: true,
+      error: null,
+      fetchedEligibleCount: 1,
+      retainedFallbackCount: 0,
+      selectedItemCount: 1,
+    },
+    {
+      name: 'Flaky Source',
+      fetchSucceeded: false,
+      error: 'upstream timeout',
+      fetchedEligibleCount: 0,
+      retainedFallbackCount: 1,
+      selectedItemCount: 1,
+    },
+  ]);
+
+  // A total live outage still fails closed even when previousNewsItems are present.
+  await assert.rejects(
+    fetchNewsSnapshot({
+      sourceConfig,
+      previousNewsItems,
+      fetchFeed: async () => {
+        throw new Error('all feeds down');
+      },
+      logger: { error() {} },
+    }),
+    /Failed to fetch all 2 enabled RSS sources/,
+  );
+});

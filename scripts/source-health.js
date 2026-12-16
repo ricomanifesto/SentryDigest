@@ -24,7 +24,9 @@ __export(source_health_exports, {
   SOURCE_STALE_AFTER_DAYS: () => SOURCE_STALE_AFTER_DAYS,
   SourceHealthEntrySchema: () => SourceHealthEntrySchema,
   SourceHealthStatusSchema: () => SourceHealthStatusSchema,
+  SourceObservationStateSchema: () => SourceObservationStateSchema,
   collectSourceHealth: () => collectSourceHealth,
+  deriveSourceObservationStates: () => deriveSourceObservationStates,
   describeSourceHealth: () => describeSourceHealth,
   newestContributionTimestamp: () => newestContributionTimestamp,
   normalizeContributionTimestamp: () => normalizeContributionTimestamp,
@@ -52,6 +54,58 @@ var DescribedSourceHealthSchema = import_effect_runtime.Schema.Struct({
   status: SourceHealthStatusSchema,
   quietForDays: import_effect_runtime.Schema.NullOr(import_effect_runtime.Schema.Int)
 });
+var SourceObservationStateSchema = import_effect_runtime.Schema.Union([
+  import_effect_runtime.Schema.Struct({
+    state: import_effect_runtime.Schema.Literal("active"),
+    name: import_effect_runtime.Schema.String,
+    fetchedEligibleCount: import_effect_runtime.Schema.Int,
+    selectedItemCount: import_effect_runtime.Schema.Int,
+    lastContributedAt: import_effect_runtime.Schema.NullOr(import_effect_runtime.Schema.String),
+    quietForDays: import_effect_runtime.Schema.Literal(0)
+  }),
+  import_effect_runtime.Schema.Struct({
+    state: import_effect_runtime.Schema.Literal("evicted_by_top_n"),
+    name: import_effect_runtime.Schema.String,
+    fetchedEligibleCount: import_effect_runtime.Schema.Int,
+    selectedItemCount: import_effect_runtime.Schema.Literal(0),
+    lastContributedAt: import_effect_runtime.Schema.NullOr(import_effect_runtime.Schema.String),
+    quietForDays: import_effect_runtime.Schema.NullOr(import_effect_runtime.Schema.Int)
+  }),
+  import_effect_runtime.Schema.Struct({
+    state: import_effect_runtime.Schema.Literal("empty_feed"),
+    name: import_effect_runtime.Schema.String,
+    fetchedEligibleCount: import_effect_runtime.Schema.Literal(0),
+    selectedItemCount: import_effect_runtime.Schema.Literal(0),
+    lastContributedAt: import_effect_runtime.Schema.String,
+    quietForDays: import_effect_runtime.Schema.Int
+  }),
+  import_effect_runtime.Schema.Struct({
+    state: import_effect_runtime.Schema.Literal("degraded_fetch_error"),
+    name: import_effect_runtime.Schema.String,
+    fetchedEligibleCount: import_effect_runtime.Schema.Literal(0),
+    selectedItemCount: import_effect_runtime.Schema.Int,
+    retainedItemCount: import_effect_runtime.Schema.Int,
+    fetchError: import_effect_runtime.Schema.String,
+    lastContributedAt: import_effect_runtime.Schema.NullOr(import_effect_runtime.Schema.String),
+    quietForDays: import_effect_runtime.Schema.NullOr(import_effect_runtime.Schema.Int)
+  }),
+  import_effect_runtime.Schema.Struct({
+    state: import_effect_runtime.Schema.Literal("stale"),
+    name: import_effect_runtime.Schema.String,
+    fetchedEligibleCount: import_effect_runtime.Schema.Int,
+    selectedItemCount: import_effect_runtime.Schema.Literal(0),
+    lastContributedAt: import_effect_runtime.Schema.String,
+    quietForDays: import_effect_runtime.Schema.Int
+  }),
+  import_effect_runtime.Schema.Struct({
+    state: import_effect_runtime.Schema.Literal("unobserved"),
+    name: import_effect_runtime.Schema.String,
+    fetchedEligibleCount: import_effect_runtime.Schema.Literal(0),
+    selectedItemCount: import_effect_runtime.Schema.Literal(0),
+    lastContributedAt: import_effect_runtime.Schema.Null,
+    quietForDays: import_effect_runtime.Schema.Null
+  })
+]);
 function normalizeContributionTimestamp(value) {
   if (!value) {
     return null;
@@ -151,13 +205,92 @@ function updateSourceContributionHistory(config, sourceContributions = [], newsI
   });
   return config;
 }
+function deriveSourceObservationStates(observations = [], asOf = /* @__PURE__ */ new Date()) {
+  const observedAt = new Date(asOf).getTime();
+  if (!Number.isFinite(observedAt)) {
+    throw new Error("source health observation time must be a valid date");
+  }
+  return observations.map((observation) => {
+    const lastContributedAt = normalizeContributionTimestamp(observation.lastContributedAt);
+    const quietForDays = lastContributedAt ? Math.floor(Math.max(0, observedAt - new Date(lastContributedAt).getTime()) / DAY_MS) : null;
+    const fetchedEligibleCount = Math.max(0, Math.trunc(observation.fetchedEligibleCount || 0));
+    const selectedItemCount = Math.max(0, Math.trunc(observation.selectedItemCount || 0));
+    if (!observation.fetchSucceeded) {
+      const retainedItemCount = Math.max(
+        0,
+        Math.trunc(observation.retainedItemCount ?? observation.retainedFallbackCount ?? 0)
+      );
+      const fetchError = import_effect_runtime.Predicate.isString(observation.fetchError) && observation.fetchError.trim() || import_effect_runtime.Predicate.isString(observation.error) && observation.error.trim() || "fetch failed";
+      return {
+        state: "degraded_fetch_error",
+        name: observation.name,
+        fetchedEligibleCount: 0,
+        selectedItemCount,
+        retainedItemCount,
+        fetchError,
+        lastContributedAt,
+        quietForDays
+      };
+    }
+    if (selectedItemCount > 0) {
+      return {
+        state: "active",
+        name: observation.name,
+        fetchedEligibleCount,
+        selectedItemCount,
+        lastContributedAt,
+        quietForDays: 0
+      };
+    }
+    if (lastContributedAt !== null && quietForDays !== null && quietForDays >= SOURCE_STALE_AFTER_DAYS) {
+      return {
+        state: "stale",
+        name: observation.name,
+        fetchedEligibleCount,
+        selectedItemCount: 0,
+        lastContributedAt,
+        quietForDays
+      };
+    }
+    if (fetchedEligibleCount > 0) {
+      return {
+        state: "evicted_by_top_n",
+        name: observation.name,
+        fetchedEligibleCount,
+        selectedItemCount: 0,
+        lastContributedAt,
+        quietForDays
+      };
+    }
+    if (lastContributedAt !== null && quietForDays !== null) {
+      return {
+        state: "empty_feed",
+        name: observation.name,
+        fetchedEligibleCount: 0,
+        selectedItemCount: 0,
+        lastContributedAt,
+        quietForDays
+      };
+    }
+    return {
+      state: "unobserved",
+      name: observation.name,
+      fetchedEligibleCount: 0,
+      selectedItemCount: 0,
+      lastContributedAt: null,
+      quietForDays: null
+    };
+  });
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   DescribedSourceHealthSchema,
   SOURCE_STALE_AFTER_DAYS,
   SourceHealthEntrySchema,
   SourceHealthStatusSchema,
+  SourceObservationStateSchema,
   collectSourceHealth,
+  deriveSourceObservationStates,
   describeSourceHealth,
   newestContributionTimestamp,
   normalizeContributionTimestamp,

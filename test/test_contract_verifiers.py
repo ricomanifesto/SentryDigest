@@ -12,8 +12,11 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
-VERIFIERS = sorted(CONTRACTS.glob("*-verifier-v1.py"))
-KIT_VERIFIER = CONTRACTS / "portfolio-primitives-verifier-v1.py"
+VERIFIERS = sorted(CONTRACTS.glob("*-verifier-v*.py"))
+KIT_VERIFIERS = (
+    (CONTRACTS / "portfolio-primitives-verifier-v1.py", "portfolio-primitives-v1.json"),
+    (CONTRACTS / "portfolio-primitives-verifier-v2.py", "portfolio-primitives-v2.json"),
+)
 
 
 class ContractVerifierTests(unittest.TestCase):
@@ -39,7 +42,7 @@ class ContractVerifierTests(unittest.TestCase):
         for verifier in VERIFIERS:
             with self.subTest(verifier=verifier.name):
                 reference = verifier.with_name(
-                    verifier.name.replace("-verifier-v1.py", "-v1.json")
+                    verifier.name.replace("-verifier-", "-").removesuffix(".py") + ".json"
                 )
                 local = self.root / reference.name
                 command = (
@@ -90,40 +93,46 @@ class ContractVerifierTests(unittest.TestCase):
                 self.assertEqual(target.read_bytes(), payload)
 
     def test_publication_kit_requires_a_valid_shared_manifest(self) -> None:
-        manifest = self.root / "contracts" / "portfolio-primitives-v1.json"
-        manifest.parent.mkdir()
-        command = ("verify-publication-kit", "--repo-root", self.root)
-        self.assertIn("Could not read", self.assert_cli(KIT_VERIFIER, 3, *command))
-        manifest.write_text("{}")
-        self.assertIn("non-empty", self.assert_cli(KIT_VERIFIER, 3, *command))
-        site_config = {"publication/site.json": "0" * 64}
-        manifest.write_text(json.dumps({"publication_kit_files": site_config}))
-        self.assertIn("Malformed", self.assert_cli(KIT_VERIFIER, 3, *command))
+        for verifier, contract_name in KIT_VERIFIERS:
+            with self.subTest(verifier=verifier.name):
+                root = self.root / verifier.stem
+                manifest = root / "contracts" / contract_name
+                manifest.parent.mkdir(parents=True)
+                command = ("verify-publication-kit", "--repo-root", root)
+                self.assertIn("Could not read", self.assert_cli(verifier, 3, *command))
+                manifest.write_text("{}")
+                self.assertIn("non-empty", self.assert_cli(verifier, 3, *command))
+                site_config = {"publication/site.json": "0" * 64}
+                manifest.write_text(json.dumps({"publication_kit_files": site_config}))
+                self.assertIn("Malformed", self.assert_cli(verifier, 3, *command))
 
     def test_publication_kit_rejects_drift_and_symlinks(self) -> None:
-        kit = self.root / "publication"
-        kit.mkdir()
-        entry = kit / "cli.js"
-        entry.write_bytes(b"fixture")
-        (kit / "site.json").write_text("{}")
-        manifest = self.root / "contract.json"
-        digest = hashlib.sha256(entry.read_bytes()).hexdigest()
-        manifest.write_text(
-            json.dumps({"publication_kit_files": {"publication/cli.js": digest}})
-        )
-        command = (
-            "verify-publication-kit",
-            "--repo-root",
-            self.root,
-            "--contract-path",
-            manifest,
-        )
-        self.assert_cli(KIT_VERIFIER, 0, *command)
-        entry.write_bytes(b"changed")
-        (kit / "extra").touch()
-        self.assertIn("modified files", self.assert_cli(KIT_VERIFIER, 3, *command))
-        entry.unlink()
-        entry.symlink_to(manifest)
-        failures = self.assert_cli(KIT_VERIFIER, 3, *command)
-        for message in ("symlinks refused", "missing files", "unexpected files"):
-            self.assertIn(message, failures)
+        for verifier, _ in KIT_VERIFIERS:
+            with self.subTest(verifier=verifier.name):
+                root = self.root / f"{verifier.stem}-drift"
+                kit = root / "publication"
+                kit.mkdir(parents=True)
+                entry = kit / "cli.js"
+                entry.write_bytes(b"fixture")
+                (kit / "site.json").write_text("{}")
+                manifest = root / "contract.json"
+                digest = hashlib.sha256(entry.read_bytes()).hexdigest()
+                manifest.write_text(
+                    json.dumps({"publication_kit_files": {"publication/cli.js": digest}})
+                )
+                command = (
+                    "verify-publication-kit",
+                    "--repo-root",
+                    root,
+                    "--contract-path",
+                    manifest,
+                )
+                self.assert_cli(verifier, 0, *command)
+                entry.write_bytes(b"changed")
+                (kit / "extra").touch()
+                self.assertIn("modified files", self.assert_cli(verifier, 3, *command))
+                entry.unlink()
+                entry.symlink_to(manifest)
+                failures = self.assert_cli(verifier, 3, *command)
+                for message in ("symlinks refused", "missing files", "unexpected files"):
+                    self.assertIn(message, failures)

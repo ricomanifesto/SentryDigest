@@ -1,6 +1,7 @@
 const { emittedOrigin } = require('../scripts/public-site');
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const vm = require('node:vm');
 
 const {
   HANDOFF_DESTINATION_CONTRACT,
@@ -625,4 +626,140 @@ test('generated digest exposes accessible Security & GRC Notes discovery links w
     /<a data-newsletter-link href="https:\/\/newsletter\.ricomanifesto\.com\/" target="_blank" rel="noopener noreferrer" aria-label="Read Security &amp; GRC Notes email briefings">Security &amp; GRC Notes<\/a>/,
   );
   assert.match(html, /Scheduled every 3 hours/);
+});
+
+test('archive index renders only the theme-toggle script without unreachable filter JS', () => {
+  const html = generateHTML([], {
+    generatedAt: GENERATED_AT,
+    view: { kind: 'archive', issues: [] },
+  });
+
+  assert.match(html, /const themeKey = 'sentrydigest:theme';/);
+  assert.match(html, /document\.getElementById\('themeToggle'\)/);
+  assert.doesNotMatch(html, /function applyQueryState/);
+  assert.doesNotMatch(html, /function updateCadenceHealth/);
+  assert.doesNotMatch(html, /function syncQueryState/);
+});
+
+test('reader script projects URLSearchParams on popstate, resets absent params, and clamps invalid select options', () => {
+  const html = generateHTML([
+    article({ title: 'Ransomware wave hits routers', source: 'Bleeping Computer' }),
+    article({ title: 'Cloud identity advisory', link: 'https://example.com/cloud', source: 'Dark Reading' }),
+  ], { generatedAt: GENERATED_AT });
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length >= 1, 'expected inline reader script');
+  const scriptSource = scripts.at(-1)[1];
+
+  function createControl(tagName, optionValues = []) {
+    const listeners = {};
+    const options = optionValues.map((value) => ({ value, textContent: value || 'All' }));
+    return {
+      tagName,
+      value: '',
+      options,
+      get selectedOptions() {
+        const match = options.find((opt) => opt.value === this.value);
+        return match ? [match] : [];
+      },
+      addEventListener(type, fn) {
+        listeners[type] = listeners[type] || [];
+        listeners[type].push(fn);
+      },
+      focus() {},
+    };
+  }
+
+  const controls = {
+    '#search': createControl('INPUT'),
+    '#sourceFilter': createControl('SELECT', ['', 'Bleeping Computer', 'Dark Reading']),
+    '#severityFilter': createControl('SELECT', ['', 'Critical', 'Elevated', 'Monitor']),
+    '#tagFilter': createControl('SELECT', ['', 'Ransomware']),
+    '#vendorFilter': createControl('SELECT', ['']),
+    '#ageFilter': createControl('SELECT', ['', 'Fresh', 'Recent', 'Older']),
+    '#handoffFilter': createControl('SELECT', ['']),
+  };
+
+  const replaceStateCalls = [];
+  const windowListeners = {};
+  const location = {
+    pathname: '/',
+    search: '?source=Bleeping+Computer&q=ransomware',
+    hash: '',
+  };
+  const windowObj = {
+    location,
+    history: {
+      replaceState(_state, _title, url) {
+        replaceStateCalls.push(url);
+        const parsed = new URL(url, 'https://sentrydigest.ricomanifesto.com');
+        location.pathname = parsed.pathname;
+        location.search = parsed.search;
+        location.hash = parsed.hash;
+      },
+    },
+    addEventListener(type, fn) {
+      windowListeners[type] = windowListeners[type] || [];
+      windowListeners[type].push(fn);
+    },
+    setInterval() {
+      return 1;
+    },
+  };
+
+  const documentObj = {
+    documentElement: {
+      attrs: {},
+      setAttribute(name, value) { this.attrs[name] = value; },
+      getAttribute(name) { return this.attrs[name] || null; },
+    },
+    getElementById() { return null; },
+    querySelector(selector) { return controls[selector] || null; },
+    querySelectorAll() { return []; },
+    createElement() {
+      return {
+        children: [],
+        attrs: {},
+        setAttribute(k, v) { this.attrs[k] = v; },
+        appendChild(child) { this.children.push(child); },
+      };
+    },
+    createTextNode(text) { return { text }; },
+  };
+
+  const sandbox = {
+    window: windowObj,
+    document: documentObj,
+    localStorage: { getItem: () => null, setItem() {} },
+    URLSearchParams,
+    Date,
+    Math,
+    Number,
+    Array,
+    Object,
+    Boolean,
+    setTimeout,
+    clearTimeout,
+  };
+  vm.runInNewContext(scriptSource, sandbox);
+
+  // Initial query params populate both controls.
+  assert.equal(controls['#sourceFilter'].value, 'Bleeping Computer');
+  assert.equal(controls['#search'].value, 'ransomware');
+  replaceStateCalls.length = 0;
+
+  // Browser Back to "/" fires popstate with empty search -> both controls reset to "" without re-pushing stale params.
+  location.search = '';
+  for (const handler of windowListeners.popstate || []) handler();
+  assert.equal(controls['#sourceFilter'].value, '');
+  assert.equal(controls['#search'].value, '');
+  assert.equal(location.search, '');
+  assert.deepEqual(replaceStateCalls, []);
+
+  // Navigating to an invalid <select> option clamps control.value to "" and cleans the URL.
+  location.search = '?source=Unknown+Feed&q=cve';
+  for (const handler of windowListeners.popstate || []) handler();
+  assert.equal(controls['#sourceFilter'].value, '');
+  assert.equal(controls['#search'].value, 'cve');
+  assert.equal(location.search, '?q=cve');
+  assert.deepEqual(replaceStateCalls, ['/?q=cve']);
 });

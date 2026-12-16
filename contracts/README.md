@@ -50,16 +50,23 @@ Update this list when a consumer workflow is added, renamed, or removed.
 
 ## Portfolio Primitives Contract
 
-SentryDigest also owns the cross-portfolio version-1 primitives contract shared across `SentryDigest`, `SentryInsight`, `GRCInsight`, `SentrySearch`, and `rico`:
+SentryDigest also owns the cross-portfolio primitives contracts shared across `SentryDigest`, `SentryInsight`, `GRCInsight`, `SentrySearch`, and `rico`:
 
-- `portfolio-primitives-v1.json` defines the canonical public artifact path boundary, excluded content markers, public fetch policy vectors, JEV decision protocol test vectors, model route provenance vectors, epistemic surface contract identifiers, and SHA-256 digests for the shared `publication/` kit files (excluding `publication/site.json`).
-- `portfolio-primitives-verifier-v1.py` verifies exact byte parity against the canonical owner (`ricomanifesto/SentryDigest`) and checks shared `publication/` kit files against `publication_kit_files`.
+- `portfolio-primitives-v1.json` (immutable released v1) defines the canonical public artifact path boundary, excluded content markers, public fetch policy vectors, JEV decision protocol test vectors, model route provenance vectors, epistemic surface contract identifiers, and SHA-256 digests for the v1 shared `publication/` kit files (excluding `publication/site.json`).
+- `portfolio-primitives-verifier-v1.py` verifies exact byte parity against the canonical v1 artifacts and checks shared `publication/` kit files against `portfolio-primitives-v1.json`.
+- `portfolio-primitives-v2.json` preserves all v1 boundary, fetch, JEV, route provenance, and epistemic surface definitions while updating `publication_kit_files` digests to the v2 shared `publication/` kit (explicit admission lifecycle state machine and CAS-safe chronological release state machine).
+- `portfolio-primitives-verifier-v2.py` verifies exact byte parity against the canonical v2 artifacts (`ricomanifesto/SentryDigest`) and checks shared `publication/` kit files against `portfolio-primitives-v2.json`.
 
 Subcommands:
 
 - `fetch --artifact <contract|verifier> --canonical-output <path> [--canonical-url <url>] [--timeout-seconds 15]` exits `0` on success or `2` when the canonical artifact is unavailable or exceeds the size ceiling.
 - `compare --artifact <contract|verifier> --local-artifact <path> --canonical-artifact <path>` exits `0` on exact byte match, `2` when the canonical artifact is missing or unreadable, or `3` on local missing file or byte drift.
 - `verify-publication-kit --repo-root <path> [--contract-path <path>]` checks every file under `publication/` except `publication/site.json` against `publication_kit_files` in the contract, exiting `0` on exact parity or `3` on missing, modified, or unexpected files.
+
+### Workflows That Enforce Portfolio Primitives Version 2
+
+- SentryDigest: `.github/workflows/validate.yml`
+- SentryDigest: `.github/workflows/publish-production.yml`
 
 ### Workflows That Enforce Portfolio Primitives Version 1
 
@@ -72,7 +79,7 @@ Subcommands:
 - SentrySearch: `.github/workflows/ci.yml`
 - rico: `.github/workflows/deploy.yml`
 
-Update this list when an owner or consumer workflow is added, renamed, or removed.
+Update these lists when an owner or consumer workflow is added, renamed, migrated, or removed.
 
 ## Digest Bundle Contract
 

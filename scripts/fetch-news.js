@@ -525,6 +525,7 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
   const {
     sourceConfig = loadSourceConfig(options),
     fetchFeed = fetchRSSFeed,
+    previousNewsItems = [],
     logger = console,
     concurrency = DEFAULT_FETCH_CONCURRENCY
   } = options;
@@ -539,25 +540,50 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
   );
   const allNewsArrays = [];
   const sourceContributions = [];
+  const rawObservations = [];
+  let successfulLiveFetchCount = 0;
   fetchResults.forEach((result, index) => {
+    const sourceName = sources[index].name;
     if (import_effect_runtime.Result.isSuccess(result)) {
+      successfulLiveFetchCount += 1;
       const eligibleArticles = result.success.filter((article) => !(0, import_feed_content_policy.isVirtualEventPromotion)(article));
       allNewsArrays.push(eligibleArticles);
       sourceContributions.push({
-        name: sources[index].name,
+        name: sourceName,
         lastContributedAt: (0, import_source_health.newestContributionTimestamp)(
           eligibleArticles.map((article) => article?.date)
         )
       });
+      rawObservations.push({
+        name: sourceName,
+        fetchSucceeded: true,
+        error: null,
+        fetchedEligibleCount: eligibleArticles.length,
+        retainedFallbackCount: 0
+      });
       return;
     }
     const reason = result.failure;
+    const errorMessage = (0, import_effect_runtime.extractErrorMessage)(reason);
     logger.error(
-      `Error fetching from ${sources[index].name}:`,
-      (0, import_effect_runtime.extractErrorMessage)(reason)
+      `Error fetching from ${sourceName}:`,
+      errorMessage
     );
+    const retainedArticles = previousNewsItems.filter(
+      (article) => Boolean(article) && article.source === sourceName && !(0, import_feed_content_policy.isVirtualEventPromotion)(article)
+    );
+    if (retainedArticles.length > 0) {
+      allNewsArrays.push(retainedArticles);
+    }
+    rawObservations.push({
+      name: sourceName,
+      fetchSucceeded: false,
+      error: errorMessage,
+      fetchedEligibleCount: 0,
+      retainedFallbackCount: retainedArticles.length
+    });
   });
-  if (allNewsArrays.length === 0) {
+  if (successfulLiveFetchCount === 0) {
     return yield* import_effect_runtime.Effect.fail(
       new Error(`Failed to fetch all ${sources.length} enabled RSS sources`)
     );
@@ -569,9 +595,19 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
     );
   }
   allNews.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const newsItems = allNews.slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
+  const selectedCounts = /* @__PURE__ */ new Map();
+  for (const item of newsItems) {
+    selectedCounts.set(item.source, (selectedCounts.get(item.source) || 0) + 1);
+  }
+  const sourceObservations = rawObservations.map((observation) => ({
+    ...observation,
+    selectedItemCount: selectedCounts.get(observation.name) || 0
+  }));
   return {
-    newsItems: allNews.slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary),
-    sourceContributions
+    newsItems,
+    sourceContributions,
+    sourceObservations
   };
 });
 async function fetchNewsSnapshot(options = {}) {
@@ -712,7 +748,28 @@ async function main() {
     const sourceConfig = loadSourceConfig();
     const sources = sourceConfig.enabledRssSources;
     console.log("Fetching news...");
-    const snapshot = await fetchNewsSnapshot({ sourceConfig });
+    let existingNewsItems = [];
+    try {
+      if (import_node_fs.default.existsSync(newsDataPath)) {
+        const parsed = JSON.parse(import_node_fs.default.readFileSync(newsDataPath, "utf8"));
+        if (Array.isArray(parsed)) {
+          existingNewsItems = parsed.filter((item) => (0, import_effect_runtime.isPlainObject)(item) && import_effect_runtime.Predicate.isString(item.source)).map((item) => ({
+            title: String(item.title ?? ""),
+            link: String(item.link ?? ""),
+            date: normalizeFeedDate(item.date),
+            source: String(item.source),
+            summary: String(item.summary ?? ""),
+            ...import_effect_runtime.Predicate.isString(item.firstSeen) ? { firstSeen: item.firstSeen } : {}
+          }));
+        }
+      }
+    } catch {
+      existingNewsItems = [];
+    }
+    const snapshot = await fetchNewsSnapshot({
+      sourceConfig,
+      previousNewsItems: existingNewsItems
+    });
     console.log(`Fetched ${snapshot.newsItems.length} news items from ${sources.length} active sources`);
     const insightSnapshotPath = import_node_path.default.join(__dirname, "../sentryinsight-findings.json");
     const insightContextPath = import_node_path.default.join(__dirname, "../sentryinsight-context.json");

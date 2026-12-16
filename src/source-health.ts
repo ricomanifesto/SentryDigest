@@ -27,6 +27,72 @@ export const DescribedSourceHealthSchema = Schema.Struct({
 });
 export type DescribedSourceHealth = typeof DescribedSourceHealthSchema["Type"];
 
+export const SourceObservationStateSchema = Schema.Union([
+  Schema.Struct({
+    state: Schema.Literal("active"),
+    name: Schema.String,
+    fetchedEligibleCount: Schema.Int,
+    selectedItemCount: Schema.Int,
+    lastContributedAt: Schema.NullOr(Schema.String),
+    quietForDays: Schema.Literal(0),
+  }),
+  Schema.Struct({
+    state: Schema.Literal("evicted_by_top_n"),
+    name: Schema.String,
+    fetchedEligibleCount: Schema.Int,
+    selectedItemCount: Schema.Literal(0),
+    lastContributedAt: Schema.NullOr(Schema.String),
+    quietForDays: Schema.NullOr(Schema.Int),
+  }),
+  Schema.Struct({
+    state: Schema.Literal("empty_feed"),
+    name: Schema.String,
+    fetchedEligibleCount: Schema.Literal(0),
+    selectedItemCount: Schema.Literal(0),
+    lastContributedAt: Schema.String,
+    quietForDays: Schema.Int,
+  }),
+  Schema.Struct({
+    state: Schema.Literal("degraded_fetch_error"),
+    name: Schema.String,
+    fetchedEligibleCount: Schema.Literal(0),
+    selectedItemCount: Schema.Int,
+    retainedItemCount: Schema.Int,
+    fetchError: Schema.String,
+    lastContributedAt: Schema.NullOr(Schema.String),
+    quietForDays: Schema.NullOr(Schema.Int),
+  }),
+  Schema.Struct({
+    state: Schema.Literal("stale"),
+    name: Schema.String,
+    fetchedEligibleCount: Schema.Int,
+    selectedItemCount: Schema.Literal(0),
+    lastContributedAt: Schema.String,
+    quietForDays: Schema.Int,
+  }),
+  Schema.Struct({
+    state: Schema.Literal("unobserved"),
+    name: Schema.String,
+    fetchedEligibleCount: Schema.Literal(0),
+    selectedItemCount: Schema.Literal(0),
+    lastContributedAt: Schema.Null,
+    quietForDays: Schema.Null,
+  }),
+]);
+export type SourceObservationState = typeof SourceObservationStateSchema["Type"];
+
+export interface SourceObservationInput {
+  readonly name: string;
+  readonly fetchSucceeded: boolean;
+  readonly fetchError?: string | null;
+  readonly error?: string | null;
+  readonly fetchedEligibleCount: number;
+  readonly selectedItemCount: number;
+  readonly retainedItemCount?: number;
+  readonly retainedFallbackCount?: number;
+  readonly lastContributedAt?: string | null;
+}
+
 export interface SourceRecordInput {
   readonly name: string;
   readonly enabled?: boolean;
@@ -174,4 +240,97 @@ export function updateSourceContributionHistory<T extends { sources?: SourceReco
   });
 
   return config;
+}
+
+export function deriveSourceObservationStates(
+  observations: ReadonlyArray<SourceObservationInput> = [],
+  asOf: Date | string | number = new Date(),
+): SourceObservationState[] {
+  const observedAt = new Date(asOf).getTime();
+  if (!Number.isFinite(observedAt)) {
+    throw new Error("source health observation time must be a valid date");
+  }
+
+  return observations.map((observation) => {
+    const lastContributedAt = normalizeContributionTimestamp(observation.lastContributedAt);
+    const quietForDays = lastContributedAt
+      ? Math.floor(Math.max(0, observedAt - new Date(lastContributedAt).getTime()) / DAY_MS)
+      : null;
+    const fetchedEligibleCount = Math.max(0, Math.trunc(observation.fetchedEligibleCount || 0));
+    const selectedItemCount = Math.max(0, Math.trunc(observation.selectedItemCount || 0));
+
+    if (!observation.fetchSucceeded) {
+      const retainedItemCount = Math.max(
+        0,
+        Math.trunc(observation.retainedItemCount ?? observation.retainedFallbackCount ?? 0),
+      );
+      const fetchError =
+        (Predicate.isString(observation.fetchError) && observation.fetchError.trim())
+        || (Predicate.isString(observation.error) && observation.error.trim())
+        || "fetch failed";
+      return {
+        state: "degraded_fetch_error" as const,
+        name: observation.name,
+        fetchedEligibleCount: 0 as const,
+        selectedItemCount,
+        retainedItemCount,
+        fetchError,
+        lastContributedAt,
+        quietForDays,
+      };
+    }
+
+    if (selectedItemCount > 0) {
+      return {
+        state: "active" as const,
+        name: observation.name,
+        fetchedEligibleCount,
+        selectedItemCount,
+        lastContributedAt,
+        quietForDays: 0 as const,
+      };
+    }
+
+    if (lastContributedAt !== null && quietForDays !== null && quietForDays >= SOURCE_STALE_AFTER_DAYS) {
+      return {
+        state: "stale" as const,
+        name: observation.name,
+        fetchedEligibleCount,
+        selectedItemCount: 0 as const,
+        lastContributedAt,
+        quietForDays,
+      };
+    }
+
+    if (fetchedEligibleCount > 0) {
+      return {
+        state: "evicted_by_top_n" as const,
+        name: observation.name,
+        fetchedEligibleCount,
+        selectedItemCount: 0 as const,
+        lastContributedAt,
+        quietForDays,
+      };
+    }
+
+    if (lastContributedAt !== null && quietForDays !== null) {
+      return {
+        state: "empty_feed" as const,
+        name: observation.name,
+        fetchedEligibleCount: 0 as const,
+        selectedItemCount: 0 as const,
+        lastContributedAt,
+        quietForDays,
+      };
+    }
+
+    return {
+      state: "unobserved" as const,
+      name: observation.name,
+      fetchedEligibleCount: 0 as const,
+      selectedItemCount: 0 as const,
+      lastContributedAt: null,
+      quietForDays: null,
+    };
+  });
 }
