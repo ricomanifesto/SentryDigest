@@ -6,7 +6,7 @@ const https = require('node:https');
 const { PassThrough } = require('node:stream');
 const test = require('node:test');
 
-const { fetchRSSFeed, fetchFeedXml } = require('../scripts/fetch-news');
+const { fetchRSSFeed, fetchFeedXml, fetchNewsSnapshot } = require('../scripts/fetch-news');
 
 const SOURCE = { name: 'Example Feed', url: 'https://feeds.example.com/feed.xml' };
 const XML = '<rss version="2.0"><channel><title>Example</title><item><title>Security update</title><link>https://example.com/update</link><pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate><description>Update details.</description></item></channel></rss>';
@@ -61,11 +61,11 @@ function mockTransport(t, responses, addresses = [{ address: '93.184.215.14', fa
           };
         }
         callback(response);
-        if (spec.aborted) { response.emit('aborted'); return; }
         if (spec.stall) return;
         for (const chunk of spec.chunks || [XML]) {
           if (!response.destroyed) response.write(chunk);
         }
+        if (spec.aborted) { response.emit('aborted'); return; }
         if (!response.destroyed) response.end();
       });
     };
@@ -178,9 +178,32 @@ test('deadline includes DNS resolution', async (t) => {
 });
 
 test('aborted and non-success responses fail rather than parse partial XML', async (t) => {
-  const requests = mockTransport(t, [{ status: 503 }, { aborted: true }]);
+  const requests = mockTransport(t, [{ status: 503 }, { chunks: [], aborted: true }]);
   await assert.rejects(fetchFeedXml(SOURCE.url), /503/);
   await assert.rejects(fetchFeedXml(SOURCE.url), /aborted/);
   assert.equal(requests[0].response.destroyed, true);
   assert.equal(requests[1].response.destroyed, true);
+});
+
+test('a parseable XML prefix from an aborted response cannot contribute to the snapshot', async (t) => {
+  // The XML root has closed, but the response still owes trailing bytes.
+  const interrupted = {
+    headers: { 'content-length': String(Buffer.byteLength(XML) + 10) },
+    chunks: [XML],
+    aborted: true,
+  };
+  const later = { name: 'Second feed', url: 'https://second.example.com/rss' };
+  const requests = mockTransport(t, [interrupted, interrupted, {
+    chunks: [XML.replace('Security update', 'Later story').replace('/update', '/later')],
+  }]);
+  await assert.rejects(fetchFeedXml(SOURCE.url), /aborted/);
+  const snapshot = await fetchNewsSnapshot({
+    sourceConfig: { enabledRssSources: [SOURCE, later], maxNewsItems: 10 },
+    concurrency: 1,
+    logger: { error() {}, log() {} },
+    fetchFeed: source => fetchRSSFeed(source, { retries: 0 }),
+  });
+  assert.equal(requests.length, 3);
+  assert.deepEqual(snapshot.newsItems.map(item => item.title), ['Later story']);
+  assert.deepEqual(snapshot.sourceContributions.map(source => source.name), [later.name]);
 });

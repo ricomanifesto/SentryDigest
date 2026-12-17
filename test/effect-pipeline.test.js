@@ -199,16 +199,16 @@ test('Effect Schema contracts decode valid payloads and reject invalid shapes', 
     ),
   );
 
-  assert.ok(
-    Result.isFailure(
-      Schema.decodeUnknownResult(ArchiveManifestSchema)({
-        schema_version: 99,
-        issue_date: 'not-a-date',
-        generated_at: '2026-11-23T12:00:00Z',
-        articles: [],
-      }),
-    ),
-  );
+  const decodeArchive = Schema.decodeUnknownResult(ArchiveManifestSchema);
+  const historicalIssue = {
+    schema_version: 1,
+    issue_date: '2026-11-23',
+    generated_at: '2026-11-23T12:00:00Z',
+    articles: [],
+  };
+  assert.ok(Result.isSuccess(decodeArchive(historicalIssue)));
+  assert.ok(Result.isFailure(decodeArchive({ ...historicalIssue, schema_version: 99 })));
+  assert.ok(Result.isFailure(decodeArchive({ ...historicalIssue, issue_date: 'not-a-date' })));
 
   const { failures } = validateSourceConfig({
     sources: [{ name: 'Bad', url: 'http://localhost/feed', enabled: true }],

@@ -133,7 +133,7 @@ test('renderArchiveIndex renders local search controls, enriched metadata, and b
       headlines: ['NetScaler CVE-2026-88779 actively exploited', 'Second headline'],
     },
   ]);
-  assert.doesNotMatch(enrichedHtml, /fetch\(/);
+  assert.doesNotMatch(enrichedHtml, /\bfetch\s*\(/);
   const $ = cheerio.load(enrichedHtml);
   const sourceOptions = $('#archiveSourceFilter option').map((_, el) => $(el).attr('value')).get();
   assert.deepEqual(sourceOptions, [

@@ -343,13 +343,20 @@ test('sync retains last-known-good snapshot on outage and distinguishes retained
   assert.equal(loadGrcSyncContext(path.join(retainedRoot, 'grcinsight-context.json')).mode, 'stale');
 
   const emptyRoot = makeTempDir(t, 'sentrydigest-grc-unavailable-');
+  const unavailableMessages = [];
   const unavailableResult = await syncCurrentGrcFindings({
     outputPath: path.join(emptyRoot, 'grcinsight-findings.json'),
     now: new Date('2026-12-08T00:00:00Z'),
     retries: 0,
     fetchImpl: async () => { throw new Error('offline'); },
-    logger: { log() {}, warn() {} },
+    logger: {
+      log(message) { unavailableMessages.push(message); },
+      warn(message) { unavailableMessages.push(message); },
+    },
   });
+  assert.deepEqual(unavailableMessages, [
+    'Could not load current GRCInsight findings; governance handoffs will use keyword matching: offline',
+  ]);
   assert.equal(unavailableResult.retained, false);
   assert.equal(unavailableResult.manifest, null);
   assert.deepEqual(loadGrcSyncContext(path.join(emptyRoot, 'grcinsight-context.json')), {
@@ -421,6 +428,9 @@ test('render-news-html grounds GRC handoff cues by reporting fragment only when 
   const lanes = collectOperatorLanes([neutralArticle, keywordArticle], null, activeFragments);
   const govLane = lanes.find((lane) => lane.cue === 'GRCInsight: governance watch');
   assert.equal(govLane.count, 2);
+  const renderedLane = $('article[data-lane-cue="GRCInsight: governance watch"]');
+  assert.equal(renderedLane.find('[data-lane-count] strong').text(), '2');
+  assert.equal(renderedLane.find('[data-lane-link]').attr('href'), neutralArticle.link);
   assert.equal(govLane.destination, GRC_REPORT_URL);
   assert.equal(govLane.destinationLabel, 'cited in current report');
 

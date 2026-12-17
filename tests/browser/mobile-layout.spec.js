@@ -63,6 +63,19 @@ for (const javaScriptEnabled of [true, false]) {
         expect(await overflow()).toBeLessThanOrEqual(1);
         console.log(`${javaScriptEnabled ? 'JS' : 'No JS'} / ${scenario.name}: first card ${firstCardTop.toFixed(2)}px, overflow ${await overflow()}px`);
         await expect(firstCard).toBeInViewport();
+        // A clipped headline can still be focusable and cause no page overflow.
+        const titles = page.locator('article.news-item .news-title');
+        await expect(titles).toHaveCount(scenario.articles.length);
+        for (const [index, story] of scenario.articles.entries()) {
+          const title = titles.nth(index);
+          await expect(title.locator('a')).toHaveText(story.title);
+          await expect(title.locator('a')).toHaveAttribute('href', story.link);
+          const clipped = await title.evaluate(element => (
+            element.scrollHeight > element.clientHeight + 1 ||
+            element.scrollWidth > element.clientWidth + 1
+          ));
+          expect(clipped, `headline ${index + 1} should fit in full`).toBe(false);
+        }
         await expect(page.locator('.previous-issues')).toBeVisible();
         if (scenario.mode) {
           const status = page.locator('.insight-context');

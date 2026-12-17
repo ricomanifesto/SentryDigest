@@ -26,6 +26,9 @@ const CONTRACT_V2_SHA256 = 'a9aaad549a341aacda9ef0ad29f15f93c628d056d1b25891f92a
 const VERIFIER_V2_SHA256 = 'f88961a67584244e0a4bc8e9f2cc2ab330de2570222ff9a2c5a07b049ff5d6ac';
 const CONTRACT_V2 = JSON.parse(fs.readFileSync(CONTRACT_V2_PATH, 'utf8'));
 
+const CONTRACT_V3_PATH = path.join(REPO_ROOT, 'contracts', 'portfolio-primitives-v3.json');
+const VERIFIER_V3_PATH = path.join(REPO_ROOT, 'contracts', 'portfolio-primitives-verifier-v3.py');
+
 function runVerifier(args, verifierPath = VERIFIER_PATH) {
   return spawnSync('python3', [verifierPath, ...args], {
     cwd: REPO_ROOT,
@@ -320,8 +323,8 @@ test('portfolio-primitives verifier supports fetch, compare, and verify-publicat
   ]);
   assert.equal(missingCanonical.status, 2);
 
-  // verify-publication-kit on current repo via v2 verifier -> exit 0
-  const verified = runVerifier(['verify-publication-kit', '--repo-root', '.'], VERIFIER_V2_PATH);
+  // verify-publication-kit on current repo via v3 verifier -> exit 0
+  const verified = runVerifier(['verify-publication-kit', '--repo-root', '.'], VERIFIER_V3_PATH);
   assert.equal(verified.status, 0, verified.stderr);
   assert.match(verified.stdout, /Publication kit verified:/);
 
@@ -338,28 +341,28 @@ test('portfolio-primitives verifier supports fetch, compare, and verify-publicat
   const copyRoot = path.join(workDir, 'repo-copy');
   fs.cpSync(path.join(REPO_ROOT, 'publication'), path.join(copyRoot, 'publication'), { recursive: true });
   fs.mkdirSync(path.join(copyRoot, 'contracts'), { recursive: true });
-  fs.copyFileSync(CONTRACT_V2_PATH, path.join(copyRoot, 'contracts', 'portfolio-primitives-v2.json'));
+  fs.copyFileSync(CONTRACT_V3_PATH, path.join(copyRoot, 'contracts', 'portfolio-primitives-v3.json'));
   fs.writeFileSync(path.join(copyRoot, 'publication', 'site.json'), '{"site":"Consumer"}\n');
-  const copyOk = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V2_PATH);
+  const copyOk = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V3_PATH);
   assert.equal(copyOk.status, 0, copyOk.stderr);
 
   // verify-publication-kit detects modified file -> exit 3
   fs.appendFileSync(path.join(copyRoot, 'publication', 'README.md'), '\n# drift\n');
-  const copyMod = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V2_PATH);
+  const copyMod = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V3_PATH);
   assert.equal(copyMod.status, 3);
   assert.match(copyMod.stderr, /modified files.*publication\/README\.md/);
 
   // restore README and test unexpected extra file -> exit 3
   fs.copyFileSync(path.join(REPO_ROOT, 'publication', 'README.md'), path.join(copyRoot, 'publication', 'README.md'));
   fs.writeFileSync(path.join(copyRoot, 'publication', 'extra.js'), '// unexpected\n');
-  const copyExtra = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V2_PATH);
+  const copyExtra = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V3_PATH);
   assert.equal(copyExtra.status, 3);
   assert.match(copyExtra.stderr, /unexpected files.*publication\/extra\.js/);
 
   // remove extra and delete a tracked kit file -> exit 3
   fs.rmSync(path.join(copyRoot, 'publication', 'extra.js'));
   fs.rmSync(path.join(copyRoot, 'publication', 'kit', 'artifact.js'));
-  const copyMissing = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V2_PATH);
+  const copyMissing = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V3_PATH);
   assert.equal(copyMissing.status, 3);
   assert.match(copyMissing.stderr, /missing files.*publication\/kit\/artifact\.js/);
 });
@@ -392,13 +395,27 @@ test('portfolio-primitives contract and verifier v2 bytes are immutable', () => 
   assert.equal(verifierDigest, VERIFIER_V2_SHA256);
 });
 
-test('contracts/README.md inventories every workflow enforcing portfolio-primitives v1 and v2', () => {
+test('version 3 only changes the shared kit inventory and pins both canonical files', () => {
+  const contract = JSON.parse(fs.readFileSync(CONTRACT_V3_PATH, 'utf8'));
+  assert.deepEqual(contract, { ...CONTRACT_V2, version: 3, publication_kit_files: contract.publication_kit_files });
+  assert.equal(classifyTrackedPath('contracts/portfolio-primitives-v3.json'), 'include');
+  assert.equal(classifyTrackedPath('contracts/portfolio-primitives-verifier-v3.py'), 'exclude');
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(CONTRACT_V3_PATH)).digest('hex'),
+    'd41487de26edf54712dddf1575e03cf65fb28c267b929c9c84c888ae35ed7947');
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(VERIFIER_V3_PATH)).digest('hex'),
+    '79dd8205da683d40a519032fa943cac68fa3689a5f3c6e79c2e2f9b3fe7ba805');
+});
+
+test('contracts/README.md inventories the portfolio-primitives workflows by version', () => {
   const readme = fs.readFileSync(path.join(REPO_ROOT, 'contracts', 'README.md'), 'utf8');
+  const v3Heading = '### Workflows That Enforce Portfolio Primitives Version 3';
   const v2Heading = '### Workflows That Enforce Portfolio Primitives Version 2';
   const v1Heading = '### Workflows That Enforce Portfolio Primitives Version 1';
+  const v3Index = readme.indexOf(v3Heading);
   const v2Index = readme.indexOf(v2Heading);
   const v1Index = readme.indexOf(v1Heading);
-  assert.ok(v2Index >= 0, `missing heading: ${v2Heading}`);
+  assert.ok(v3Index >= 0, `missing heading: ${v3Heading}`);
+  assert.ok(v2Index > v3Index, `missing heading: ${v2Heading}`);
   assert.ok(v1Index > v2Index, `missing heading after v2: ${v1Heading}`);
 
   const v2Section = readme.slice(v2Index, v1Index);
@@ -410,7 +427,9 @@ test('contracts/README.md inventories every workflow enforcing portfolio-primiti
     '- GRCInsight: `.github/workflows/ci.yml`',
     '- GRCInsight: `.github/workflows/generate-report.yml`',
   ];
+  const v3Section = readme.slice(v3Index, v2Index);
   for (const bullet of expectedV2Bullets) {
+    assert.ok(v3Section.includes(bullet), `missing v3 workflow inventory bullet: ${bullet}`);
     assert.ok(v2Section.includes(bullet), `missing v2 workflow inventory bullet: ${bullet}`);
   }
 
@@ -446,7 +465,7 @@ test('owner workflows enforce publication kit parity and verification', () => {
     );
     assert.ok(
       workflow.includes(
-        'python3 contracts/portfolio-primitives-verifier-v2.py verify-publication-kit --repo-root .',
+        'python3 contracts/portfolio-primitives-verifier-v3.py verify-publication-kit --repo-root .',
       ),
       `${name} must run verify-publication-kit`,
     );

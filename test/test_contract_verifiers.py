@@ -6,6 +6,8 @@ import runpy
 import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
+from email.message import Message
+from http.client import IncompleteRead
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,6 +18,7 @@ VERIFIERS = sorted(CONTRACTS.glob("*-verifier-v*.py"))
 KIT_VERIFIERS = (
     (CONTRACTS / "portfolio-primitives-verifier-v1.py", "portfolio-primitives-v1.json"),
     (CONTRACTS / "portfolio-primitives-verifier-v2.py", "portfolio-primitives-v2.json"),
+    (CONTRACTS / "portfolio-primitives-verifier-v3.py", "portfolio-primitives-v3.json"),
 )
 
 
@@ -65,6 +68,54 @@ class ContractVerifierTests(unittest.TestCase):
                     "unavailable",
                     self.assert_cli(verifier, 2, *command[:-1], self.root / "absent"),
                 )
+
+    def test_v3_refuses_interrupted_or_partial_responses(self) -> None:
+        verifier = CONTRACTS / "portfolio-primitives-verifier-v3.py"
+        target = self.root / "download"
+        command = (
+            "fetch",
+            "--artifact",
+            "contract",
+            "--canonical-output",
+            target,
+            "--attempts",
+            "1",
+        )
+        for status, headers, interrupted in [
+            (200, [("Content-Length", "10")], False),
+            (206, [("Content-Length", "3")], False),
+            (200, [("Content-Range", "bytes 0-2/10")], False),
+            (200, [("Content-Length", "3"), ("Content-Length", "4")], False),
+            (200, [("Content-Length", "bad")], False),
+            (200, [("Transfer-Encoding", "chunked"), ("Content-Length", "3")], False),
+            (200, [("Transfer-Encoding", "gzip")], False),
+            (
+                200,
+                [("Transfer-Encoding", "chunked"), ("Transfer-Encoding", "chunked")],
+                False,
+            ),
+            (200, [("Transfer-Encoding", "chunked")], False),
+            (200, [], True),
+            (200, [("Content-Length", "3")], False),
+        ]:
+            with self.subTest(status=status, headers=headers, interrupted=interrupted):
+                target.write_bytes(b"prior")
+                with patch("urllib.request.urlopen") as opener:
+                    response = opener.return_value.__enter__.return_value
+                    response.status = status
+                    response.headers = Message()
+                    for key, value in headers:
+                        response.headers[key] = value
+                    if interrupted:
+                        response.read.side_effect = IncompleteRead(b"new", 7)
+                    else:
+                        response.read.return_value = b"new"
+                    good = status == 200 and headers in (
+                        [("Content-Length", "3")],
+                        [("Transfer-Encoding", "chunked")],
+                    )
+                    self.assert_cli(verifier, 0 if good else 2, *command)
+                    self.assertEqual(target.read_bytes(), b"new" if good else b"prior")
 
     def test_fetch_preserves_previous_copy_on_oversize_or_missing_source(self) -> None:
         source = self.root / "source"

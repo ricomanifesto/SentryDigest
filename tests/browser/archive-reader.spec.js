@@ -167,6 +167,10 @@ for (const width of [1280, 375]) {
     page.on('pageerror', error => errors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
     await enrichedArchiveFixtures(context);
+    const requests = [];
+    page.on('request', request => {
+      if (['fetch', 'xhr'].includes(request.resourceType())) requests.push(request.url());
+    });
 
     // Initial URL hydration via ?q=...&source=...
     await page.goto('/archive/?q=cve-2026-88779&source=Cloudflare+Security');
@@ -211,6 +215,7 @@ for (const width of [1280, 375]) {
     expect(await page.locator('#archiveSourceFilter').evaluate(el => el.selectedIndex)).toBe(0);
     await expect(page.locator('#archiveIssues > li.archive-issue-item:visible')).toHaveCount(3);
     await expect(page.locator('#archiveFilterStatus')).toHaveText('Showing 3 of 3 retained issues.');
+    expect(requests, 'archive filters must use the delivered issue data').toEqual([]);
 
     // Check zero horizontal overflow in both light and dark themes
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
