@@ -1,16 +1,61 @@
 {
   "schema_version": 2,
   "issue_date": "2026-12-18",
-  "generated_at": "2026-12-18T15:07:47.716Z",
+  "generated_at": "2026-12-18T18:10:27.929Z",
   "insight_context": {
     "schema_version": 2,
     "mode": "current",
-    "checked_at": "2026-12-18T15:07:35.915Z",
+    "checked_at": "2026-12-18T18:10:15.928Z",
     "report_date": "2026-12-18",
-    "manifest_generated_at": "2026-12-18T12:24:47Z",
+    "manifest_generated_at": "2026-12-18T15:26:03Z",
     "report_url": "https://sentryinsight.ricomanifesto.com/"
   },
   "articles": [
+    {
+      "id": "reporting-0841f86686a7",
+      "title": "New Rust-Based SUOMIRAT Backdoor With Worming Capabilities Deployed via ClickFix Attacks",
+      "link": "https://thehackernews.com/2026/12/new-rust-based-suomirat-backdoor-with.html",
+      "date": "2026-12-18T17:45:31.000Z",
+      "source": "The Hacker News",
+      "summary": "ClickFix social engineering lures served on compromised WordPress sites and delivered via the KongTuke traffic distribution system (TDS) are being used to deploy a new Rust-based backdoor called SUOMIRAT. \"SUOMIRAT is delivered as a malicious loader DLL that decrypts, decompresses, and manually maps an embedded Rust agent into memory,\" Elastic Security Labs researchers Daniel Stepanic and Jia…",
+      "firstSeen": "2026-12-18T18:10:17.214Z"
+    },
+    {
+      "id": "reporting-6842dc17ec39",
+      "title": "Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs",
+      "link": "https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html",
+      "date": "2026-12-18T17:44:35.000Z",
+      "source": "The Hacker News",
+      "summary": "Mitel on Thursday confirmed that threat actors are exploiting eight vulnerabilities in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI), days after it released an updated hardening script to help customers mitigate their exposure. The list of exploited vulnerabilities is below - CVE-2026-146888 (CVSS score: 9.0) - A command injection vulnerability in the Audio, Web and…",
+      "firstSeen": "2026-12-18T18:10:17.214Z"
+    },
+    {
+      "id": "reporting-73bebdd06a33",
+      "title": "Accelerating the transition to stronger cryptography",
+      "link": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/",
+      "date": "2026-12-18T17:00:00.000Z",
+      "source": "Microsoft Security",
+      "summary": "The move to post-quantum cryptography will be one of the most consequential security transitions our industry has faced. The post Accelerating the transition to stronger cryptography appeared first on Microsoft Security Blog.",
+      "firstSeen": "2026-12-18T18:10:17.214Z"
+    },
+    {
+      "id": "reporting-94e033c1ef77",
+      "title": "MDASH helps teams strengthen cryptography in source code",
+      "link": "https://www.microsoft.com/en-us/security/blog/2026/12/18/mdash-helps-teams-strengthen-cryptography-in-source-code/",
+      "date": "2026-12-18T17:00:00.000Z",
+      "source": "Microsoft Security",
+      "summary": "New cryptographic detection in MDASH helps teams strengthen cryptography in source code, understand the security impact, and plan the transition to post-quantum cryptography. The post MDASH helps teams strengthen cryptography in source code appeared first on Microsoft Security Blog.",
+      "firstSeen": "2026-12-18T18:10:17.214Z"
+    },
+    {
+      "id": "reporting-9b0476340146",
+      "title": "The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement",
+      "link": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/",
+      "date": "2026-12-18T15:00:21.000Z",
+      "source": "Unit 42",
+      "summary": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them. The post The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement appeared first on Unit 42.",
+      "firstSeen": "2026-12-18T18:10:17.214Z"
+    },
     {
       "id": "reporting-7ee42d518a19",
       "title": "Chatbots Are Your Frontline and Your Biggest Risk",
@@ -165,6 +210,15 @@
       "firstSeen": "2026-12-18T09:08:34.993Z"
     },
     {
+      "id": "reporting-a60d341161c6",
+      "title": "Concurrency in the Linux IP stack using RSS and IP fragmentation",
+      "link": "https://projectzero.google/2026/12/linux-ip-concurrency.html",
+      "date": "2026-12-18T08:00:00.000Z",
+      "source": "Google Project Zero",
+      "summary": "The recent Linux kernel TCP race condition CVE-2026-98432 can be triggered through concurrent processing of incoming packets associated with a single TCP connection. The main publicly-discussed approach to trigger such concurrent processing is Multipath TCP. This post describes an alternate way to cause such concurrent processing through the interaction of Receive-Side Scaling and IP fragmentation. My goal here is not to explore how feasible it is to exploit this bug in practice, since that likely depends on environmental factors and the process model used by the targeted userspace TCP server. Instead, I want to show the mechanism of how this type of concurrency can occur to encourage comprehensive remediation of the issue. Thanks to Willem de Bruijn for discussing the idea and pointing me to relevant documentation. Background: Receive-Side Scaling (RSS) If you’re not familiar with Receive-Side Scaling (RSS), you may want to read the Linux kernel documentation or Microsoft documentation. Here is a summary: For performance reasons, modern network interface controllers (NIC) distribute incoming packets across multiple hardware queues, each of which has its own interrupt number that the operating system can route to a specific CPU core. This allows the operating system to distribute incoming network traffic across multiple CPU cores, which each read packets from their assigned hardware queue. For efficiency, packets associated with a single logical connection should be routed to the same queue, so that they stay ordered and don’t cause lock contention or cache contention between CPU cores. This is normally done by having the network card hash source/destination information from the packet, and selecting a hardware queue based on the hash. Typically, the hashed information is the 4-tuple (meaning the source/destination IP addresses and TCP/UDP port numbers), though it can also just be the source/destination IP addresses. There are other related software mechanisms such as RPS/RFS; in this post, I assume that those are disabled. You can see this in action by running the following command on a machine with a network card that supports RSS: bpftrace -e 'fentry:tcp_v4_rcv {$skb=args.skb; $ip=(struct iphdr*)($skb->head+$skb->network_header); $tcp=(struct tcphdr*)$skb->data; printf(\"[cpu %d] %s:%u -> %s:%u\\n\", cpu, ntop($ip->saddr), bswap($tcp->source), ntop($ip->daddr), bswap($tcp->dest));}' Attached 1 probe Then, establish some TCP connections to the machine from another machine via IPv4, for example with nc, and send data over them. You should see output like this, showing that packets with the same 4-tuple arrive on the same hardware queue, while different 4-tuples are distributed across different hardware queues: [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 RSS by itself can already make some types of race conditions (involving mutable global state in kernel networking code) triggerable. For example, CVE-2019-8717 was a remotely reachable kernel race leading to double-free in macOS, which I only managed to trigger back then by attaching two network interfaces to the tested system. I think back then, I didn’t realize that RSS exists, so I didn’t test whether it could instead be triggered by sending packets to the target machine over the network from multiple source IP addresses. Sidenote: irqbalance If you see traffic with one 4-tup…",
+      "firstSeen": "2026-12-18T18:10:17.214Z"
+    },
+    {
       "id": "reporting-2bd2e75cb227",
       "title": "1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft",
       "link": "https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html",
@@ -226,6 +280,15 @@
       "source": "SANS Internet Storm Center",
       "summary": "If you have spent any time on the front lines of incident response or security operations, you already know how this routine plays out. A major vulnerability hits the news, and before you can get your morning coffee, your inbox and/or chat channels (or worse yet, your manager&#;x26;#;39;s) are flooded with variations of the same message from senior leadership: \"Saw this in the news: are we vulnerable? What are we doing about it?\"",
       "firstSeen": "2026-12-18T03:09:30.501Z"
+    },
+    {
+      "id": "reporting-60514dc3e89f",
+      "title": "LG 조사로 인해 한국의 산업 사이버 방어 체계가 면밀히 검토되고 있다",
+      "link": "https://www.darkreading.com/cyberattacks-data-breaches//lg-probe-south-korea-industrial-cyber-defenses-korean",
+      "date": "2026-12-17T22:55:02.000Z",
+      "source": "Dark Reading",
+      "summary": "한국의 LG 계열사를 겨냥한 세 건의 사이버 공격이 발생해 15개 배터리 공장이 가동을 중단했으며, 이에 따라 정부와 수사 당국이 수사에 착수했다.",
+      "firstSeen": "2026-12-18T18:10:17.214Z"
     },
     {
       "id": "reporting-28a88bb78c87",

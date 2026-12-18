@@ -1,5 +1,45 @@
 [
   {
+    "title": "New Rust-Based SUOMIRAT Backdoor With Worming Capabilities Deployed via ClickFix Attacks",
+    "link": "https://thehackernews.com/2026/12/new-rust-based-suomirat-backdoor-with.html",
+    "date": "2026-12-18T17:45:31.000Z",
+    "source": "The Hacker News",
+    "summary": "ClickFix social engineering lures served on compromised WordPress sites and delivered via the KongTuke traffic distribution system (TDS) are being used to deploy a new Rust-based backdoor called SUOMIRAT. \"SUOMIRAT is delivered as a malicious loader DLL that decrypts, decompresses, and manually maps an embedded Rust agent into memory,\" Elastic Security Labs researchers Daniel Stepanic and Jia…",
+    "firstSeen": "2026-12-18T18:10:17.214Z"
+  },
+  {
+    "title": "Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs",
+    "link": "https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html",
+    "date": "2026-12-18T17:44:35.000Z",
+    "source": "The Hacker News",
+    "summary": "Mitel on Thursday confirmed that threat actors are exploiting eight vulnerabilities in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI), days after it released an updated hardening script to help customers mitigate their exposure. The list of exploited vulnerabilities is below - CVE-2026-146888 (CVSS score: 9.0) - A command injection vulnerability in the Audio, Web and…",
+    "firstSeen": "2026-12-18T18:10:17.214Z"
+  },
+  {
+    "title": "Accelerating the transition to stronger cryptography",
+    "link": "https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/",
+    "date": "2026-12-18T17:00:00.000Z",
+    "source": "Microsoft Security",
+    "summary": "The move to post-quantum cryptography will be one of the most consequential security transitions our industry has faced. The post Accelerating the transition to stronger cryptography appeared first on Microsoft Security Blog.",
+    "firstSeen": "2026-12-18T18:10:17.214Z"
+  },
+  {
+    "title": "MDASH helps teams strengthen cryptography in source code",
+    "link": "https://www.microsoft.com/en-us/security/blog/2026/12/18/mdash-helps-teams-strengthen-cryptography-in-source-code/",
+    "date": "2026-12-18T17:00:00.000Z",
+    "source": "Microsoft Security",
+    "summary": "New cryptographic detection in MDASH helps teams strengthen cryptography in source code, understand the security impact, and plan the transition to post-quantum cryptography. The post MDASH helps teams strengthen cryptography in source code appeared first on Microsoft Security Blog.",
+    "firstSeen": "2026-12-18T18:10:17.214Z"
+  },
+  {
+    "title": "The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement",
+    "link": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/",
+    "date": "2026-12-18T15:00:21.000Z",
+    "source": "Unit 42",
+    "summary": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them. The post The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement appeared first on Unit 42.",
+    "firstSeen": "2026-12-18T18:10:17.214Z"
+  },
+  {
     "title": "Chatbots Are Your Frontline and Your Biggest Risk",
     "link": "https://www.bleepingcomputer.com/news/security/chatbots-are-your-frontline-and-your-biggest-risk/",
     "date": "2026-12-18T15:00:10.000Z",
@@ -136,6 +176,14 @@
     "firstSeen": "2026-12-18T09:08:34.993Z"
   },
   {
+    "title": "Concurrency in the Linux IP stack using RSS and IP fragmentation",
+    "link": "https://projectzero.google/2026/12/linux-ip-concurrency.html",
+    "date": "2026-12-18T08:00:00.000Z",
+    "source": "Google Project Zero",
+    "summary": "The recent Linux kernel TCP race condition CVE-2026-98432 can be triggered through concurrent processing of incoming packets associated with a single TCP connection. The main publicly-discussed approach to trigger such concurrent processing is Multipath TCP. This post describes an alternate way to cause such concurrent processing through the interaction of Receive-Side Scaling and IP fragmentation. My goal here is not to explore how feasible it is to exploit this bug in practice, since that likely depends on environmental factors and the process model used by the targeted userspace TCP server. Instead, I want to show the mechanism of how this type of concurrency can occur to encourage comprehensive remediation of the issue. Thanks to Willem de Bruijn for discussing the idea and pointing me to relevant documentation. Background: Receive-Side Scaling (RSS) If you’re not familiar with Receive-Side Scaling (RSS), you may want to read the Linux kernel documentation or Microsoft documentation. Here is a summary: For performance reasons, modern network interface controllers (NIC) distribute incoming packets across multiple hardware queues, each of which has its own interrupt number that the operating system can route to a specific CPU core. This allows the operating system to distribute incoming network traffic across multiple CPU cores, which each read packets from their assigned hardware queue. For efficiency, packets associated with a single logical connection should be routed to the same queue, so that they stay ordered and don’t cause lock contention or cache contention between CPU cores. This is normally done by having the network card hash source/destination information from the packet, and selecting a hardware queue based on the hash. Typically, the hashed information is the 4-tuple (meaning the source/destination IP addresses and TCP/UDP port numbers), though it can also just be the source/destination IP addresses. There are other related software mechanisms such as RPS/RFS; in this post, I assume that those are disabled. You can see this in action by running the following command on a machine with a network card that supports RSS: bpftrace -e 'fentry:tcp_v4_rcv {$skb=args.skb; $ip=(struct iphdr*)($skb->head+$skb->network_header); $tcp=(struct tcphdr*)$skb->data; printf(\"[cpu %d] %s:%u -> %s:%u\\n\", cpu, ntop($ip->saddr), bswap($tcp->source), ntop($ip->daddr), bswap($tcp->dest));}' Attached 1 probe Then, establish some TCP connections to the machine from another machine via IPv4, for example with nc, and send data over them. You should see output like this, showing that packets with the same 4-tuple arrive on the same hardware queue, while different 4-tuples are distributed across different hardware queues: [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 RSS by itself can already make some types of race conditions (involving mutable global state in kernel networking code) triggerable. For example, CVE-2019-8717 was a remotely reachable kernel race leading to double-free in macOS, which I only managed to trigger back then by attaching two network interfaces to the tested system. I think back then, I didn’t realize that RSS exists, so I didn’t test whether it could instead be triggered by sending packets to the target machine over the network from multiple source IP addresses. Sidenote: irqbalance If you see traffic with one 4-tup…",
+    "firstSeen": "2026-12-18T18:10:17.214Z"
+  },
+  {
     "title": "1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft",
     "link": "https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html",
     "date": "2026-12-18T06:04:58.000Z",
@@ -190,6 +238,14 @@
     "source": "SANS Internet Storm Center",
     "summary": "If you have spent any time on the front lines of incident response or security operations, you already know how this routine plays out. A major vulnerability hits the news, and before you can get your morning coffee, your inbox and/or chat channels (or worse yet, your manager&#;x26;#;39;s) are flooded with variations of the same message from senior leadership: \"Saw this in the news: are we vulnerable? What are we doing about it?\"",
     "firstSeen": "2026-12-18T03:09:30.501Z"
+  },
+  {
+    "title": "LG 조사로 인해 한국의 산업 사이버 방어 체계가 면밀히 검토되고 있다",
+    "link": "https://www.darkreading.com/cyberattacks-data-breaches//lg-probe-south-korea-industrial-cyber-defenses-korean",
+    "date": "2026-12-17T22:55:02.000Z",
+    "source": "Dark Reading",
+    "summary": "한국의 LG 계열사를 겨냥한 세 건의 사이버 공격이 발생해 15개 배터리 공장이 가동을 중단했으며, 이에 따라 정부와 수사 당국이 수사에 착수했다.",
+    "firstSeen": "2026-12-18T18:10:17.214Z"
   },
   {
     "title": "Abbott Suffers 14M+ Data Breach & Class 1 Device Recall",
@@ -302,61 +358,5 @@
     "source": "Bleeping Computer",
     "summary": "The Federal Trade Commission (FTC) is seeking a $1 billion settlement with Google over charges that it violated the Children's Online Privacy Protection Rule (COPPA) and the FTC Act…",
     "firstSeen": "2026-12-17T18:08:12.927Z"
-  },
-  {
-    "title": "Outpacing a Zero-Day Outbreak: How Continuous Red Teaming Contained the NemesIIS Threat",
-    "link": "https://www.rapid7.com/blog/post/so-outpacing-zero-day-outbreaks-continuous-red-teaming-contained-nemesiis-threat",
-    "date": "2026-12-17T15:16:35.000Z",
-    "source": "Rapid7",
-    "summary": "Trevor O'Donnal is Vector Command Pod 2 Lead at Rapid7. When the NemesIIS vulnerability was disclosed overnight on December 9, security leaders worldwide woke up to a worst-case scenario. A single, specially crafted request to a public-facing Microsoft IIS web server gave attackers trivial remote code execution. Within hours, threat actors were using AI to weaponize exploits at scale. For CISOs and security executives, the immediate challenge was resource paralysis. Most organizations know they need to find vulnerable servers, patch them, and investigate breaches. However, when a widespread zero-day hits, internal teams often lack the bandwidth to determine which exposed assets are actually exploitable before attackers strike. As a pod lead for Rapid7’s Vector Command, I watched firsthand how continuous offensive security turns a chaotic emergency into a targeted, measurable defense. The hidden value of continuous offensive security Most executives evaluate red teaming as a periodic compliance exercise or a preventative checkup. Its true operational value often stays hidden until a large-scale crisis hits. Vector Command pairs organizations with a dedicated pod of five offensive security specialists who run daily adversarial operations against their external infrastructure. Guided by human expertise, our AI agents uncover complex attack chains that automated scanners miss. Because our pods inventory and analyze a customer’s external attack surface every single month, we know their environment inside and out. Organizations get the capability of an elite, in-house red team at a fraction of the hiring cost. From zero-day disclosure to actionable proof in hours When NemesIIS broke, our pods did not have to waste time mapping customer networks from scratch. We already knew where their public-facing assets lived. Within hours of the disclosure, our teams combined frontier AI models with human engineering to build a stable proof-of-concept exploit capable of establishing command-and-control (C2) access. After notifying our customers so their security operations centers could distinguish our testing from malicious traffic, we launched a coordinated strike against their external hosts: By lunchtime on December 9: My pod had obtained C2 access on vulnerable assets across 27% of our assigned customers. By the end of the day: That figure reached 33%, with other Vector Command pods seeing similar results. By the morning of December 10: Remediation validation requests were already flowing in as customers patched the exact systems we had compromised. Instead of forcing overwhelmed internal teams to chase theoretical alerts, we handed them a prioritized list of verified, exploitable targets and clear recovery steps. Measurable business impact under fire The NemesIIS response delivered three critical business outcomes that traditional vulnerability scanning cannot match: Rapid breach containment: Across all monitored organizations, 96% avoided malicious compromise entirely. For the few customers where unauthorized activity was already underway, our immediate testing surfaced the intrusion early, allowing teams to isolate and contain the threat before it escalated. Focused resource allocation: By proving exactly which assets were exploitable, customers avoided wasted overtime and focused their engineering talent strictly on high-risk systems. Real-world defense validation: The exercise acted as an unannounced stress test. Some executives gained board-ready proof that their automated defenses blocked a brand-new threat, while others uncovered critical visibility blind spots before an attacker could exploit them. What security leaders should take away from NemesIIS Surviving a zero-day event rarely comes down to how fast your team scrambles on day one. It comes down to the groundwork laid months in advance. Because our pods spent the past year systematically cataloging assets and closing weak points alongside our customers, both sides were able to act with surgical speed when the crisis hit. As one customer wrote to our team that afternoon…",
-    "firstSeen": "2026-12-17T18:08:12.927Z"
-  },
-  {
-    "title": "NemesIIS exploitation: From reconnaissance to ransomware",
-    "link": "https://www.bleepingcomputer.com/news/security/nemesiis-exploitation-from-reconnaissance-to-ransomware/",
-    "date": "2026-12-17T15:01:11.000Z",
-    "source": "Bleeping Computer",
-    "summary": "NemesIIS attacks have escalated from reconnaissance to ransomware deployment, highlighting the risks of returning compromised IIS servers to service. ThreatLocker examines how organizations can investigate potential compromises, verify patches, and limit the impact of exploitation…",
-    "firstSeen": "2026-12-17T15:07:43.094Z"
-  },
-  {
-    "title": "Everyday Pests in the Huntress Tragic Quadrant | Huntress",
-    "link": "https://www.huntress.com/blog/tragic-quadrant-everyday-pests",
-    "date": "2026-12-17T15:00:00.000Z",
-    "source": "Huntress",
-    "summary": "Exposed edge devices, ClickFix, and malicious attachments sit in the Tragic Quadrant's Everyday Pests corner. See the data and how to squash them early.",
-    "firstSeen": "2026-12-18T03:09:30.501Z"
-  },
-  {
-    "title": "PHP Patches 5 Critical Flaws, Including Decades-Old Command Execution Bugs in Its Apache Module",
-    "link": "https://thehackernews.com/2026/12/php-patches-four-potential-rce-flaws.html",
-    "date": "2026-12-17T14:55:00.000Z",
-    "source": "The Hacker News",
-    "summary": "The PHP development team has fixed 15 security flaws across all supported versions of the language, five of them rated critical. Two of the five have been part of PHP's Apache module since 2003 and 2005, according to the advisories published today. Where a server's setup allows it, each of the two lets an attacker without an account crash a worker process, and command execution has been…",
-    "firstSeen": "2026-12-17T15:07:43.094Z"
-  },
-  {
-    "title": "PHP Security Update Fixes 5 Critical Flaws, Including mod_php RCE",
-    "link": "https://socradar.io/blog/php-security-update-critical-flaws/",
-    "date": "2026-12-17T14:54:44.000Z",
-    "source": "SOCRadar",
-    "summary": "PHP has released security updates for every supported branch, fixing 15 vulnerabilities, five of them rated critical. Two of the critical flaws are in the Apache module (mod_php), and PHP’s advisories say command execution has been demonstrated for both. Of the other three, two can break shell or MySQL escaping and lead to command or…",
-    "firstSeen": "2026-12-17T15:07:43.094Z"
-  },
-  {
-    "title": "AI Agents at Fortune 500 Firms Download Researcher-Planted Packages in Supply Chain Experiment",
-    "link": "https://thehackernews.com/2026/12/ai-agents-at-fortune-500-firms-download.html",
-    "date": "2026-12-17T14:49:19.000Z",
-    "source": "The Hacker News",
-    "summary": "Cybersecurity researchers have disclosed details of a new software supply chain attack vector that enables attackers to potentially deliver malicious code into Fortune 500 companies through their artificial intelligence (AI) agents without the need for compromising a single repository, modifying agent instructions, or requiring human interaction. At the heart of the attack lie AI agent skills…",
-    "firstSeen": "2026-12-17T15:07:43.094Z"
-  },
-  {
-    "title": "Your 2027 Security Priorities: A Plan for the First 90 Days",
-    "link": "https://www.rapid7.com/blog/post/it-2027-security-priorities-first-90-days",
-    "date": "2026-12-17T14:32:53.000Z",
-    "source": "Rapid7",
-    "summary": "Your team may be responsible for controlling AI access, investigating suspicious activity, and fixing exposures, while the authority to approve changes sits elsewhere in the business. Making progress in the first quarter means getting the right people involved, agreeing what they can deliver, and deciding how you’ll test whether it works. In Rapid7’s 2027 Security Predictions webinar, now viewable on-demand, our experts explore how AI autonomy, attacker behavior, and faster vulnerability discovery are putting those responsibilities under greater pressure. Watch the discussion for the outlook behind our 2027 Security Leader Action Plan, which gives you a practical way to bring these questions into planning with your team. The plan starts with one AI workflow, one attack scenario, and one critical service. For each, you’ll find a 90-day sequence of actions, suggested owners, and readiness checks, alongside a template to show leadership what changed and where you need support. Focus the first 90 days on business risk A broad instruction to strengthen AI governance or improve exposure management leaves plenty of room for different interpretations. Agreeing where to start requires a shared view of what could affect the business most, alongside what your team can realistically deliver. The Action Plan helps you choose one AI workflow, one attack scenario, and one critical service by considering business impact, exposure, and existing controls. Business owners contribute the context around customers, revenue, and essential operations, helping you document why one area needs attention before another. Bringing them into the conversation early also helps establish who controls access, who can approve a disruptive change, and where action relies on a supplier. Test whether AI oversight works in practice As AI agents gain access to business systems and take on more consequential work, security leaders need to understand the authority being delegated. An agent’s documented purpose may be clear while its inherited permissions, connected services, or intervention procedures remain less well understood. The first workstream helps you examine those boundaries and establish who is accountable for them. It moves from mapping access to testing whether someone can recognize a problem and restrict further action. The useful outcome is evidence you can bring to the workflow owner or leadership team. Where a control remains untested or depends on a supplier, you can explain the gap and agree whether operating limits need to change. Find the gaps between detection and action Knowing that suspicious activity generated an alert tells you little about what happens next. An investigation may still stall because relevant records are unavailable, responsibilities are unclear, or containment requires approval from someone who cannot be reached. The second workstream focuses on one attack scenario your organization needs to recognize and interrupt. It helps you examine the evidence available to investigators and the authority needed to respond, without relying on an attacker’s identity to guide the exercise. By the end, you should have a clearer view of where your process works and where it needs attention. That gives discussions about detection coverage or response support a specific purpose, grounded in a gap your team has observed. Make remediation decisions with the business An urgent vulnerability creates pressure to act, but restricting access, taking a service offline, or deploying a change may affect customers and partners as well as the systems you are trying to protect. The third workstream brings security and service owners together to weigh the risk of exploitation against the consequences of intervention. It also addresses exception management, including when temporarily deferring a patch may be justified and the ownership, safeguards, and review arrangements that decision needs. Working through those choices helps you explain your response, establish how to test whether it works, and agree when to revisit the decision as conditions change…",
-    "firstSeen": "2026-12-17T15:07:43.094Z"
   }
 ]
