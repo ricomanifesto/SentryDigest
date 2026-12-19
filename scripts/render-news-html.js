@@ -144,6 +144,79 @@ function renderDigestLegend(newsItems) {
       </div>
     </details>`;
 }
+var DATED_INSIGHT_ANCHORS = /* @__PURE__ */ new Map([
+  ["2026-08-13", ["cve-2026-59310"]],
+  ["2026-08-14", ["cve-2026-59310"]],
+  ["2026-08-15", ["cve-2026-59310"]],
+  ["2026-08-17", ["cve-2026-19478", "cve-2026-54121", "cve-2026-59310", "cve-2026-65400", "cve-2026-69414"]],
+  ["2026-08-18", ["cve-2026-19478", "cve-2026-54121"]],
+  ["2026-08-19", ["cve-2026-19478", "cve-2026-65400"]],
+  ["2026-09-04", ["cve-2026-85046"]],
+  ["2026-09-06", ["cve-2026-19490", "cve-2026-81578", "cve-2026-85046"]],
+  ["2026-09-07", ["cve-2026-19490", "cve-2026-81578"]],
+  ["2026-09-09", ["cve-2026-69414", "cve-2026-87491"]],
+  ["2026-09-10", ["cve-2026-20079"]],
+  ["2026-09-11", ["cve-2026-20079"]],
+  ["2026-09-12", ["cve-2026-20079", "cve-2026-42016"]],
+  ["2026-09-13", ["cve-2026-20079", "cve-2026-42016", "cve-2026-51990"]],
+  ["2026-09-14", ["cve-2026-42016", "cve-2026-51990"]],
+  ["2026-09-15", ["cve-2026-76461"]],
+  ["2026-09-16", ["cve-2026-5430", "cve-2026-76461"]],
+  ["2026-09-17", ["cve-2026-76460"]],
+  ["2026-09-18", ["cve-2026-76460"]],
+  ["2026-09-19", ["cve-2025-39682", "cve-2026-58138", "cve-2026-76460"]],
+  ["2026-09-20", ["cve-2025-39682", "cve-2026-58138", "cve-2026-76460"]],
+  ["2026-09-21", ["cve-2025-39682", "cve-2026-58138"]],
+  ["2026-09-22", ["cve-2026-7273", "cve-2026-93616"]],
+  ["2026-09-23", ["cve-2026-85046", "cve-2026-85102", "cve-2026-94127"]],
+  ["2026-09-25", ["cve-2026-48842", "cve-2026-5430"]],
+  ["2026-09-26", ["cve-2026-35273", "cve-2026-48842", "cve-2026-5430", "cve-2026-65660"]],
+  ["2026-09-27", ["cve-2026-35273", "cve-2026-65660"]],
+  ["2026-09-28", ["cve-2026-35273", "cve-2026-88771"]],
+  ["2026-09-29", ["cve-2026-88772"]],
+  ["2026-09-30", ["cve-2026-76504", "cve-2026-86950", "cve-2026-88772"]],
+  ["2026-10-01", ["cve-2026-76504", "cve-2026-86950"]],
+  ["2026-10-02", ["cve-2026-104286"]],
+  ["2026-10-03", ["cve-2026-104286"]],
+  ["2026-10-04", ["cve-2026-104286"]],
+  ["2026-10-05", ["cve-2026-61500", "cve-2026-88779"]],
+  ["2026-10-06", ["cve-2026-61500", "cve-2026-88779"]],
+  ["2026-11-06", ["cve-2026-123158"]],
+  ["2026-11-07", ["cve-2026-123158"]],
+  ["2026-11-08", ["cve-2026-123158"]],
+  ["2026-11-09", ["cve-2026-123158", "cve-2026-19868"]],
+  ["2026-11-10", ["cve-2026-123158", "cve-2026-125350"]],
+  ["2026-11-11", ["cve-2026-20320"]],
+  ["2026-11-19", ["cve-2026-129448"]],
+  ["2026-11-20", ["cve-2026-123890", "cve-2026-76466"]],
+  ["2026-11-21", ["cve-2026-123890", "cve-2026-76466"]],
+  ["2026-11-23", ["cve-2026-134624"]],
+  ["2026-11-24", ["cve-2026-123903", "cve-2026-134624"]],
+  ["2026-11-25", ["cve-2026-132165"]],
+  ["2026-11-26", ["cve-2026-132165", "cve-2026-136716"]],
+  ["2026-11-27", ["cve-2026-99362"]],
+  ["2026-11-28", ["cve-2026-99362"]],
+  ["2026-11-29", ["cve-2026-99362"]],
+  ["2026-11-30", ["cve-2026-125812", "cve-2026-136716"]],
+  ["2026-12-01", ["cve-2026-125812", "cve-2026-61500"]],
+  ["2026-12-05", ["cve-2026-58072", "cve-2026-80325"]],
+  ["2026-12-06", ["cve-2026-58072", "cve-2026-80325"]],
+  ["2026-12-07", ["cve-2026-58072"]],
+  ["2026-12-08", ["cve-2026-58072"]],
+  ["2026-12-09", ["cve-2026-142748"]],
+  ["2026-12-10", ["cve-2026-145705"]],
+  ["2026-12-11", ["cve-2026-0342", "cve-2026-105519", "cve-2026-140097", "cve-2026-142748", "cve-2026-145705", "cve-2026-147577"]],
+  ["2026-12-12", ["cve-2026-105519", "cve-2026-140097", "cve-2026-142748", "cve-2026-145705", "cve-2026-147577"]],
+  ["2026-12-13", ["cve-2026-105519", "cve-2026-140097", "cve-2026-142748", "cve-2026-145705"]],
+  ["2026-12-14", ["cve-2026-140097", "cve-2026-142748", "cve-2026-145705"]],
+  ["2026-12-15", ["cve-2026-142748"]],
+  ["2026-12-16", ["cve-2026-123903"]]
+]);
+function handoffHref(destination, issueDate) {
+  if (!issueDate || !destination?.startsWith(`${import_current_insight_findings.INSIGHT_REPORT_URL}#`)) return destination;
+  const anchor = destination.slice(import_current_insight_findings.INSIGHT_REPORT_URL.length + 1);
+  return DATED_INSIGHT_ANCHORS.get(issueDate)?.includes(anchor) ? `${import_current_insight_findings.INSIGHT_REPORT_URL}reports/${issueDate}.html#${anchor}` : destination;
+}
 function renderOperatorLanes(newsItems, currentInsightCves = null, currentGrcFragments = null, options = {}) {
   const lanes = (0, import_article_facets.collectOperatorLanes)(newsItems, currentInsightCves, currentGrcFragments);
   if (lanes.length === 0) {
@@ -155,7 +228,7 @@ function renderOperatorLanes(newsItems, currentInsightCves = null, currentGrcFra
     const safeCueAttr = escapeAttribute(lane.cue);
     const safeLatestTitle = escapeHtml(lane.latestTitle);
     const safeLatestLink = escapeAttribute(lane.latestLink);
-    const safeDestination = escapeAttribute(lane.destination);
+    const safeDestination = escapeAttribute(handoffHref(lane.destination, options.issueDate));
     const itemLabel = lane.count === 1 ? "item" : "items";
     const latestStory = lane.latestLink === "#" ? `<span class="operator-lane-story">${safeLatestTitle}</span>` : `<a href="${safeLatestLink}" class="operator-lane-link" data-lane-link>${safeLatestTitle}</a>`;
     return `<article class="operator-lane" data-lane="${safeLabelAttr}" data-lane-cue="${safeCueAttr}">
@@ -338,6 +411,9 @@ function renderExploitationSignals(snapshot, currentFragments, discoveryLeads) {
     </section>`;
 }
 function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new Date(), options = {}) {
+  return renderArticleCardForView(article, index, generatedAt, options);
+}
+function renderArticleCardForView(article, index, generatedAt, options, issueDate) {
   const articleLink = (0, import_article_facets.safeArticleLink)(article.link);
   const stableFragment = articleLink === "#" ? `article-${index}` : (0, import_reporting_identity.articleFragment)(articleLink);
   const facets = (0, import_article_facets.deriveArticleFacets)(article);
@@ -385,7 +461,8 @@ function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new
     });
     const grcCited = cue === import_article_facets.GRC_HANDOFF_CUE && (0, import_article_facets.isGrcCitedArticle)(article, options.currentGrcFragments);
     const ariaAttr = grcCited ? ` aria-label="${escapeAttribute(`${cue} · ${label} - open current GRCInsight report`)}"` : "";
-    return `<a class="handoff-cue" href="${escapeAttribute(destination)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}"${ariaAttr}>${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
+    const href = handoffHref(destination, issueDate);
+    return `<a class="handoff-cue" href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}"${ariaAttr}>${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
   }).join("");
   const sourceSignalChip = options.showSourceSignal ? `
             <span class="chip">${safeSourceSignal}</span>` : "";
@@ -564,6 +641,7 @@ function generateHTML(newsItems, options = {}) {
   (0, import_feed_content_policy.assertNoVirtualEventPromotions)(newsItems);
   const view = options.view || { kind: "current" };
   const retained = view.kind === "issue";
+  const issueDate = retained ? view.issueDate : void 0;
   const archiveIndex = view.kind === "archive";
   const rootPrefix = retained ? "../../" : archiveIndex ? "../" : "./";
   const generatedAt = options.generatedAt || (archiveIndex ? /* @__PURE__ */ new Date(0) : /* @__PURE__ */ new Date());
@@ -598,7 +676,7 @@ function generateHTML(newsItems, options = {}) {
     newsItems,
     currentInsightCves,
     currentGrcFragments,
-    { openByDefault: view.kind === "current" }
+    { openByDefault: view.kind === "current", issueDate }
   );
   const issueStrip = renderIssueStrip(totalItems, uniqueSources.length, generatedAt, retained);
   const issueTrail = retained ? renderRetainedNavigation(view.issueDate, options.retainedIssueDates) : renderIssueTrail(generatedAt, options.retainedIssueDates);
@@ -631,13 +709,13 @@ function generateHTML(newsItems, options = {}) {
     const safeLink = (0, import_article_facets.safeArticleLink)(article.link);
     const fragment = safeLink === "#" ? "" : (0, import_reporting_identity.articleFragment)(safeLink);
     const priorConnections = priorConnectionsByFragment && fragment ? priorConnectionsByFragment.get(fragment) : void 0;
-    return renderArticleCard(article, index, generatedAt, {
+    return renderArticleCardForView(article, index, generatedAt, {
       currentInsightCves,
       currentGrcFragments,
       showSourceSignal,
       retained,
       priorConnections
-    });
+    }, issueDate);
   }).join("") : renderEmptyState();
   const currentFragments = /* @__PURE__ */ new Set();
   for (const article of newsItems) {

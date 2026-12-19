@@ -5,7 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 const cheerio = require('cheerio');
 const { renderArchivePage, renderArchiveIndex, refreshArchivePresentation, writeArchiveIndex, summarizeArchiveIssue } = require('../scripts/digest-archive');
-const { generateHTML } = require('../scripts/render-news-html');
+const { generateHTML, renderArticleCard } = require('../scripts/render-news-html');
 const { articleFragment } = require('../scripts/reporting-identity');
 
 const { emittedOrigin } = require('../scripts/public-site');
@@ -37,6 +37,37 @@ test('retained issues share reader controls and preserve dated evidence identity
   assert.equal($('.issue-trail-cadence').length, 0);
   assert.match($('.issue-strip').text(), /Retained issue/);
   assert.match($('.handoff-cue').first().text(), /CVE reference/);
+});
+
+test('only verified issue and CVE pairs link cards and lanes to the dated report', () => {
+  const origin = emittedOrigin('SentryInsight');
+  const issue = {
+    ...manifest,
+    issue_date: '2026-08-13',
+    generated_at: '2026-08-13T15:00:00.000Z',
+    articles: [{ ...article, title: 'VMware CVE-2026-59310 actively exploited' }],
+  };
+  function checkLinks(html, cve, report) {
+    const $ = cheerio.load(html);
+    const card = $('.handoff-cue[data-handoff-cue="SentryInsight: incident watch"]');
+    const lane = $('[data-lane-cue="SentryInsight: incident watch"] [data-lane-destination]');
+    for (const link of [card, lane]) {
+      assert.equal(link.attr('href'), `${report}#${cve.toLowerCase()}`);
+      assert.ok(link.text().endsWith(`· CVE reference: ${cve}`));
+    }
+    assert.equal($('.handoff-cue[data-handoff-cue="SentryInsight: vuln triage"]').attr('href'), origin);
+  }
+
+  const html = renderArchivePage(issue);
+  checkLinks(html, 'CVE-2026-59310', `${origin}reports/2026-08-13.html`);
+  assert.equal(renderArchivePage(issue), html);
+  checkLinks(renderArchivePage({ ...issue, issue_date: '2026-08-18' }), 'CVE-2026-59310', origin);
+  checkLinks(renderArchivePage({ ...issue, articles: [article] }), 'CVE-2026-88779', origin);
+  checkLinks(generateHTML(issue.articles, { generatedAt: issue.generated_at }), 'CVE-2026-59310', origin);
+  const $ = cheerio.load(renderArticleCard(issue.articles[0], 0, issue.generated_at, {
+    retained: false, issueDate: '2026-08-13',
+  }));
+  assert.equal($('.handoff-cue[data-handoff-cue="SentryInsight: incident watch"]').attr('href'), `${origin}#cve-2026-59310`);
 });
 
 test('archive index shares brand and theme with static issue links', () => {
