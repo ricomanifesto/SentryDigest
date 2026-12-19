@@ -64,6 +64,16 @@ test('only verified issue and CVE pairs link cards and lanes to the dated report
   checkLinks(renderArchivePage({ ...issue, issue_date: '2026-08-18' }), 'CVE-2026-59310', origin);
   checkLinks(renderArchivePage({ ...issue, articles: [article] }), 'CVE-2026-88779', origin);
   checkLinks(generateHTML(issue.articles, { generatedAt: issue.generated_at }), 'CVE-2026-59310', origin);
+
+  const repeated = {
+    ...manifest,
+    issue_date: '2026-12-16',
+    generated_at: '2026-12-16T15:00:00.000Z',
+    articles: [{ ...article, title: 'CVE-2026-131524 actively exploited' }],
+  };
+  checkLinks(renderArchivePage(repeated), 'CVE-2026-131524', `${origin}reports/2026-12-16.html`);
+  checkLinks(renderArchivePage({ ...repeated, issue_date: '2026-12-17' }), 'CVE-2026-131524', origin);
+
   const $ = cheerio.load(renderArticleCard(issue.articles[0], 0, issue.generated_at, {
     retained: false, issueDate: '2026-08-13',
   }));
