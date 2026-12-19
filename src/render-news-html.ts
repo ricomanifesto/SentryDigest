@@ -309,12 +309,34 @@ const DATED_INSIGHT_ANCHORS: ReadonlyMap<string, readonly string[]> = new Map([
   ["2026-12-17", ["cve-2026-123793", "cve-2026-146833", "cve-2026-147536", "cve-2026-147761"]],
 ]);
 
+// These issue/CVE pairs share a source with a finding in the specified earlier report.
+const PRIOR_INSIGHT_REPORTS: ReadonlyMap<string, string> = new Map([
+  ["2026-08-14#cve-2026-71362", "2026-08-13"],
+  ["2026-08-18#cve-2026-58231", "2026-08-17"],
+  ["2026-09-08#cve-2026-59346", "2026-09-07"],
+  ["2026-09-09#cve-2026-75650", "2026-09-08"],
+  ["2026-09-10#cve-2026-86218", "2026-09-09"],
+  ["2026-09-23#cve-2026-86296", "2026-09-22"],
+  ["2026-09-23#cve-2026-90898", "2026-09-22"],
+  ["2026-09-23#cve-2026-93952", "2026-09-22"],
+  ["2026-09-24#cve-2026-67279", "2026-09-23"],
+  ["2026-11-06#cve-2024-27834", "2026-11-05"],
+  ["2026-11-12#cve-2026-108186", "2026-11-11"],
+  ["2026-11-19#cve-2026-115731", "2026-11-18"],
+  ["2026-11-24#cve-2026-131914", "2026-11-23"],
+  ["2026-12-18#cve-2026-123793", "2026-12-17"],
+  ["2026-12-18#cve-2026-146833", "2026-12-17"],
+  ["2026-12-18#cve-2026-147536", "2026-12-17"],
+  ["2026-12-18#cve-2026-147761", "2026-12-17"],
+]);
+
 function handoffHref(destination: string | undefined, issueDate?: string): string | undefined {
   if (!issueDate || !destination?.startsWith(`${INSIGHT_REPORT_URL}#`)) return destination;
   const anchor = destination.slice(INSIGHT_REPORT_URL.length + 1);
-  return DATED_INSIGHT_ANCHORS.get(issueDate)?.includes(anchor)
-    ? `${INSIGHT_REPORT_URL}reports/${issueDate}.html#${anchor}`
-    : destination;
+  const reportDate = DATED_INSIGHT_ANCHORS.get(issueDate)?.includes(anchor)
+    ? issueDate
+    : PRIOR_INSIGHT_REPORTS.get(`${issueDate}#${anchor}`);
+  return reportDate ? `${INSIGHT_REPORT_URL}reports/${reportDate}.html#${anchor}` : destination;
 }
 
 function renderOperatorLanes(

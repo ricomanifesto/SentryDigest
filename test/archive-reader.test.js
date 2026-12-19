@@ -61,9 +61,20 @@ test('only verified issue and CVE pairs link cards and lanes to the dated report
   const html = renderArchivePage(issue);
   checkLinks(html, 'CVE-2026-59310', `${origin}reports/2026-08-13.html`);
   assert.equal(renderArchivePage(issue), html);
-  checkLinks(renderArchivePage({ ...issue, issue_date: '2026-08-18' }), 'CVE-2026-59310', origin);
   checkLinks(renderArchivePage({ ...issue, articles: [article] }), 'CVE-2026-88779', origin);
   checkLinks(generateHTML(issue.articles, { generatedAt: issue.generated_at }), 'CVE-2026-59310', origin);
+
+  // Both CVEs appear on August 17. Only the SAP link is verified for August 18.
+  const followUp = {
+    ...issue,
+    issue_date: '2026-08-18',
+    generated_at: '2026-08-18T15:00:00.000Z',
+    articles: [{ ...article, title: 'SAP CVE-2026-58231 actively exploited' }],
+  };
+  checkLinks(renderArchivePage({ ...issue, issue_date: '2026-08-18' }), 'CVE-2026-59310', origin);
+  checkLinks(renderArchivePage(followUp), 'CVE-2026-58231', `${origin}reports/2026-08-17.html`);
+  checkLinks(renderArchivePage({ ...followUp, issue_date: '2026-08-19' }), 'CVE-2026-58231', origin);
+  checkLinks(generateHTML(followUp.articles, { generatedAt: followUp.generated_at }), 'CVE-2026-58231', origin);
 
   const repeated = {
     ...manifest,
