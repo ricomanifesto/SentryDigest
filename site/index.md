@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-19
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-19/
-- Last Updated: 2026-12-19T09:08:06.819Z
+- Last Updated: 2026-12-19T12:09:57.027Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -28,7 +28,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Google Project Zero: active (1 items)
 - Microsoft Security: active (3 items)
 - Cloudflare Security: quiet (quiet for 2d, last contributed 2026-12-16T14:01:07.000Z)
-- Trail of Bits: quiet (quiet for 8d, last contributed 2026-12-10T12:00:00.000Z)
+- Trail of Bits: quiet (quiet for 9d, last contributed 2026-12-10T12:00:00.000Z)
 - SANS Internet Storm Center: active (2 items)
 - SentinelOne Labs: quiet (quiet for 2d, last contributed 2026-12-16T14:00:00.000Z)
 - Huntress: active (1 items)
@@ -43,8 +43,8 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T06:40:38Z`, checked `2026-12-19T09:07:54.723Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T00:36:30.297992Z`, checked `2026-12-19T09:07:55.058Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:21:20Z`, checked `2026-12-19T12:09:43.803Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:20:12.834548Z`, checked `2026-12-19T12:09:44.250Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -84,7 +84,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-19T07:23:54.000Z | Severity: Elevated | Anchor: [#reporting-237f9ceaedca](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-237f9ceaedca) | Categories: Vulnerability
 - Summary: A critical flaw in the Linux kernel's TCP code has been triggered over a single ordinary TCP connection, in a lab test that Google Project Zero researcher Jann Horn published yesterday. The result shows that a server is not out of the flaw's reach just because Multipath TCP is switched off. A kernel fix has been available since October. Horn ran the test on a modified kernel that widened the…
 - Earlier related coverage (30d): [Two New Linux TCP/IP Bugs Give a Low-Privilege Account Root Without a User Namespace](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-6c191db69bb7) (9d earlier, 2026-12-10, related: TCP); [Linux Issues 2,300+ CVE Notices in 2 Weeks, Including 9-Year-Old TCP Port Hijacking Flaw](https://sentrydigest.ricomanifesto.com/archive/2026-12-08/#reporting-cb0be675e5d0) (11d earlier, 2026-12-08, related: TCP)
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 2. [Five Fake Meta Muse Apps on Apple's App Store Hijack Facebook Accounts Despite 2FA](https://thehackernews.com/2026/12/five-fake-meta-muse-apps-on-apples-app.html)
 
@@ -104,7 +104,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: Bleeping Computer | Published: 2026-12-18T22:41:27.000Z | Severity: Critical | Anchor: [#reporting-d457d4f47937](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-d457d4f47937) | Categories: Data Breach
 - Summary: Clinical laboratory giant Quest Diagnostics has confirmed that a data breach disclosed in October has exposed the personal and medical information of approximately 2.45 million individuals…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 5. [Hackers Hit 2 Polish Energy Companies, Cause Disruption](https://www.darkreading.com/cyberattacks-data-breaches/hackers-hit-2-polish-energy-companies-disruption)
 
@@ -129,7 +129,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: Bleeping Computer | Published: 2026-12-18T19:54:51.000Z | Severity: Critical | Anchor: [#reporting-534a0c47b295](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-534a0c47b295) | Categories: Data Breach, Identity, Vulnerability
 - Summary: A vulnerability in the 1Password browser extension, in its default configuration, could leak email addresses, users' names, and credit card data to any website users visit with their password vault is unlocked…
 - Earlier related coverage (30d): [⚡ Weekly Recap: 1Password Breach, iPhone Attacks, Drupal Exploits, and the Encryption Backdoor Battle](https://sentrydigest.ricomanifesto.com/archive/2026-11-30/#reporting-6a1c25851569) (18d earlier, 2026-11-30, related: 1Password); [1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-5e5b0d3bb248) (22d earlier, 2026-11-26, related: 1Password)
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 9. [SonicWall SMA 1000 flaw: Suspected exploitation](https://fieldeffect.com/blog/sonicwall-sma-1000-flaw-suspected-exploitation)
 
@@ -156,13 +156,13 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-18T17:44:35.000Z | Severity: Elevated | Anchor: [#reporting-6842dc17ec39](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-6842dc17ec39) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-146888
 - Summary: Mitel on Thursday confirmed that threat actors are exploiting eight vulnerabilities in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI), days after it released an updated hardening script to help customers mitigate their exposure. The list of exploited vulnerabilities is below - CVE-2026-146888 (CVSS score: 9.0) - A command injection vulnerability in the Audio, Web and…
 - Earlier related coverage (30d): [Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws Ahead of Patches](https://sentrydigest.ricomanifesto.com/archive/2026-12-14/#reporting-61c2d5348399) (4d earlier, 2026-12-14, related: Business, Instance, MiCollab, MiVB, MiVoice, Mitel, SVI, Solution); [Hackers Exploit 10 Vulnerabilities Across Mitel, Juniper, Vates, and Danfoss Products](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-451f3a785e32) (22d earlier, 2026-11-26, related: Audio, MiCollab, Mitel)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-146888)](https://sentryinsight.ricomanifesto.com/#cve-2026-146888), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-146888)](https://sentryinsight.ricomanifesto.com/#cve-2026-146888), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 13. [Accelerating the transition to stronger cryptography](https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/)
 
 - Source: Microsoft Security | Published: 2026-12-18T17:00:00.000Z | Severity: Monitor | Anchor: [#reporting-73bebdd06a33](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-73bebdd06a33) | Categories: Cryptography
 - Summary: The move to post-quantum cryptography will be one of the most consequential security transitions our industry has faced. The post Accelerating the transition to stronger cryptography appeared first on Microsoft Security Blog.
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 14. [MDASH helps teams strengthen cryptography in source code](https://www.microsoft.com/en-us/security/blog/2026/12/18/mdash-helps-teams-strengthen-cryptography-in-source-code/)
 
@@ -300,7 +300,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: Google Project Zero | Published: 2026-12-18T08:00:00.000Z | Severity: Elevated | Anchor: [#reporting-a60d341161c6](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-a60d341161c6) | Categories: AI Security, Exploitation, Vulnerability | CVEs: CVE-2026-98432, CVE-2019-8717
 - Summary: The recent Linux kernel TCP race condition CVE-2026-98432 can be triggered through concurrent processing of incoming packets associated with a single TCP connection. The main publicly-discussed approach to trigger such concurrent processing is Multipath TCP. This post describes an alternate way to cause such concurrent processing through the interaction of Receive-Side Scaling and IP fragmentation. My goal here is not to explore how feasible it is to exploit this bug in practice, since that likely depends on environmental factors and the process model used by the targeted userspace TCP server. Instead, I want to show the mechanism of how this type of concurrency can occur to encourage comprehensive remediation of the issue. Thanks to Willem de Bruijn for discussing the idea and pointing me to relevant documentation. Background: Receive-Side Scaling (RSS) If you’re not familiar with Receive-Side Scaling (RSS), you may want to read the Linux kernel documentation or Microsoft documentation. Here is a summary: For performance reasons, modern network interface controllers (NIC) distribute incoming packets across multiple hardware queues, each of which has its own interrupt number that the operating system can route to a specific CPU core. This allows the operating system to distribute incoming network traffic across multiple CPU cores, which each read packets from their assigned hardware queue. For efficiency, packets associated with a single logical connection should be routed to the same queue, so that they stay ordered and don’t cause lock contention or cache contention between CPU cores. This is normally done by having the network card hash source/destination information from the packet, and selecting a hardware queue based on the hash. Typically, the hashed information is the 4-tuple (meaning the source/destination IP addresses and TCP/UDP port numbers), though it can also just be the source/destination IP addresses. There are other related software mechanisms such as RPS/RFS; in this post, I assume that those are disabled. You can see this in action by running the following command on a machine with a network card that supports RSS: bpftrace -e 'fentry:tcp_v4_rcv {$skb=args.skb; $ip=(struct iphdr*)($skb->head+$skb->network_header); $tcp=(struct tcphdr*)$skb->data; printf("[cpu %d] %s:%u -> %s:%u\n", cpu, ntop($ip->saddr), bswap($tcp->source), ntop($ip->daddr), bswap($tcp->dest));}' Attached 1 probe Then, establish some TCP connections to the machine from another machine via IPv4, for example with nc, and send data over them. You should see output like this, showing that packets with the same 4-tuple arrive on the same hardware queue, while different 4-tuples are distributed across different hardware queues: [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 RSS by itself can already make some types of race conditions (involving mutable global state in kernel networking code) triggerable. For example, CVE-2019-8717 was a remotely reachable kernel race leading to double-free in macOS, which I only managed to trigger back then by attaching two network interfaces to the tested system. I think back then, I didn’t realize that RSS exists, so I didn’t test whether it could instead be triggered by sending packets to the target machine over the network from multiple source IP addresses. Sidenote: irqbalance If you see traffic with one 4-tup…
 - Earlier related coverage (30d): [Siemens SENTRON 7KT PAC1261 Data Manager](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-88270f0824c6) (3d earlier, 2026-12-16, same CVE: CVE-2026-98432); [NIC Inventory Model: Vulnerability Data that Keeps Pace with Changing Networks](https://sentrydigest.ricomanifesto.com/archive/2026-12-14/#reporting-aff40d44b7df) (4d earlier, 2026-12-14, related: IPv4, NIC)
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-98432)](https://sentryinsight.ricomanifesto.com/#cve-2026-98432), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 35. [1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft](https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html)
 
