@@ -3,9 +3,9 @@
 Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
-- Issue Date: 2026-12-18
-- Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-18/
-- Last Updated: 2026-12-18T21:07:13.131Z
+- Issue Date: 2026-12-19
+- Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-19/
+- Last Updated: 2026-12-19T00:18:39.546Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -21,9 +21,9 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Contributing sources: 12
 
 - Krebs on Security: quiet (quiet for 2d, last contributed 2026-12-16T03:00:29.000Z)
-- The Hacker News: active (14 items)
-- Bleeping Computer: active (9 items)
-- Dark Reading: active (6 items)
+- The Hacker News: active (13 items)
+- Bleeping Computer: active (10 items)
+- Dark Reading: active (7 items)
 - CISA Cybersecurity Advisories: active (1 items)
 - Google Project Zero: active (1 items)
 - Microsoft Security: active (3 items)
@@ -32,19 +32,19 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - SANS Internet Storm Center: active (2 items)
 - SentinelOne Labs: quiet (quiet for 2d, last contributed 2026-12-16T14:00:00.000Z)
 - Huntress: active (1 items)
-- watchTowr Labs: stale (quiet for 42d, last contributed 2026-11-05T21:19:58.000Z)
-- VulnCheck: quiet (quiet for 1d, last contributed 2026-12-17T00:00:00.000Z)
+- watchTowr Labs: stale (quiet for 43d, last contributed 2026-11-05T21:19:58.000Z)
+- VulnCheck: quiet (quiet for 2d, last contributed 2026-12-17T00:00:00.000Z)
 - SOCRadar: active (2 items)
 - Rapid7: active (1 items)
-- GreyNoise: quiet (quiet for 9d, last contributed 2026-12-09T00:00:00.000Z)
+- GreyNoise: quiet (quiet for 10d, last contributed 2026-12-09T00:00:00.000Z)
 - Unit 42: active (1 items)
 - Wiz Research: quiet (quiet for 1d, last contributed 2026-12-17T18:31:22.000Z)
-- Field Effect: active (4 items)
+- Field Effect: active (3 items)
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-18`, generated `2026-12-18T15:26:03Z`, checked `2026-12-18T21:06:57.930Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-18`, generated `2026-12-18T18:22:18.586658Z`, checked `2026-12-18T21:06:58.310Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-18`, generated `2026-12-18T15:26:03Z`, checked `2026-12-19T00:18:27.027Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-18`, generated `2026-12-18T18:22:18.586658Z`, checked `2026-12-19T00:18:27.507Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -52,322 +52,320 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) with multi-source reporting velocity across the 14-day digest window. Tiers prioritize defender review and do not assert unverified compromise.
 
-- **CVE-2026-138442** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: SOCRadar | EPSS 51.6% | CVSS 9.3 Pre-Auth | Active exploitation reported | Supporting items: [SOCRadar: ServiceNow AI Platform Sandbox Escape Exploited for Code Execution](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-ce2f32877f64); [The Hacker News: Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-c2b894121577)
+- **CVE-2026-133146** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 60.0% | CVSS 9.5 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-a7f4d78e53b2); [CISA Cybersecurity Advisories: CISA Adds Three Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-00298a31d02f)
+- **CVE-2026-138442** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: SOCRadar | EPSS 51.6% | CVSS 9.3 Pre-Auth | Active exploitation reported | Supporting items: [SOCRadar: ServiceNow AI Platform Sandbox Escape Exploited for Code Execution](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-ce2f32877f64); [The Hacker News: Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-c2b894121577)
   - Discovery leads (unverified): [psirt.global.sonicwall.com](https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024) (vendor_advisory_or_waf); [support.servicenow.com: security advisory](https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765) (vendor_advisory_or_waf)
-- **CVE-2026-152654** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | EPSS 31.7% | CVSS 0.0 | Active exploitation reported | Supporting items: [Field Effect: SonicWall SMA 1000 flaw: Suspected exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-00ca36226648); [The Hacker News: SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-725df4eb37f7)
-- **CVE-2026-146888** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 9.0 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-6842dc17ec39); [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-152654** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | EPSS 31.7% | CVSS 0.0 | Active exploitation reported | Supporting items: [Field Effect: SonicWall SMA 1000 flaw: Suspected exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-00ca36226648); [The Hacker News: SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-725df4eb37f7)
+- **CVE-2026-146888** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 9.0 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-6842dc17ec39); [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-133146** (Confirmed Active Exploitation): 1 publisher (7d) | CISA KEV | ENISA EUVD Exploited | EPSS 60.0% | CVSS 9.5 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-a7f4d78e53b2)
-- **CVE-2026-152079** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 59.0% | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-152079** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 59.0% | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-152070** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 3.4% | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-152070** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 3.4% | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-146868** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 9.9 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-146868** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 9.9 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-155112** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-155112** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-155111** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 8.1 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-155111** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 8.1 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-155117** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 7.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-155117** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 7.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-146857** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 7.2 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-146857** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 7.2 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-146859** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 7.2 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-146859** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 7.2 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-146879** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 6.5 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35)
+- **CVE-2026-146879** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | CVSS 6.5 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
 
 ## Briefing Items
 
-### 1. [Polish energy giants hit by cyberattacks disrupting gas station sales](https://www.bleepingcomputer.com/news/security/polish-energy-giants-hit-by-cyberattacks-disrupting-gas-station-sales/)
+### 1. [Quest Diagnostics breach exposes health data of 2.45 million patients](https://www.bleepingcomputer.com/news/security/quest-diagnostics-breach-exposes-health-data-of-245-million-patients/)
 
-- Source: Bleeping Computer | Published: 2026-12-18T20:12:09.000Z | Severity: Monitor | Anchor: [#reporting-a0648b0097d0](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-a0648b0097d0)
+- Source: Bleeping Computer | Published: 2026-12-18T22:41:27.000Z | Severity: Critical | Anchor: [#reporting-d457d4f47937](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-d457d4f47937) | Categories: Data Breach
+- Summary: Clinical laboratory giant Quest Diagnostics has confirmed that a data breach disclosed in October has exposed the personal and medical information of approximately 2.45 million individuals…
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+
+### 2. [Hackers Hit 2 Polish Energy Companies, Cause Disruption](https://www.darkreading.com/cyberattacks-data-breaches/hackers-hit-2-polish-energy-companies-disruption)
+
+- Source: Dark Reading | Published: 2026-12-18T21:36:22.000Z | Severity: Monitor | Anchor: [#reporting-442463ddeaca](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-442463ddeaca) | Categories: AI Security
+- Summary: Governments are warning that major attacks on critical infrastructure targets like Poland's will grow more and more common in the AI era.
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+
+### 3. [FreshBooks takes accounting platform offline after security threat](https://www.bleepingcomputer.com/news/security/freshbooks-takes-accounting-platform-offline-after-security-threat/)
+
+- Source: Bleeping Computer | Published: 2026-12-18T21:11:31.000Z | Severity: Monitor | Anchor: [#reporting-a9d9c2845c9f](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-a9d9c2845c9f) | Categories: Cloud
+- Summary: Cloud-based accounting and invoicing platform FreshBooks took its systems offline on Thursday after detecting a security threat, leaving customers unable to access their accounts for more than 24 hours…
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+
+### 4. [Polish energy giants hit by cyberattacks disrupting gas station sales](https://www.bleepingcomputer.com/news/security/polish-energy-giants-hit-by-cyberattacks-disrupting-gas-station-sales/)
+
+- Source: Bleeping Computer | Published: 2026-12-18T20:12:09.000Z | Severity: Monitor | Anchor: [#reporting-a0648b0097d0](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-a0648b0097d0)
 - Summary: Two major Polish energy firms, Orlen and Tauron, have been hit by cyberattacks that disrupted operations and may have compromised data…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 2. [Side-channel attack could leak 1Password vault data to any site](https://www.bleepingcomputer.com/news/security/side-channel-attack-could-leak-1password-vault-data-to-any-site/)
+### 5. [Side-channel attack could leak 1Password vault data to any site](https://www.bleepingcomputer.com/news/security/side-channel-attack-could-leak-1password-vault-data-to-any-site/)
 
-- Source: Bleeping Computer | Published: 2026-12-18T19:54:51.000Z | Severity: Critical | Anchor: [#reporting-534a0c47b295](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-534a0c47b295) | Categories: Data Breach, Identity, Vulnerability
+- Source: Bleeping Computer | Published: 2026-12-18T19:54:51.000Z | Severity: Critical | Anchor: [#reporting-534a0c47b295](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-534a0c47b295) | Categories: Data Breach, Identity, Vulnerability
 - Summary: A vulnerability in the 1Password browser extension, in its default configuration, could leak email addresses, users' names, and credit card data to any website users visit with their password vault is unlocked…
 - Earlier related coverage (30d): [⚡ Weekly Recap: 1Password Breach, iPhone Attacks, Drupal Exploits, and the Encryption Backdoor Battle](https://sentrydigest.ricomanifesto.com/archive/2026-11-30/#reporting-6a1c25851569) (18d earlier, 2026-11-30, related: 1Password); [1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-5e5b0d3bb248) (22d earlier, 2026-11-26, related: 1Password)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 3. [SonicWall SMA 1000 flaw: Suspected exploitation](https://fieldeffect.com/blog/sonicwall-sma-1000-flaw-suspected-exploitation)
+### 6. [SonicWall SMA 1000 flaw: Suspected exploitation](https://fieldeffect.com/blog/sonicwall-sma-1000-flaw-suspected-exploitation)
 
-- Source: Field Effect | Published: 2026-12-18T19:38:04.000Z | Severity: Elevated | Anchor: [#reporting-00ca36226648](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-00ca36226648) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-152654
+- Source: Field Effect | Published: 2026-12-18T19:38:04.000Z | Severity: Elevated | Anchor: [#reporting-00ca36226648](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-00ca36226648) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-152654
 - Summary: At a glance: On December 17, 2026, SonicWall released security updates for CVE-2026-152654 (CVSS 9.8), a critical authentication bypass vulnerability affecting Secure Mobile Access (SMA) 1000 Series appliances, and reported suspected exploitation attempts. The vulnerability allows unauthenticated threat actors to access appliance configurations, modify security settings, and potentially take control of the underlying operating system where Secure Shell (SSH) is reachable. SMA 1000 models 6210, 7210, and 8200v running firmware version 12.4.3-03670 and earlier 12.4.x builds are affected. Firmware version 12.4.3-04052 and later addresses the vulnerability.
 - Earlier related coverage (30d): [SonicWall Warns Gen 6 Firewalls Won't Get Security Patches, Even for Critical Flaws](https://sentrydigest.ricomanifesto.com/archive/2026-11-20/#reporting-823ccfebdf7a) (28d earlier, 2026-11-20, related: SonicWall)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 4. [Max-Severity Cisco, Barracuda Edge Device Flaws Under Attack](https://www.darkreading.com/perimeter/max-severity-cisco-barracuda-edge-device-flaws-under-attack)
+### 7. [Max-Severity Cisco, Barracuda Edge Device Flaws Under Attack](https://www.darkreading.com/perimeter/max-severity-cisco-barracuda-edge-device-flaws-under-attack)
 
-- Source: Dark Reading | Published: 2026-12-18T18:38:26.000Z | Severity: Elevated | Anchor: [#reporting-d7cddb018c40](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-d7cddb018c40) | Categories: Exploitation, Vulnerability
+- Source: Dark Reading | Published: 2026-12-18T18:38:26.000Z | Severity: Elevated | Anchor: [#reporting-d7cddb018c40](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-d7cddb018c40) | Categories: Exploitation, Vulnerability
 - Summary: Organizations need to patch or replace their edge devices quickly to protect against exploitation of the bugs, now listed in CISA's Known Exploited Vulnerabilities catalog.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 5. [New Rust-Based SUOMIRAT Backdoor With Worming Capabilities Deployed via ClickFix Attacks](https://thehackernews.com/2026/12/new-rust-based-suomirat-backdoor-with.html)
+### 8. [New Rust-Based SUOMIRAT Backdoor With Worming Capabilities Deployed via ClickFix Attacks](https://thehackernews.com/2026/12/new-rust-based-suomirat-backdoor-with.html)
 
-- Source: The Hacker News | Published: 2026-12-18T17:45:31.000Z | Severity: Elevated | Anchor: [#reporting-0841f86686a7](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-0841f86686a7) | Categories: Malware
+- Source: The Hacker News | Published: 2026-12-18T17:45:31.000Z | Severity: Elevated | Anchor: [#reporting-0841f86686a7](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-0841f86686a7) | Categories: Malware
 - Summary: ClickFix social engineering lures served on compromised WordPress sites and delivered via the KongTuke traffic distribution system (TDS) are being used to deploy a new Rust-based backdoor called SUOMIRAT. "SUOMIRAT is delivered as a malicious loader DLL that decrypts, decompresses, and manually maps an embedded Rust agent into memory," Elastic Security Labs researchers Daniel Stepanic and Jia…
 - Earlier related coverage (30d): [ClickFix attacks install OpenCode AI agent to steal victim’s data](https://sentrydigest.ricomanifesto.com/archive/2026-12-09/#reporting-671702f3fca8) (9d earlier, 2026-12-09, related: ClickFix); [ClickFix campaign targets crypto users with AI coding agent](https://sentrydigest.ricomanifesto.com/archive/2026-12-09/#reporting-cc4ac10108b5) (10d earlier, 2026-12-09, related: ClickFix); [How Attackers Are Adapting ClickFix Into Longer Attack Chains](https://sentrydigest.ricomanifesto.com/archive/2026-12-03/#reporting-456662bd5057) (15d earlier, 2026-12-03, related: ClickFix)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 6. [Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs](https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html)
+### 9. [Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs](https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html)
 
-- Source: The Hacker News | Published: 2026-12-18T17:44:35.000Z | Severity: Elevated | Anchor: [#reporting-6842dc17ec39](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-6842dc17ec39) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-146888
+- Source: The Hacker News | Published: 2026-12-18T17:44:35.000Z | Severity: Elevated | Anchor: [#reporting-6842dc17ec39](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-6842dc17ec39) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-146888
 - Summary: Mitel on Thursday confirmed that threat actors are exploiting eight vulnerabilities in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI), days after it released an updated hardening script to help customers mitigate their exposure. The list of exploited vulnerabilities is below - CVE-2026-146888 (CVSS score: 9.0) - A command injection vulnerability in the Audio, Web and…
 - Earlier related coverage (30d): [Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws Ahead of Patches](https://sentrydigest.ricomanifesto.com/archive/2026-12-14/#reporting-61c2d5348399) (4d earlier, 2026-12-14, related: Business, Instance, MiCollab, MiVB, MiVoice, Mitel, SVI, Solution); [Hackers Exploit 10 Vulnerabilities Across Mitel, Juniper, Vates, and Danfoss Products](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-451f3a785e32) (22d earlier, 2026-11-26, related: Audio, MiCollab, Mitel)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 7. [Accelerating the transition to stronger cryptography](https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/)
+### 10. [Accelerating the transition to stronger cryptography](https://www.microsoft.com/en-us/security/blog/2026/12/18/accelerating-the-transition-to-stronger-cryptography/)
 
-- Source: Microsoft Security | Published: 2026-12-18T17:00:00.000Z | Severity: Monitor | Anchor: [#reporting-73bebdd06a33](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-73bebdd06a33) | Categories: Cryptography
+- Source: Microsoft Security | Published: 2026-12-18T17:00:00.000Z | Severity: Monitor | Anchor: [#reporting-73bebdd06a33](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-73bebdd06a33) | Categories: Cryptography
 - Summary: The move to post-quantum cryptography will be one of the most consequential security transitions our industry has faced. The post Accelerating the transition to stronger cryptography appeared first on Microsoft Security Blog.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 8. [MDASH helps teams strengthen cryptography in source code](https://www.microsoft.com/en-us/security/blog/2026/12/18/mdash-helps-teams-strengthen-cryptography-in-source-code/)
+### 11. [MDASH helps teams strengthen cryptography in source code](https://www.microsoft.com/en-us/security/blog/2026/12/18/mdash-helps-teams-strengthen-cryptography-in-source-code/)
 
-- Source: Microsoft Security | Published: 2026-12-18T17:00:00.000Z | Severity: Monitor | Anchor: [#reporting-94e033c1ef77](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-94e033c1ef77) | Categories: Cryptography
+- Source: Microsoft Security | Published: 2026-12-18T17:00:00.000Z | Severity: Monitor | Anchor: [#reporting-94e033c1ef77](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-94e033c1ef77) | Categories: Cryptography
 - Summary: New cryptographic detection in MDASH helps teams strengthen cryptography in source code, understand the security impact, and plan the transition to post-quantum cryptography. The post MDASH helps teams strengthen cryptography in source code appeared first on Microsoft Security Blog.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 9. [The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement](https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/)
+### 12. [The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement](https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/)
 
-- Source: Unit 42 | Published: 2026-12-18T15:00:21.000Z | Severity: Critical | Anchor: [#reporting-9b0476340146](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-9b0476340146) | Categories: Cloud, Identity, Ransomware
+- Source: Unit 42 | Published: 2026-12-18T15:00:21.000Z | Severity: Critical | Anchor: [#reporting-9b0476340146](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-9b0476340146) | Categories: Cloud, Identity, Ransomware
 - Summary: Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them. The post The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement appeared first on Unit 42.
 - Earlier related coverage (30d): [Com-Affiliated Hackers Hijack Cloud Accounts via Vishing for Data Theft and Extortion](https://sentrydigest.ricomanifesto.com/archive/2026-11-25/#reporting-da2703c97fc2) (23d earlier, 2026-11-25, related: Com-affiliated, Unit)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 10. [Chatbots Are Your Frontline and Your Biggest Risk](https://www.bleepingcomputer.com/news/security/chatbots-are-your-frontline-and-your-biggest-risk/)
+### 13. [Chatbots Are Your Frontline and Your Biggest Risk](https://www.bleepingcomputer.com/news/security/chatbots-are-your-frontline-and-your-biggest-risk/)
 
-- Source: Bleeping Computer | Published: 2026-12-18T15:00:10.000Z | Severity: Monitor | Anchor: [#reporting-7ee42d518a19](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-7ee42d518a19) | Categories: AI Security
+- Source: Bleeping Computer | Published: 2026-12-18T15:00:10.000Z | Severity: Monitor | Anchor: [#reporting-7ee42d518a19](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-7ee42d518a19) | Categories: AI Security
 - Summary: AI chatbots can violate company policies, disclose sensitive information, and create regulatory risks even when interacting with well-intentioned users. Anaconda explains why organizations need automated security testing and continuously updated guardrails to govern chatbot behavior…
 - Handoffs: [GRCInsight (general report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 11. [Time to Ownership Is Your Largest Hidden Delay in Reducing Risk](https://www.darkreading.com/cyber-risk/ownership-is-your-largest-hidden-delay-reducing-risk)
+### 14. [Time to Ownership Is Your Largest Hidden Delay in Reducing Risk](https://www.darkreading.com/cyber-risk/ownership-is-your-largest-hidden-delay-reducing-risk)
 
-- Source: Dark Reading | Published: 2026-12-18T15:00:00.000Z | Severity: Monitor | Anchor: [#reporting-dcee594f4384](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-dcee594f4384)
+- Source: Dark Reading | Published: 2026-12-18T15:00:00.000Z | Severity: Monitor | Anchor: [#reporting-dcee594f4384](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-dcee594f4384)
 - Summary: If your team can't report time to ownership, you need to build that metric.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 12. [Amid Increasing Attacks, Small Businesses Need More Government Support](https://www.darkreading.com/cybersecurity-operations/increasing-attacks-small-businesses-government-support)
+### 15. [Amid Increasing Attacks, Small Businesses Need More Government Support](https://www.darkreading.com/cybersecurity-operations/increasing-attacks-small-businesses-government-support)
 
-- Source: Dark Reading | Published: 2026-12-18T14:00:00.000Z | Severity: Monitor | Anchor: [#reporting-eb8a037e5cb7](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-eb8a037e5cb7)
+- Source: Dark Reading | Published: 2026-12-18T14:00:00.000Z | Severity: Monitor | Anchor: [#reporting-eb8a037e5cb7](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-eb8a037e5cb7)
 - Summary: The G7 Working Group on Cybersecurity says attacks on small and midsize enterprises (SMEs) put supply chains and the great economy at risk.
 - Earlier related coverage (30d): [G7 Cybersecurity Working Group Statement on Strengthening Small and Medium-Sized Enterprises’ Cybersecurity Capabilities](https://sentrydigest.ricomanifesto.com/archive/2026-12-14/#reporting-8034c732c0f9) (4d earlier, 2026-12-14, related: G7, Working)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 13. [Rapid Response Rewind: 2026 Incident Recap | Huntress](https://www.huntress.com/blog/2026-rapid-response-rewind)
+### 16. [Rapid Response Rewind: 2026 Incident Recap | Huntress](https://www.huntress.com/blog/2026-rapid-response-rewind)
 
-- Source: Huntress | Published: 2026-12-18T14:00:00.000Z | Severity: Monitor | Anchor: [#reporting-c7af86e51d33](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-c7af86e51d33)
+- Source: Huntress | Published: 2026-12-18T14:00:00.000Z | Severity: Monitor | Anchor: [#reporting-c7af86e51d33](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-c7af86e51d33)
 - Summary: Tradecraft Tuesday recap: how Huntress runs a cybersecurity Rapid Response, 2026's biggest incidents, lessons learned and predictions for 2027.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 14. [Metasploit Wrapup: NemesIIS, PHP2Shell, and a plugin to use NVIDIA’s garak scanner straight from Metasploit](https://www.rapid7.com/blog/post/pt-metasploit-wrapup-nemesiis-php2shell-nvidia-garak-plugin)
+### 17. [Metasploit Wrapup: NemesIIS, PHP2Shell, and a plugin to use NVIDIA’s garak scanner straight from Metasploit](https://www.rapid7.com/blog/post/pt-metasploit-wrapup-nemesiis-php2shell-nvidia-garak-plugin)
 
-- Source: Rapid7 | Published: 2026-12-18T14:00:00.000Z | Severity: Monitor | Anchor: [#reporting-dcffc89b6f20](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-dcffc89b6f20)
+- Source: Rapid7 | Published: 2026-12-18T14:00:00.000Z | Severity: Monitor | Anchor: [#reporting-dcffc89b6f20](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-dcffc89b6f20)
 - Earlier related coverage (30d): [Test AI Systems from msfconsole: Metasploit Meets NVIDIA garak](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-61d1903c5dbf) (2d earlier, 2026-12-16, related: Metasploit)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 15. [Field Effect MDR Earns Cohort-High Score in 2026 MITRE ATT&CK® Evaluations](https://fieldeffect.com/blog/mitre-attck-evaluations-results-2026)
+### 18. [Field Effect MDR Earns Cohort-High Score in 2026 MITRE ATT&CK® Evaluations](https://fieldeffect.com/blog/mitre-attck-evaluations-results-2026)
 
-- Source: Field Effect | Published: 2026-12-18T13:45:36.000Z | Severity: Elevated | Anchor: [#reporting-f1493d3b9983](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-f1493d3b9983) | Categories: AI Security, Exploitation
+- Source: Field Effect | Published: 2026-12-18T13:45:36.000Z | Severity: Elevated | Anchor: [#reporting-f1493d3b9983](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-f1493d3b9983) | Categories: AI Security, Exploitation
 - Summary: The 2026 MITRE ATT&CK® Evaluations are in! Field Effect has once again delivered standout results, demonstrating the capabilities needed to outpace today’s AI-powered attackers which increasingly rely on exploiting trust.
 - Earlier related coverage (30d): [Cohort-High Scores and a 344-Millisecond Ransomware Block: Our Results in ATT&CK® Evaluations Enterprise 2026](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-5272551cb8ac) (1d earlier, 2026-12-17, related: ATT, Evaluations); [Mass exploitation of NemesIIS (CVE-2026-142748) against IIS servers](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-84d3dd553416) (9d earlier, 2026-12-10, related: Effect, Field)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 16. [ServiceNow AI Platform Sandbox Escape Exploited for Code Execution](https://socradar.io/blog/servicenow-ai-platform-sandbox-escape-cve-2026-138442/)
+### 19. [ServiceNow AI Platform Sandbox Escape Exploited for Code Execution](https://socradar.io/blog/servicenow-ai-platform-sandbox-escape-cve-2026-138442/)
 
-- Source: SOCRadar | Published: 2026-12-18T13:20:00.000Z | Severity: Elevated | Anchor: [#reporting-ce2f32877f64](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-ce2f32877f64) | Categories: AI Security, Exploitation, Vulnerability | CVEs: CVE-2026-138442
+- Source: SOCRadar | Published: 2026-12-18T13:20:00.000Z | Severity: Elevated | Anchor: [#reporting-ce2f32877f64](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-ce2f32877f64) | Categories: AI Security, Exploitation, Vulnerability | CVEs: CVE-2026-138442
 - Summary: ServiceNow has patched a critical sandbox escape in its AI Platform that lets an unauthenticated attacker run arbitrary code on an affected instance, and the company says attackers got to it first. Tracked as CVE-2026-138442, the flaw was disclosed on December 17, 2026, alongside two other unauthenticated bugs, and ServiceNow says it detected limited exploitation…
 - Handoffs: [SentryInsight (CVE analysis: CVE-2026-138442)](https://sentryinsight.ricomanifesto.com/#cve-2026-138442), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 17. [CVE-2026-143945: Node.js 26 JSON.parse() Flaw Can Lead to RCE](https://socradar.io/blog/cve-2026-143945-nodejs-json-parse-rce/)
+### 20. [CVE-2026-143945: Node.js 26 JSON.parse() Flaw Can Lead to RCE](https://socradar.io/blog/cve-2026-143945-nodejs-json-parse-rce/)
 
-- Source: SOCRadar | Published: 2026-12-18T12:52:02.000Z | Severity: Elevated | Anchor: [#reporting-d752d78b4b13](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-d752d78b4b13) | Categories: Vulnerability | CVEs: CVE-2026-143945
+- Source: SOCRadar | Published: 2026-12-18T12:52:02.000Z | Severity: Elevated | Anchor: [#reporting-d752d78b4b13](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-d752d78b4b13) | Categories: Vulnerability | CVEs: CVE-2026-143945
 - Summary: Node.js has fixed a critical memory corruption flaw in JSON.parse() that can crash Node.js 26 servers and, under specific conditions, let a remote attacker run code on them. Tracked as CVE-2026-143945, the bug sits in the JSON parser of V8, the JavaScript engine that Node.js bundles, and it needs no authentication: an attacker only has…
 - Earlier related coverage (30d): [Breaking the Document-Service Boundary: SSRF and Remote Code Execution in Zimbra (Part 3)](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-567c1d5e6b7c) (8d earlier, 2026-12-10, related: JSON.parse, JavaScript)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 18. [Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft](https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html)
+### 21. [Critical LiteLLM Proxy Flaws Enable Admin Takeover and AI Provider API Key Theft](https://thehackernews.com/2026/12/critical-litellm-proxy-flaws-enable.html)
 
-- Source: The Hacker News | Published: 2026-12-18T12:02:23.000Z | Severity: Monitor | Anchor: [#reporting-cc0805a8f1cf](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-cc0805a8f1cf) | Categories: AI Security
+- Source: The Hacker News | Published: 2026-12-18T12:02:23.000Z | Severity: Monitor | Anchor: [#reporting-cc0805a8f1cf](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-cc0805a8f1cf) | Categories: AI Security
 - Summary: Flaws in the LiteLLM proxy could let a caller with any valid key take full administrative control of the gateway and read the secrets it holds, including AI provider keys and its master key, the project's maintainers disclosed today in five security advisories. LiteLLM is an open-source AI gateway that sits between a company's applications and its AI model providers, holding the keys for those…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 19. [CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://www.cisa.gov/news-events/alerts/2026/12/18/cisa-adds-10-known-exploited-vulnerabilities-catalog)
+### 22. [CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://www.cisa.gov/news-events/alerts/2026/12/18/cisa-adds-10-known-exploited-vulnerabilities-catalog)
 
-- Source: CISA Cybersecurity Advisories | Published: 2026-12-18T12:00:00.000Z | Severity: Critical | Anchor: [#reporting-74d895ac5f35](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-74d895ac5f35) | Categories: Exploitation, Identity, Vulnerability | CVEs: CVE-2026-146857, CVE-2026-146859, CVE-2026-146868, CVE-2026-146879, CVE-2026-146888, CVE-2026-152070, CVE-2026-152079, CVE-2026-155111, CVE-2026-155112, CVE-2026-155117
+- Source: CISA Cybersecurity Advisories | Published: 2026-12-18T12:00:00.000Z | Severity: Critical | Anchor: [#reporting-74d895ac5f35](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35) | Categories: Exploitation, Identity, Vulnerability | CVEs: CVE-2026-146857, CVE-2026-146859, CVE-2026-146868, CVE-2026-146879, CVE-2026-146888, CVE-2026-152070, CVE-2026-152079, CVE-2026-155111, CVE-2026-155112, CVE-2026-155117
 - Summary: CISA has added 10 new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog, based on evidence of active exploitation. CVE-2026-146857 Mitel MiCollab SQL Injection Vulnerability CVE-2026-146859 Mitel MiCollab OS Command Injection Vulnerability CVE-2026-146868 Mitel MiCollab and MiVoice Unrestricted Upload of File with Dangerous Type Vulnerability CVE-2026-146879 Mitel MiCollab Use of Hard-coded Credentials Vulnerability CVE-2026-146888 Mitel MiCollab OS Command Injection Vulnerability CVE-2026-152070 Acronis Backup Improper Authorization Vulnerability CVE-2026-152079 Acronis Backup OS Command Injection Vulnerability CVE-2026-155111 Mitel MiCollab OS Command Injection Vulnerability CVE-2026-155112 Mitel MiCollab OS Command Injection Vulnerability CVE-2026-155117 Mitel MiCollab Improper Input Validation Privilege Escalation Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities. CISA will continue to add vulnerabilities to the catalog that meet the specified criteria. Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form. Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.
 - Earlier related coverage (30d): [Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws Ahead of Patches](https://sentrydigest.ricomanifesto.com/archive/2026-12-14/#reporting-61c2d5348399) (4d earlier, 2026-12-14, related: MiCollab, MiVoice, Mitel); [Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign](https://sentrydigest.ricomanifesto.com/archive/2026-12-04/#reporting-7dc9a163ecc1) (14d earlier, 2026-12-04, related: Acronis, Backup); [Hackers Exploit 10 Vulnerabilities Across Mitel, Juniper, Vates, and Danfoss Products](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-451f3a785e32) (22d earlier, 2026-11-26, related: MiCollab, Mitel)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 20. [Suspected Iranian Hackers Use Fake Atlantic Council and CBS News Sites to Deliver Backdoors](https://thehackernews.com/2026/12/suspected-iranian-hackers-use-fake.html)
+### 23. [Suspected Iranian Hackers Use Fake Atlantic Council and CBS News Sites to Deliver Backdoors](https://thehackernews.com/2026/12/suspected-iranian-hackers-use-fake.html)
 
-- Source: The Hacker News | Published: 2026-12-18T11:37:38.000Z | Severity: Monitor | Anchor: [#reporting-f2b31041d236](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-f2b31041d236)
+- Source: The Hacker News | Published: 2026-12-18T11:37:38.000Z | Severity: Monitor | Anchor: [#reporting-f2b31041d236](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-f2b31041d236)
 - Summary: A suspected Iranian cyber espionage campaign has leveraged fake Atlantic Council and CBS News pages to host macOS and Windows backdoors, according to new findings from Iru. It's assessed that the goal of the campaign is to target think-tank fellows, former officials, and outside experts. First signs of the activity were recorded in July 2026. "The July and December infrastructure point to the…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 21. [How to Prove Your AI Guardrails Stop Real Attacks](https://thehackernews.com/2026/12/how-to-prove-your-ai-guardrails-stop.html)
+### 24. [How to Prove Your AI Guardrails Stop Real Attacks](https://thehackernews.com/2026/12/how-to-prove-your-ai-guardrails-stop.html)
 
-- Source: The Hacker News | Published: 2026-12-18T11:25:19.000Z | Severity: Monitor | Anchor: [#reporting-f820ea709164](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-f820ea709164) | Categories: AI Security
+- Source: The Hacker News | Published: 2026-12-18T11:25:19.000Z | Severity: Monitor | Anchor: [#reporting-f820ea709164](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-f820ea709164) | Categories: AI Security
 - Summary: Security teams test their firewalls, EDR systems, and email gateways on a schedule, because experience has taught them that a configured control is not necessarily an effective one. The controls around AI applications haven't progressed to the same standard yet. Most went into production configured, switched on, and reported as done, without facing a real prompt injection or jailbreak. And…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 22. [New Barracuda ESG vulnerability exploited in zero-day attacks](https://www.bleepingcomputer.com/news/security/barracuda-patches-security-gateway-zero-day-exploited-in-attacks/)
+### 25. [New Barracuda ESG vulnerability exploited in zero-day attacks](https://www.bleepingcomputer.com/news/security/barracuda-patches-security-gateway-zero-day-exploited-in-attacks/)
 
-- Source: Bleeping Computer | Published: 2026-12-18T11:24:48.000Z | Severity: Critical | Anchor: [#reporting-f9a8b23a89fb](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-f9a8b23a89fb) | Categories: Exploitation, Vulnerability
+- Source: Bleeping Computer | Published: 2026-12-18T11:24:48.000Z | Severity: Critical | Anchor: [#reporting-f9a8b23a89fb](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-f9a8b23a89fb) | Categories: Exploitation, Vulnerability
 - Summary: Barracuda Networks has released security patches to fix an Email Security Gateway (ESG) vulnerability exploited in command injection attacks…
 - Earlier related coverage (30d): [Hackers Exploit Critical Barracuda Flaw to Hijack Email Security Gateways and Erase Logs](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-ed76fc4433e8) (1d earlier, 2026-12-17, related: Barracuda, ESG)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 23. [Apache Traffic Server Patches 39 Vulnerabilities, Including Two CVSS 3.1 Flaws Scoring 10.0](https://thehackernews.com/2026/12/apache-traffic-server-patches-39.html)
+### 26. [Apache Traffic Server Patches 39 Vulnerabilities, Including Two CVSS 3.1 Flaws Scoring 10.0](https://thehackernews.com/2026/12/apache-traffic-server-patches-39.html)
 
-- Source: The Hacker News | Published: 2026-12-18T11:13:35.000Z | Severity: Elevated | Anchor: [#reporting-45fe1c412d64](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-45fe1c412d64) | Categories: Vulnerability
+- Source: The Hacker News | Published: 2026-12-18T11:13:35.000Z | Severity: Elevated | Anchor: [#reporting-45fe1c412d64](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-45fe1c412d64) | Categories: Vulnerability
 - Summary: The Apache Software Foundation has fixed 39 security flaws in Apache Traffic Server, an open-source caching proxy that sits in front of websites and content delivery networks. Two of the most serious let an attacker slip hidden requests past the proxy, and a third makes it skip IP-based access rules in some 10.2.x configurations. The fixes are in versions 9.2.17 and 10.2.2, released on…
-- Earlier related coverage (30d): [F5 Warns 6 Critical BIG-IP Flaws Can Crash Traffic in Specific Setups, May Allow RCE](https://sentrydigest.ricomanifesto.com/archive/2026-11-18/#reporting-4ab4f5e03685) (30d earlier, 2026-11-18, related: Traffic)
+- Earlier related coverage (30d): [F5 Warns 6 Critical BIG-IP Flaws Can Crash Traffic in Specific Setups, May Allow RCE](https://sentrydigest.ricomanifesto.com/archive/2026-11-19/#reporting-4ab4f5e03685) (30d earlier, 2026-11-19, related: Traffic)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 24. [Deloitte data breach exposed info of nearly 390,000 employees](https://www.bleepingcomputer.com/news/security/deloitte-breach-exposed-payroll-data-of-nearly-390-000-employees/)
+### 27. [Deloitte data breach exposed info of nearly 390,000 employees](https://www.bleepingcomputer.com/news/security/deloitte-breach-exposed-payroll-data-of-nearly-390-000-employees/)
 
-- Source: Bleeping Computer | Published: 2026-12-18T10:20:40.000Z | Severity: Critical | Anchor: [#reporting-9081b49b64df](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-9081b49b64df) | Categories: Data Breach
+- Source: Bleeping Computer | Published: 2026-12-18T10:20:40.000Z | Severity: Critical | Anchor: [#reporting-9081b49b64df](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-9081b49b64df) | Categories: Data Breach
 - Summary: Deloitte, one of the world's largest accounting firms, revealed earlier this week that attackers stole the payroll data of nearly 390,000 employees in a September hack…
 - Earlier related coverage (30d): [Deloitte discloses data breach affecting employee payroll info](https://sentrydigest.ricomanifesto.com/archive/2026-12-14/#reporting-1c675b23fd6d) (4d earlier, 2026-12-14, related: Deloitte)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 25. [SonicWall warns of critical SMA1000 flaw targeted in attacks](https://www.bleepingcomputer.com/news/security/sonicwall-warns-of-critical-sma1000-flaw-targeted-in-attacks/)
+### 28. [SonicWall warns of critical SMA1000 flaw targeted in attacks](https://www.bleepingcomputer.com/news/security/sonicwall-warns-of-critical-sma1000-flaw-targeted-in-attacks/)
 
-- Source: Bleeping Computer | Published: 2026-12-18T09:16:32.000Z | Severity: Elevated | Anchor: [#reporting-397dab330672](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-397dab330672) | Categories: Vulnerability
+- Source: Bleeping Computer | Published: 2026-12-18T09:16:32.000Z | Severity: Elevated | Anchor: [#reporting-397dab330672](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-397dab330672) | Categories: Vulnerability
 - Summary: SonicWall warned customers that attackers are targeting a critical SMA1000 authentication bypass vulnerability patched on Thursday…
 - Earlier related coverage (30d): [SonicWall Warns Gen 6 Firewalls Won't Get Security Patches, Even for Critical Flaws](https://sentrydigest.ricomanifesto.com/archive/2026-11-20/#reporting-823ccfebdf7a) (28d earlier, 2026-11-20, related: SonicWall)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 26. [CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal](https://thehackernews.com/2026/12/cisa-flags-21-flaws-under-active-attack.html)
+### 29. [CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal](https://thehackernews.com/2026/12/cisa-flags-21-flaws-under-active-attack.html)
 
-- Source: The Hacker News | Published: 2026-12-18T08:56:08.000Z | Severity: Critical | Anchor: [#reporting-a7f4d78e53b2](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-a7f4d78e53b2) | Categories: Exploitation, Identity, Vulnerability | CVEs: CVE-2026-133146
+- Source: The Hacker News | Published: 2026-12-18T08:56:08.000Z | Severity: Critical | Anchor: [#reporting-a7f4d78e53b2](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-a7f4d78e53b2) | Categories: Exploitation, Identity, Vulnerability | CVEs: CVE-2026-133146
 - Summary: The U.S. Cybersecurity and Infrastructure Security Agency (CISA) has added three security flaws impacting Ping Identity PingAM, Barracuda Email Security Gateway (ESG), and Drupal Core to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The first vulnerability is CVE-2026-133146 (CVSS score: 9.5), an incomplete list of disallowed inputs vulnerability in…
-- Earlier related coverage (30d): [Drupal Fail2Install Exploit Details Emerge as Critical RCE Flaw Faces Active Exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-11-25/#reporting-f8d0d1935ac4) (23d earlier, 2026-11-25, related: Core, Drupal); [Hackers Exploit Critical Barracuda Flaw to Hijack Email Security Gateways and Erase Logs](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-ed76fc4433e8) (1d earlier, 2026-12-17, related: Barracuda, ESG); [Drupal Warns of New Highly Critical Site Takeover Vulnerability Under Active Exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-61e3be14c2b6) (22d earlier, 2026-11-26, related: Drupal)
+- Earlier related coverage (30d): [CISA Adds Three Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-00298a31d02f) (1d earlier, 2026-12-18, same CVE: CVE-2026-133146); [Drupal Fail2Install Exploit Details Emerge as Critical RCE Flaw Faces Active Exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-11-25/#reporting-f8d0d1935ac4) (23d earlier, 2026-11-25, related: Core, Drupal); [Hackers Exploit Critical Barracuda Flaw to Hijack Email Security Gateways and Erase Logs](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-ed76fc4433e8) (1d earlier, 2026-12-17, related: Barracuda, ESG)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 27. [1Password links November security breach to fake job interview](https://www.bleepingcomputer.com/news/security/1password-links-november-security-breach-to-fake-job-interview/)
+### 30. [1Password links November security breach to fake job interview](https://www.bleepingcomputer.com/news/security/1password-links-november-security-breach-to-fake-job-interview/)
 
-- Source: Bleeping Computer | Published: 2026-12-18T08:13:51.000Z | Severity: Critical | Anchor: [#reporting-e164c92de510](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-e164c92de510) | Categories: Data Breach, Malware
+- Source: Bleeping Computer | Published: 2026-12-18T08:13:51.000Z | Severity: Critical | Anchor: [#reporting-e164c92de510](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-e164c92de510) | Categories: Data Breach, Malware
 - Summary: 1Password says that attackers who stole customer data in a November breach first infected a 1Password developer's personal computer with malware in a fake job interview…
 - Earlier related coverage (30d): [⚡ Weekly Recap: 1Password Breach, iPhone Attacks, Drupal Exploits, and the Encryption Backdoor Battle](https://sentrydigest.ricomanifesto.com/archive/2026-11-30/#reporting-6a1c25851569) (18d earlier, 2026-11-30, related: 1Password); [1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-5e5b0d3bb248) (22d earlier, 2026-11-26, related: 1Password); [1Password customer data stolen after employee GitHub account breach](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-29838573f890) (23d earlier, 2026-11-26, related: 1Password)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 28. [Concurrency in the Linux IP stack using RSS and IP fragmentation](https://projectzero.google/2026/12/linux-ip-concurrency.html)
+### 31. [Concurrency in the Linux IP stack using RSS and IP fragmentation](https://projectzero.google/2026/12/linux-ip-concurrency.html)
 
-- Source: Google Project Zero | Published: 2026-12-18T08:00:00.000Z | Severity: Elevated | Anchor: [#reporting-a60d341161c6](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-a60d341161c6) | Categories: AI Security, Exploitation, Vulnerability | CVEs: CVE-2026-98432, CVE-2019-8717
+- Source: Google Project Zero | Published: 2026-12-18T08:00:00.000Z | Severity: Elevated | Anchor: [#reporting-a60d341161c6](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-a60d341161c6) | Categories: AI Security, Exploitation, Vulnerability | CVEs: CVE-2026-98432, CVE-2019-8717
 - Summary: The recent Linux kernel TCP race condition CVE-2026-98432 can be triggered through concurrent processing of incoming packets associated with a single TCP connection. The main publicly-discussed approach to trigger such concurrent processing is Multipath TCP. This post describes an alternate way to cause such concurrent processing through the interaction of Receive-Side Scaling and IP fragmentation. My goal here is not to explore how feasible it is to exploit this bug in practice, since that likely depends on environmental factors and the process model used by the targeted userspace TCP server. Instead, I want to show the mechanism of how this type of concurrency can occur to encourage comprehensive remediation of the issue. Thanks to Willem de Bruijn for discussing the idea and pointing me to relevant documentation. Background: Receive-Side Scaling (RSS) If you’re not familiar with Receive-Side Scaling (RSS), you may want to read the Linux kernel documentation or Microsoft documentation. Here is a summary: For performance reasons, modern network interface controllers (NIC) distribute incoming packets across multiple hardware queues, each of which has its own interrupt number that the operating system can route to a specific CPU core. This allows the operating system to distribute incoming network traffic across multiple CPU cores, which each read packets from their assigned hardware queue. For efficiency, packets associated with a single logical connection should be routed to the same queue, so that they stay ordered and don’t cause lock contention or cache contention between CPU cores. This is normally done by having the network card hash source/destination information from the packet, and selecting a hardware queue based on the hash. Typically, the hashed information is the 4-tuple (meaning the source/destination IP addresses and TCP/UDP port numbers), though it can also just be the source/destination IP addresses. There are other related software mechanisms such as RPS/RFS; in this post, I assume that those are disabled. You can see this in action by running the following command on a machine with a network card that supports RSS: bpftrace -e 'fentry:tcp_v4_rcv {$skb=args.skb; $ip=(struct iphdr*)($skb->head+$skb->network_header); $tcp=(struct tcphdr*)$skb->data; printf("[cpu %d] %s:%u -> %s:%u\n", cpu, ntop($ip->saddr), bswap($tcp->source), ntop($ip->daddr), bswap($tcp->dest));}' Attached 1 probe Then, establish some TCP connections to the machine from another machine via IPv4, for example with nc, and send data over them. You should see output like this, showing that packets with the same 4-tuple arrive on the same hardware queue, while different 4-tuples are distributed across different hardware queues: [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 0] 172.16.243.1:52688 -> 172.16.243.81:22 [cpu 1] 172.16.243.1:52672 -> 172.16.243.81:22 RSS by itself can already make some types of race conditions (involving mutable global state in kernel networking code) triggerable. For example, CVE-2019-8717 was a remotely reachable kernel race leading to double-free in macOS, which I only managed to trigger back then by attaching two network interfaces to the tested system. I think back then, I didn’t realize that RSS exists, so I didn’t test whether it could instead be triggered by sending packets to the target machine over the network from multiple source IP addresses. Sidenote: irqbalance If you see traffic with one 4-tup…
 - Earlier related coverage (30d): [Siemens SENTRON 7KT PAC1261 Data Manager](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-88270f0824c6) (3d earlier, 2026-12-16, same CVE: CVE-2026-98432); [NIC Inventory Model: Vulnerability Data that Keeps Pace with Changing Networks](https://sentrydigest.ricomanifesto.com/archive/2026-12-14/#reporting-aff40d44b7df) (4d earlier, 2026-12-14, related: IPv4, NIC)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 29. [1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft](https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html)
+### 32. [1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft](https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html)
 
-- Source: The Hacker News | Published: 2026-12-18T06:04:58.000Z | Severity: Critical | Anchor: [#reporting-2bd2e75cb227](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-2bd2e75cb227) | Categories: Data Breach, Identity
+- Source: The Hacker News | Published: 2026-12-18T06:04:58.000Z | Severity: Critical | Anchor: [#reporting-2bd2e75cb227](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-2bd2e75cb227) | Categories: Data Breach, Identity
 - Summary: An attacker used a stolen developer token to push unreviewed code to one of 1Password's production services and download customer account records before responders rolled the service back, the password manager said in two reports published yesterday. The company found no evidence that encrypted vaults or the keys that protect them were accessed or downloaded. The company disclosed the theft on…
 - Earlier related coverage (30d): [1Password Hacked, Customer Data and Source Code Stolen in GitHub Account Breach](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-5e5b0d3bb248) (22d earlier, 2026-11-26, related: 1Password); [⚡ Weekly Recap: 1Password Breach, iPhone Attacks, Drupal Exploits, and the Encryption Backdoor Battle](https://sentrydigest.ricomanifesto.com/archive/2026-11-30/#reporting-6a1c25851569) (18d earlier, 2026-11-30, related: 1Password); [1Password customer data stolen after employee GitHub account breach](https://sentrydigest.ricomanifesto.com/archive/2026-11-26/#reporting-29838573f890) (23d earlier, 2026-11-26, related: 1Password)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 30. [Hackers Exploit Two More Acronis Backup Flaws in cPanel Privilege Escalation Attacks](https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html)
+### 33. [Hackers Exploit Two More Acronis Backup Flaws in cPanel Privilege Escalation Attacks](https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html)
 
-- Source: The Hacker News | Published: 2026-12-18T06:00:54.000Z | Severity: Elevated | Anchor: [#reporting-5a1980c1988f](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-5a1980c1988f) | Categories: Exploitation
+- Source: The Hacker News | Published: 2026-12-18T06:00:54.000Z | Severity: Elevated | Anchor: [#reporting-5a1980c1988f](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-5a1980c1988f) | Categories: Exploitation
 - Summary: Attackers have used two more flaws in the Acronis Backup plugin for cPanel & WHM in "limited, targeted attacks," Acronis, the backup and data protection company, said this week. Both are high-severity privilege escalation flaws, meaning an attacker who already holds a low-privileged account on an affected Linux hosting server could use them to gain more access. A fixed build, 1.9.3.1039, is…
 - Earlier related coverage (30d): [Hackers Target Acronis Backup Plugin for cPanel and WHM in Active Exploitation Campaign](https://sentrydigest.ricomanifesto.com/archive/2026-12-04/#reporting-7dc9a163ecc1) (14d earlier, 2026-12-04, related: Acronis, Backup, WHM, cPanel); [Hackers exploit new Acronis Backup vulnerability in the wild](https://sentrydigest.ricomanifesto.com/archive/2026-12-04/#reporting-213cace9a09f) (14d earlier, 2026-12-04, related: Acronis, Backup, WHM, cPanel)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 31. [Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution](https://thehackernews.com/2026/12/critical-servicenow-ai-platform-bug.html)
+### 34. [Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution](https://thehackernews.com/2026/12/critical-servicenow-ai-platform-bug.html)
 
-- Source: The Hacker News | Published: 2026-12-18T05:21:43.000Z | Severity: Elevated | Anchor: [#reporting-c2b894121577](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-c2b894121577) | Categories: AI Security, Exploitation, Vulnerability | CVEs: CVE-2026-138442
+- Source: The Hacker News | Published: 2026-12-18T05:21:43.000Z | Severity: Elevated | Anchor: [#reporting-c2b894121577](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-c2b894121577) | Categories: AI Security, Exploitation, Vulnerability | CVEs: CVE-2026-138442
 - Summary: ServiceNow has shipped updates to fix three security flaws in the ServiceNow AI Platform, including one critical-rated flaw that could allow arbitrary code execution on an affected instance. Tracked as CVE-2026-138442 (CVSS score: 9.3), the vulnerability is a sandbox escape flaw that could enable an unauthenticated user to bypass script sandbox restrictions and execute arbitrary code. "…
 - Handoffs: [SentryInsight (CVE analysis: CVE-2026-138442)](https://sentryinsight.ricomanifesto.com/#cve-2026-138442), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 32. [SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability](https://thehackernews.com/2026/12/sonicwall-warns-of-suspected.html)
+### 35. [SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability](https://thehackernews.com/2026/12/sonicwall-warns-of-suspected.html)
 
-- Source: The Hacker News | Published: 2026-12-18T05:21:26.000Z | Severity: Critical | Anchor: [#reporting-725df4eb37f7](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-725df4eb37f7) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-152654
+- Source: The Hacker News | Published: 2026-12-18T05:21:26.000Z | Severity: Critical | Anchor: [#reporting-725df4eb37f7](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-725df4eb37f7) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-152654
 - Summary: SonicWall has released security fixes to address a critical vulnerability impacting SMA 1000 Series appliances that's believed to have witnessed exploitation attempts in the wild. The vulnerability, tracked as CVE-2026-152654 (CVSS score: 9.8), has been described as a case of authentication bypass in the management API. "The management console REST API of SonicWall SMA 1000 Series appliances…
 - Earlier related coverage (30d): [SonicWall Warns Gen 6 Firewalls Won't Get Security Patches, Even for Critical Flaws](https://sentrydigest.ricomanifesto.com/archive/2026-11-20/#reporting-823ccfebdf7a) (28d earlier, 2026-11-20, related: SonicWall)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 33. [Critical VMware Flaws Could Enable VM Escape and Arbitrary Code Execution on Hosts](https://thehackernews.com/2026/12/four-critical-vmware-flaws-could-enable.html)
+### 36. [Critical VMware Flaws Could Enable VM Escape and Arbitrary Code Execution on Hosts](https://thehackernews.com/2026/12/four-critical-vmware-flaws-could-enable.html)
 
-- Source: The Hacker News | Published: 2026-12-18T05:18:19.000Z | Severity: Elevated | Anchor: [#reporting-892bd56fb553](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-892bd56fb553) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-149556
+- Source: The Hacker News | Published: 2026-12-18T05:18:19.000Z | Severity: Elevated | Anchor: [#reporting-892bd56fb553](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-892bd56fb553) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-149556
 - Summary: Broadcom on Thursday released updates to address 13 security vulnerabilities impacting VMware ESX, vCenter, Workstation, Fusion, and Remote Console, including three critical-severity issues that could be exploited to execute arbitrary code on the system. The vulnerabilities are listed below - CVE-2026-149556 (CVSS score: 9.3) - A heap out-of-bounds memory access vulnerability in the SVGA…
 - Earlier related coverage (30d): [VMware vCenter Hit by Another Critical 9.8-Rated Auth Bypass Flaw After Zero-Day Exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-11-24/#reporting-aa014f4b55f4) (24d earlier, 2026-11-24, related: ESX, Fusion, Workstation, vCenter); [Critical VMware vCenter Flaw (CVSS 9.8) Lets Network Attackers Bypass Authentication](https://sentrydigest.ricomanifesto.com/archive/2026-11-19/#reporting-63edce0941e0) (29d earlier, 2026-11-19, related: ESX, vCenter)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 34. [ISC Stormcast For Friday, December 18th, 2026 https://isc.sans.edu/podcastdetail/10224, (Fri, Dec 18th)](https://isc.sans.edu/diary/rss/33640)
+### 37. [ISC Stormcast For Friday, December 18th, 2026 https://isc.sans.edu/podcastdetail/10224, (Fri, Dec 18th)](https://isc.sans.edu/diary/rss/33640)
 
-- Source: SANS Internet Storm Center | Published: 2026-12-18T03:05:10.000Z | Severity: Monitor | Anchor: [#reporting-5cc749aa93f8](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-5cc749aa93f8)
+- Source: SANS Internet Storm Center | Published: 2026-12-18T03:05:10.000Z | Severity: Monitor | Anchor: [#reporting-5cc749aa93f8](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-5cc749aa93f8)
 - Summary: (c) SANS Internet Storm Center. https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.
-- Earlier related coverage (30d): [ISC Stormcast For Thursday, December 17th, 2026 https://isc.sans.edu/podcastdetail/10222, (Thu, Dec 17th)](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-783fd651b826) (1d earlier, 2026-12-17, related: Attribution-Noncommercial, isc.sans.edu); [ISC Stormcast For Wednesday, December 16th, 2026 https://isc.sans.edu/podcastdetail/10220, (Wed, Dec 16th)](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-44321a77ad9c) (2d earlier, 2026-12-16, related: Attribution-Noncommercial, isc.sans.edu); [ISC Stormcast For Tuesday, December 15th, 2026 https://isc.sans.edu/podcastdetail/10218, (Tue, Dec 15th)](https://sentrydigest.ricomanifesto.com/archive/2026-12-15/#reporting-936640430b1c) (3d earlier, 2026-12-15, related: Attribution-Noncommercial, isc.sans.edu)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 35. [Proactive Leadership Communication as Part of Incident Management, (Fri, Dec 18th)](https://isc.sans.edu/diary/rss/33636)
+### 38. [Proactive Leadership Communication as Part of Incident Management, (Fri, Dec 18th)](https://isc.sans.edu/diary/rss/33636)
 
-- Source: SANS Internet Storm Center | Published: 2026-12-18T01:04:20.000Z | Severity: Elevated | Anchor: [#reporting-91b78feda1ea](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-91b78feda1ea) | Categories: Vulnerability
+- Source: SANS Internet Storm Center | Published: 2026-12-18T01:04:20.000Z | Severity: Elevated | Anchor: [#reporting-91b78feda1ea](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-91b78feda1ea) | Categories: Vulnerability
 - Summary: If you have spent any time on the front lines of incident response or security operations, you already know how this routine plays out. A major vulnerability hits the news, and before you can get your morning coffee, your inbox and/or chat channels (or worse yet, your manager&#;x26;#;39;s) are flooded with variations of the same message from senior leadership: "Saw this in the news: are we vulnerable? What are we doing about it?"
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 36. [LG 조사로 인해 한국의 산업 사이버 방어 체계가 면밀히 검토되고 있다](https://www.darkreading.com/cyberattacks-data-breaches/lg-probe-south-korea-industrial-cyber-defenses-korean)
+### 39. [LG 조사로 인해 한국의 산업 사이버 방어 체계가 면밀히 검토되고 있다](https://www.darkreading.com/cyberattacks-data-breaches/lg-probe-south-korea-industrial-cyber-defenses-korean)
 
-- Source: Dark Reading | Published: 2026-12-17T22:55:02.000Z | Severity: Monitor | Anchor: [#reporting-30cbf4d3ed69](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-30cbf4d3ed69)
+- Source: Dark Reading | Published: 2026-12-17T22:55:02.000Z | Severity: Monitor | Anchor: [#reporting-30cbf4d3ed69](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-30cbf4d3ed69)
 - Summary: 한국의 LG 계열사를 겨냥한 세 건의 사이버 공격이 발생해 15개 배터리 공장이 가동을 중단했으며, 이에 따라 정부와 수사 당국이 수사에 착수했다.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 37. [Abbott Suffers 14M+ Data Breach & Class 1 Device Recall](https://www.darkreading.com/cyberattacks-data-breaches/abbott-14m-data-breach-class-1-device-recall)
+### 40. [Abbott Suffers 14M+ Data Breach & Class 1 Device Recall](https://www.darkreading.com/cyberattacks-data-breaches/abbott-14m-data-breach-class-1-device-recall)
 
-- Source: Dark Reading | Published: 2026-12-17T22:35:32.000Z | Severity: Critical | Anchor: [#reporting-28a88bb78c87](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-28a88bb78c87) | Categories: Data Breach
+- Source: Dark Reading | Published: 2026-12-17T22:35:32.000Z | Severity: Critical | Anchor: [#reporting-28a88bb78c87](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-28a88bb78c87) | Categories: Data Breach
 - Summary: The healthcare giant is juggling cyber incidents across two separate divisions, which affect millions.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 38. [What We Missed: Chinese Code Found in Air Force's Platform One](https://www.darkreading.com/application-security/what-we-missed-chinese-code-air-force-platform-one)
+### 41. [What We Missed: Chinese Code Found in Air Force's Platform One](https://www.darkreading.com/application-security/what-we-missed-chinese-code-air-force-platform-one)
 
-- Source: Dark Reading | Published: 2026-12-17T21:30:07.000Z | Severity: Critical | Anchor: [#reporting-5e6735116fe0](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-5e6735116fe0) | Categories: AI Security, Data Breach
+- Source: Dark Reading | Published: 2026-12-17T21:30:07.000Z | Severity: Critical | Anchor: [#reporting-5e6735116fe0](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-5e6735116fe0) | Categories: AI Security, Data Breach
 - Summary: In this video, Dark Reading editors discuss some of the news they didn't get a chance to cover, including a major breach at HashiCorp and a new warning from Microsoft regarding AI safety.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 39. [How Project Hyenas found a missing reference in ksmbd](https://www.microsoft.com/en-us/security/blog/2026/12/17/hyenas-found-missing-reference-ksmbd/)
+### 42. [How Project Hyenas found a missing reference in ksmbd](https://www.microsoft.com/en-us/security/blog/2026/12/17/hyenas-found-missing-reference-ksmbd/)
 
-- Source: Microsoft Security | Published: 2026-12-17T21:07:16.000Z | Severity: Elevated | Anchor: [#reporting-278e30a66b3e](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-278e30a66b3e) | Categories: Vulnerability
+- Source: Microsoft Security | Published: 2026-12-17T21:07:16.000Z | Severity: Elevated | Anchor: [#reporting-278e30a66b3e](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-278e30a66b3e) | Categories: Vulnerability
 - Summary: Microsoft researchers used Project Hyenas to identify and validate a use-after-free vulnerability in the Linux kernel's SMB server. The post How Project Hyenas found a missing reference in ksmbd appeared first on Microsoft Security Blog.
 - Earlier related coverage (30d): [Booba Project: A New Extortion Group Targeting Healthcare](https://sentrydigest.ricomanifesto.com/archive/2026-12-15/#reporting-329284ea7df0) (3d earlier, 2026-12-15, related: Project)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 40. [Booking.com warns of third-party breach exposing ID verification data](https://www.bleepingcomputer.com/news/security/bookingcom-warns-of-third-party-breach-exposing-id-verification-data/)
+### 43. [Booking.com warns of third-party breach exposing ID verification data](https://www.bleepingcomputer.com/news/security/bookingcom-warns-of-third-party-breach-exposing-id-verification-data/)
 
-- Source: Bleeping Computer | Published: 2026-12-17T20:19:23.000Z | Severity: Critical | Anchor: [#reporting-bcd2b6e5002f](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-bcd2b6e5002f) | Categories: Data Breach, Identity
+- Source: Bleeping Computer | Published: 2026-12-17T20:19:23.000Z | Severity: Critical | Anchor: [#reporting-bcd2b6e5002f](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-bcd2b6e5002f) | Categories: Data Breach, Identity
 - Summary: Booking.com is warning about a data breach at a third-party identity verification service provider that exposed potentially sensitive personal information, including identification document data…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 41. [Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution](https://thehackernews.com/2026/12/critical-nodejs-26-jsonparse-flaw-could.html)
+### 44. [Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution](https://thehackernews.com/2026/12/critical-nodejs-26-jsonparse-flaw-could.html)
 
-- Source: The Hacker News | Published: 2026-12-17T19:48:21.000Z | Severity: Elevated | Anchor: [#reporting-af1fcb95c075](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-af1fcb95c075) | Categories: Exploitation, Vulnerability
+- Source: The Hacker News | Published: 2026-12-17T19:48:21.000Z | Severity: Elevated | Anchor: [#reporting-af1fcb95c075](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-af1fcb95c075) | Categories: Exploitation, Vulnerability
 - Summary: A critical flaw in the JSON.parse() function built into Node.js 26 lets a remote attacker who can send JSON to an application crash it, no login needed. One privately reported exploit, reproduced by the Node.js project's security team, went further and ran code on the server. The project disclosed the flaw yesterday and urges everyone on the 26 line to upgrade to version 26.15.1 and restart…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
-### 42. [PHP patches five critical flaws, including Apache RCE](https://fieldeffect.com/blog/php-patches-critical-flaws-including-apache-rce)
+### 45. [PHP patches five critical flaws, including Apache RCE](https://fieldeffect.com/blog/php-patches-critical-flaws-including-apache-rce)
 
-- Source: Field Effect | Published: 2026-12-17T19:41:56.000Z | Severity: Elevated | Anchor: [#reporting-50a546ac800d](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-50a546ac800d) | Categories: Vulnerability | CVEs: CVE-2026-151113, CVE-2026-150630
+- Source: Field Effect | Published: 2026-12-17T19:41:56.000Z | Severity: Elevated | Anchor: [#reporting-50a546ac800d](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-50a546ac800d) | Categories: Vulnerability | CVEs: CVE-2026-151113, CVE-2026-150630
 - Summary: At a glance: On December 17, 2026, PHP released security updates addressing 15 vulnerabilities, including five critical flaws that could allow remote code execution, command injection, Structured Query Language (SQL) injection, or memory corruption under specific deployment conditions. Two vulnerabilities, CVE-2026-151113 and CVE-2026-150630, could allow unauthenticated remote code execution on Apache servers running PHP through mod_php. The vulnerabilities are fixed in PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14, and 8.6.1. The critical issues require non-default configurations or uncommon setups, making exposure dependent on how PHP is deployed.
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
-
-### 43. [Redis suffers security breach exposing customer database backups](https://www.bleepingcomputer.com/news/security/redis-suffers-security-breach-exposing-customer-database-backups/)
-
-- Source: Bleeping Computer | Published: 2026-12-17T19:24:00.000Z | Severity: Critical | Anchor: [#reporting-e4ecb6da9d95](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-e4ecb6da9d95) | Categories: Data Breach
-- Summary: Redis has disclosed a security incident in which attackers gained unauthorized access to its development and software release infrastructure…
-- Earlier related coverage (30d): [Two Redis Engineers' GitHub Accounts Hijacked in Attack Targeting Linux Package-Signing Key](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-25fccf9df3fa) (1d earlier, 2026-12-16, related: Redis)
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
-
-### 44. [ThreatsDay: 18-Second Account Hijack, AI-Powered Bank Hacks, 100+ Critical Flaws and 17 More Stories](https://thehackernews.com/2026/12/threatsday-18-second-account-hijack-ai.html)
-
-- Source: The Hacker News | Published: 2026-12-17T18:55:47.000Z | Severity: Monitor | Anchor: [#reporting-1a4b4bb3f56f](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-1a4b4bb3f56f) | Categories: AI Security
-- Summary: How much work does a hacker actually have to do these days? Less than you might think. Taking over an account can be a matter of seconds. Finding vulnerable servers has become a numbers game. And AI is getting rather good at handling the tedious bits of breaking into things. What's interesting this week is how little some of these attacks depend on new technology. Old bugs are still paying off.
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
-
-### 45. [ARTEX and AI-powered hacking: Hype vs. Reality](https://fieldeffect.com/blog/artex-and-ai-powered-hacking)
-
-- Source: Field Effect | Published: 2026-12-17T18:47:18.000Z | Severity: Elevated | Anchor: [#reporting-605c85fb5ba0](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-605c85fb5ba0) | Categories: AI Security, Supply Chain
-- Summary: Since its release in July 2026, an open-source tool called ARTEX has become one of the most widely discussed examples of artificial intelligence (AI) being used to attack organizations. Government agencies in the United States, Canada, and the United Kingdom have issued warnings about it. Microsoft and Google have linked its use to state-sponsored and criminal threat actors, and it has reportedly played a role in a supply chain compromise affecting Microsoft 365 tenants managed by managed service providers (MSPs).
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
