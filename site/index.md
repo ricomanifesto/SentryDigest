@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-19
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-19/
-- Last Updated: 2026-12-19T18:08:38.489Z
+- Last Updated: 2026-12-19T21:06:32.880Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -38,13 +38,13 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Rapid7: active (1 items)
 - GreyNoise: quiet (quiet for 10d, last contributed 2026-12-09T00:00:00.000Z)
 - Unit 42: active (1 items)
-- Wiz Research: quiet (quiet for 1d, last contributed 2026-12-17T18:31:22.000Z)
+- Wiz Research: quiet (quiet for 2d, last contributed 2026-12-17T18:31:22.000Z)
 - Field Effect: active (2 items)
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:21:20Z`, checked `2026-12-19T18:08:18.505Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:20:12.834548Z`, checked `2026-12-19T18:08:19.215Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:21:20Z`, checked `2026-12-19T21:06:15.495Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:20:12.834548Z`, checked `2026-12-19T21:06:15.832Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -57,7 +57,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - **CVE-2026-133146** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 84.8% | CVSS 9.5 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-a7f4d78e53b2); [CISA Cybersecurity Advisories: CISA Adds Three Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-00298a31d02f)
 - **CVE-2026-138442** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: SOCRadar | EPSS 76.9% | CVSS 9.3 Pre-Auth | Active exploitation reported | Supporting items: [SOCRadar: ServiceNow AI Platform Sandbox Escape Exploited for Code Execution](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-ce2f32877f64); [The Hacker News: Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-c2b894121577)
   - Discovery leads (unverified): [psirt.global.sonicwall.com](https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024) (vendor_advisory_or_waf); [support.servicenow.com: security advisory](https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765) (vendor_advisory_or_waf)
-- **CVE-2026-152654** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | EPSS 61.4% | CVSS 0.0 | Active exploitation reported | Supporting items: [Field Effect: SonicWall SMA 1000 flaw: Suspected exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-00ca36226648); [The Hacker News: SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-725df4eb37f7)
+- **CVE-2026-152654** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | EPSS 61.4% | CVSS 9.8 Pre-Auth | Active exploitation reported | Supporting items: [Field Effect: SonicWall SMA 1000 flaw: Suspected exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-00ca36226648); [The Hacker News: SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-725df4eb37f7)
 - **CVE-2026-152079** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 89.8% | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
 - **CVE-2026-146859** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 89.5% | CVSS 7.2 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-74d895ac5f35)
@@ -89,7 +89,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 ### 2. [Konami breach impacts up to 2.24 million accounts dating back to 2003](https://www.bleepingcomputer.com/news/security/konami-breach-impacts-up-to-224-million-accounts-dating-back-to-2003/)
 
 - Source: Bleeping Computer | Published: 2026-12-19T15:17:34.000Z | Severity: Critical | Anchor: [#reporting-6ef2aa8a4036](https://sentrydigest.ricomanifesto.com/archive/2026-12-19/#reporting-6ef2aa8a4036) | Categories: Data Breach
-- Summary: Japanese gaming giant Konami disclosed that hackers accessed systems storing account data dating back to 200onat its online store, Konami Style…
+- Summary: Japanese gaming giant Konami disclosed that hackers accessed systems storing account data dating back to 2003 on its online store, Konami Style…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 3. [Google Finds New Way to Trigger Critical Linux Kernel Flaw Without Multipath TCP](https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html)
