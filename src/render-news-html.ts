@@ -27,10 +27,10 @@ import {
   type SourceHealthEntry,
 } from "./source-health";
 import { articleFragment } from "./reporting-identity";
-import { INSIGHT_REPORT_URL } from "./current-insight-findings";
+import { INSIGHT_REPORT_URL, insightEditionHref, type InsightEditions } from "./current-insight-findings";
 import { getCurrentGrcFragments, type CurrentGrcFindings } from "./current-grc-findings";
 import { assertNoVirtualEventPromotions } from "./feed-content-policy";
-import type { InsightSyncContext } from "./insight-sync-context";
+import { currentInsightEditions, type InsightSyncContext } from "./insight-sync-context";
 import type { GrcSyncContext } from "./grc-sync-context";
 import {
   type RenderableArticle,
@@ -81,7 +81,7 @@ export interface ArchiveIssueSummary {
 
 export type DigestView =
   | { readonly kind: "current" }
-  | { readonly kind: "issue"; readonly issueDate: string }
+  | { readonly kind: "issue"; readonly issueDate: string; readonly insightEditions?: InsightEditions }
   | { readonly kind: "archive"; readonly issues: ReadonlyArray<ArchiveIssueSummary> };
 
 export interface GenerateHtmlOptions {
@@ -330,20 +330,24 @@ const PRIOR_INSIGHT_REPORTS: ReadonlyMap<string, string> = new Map([
   ["2026-12-18#cve-2026-147761", "2026-12-17"],
 ]);
 
-function handoffHref(destination: string | undefined, issueDate?: string): string | undefined {
-  if (!issueDate || !destination?.startsWith(`${INSIGHT_REPORT_URL}#`)) return destination;
+function handoffHref(
+  destination: string | undefined,
+  issueDate?: string,
+  editions?: InsightEditions,
+): string | undefined {
+  if (!issueDate || !destination?.startsWith(`${INSIGHT_REPORT_URL}#`)) return insightEditionHref(destination, editions);
   const anchor = destination.slice(INSIGHT_REPORT_URL.length + 1);
   const reportDate = DATED_INSIGHT_ANCHORS.get(issueDate)?.includes(anchor)
     ? issueDate
     : PRIOR_INSIGHT_REPORTS.get(`${issueDate}#${anchor}`);
-  return reportDate ? `${INSIGHT_REPORT_URL}reports/${reportDate}.html#${anchor}` : destination;
+  return reportDate ? `${INSIGHT_REPORT_URL}reports/${reportDate}.html#${anchor}` : insightEditionHref(destination, editions);
 }
 
 function renderOperatorLanes(
   newsItems: ReadonlyArray<RenderableArticle>,
   currentInsightCves: Iterable<string> | null = null,
   currentGrcFragments: Iterable<string> | null = null,
-  options: { readonly openByDefault?: boolean; readonly issueDate?: string } = {},
+  options: { readonly openByDefault?: boolean; readonly issueDate?: string; readonly editions?: InsightEditions } = {},
 ): string {
   const lanes = collectOperatorLanes(newsItems, currentInsightCves, currentGrcFragments);
   if (lanes.length === 0) {
@@ -356,7 +360,7 @@ function renderOperatorLanes(
     const safeCueAttr = escapeAttribute(lane.cue);
     const safeLatestTitle = escapeHtml(lane.latestTitle);
     const safeLatestLink = escapeAttribute(lane.latestLink);
-    const safeDestination = escapeAttribute(handoffHref(lane.destination, options.issueDate));
+    const safeDestination = escapeAttribute(handoffHref(lane.destination, options.issueDate, options.editions));
     const itemLabel = lane.count === 1 ? "item" : "items";
     const latestStory = lane.latestLink === "#"
       ? `<span class="operator-lane-story">${safeLatestTitle}</span>`
@@ -606,7 +610,7 @@ export function renderArticleCard(
     readonly priorConnections?: ReadonlyArray<ReportingConnection>;
   } = {},
 ): string {
-  return renderArticleCardForView(article, index, generatedAt, options);
+  return renderArticleCardForView(article, index, generatedAt, options, undefined, {});
 }
 
 function renderArticleCardForView(
@@ -615,6 +619,7 @@ function renderArticleCardForView(
   generatedAt: Date | string | number,
   options: NonNullable<Parameters<typeof renderArticleCard>[3]>,
   issueDate?: string,
+  editions?: InsightEditions,
 ): string {
   const articleLink = safeArticleLink(article.link);
   const stableFragment = articleLink === "#" ? `article-${index}` : articleFragment(articleLink);
@@ -669,7 +674,7 @@ function renderArticleCardForView(
     const ariaAttr = grcCited
       ? ` aria-label="${escapeAttribute(`${cue} · ${label} - open current GRCInsight report`)}"`
       : "";
-    const href = handoffHref(destination, issueDate);
+    const href = handoffHref(destination, issueDate, editions);
     return `<a class="handoff-cue" href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}"${ariaAttr}>${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
   }).join("");
   const sourceSignalChip = options.showSourceSignal
@@ -973,11 +978,14 @@ export function generateHTML(
       : options.currentGrcFindings
         ? getCurrentGrcFragments(options.currentGrcFindings, generatedAt)
         : null;
+  const editions = retained
+    ? view.insightEditions
+    : currentInsightEditions(options.insightContext, currentInsightCves);
   const operatorLanes = renderOperatorLanes(
     newsItems,
     currentInsightCves,
     currentGrcFragments,
-    { openByDefault: view.kind === "current", issueDate },
+    { openByDefault: view.kind === "current", issueDate, editions },
   );
   const issueStrip = renderIssueStrip(totalItems, uniqueSources.length, generatedAt, retained);
   const issueTrail = retained
@@ -1024,7 +1032,7 @@ export function generateHTML(
           showSourceSignal,
           retained,
           priorConnections,
-        }, issueDate);
+        }, issueDate, editions);
       }).join("")
     : renderEmptyState();
   const currentFragments = new Set<string>();

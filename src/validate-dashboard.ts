@@ -27,7 +27,8 @@ import { type EnabledRssSource } from "./source-config-contract";
 import { isValidDate } from "./news-data-contract";
 import { collectSourceHealth, describeSourceHealth } from "./source-health";
 import { articleFragment } from "./reporting-identity";
-import { assertInsightSyncContext, type InsightSyncContext } from "./insight-sync-context";
+import { insightEditionHref } from "./current-insight-findings";
+import { assertInsightSyncContext, currentInsightEditions, type InsightSyncContext } from "./insight-sync-context";
 import { type GrcSyncContext } from "./grc-sync-context";
 import { groupConnectionsBySourceFragment, type Connections30dV1 } from "./reporting-connections";
 import { getActiveExploitationSignals, type ExploitationSignalsV1 } from "./exploitation-signals";
@@ -597,6 +598,7 @@ export function validateReaderExperience(
     }
   });
 
+  const editions = currentInsightEditions(options.insightContext, options.currentInsightCves);
   const validateHandoffLink = (
     element: CheerioElement,
     cue: string,
@@ -608,7 +610,7 @@ export function validateReaderExperience(
       fail(failures, `index.html ${location} ${cue || "missing"} must be a link`);
       return;
     }
-    if (!expectedHref || link.attr("href") !== expectedHref) {
+    if (!expectedHref || link.attr("href") !== insightEditionHref(expectedHref, editions)) {
       fail(failures, `index.html ${location} ${cue || "missing"} must link to its downstream product`);
     }
   };

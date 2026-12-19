@@ -7,6 +7,7 @@ import { SITE_METADATA_CONTRACT } from "./generated-artifact-contracts";
 import { renderInsightContext } from "./render-news-html";
 import { isValidDate } from "./news-data-contract";
 import { articleFragment, normalizeArticleUrl } from "./reporting-identity";
+import { assertInsightEditions } from "./current-insight-findings";
 import { assertInsightSyncContext } from "./insight-sync-context";
 import { isVirtualEventPromotion } from "./feed-content-policy";
 import {
@@ -209,6 +210,10 @@ export function validateDigestArchives(
       const expectedKeys = schemaVersion === 1
         ? ["articles", "generated_at", "issue_date", "schema_version"]
         : ["articles", "generated_at", "insight_context", "issue_date", "schema_version"];
+      if (schemaVersion === 2 && manifest.insight_editions !== undefined) {
+        expectedKeys.push("insight_editions");
+        expectedKeys.sort();
+      }
       if (
         (schemaVersion !== 1 && schemaVersion !== 2)
         || JSON.stringify(Object.keys(manifest).sort()) !== JSON.stringify(expectedKeys)
@@ -240,6 +245,9 @@ export function validateDigestArchives(
       if (schemaVersion === 2) {
         try {
           const archiveContext = assertInsightSyncContext(manifest.insight_context);
+          if (manifest.insight_editions !== undefined) {
+            assertInsightEditions(manifest.insight_editions, manifest.generated_at);
+          }
           const expectedContextLine = renderInsightContext(archiveContext);
           const hasContextLine = issueHtml.includes('class="insight-context"');
           if (archiveContext.mode === "current" ? hasContextLine : !issueHtml.includes(expectedContextLine)) {

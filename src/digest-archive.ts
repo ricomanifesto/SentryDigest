@@ -5,11 +5,13 @@ import { Result, Schema, isPlainObject, writeFileAtomicSync } from "./effect-run
 import { articleFragment, normalizeArticleUrl } from "./reporting-identity";
 import {
   assertInsightSyncContext,
+  currentInsightEditions,
   loadInsightSyncContext,
   type InsightSyncContext,
 } from "./insight-sync-context";
 import {
   generateHTML,
+  extractArticleCves,
   type ArchiveIssueSummary,
   type RenderableArticle,
 } from "./render-news-html";
@@ -21,6 +23,8 @@ import {
 } from "./generated-artifact-contracts";
 import {
   getCurrentInsightCves,
+  assertInsightEditions,
+  type InsightEditions,
   loadCurrentInsightFindings,
 } from "./current-insight-findings";
 import {
@@ -61,6 +65,7 @@ export interface DigestArchiveManifestV2 {
   readonly issue_date: string;
   readonly generated_at: string;
   readonly insight_context: InsightSyncContext;
+  readonly insight_editions?: InsightEditions;
   readonly articles: ArchiveArticle[];
 }
 
@@ -313,6 +318,7 @@ export function renderArchivePage(
     readonly issue_date: string;
     readonly generated_at?: string;
     readonly insight_context?: unknown;
+    readonly insight_editions?: unknown;
     readonly articles: ReadonlyArray<RenderableArticle>;
   },
   retainedIssueDates: ReadonlyArray<string> = [],
@@ -325,7 +331,13 @@ export function renderArchivePage(
     retainedIssueDates,
     // Historical context stamps do not contain a verified current finding set.
     currentInsightCves: null,
-    view: { kind: "issue", issueDate: manifest.issue_date },
+    view: {
+      kind: "issue",
+      issueDate: manifest.issue_date,
+      insightEditions: manifest.insight_editions === undefined
+        ? undefined
+        : assertInsightEditions(manifest.insight_editions, manifest.generated_at || ""),
+    },
   });
 }
 
@@ -343,6 +355,9 @@ function decodeExistingManifestBytes(
   }
   if (decoded.success.schema_version === 2) {
     assertInsightSyncContext(decoded.success.insight_context);
+    if (decoded.success.insight_editions !== undefined) {
+      assertInsightEditions(decoded.success.insight_editions, decoded.success.generated_at);
+    }
   }
   return raw as DigestArchiveManifest;
 }
@@ -449,6 +464,7 @@ export function writeDigestArchive(options: {
   readonly outputRoot: string;
   readonly generatedAt: Date | string | number;
   readonly insightContext: unknown;
+  readonly currentInsightCves?: ReadonlySet<string> | null;
 }): {
   readonly issueDate: string;
   readonly issueRoot: string;
@@ -481,11 +497,20 @@ export function writeDigestArchive(options: {
   const articles = Array.from(byLink.values()).sort(
     (left, right) => right.date.localeCompare(left.date) || left.link.localeCompare(right.link),
   );
+  // Preserve the edition that first verified each reference as stories accumulate
+  // throughout the day. A later sync may no longer contain those findings.
+  const editions = { ...(previous.schema_version === 2 && previous.insight_editions) };
+  const current = currentInsightEditions(validatedInsightContext, options.currentInsightCves);
+  for (const article of articles) {
+    const [cve] = extractArticleCves(article);
+    if (cve && current[cve]) editions[cve] ??= current[cve];
+  }
   const manifest: DigestArchiveManifestV2 = {
     schema_version: 2,
     issue_date: issueDate,
     generated_at: generated.toISOString(),
     insight_context: validatedInsightContext,
+    insight_editions: editions,
     articles,
   };
   fs.mkdirSync(issueRoot, { recursive: true });
@@ -528,18 +553,19 @@ export function runDigestArchive(options: {
   const grcSyncContext = fs.existsSync(grcContextPath)
     ? loadGrcSyncContext(grcContextPath)
     : null;
+  const generatedAt = new Date(feedInfo.lastUpdated);
+  const currentInsightCves = fs.existsSync(insightSnapshotPath)
+    ? getCurrentInsightCves(loadCurrentInsightFindings(insightSnapshotPath), generatedAt)
+    : null;
   const result = presentationOnly
     ? { issueDates: refreshArchivePresentation(outputRoot) }
     : writeDigestArchive({
         newsItems,
         outputRoot,
-        generatedAt: new Date(feedInfo.lastUpdated),
+        generatedAt,
+        currentInsightCves,
         insightContext,
       });
-  const generatedAt = new Date(feedInfo.lastUpdated);
-  const currentInsightCves = fs.existsSync(insightSnapshotPath)
-    ? getCurrentInsightCves(loadCurrentInsightFindings(insightSnapshotPath), generatedAt)
-    : null;
   const currentGrcFragments = fs.existsSync(grcSnapshotPath)
     ? getCurrentGrcFragments(loadCurrentGrcFindings(grcSnapshotPath), generatedAt)
     : null;

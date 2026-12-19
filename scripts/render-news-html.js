@@ -47,6 +47,7 @@ var import_reporting_identity = require("./reporting-identity");
 var import_current_insight_findings = require("./current-insight-findings");
 var import_current_grc_findings = require("./current-grc-findings");
 var import_feed_content_policy = require("./feed-content-policy");
+var import_insight_sync_context = require("./insight-sync-context");
 var import_article_facets = require("./article-facets");
 var import_render_reader_script = require("./render-reader-script");
 var import_article_facets2 = require("./article-facets");
@@ -235,11 +236,11 @@ var PRIOR_INSIGHT_REPORTS = /* @__PURE__ */ new Map([
   ["2026-12-18#cve-2026-147536", "2026-12-17"],
   ["2026-12-18#cve-2026-147761", "2026-12-17"]
 ]);
-function handoffHref(destination, issueDate) {
-  if (!issueDate || !destination?.startsWith(`${import_current_insight_findings.INSIGHT_REPORT_URL}#`)) return destination;
+function handoffHref(destination, issueDate, editions) {
+  if (!issueDate || !destination?.startsWith(`${import_current_insight_findings.INSIGHT_REPORT_URL}#`)) return (0, import_current_insight_findings.insightEditionHref)(destination, editions);
   const anchor = destination.slice(import_current_insight_findings.INSIGHT_REPORT_URL.length + 1);
   const reportDate = DATED_INSIGHT_ANCHORS.get(issueDate)?.includes(anchor) ? issueDate : PRIOR_INSIGHT_REPORTS.get(`${issueDate}#${anchor}`);
-  return reportDate ? `${import_current_insight_findings.INSIGHT_REPORT_URL}reports/${reportDate}.html#${anchor}` : destination;
+  return reportDate ? `${import_current_insight_findings.INSIGHT_REPORT_URL}reports/${reportDate}.html#${anchor}` : (0, import_current_insight_findings.insightEditionHref)(destination, editions);
 }
 function renderOperatorLanes(newsItems, currentInsightCves = null, currentGrcFragments = null, options = {}) {
   const lanes = (0, import_article_facets.collectOperatorLanes)(newsItems, currentInsightCves, currentGrcFragments);
@@ -252,7 +253,7 @@ function renderOperatorLanes(newsItems, currentInsightCves = null, currentGrcFra
     const safeCueAttr = escapeAttribute(lane.cue);
     const safeLatestTitle = escapeHtml(lane.latestTitle);
     const safeLatestLink = escapeAttribute(lane.latestLink);
-    const safeDestination = escapeAttribute(handoffHref(lane.destination, options.issueDate));
+    const safeDestination = escapeAttribute(handoffHref(lane.destination, options.issueDate, options.editions));
     const itemLabel = lane.count === 1 ? "item" : "items";
     const latestStory = lane.latestLink === "#" ? `<span class="operator-lane-story">${safeLatestTitle}</span>` : `<a href="${safeLatestLink}" class="operator-lane-link" data-lane-link>${safeLatestTitle}</a>`;
     return `<article class="operator-lane" data-lane="${safeLabelAttr}" data-lane-cue="${safeCueAttr}">
@@ -435,9 +436,9 @@ function renderExploitationSignals(snapshot, currentFragments, discoveryLeads) {
     </section>`;
 }
 function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new Date(), options = {}) {
-  return renderArticleCardForView(article, index, generatedAt, options);
+  return renderArticleCardForView(article, index, generatedAt, options, void 0, {});
 }
-function renderArticleCardForView(article, index, generatedAt, options, issueDate) {
+function renderArticleCardForView(article, index, generatedAt, options, issueDate, editions) {
   const articleLink = (0, import_article_facets.safeArticleLink)(article.link);
   const stableFragment = articleLink === "#" ? `article-${index}` : (0, import_reporting_identity.articleFragment)(articleLink);
   const facets = (0, import_article_facets.deriveArticleFacets)(article);
@@ -485,7 +486,7 @@ function renderArticleCardForView(article, index, generatedAt, options, issueDat
     });
     const grcCited = cue === import_article_facets.GRC_HANDOFF_CUE && (0, import_article_facets.isGrcCitedArticle)(article, options.currentGrcFragments);
     const ariaAttr = grcCited ? ` aria-label="${escapeAttribute(`${cue} · ${label} - open current GRCInsight report`)}"` : "";
-    const href = handoffHref(destination, issueDate);
+    const href = handoffHref(destination, issueDate, editions);
     return `<a class="handoff-cue" href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer" data-handoff-cue="${escapeAttribute(cue)}" data-destination-label="${escapeAttribute(label)}"${ariaAttr}>${escapeHtml(cue)} · ${escapeHtml(label)}</a>`;
   }).join("");
   const sourceSignalChip = options.showSourceSignal ? `
@@ -696,11 +697,12 @@ function generateHTML(newsItems, options = {}) {
   const currentInsightCves = options.currentInsightCves === null || options.currentInsightCves === void 0 ? null : new Set(options.currentInsightCves);
   const grcSyncInactive = options.grcSyncContext?.mode === "unavailable" || options.grcSyncContext?.mode === "stale";
   const currentGrcFragments = grcSyncInactive ? null : options.currentGrcFragments !== void 0 ? (0, import_article_facets.toFragmentSet)(options.currentGrcFragments) : options.currentGrcFindings ? (0, import_current_grc_findings.getCurrentGrcFragments)(options.currentGrcFindings, generatedAt) : null;
+  const editions = retained ? view.insightEditions : (0, import_insight_sync_context.currentInsightEditions)(options.insightContext, currentInsightCves);
   const operatorLanes = renderOperatorLanes(
     newsItems,
     currentInsightCves,
     currentGrcFragments,
-    { openByDefault: view.kind === "current", issueDate }
+    { openByDefault: view.kind === "current", issueDate, editions }
   );
   const issueStrip = renderIssueStrip(totalItems, uniqueSources.length, generatedAt, retained);
   const issueTrail = retained ? renderRetainedNavigation(view.issueDate, options.retainedIssueDates) : renderIssueTrail(generatedAt, options.retainedIssueDates);
@@ -739,7 +741,7 @@ function generateHTML(newsItems, options = {}) {
       showSourceSignal,
       retained,
       priorConnections
-    }, issueDate);
+    }, issueDate, editions);
   }).join("") : renderEmptyState();
   const currentFragments = /* @__PURE__ */ new Set();
   for (const article of newsItems) {

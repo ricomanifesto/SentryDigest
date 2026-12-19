@@ -51,6 +51,7 @@ var import_render_news_html = require("./render-news-html");
 var import_news_data_contract = require("./news-data-contract");
 var import_source_health = require("./source-health");
 var import_reporting_identity = require("./reporting-identity");
+var import_current_insight_findings = require("./current-insight-findings");
 var import_insight_sync_context = require("./insight-sync-context");
 var import_reporting_connections = require("./reporting-connections");
 var import_exploitation_signals = require("./exploitation-signals");
@@ -452,13 +453,14 @@ function validateReaderExperience(indexHtml, newsData = [], failures = [], optio
       (0, import_artifact_inspection.fail)(failures, `index.html summary ${index + 1} has redundant punctuation before a truncation ellipsis`);
     }
   });
+  const editions = (0, import_insight_sync_context.currentInsightEditions)(options.insightContext, options.currentInsightCves);
   const validateHandoffLink = (element, cue, location, expectedHref = import_generated_artifact_contracts.HANDOFF_DESTINATION_CONTRACT.destinations[cue]) => {
     const link = $(element);
     if (!("tagName" in element) || element.tagName !== "a") {
       (0, import_artifact_inspection.fail)(failures, `index.html ${location} ${cue || "missing"} must be a link`);
       return;
     }
-    if (!expectedHref || link.attr("href") !== expectedHref) {
+    if (!expectedHref || link.attr("href") !== (0, import_current_insight_findings.insightEditionHref)(expectedHref, editions)) {
       (0, import_artifact_inspection.fail)(failures, `index.html ${location} ${cue || "missing"} must link to its downstream product`);
     }
   };

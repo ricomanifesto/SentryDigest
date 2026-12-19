@@ -146,6 +146,7 @@ const SAMPLE_INSIGHT_CONTEXT = {
   checked_at: '2026-12-06T12:13:26.387Z',
   report_date: '2026-12-06',
   manifest_generated_at: '2026-12-06T06:47:36Z',
+  edition_verified: true,
   report_url: 'https://sentryinsight.ricomanifesto.com/',
 };
 
@@ -459,7 +460,7 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
   assert.ok(md.includes('## Briefing Items'));
   assert.ok(md.includes('https://example.com/security/advisory'));
   assert.ok(md.includes(bundle.items[0].reporting_fragment));
-  assert.ok(md.includes('https://sentryinsight.ricomanifesto.com/#cve-2026-99101'));
+  assert.ok(md.includes('https://sentryinsight.ricomanifesto.com/reports/2026-12-06T064736Z.html#cve-2026-99101'));
   assert.ok(md.includes('https://grcinsight.ricomanifesto.com/'));
   assert.ok(md.includes('https://sentrysearch.ricomanifesto.com/'));
   assert.ok(md.includes('https://newsletter.ricomanifesto.com/'));

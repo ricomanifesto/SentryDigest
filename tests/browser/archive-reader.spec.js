@@ -17,6 +17,7 @@ const generatedAt = new Date('2026-10-05T09:00:00Z');
 
 async function readerFixtures(context) {
   await context.route(/^http:\/\/127\.0\.0\.1:4173\/(?:\?.*)?$/,  route => route.fulfill({ contentType: 'text/html', body: generateHTML(articles, {
+    insightContext: { mode: 'current', manifest_generated_at: '2026-10-05T08:30:00Z', edition_verified: true },
     generatedAt, retainedIssueDates: dates, currentInsightCves: ['CVE-2026-88779', 'CVE-2026-11111'],
   }) }));
   await context.route('http://127.0.0.1:4173/archive/', route => route.fulfill({ contentType: 'text/html', body: renderArchiveIndex(dates.map(issue_date => ({ issue_date, article_count: 3 }))) }));
@@ -83,11 +84,12 @@ test('filtered lane follows the visible CVE and general destinations disclose th
   await page.locator('#search').fill('Other incident');
   await expect(lane.locator('[data-lane-destination]')).toHaveAttribute('href', /#cve-2026-11111$/);
   await expect(lane.locator('[data-lane-destination]')).toContainText('CVE analysis: CVE-2026-11111');
-  await context.route(emittedOrigin('SentryInsight'), route => route.fulfill({ contentType: 'text/html', body: '<h1 id="cve-2026-11111">Matching finding</h1>' }));
+  const editionUrl = `${emittedOrigin('SentryInsight')}reports/2026-10-05T083000Z.html`;
+  await context.route(editionUrl, route => route.fulfill({ contentType: 'text/html', body: '<h1 id="cve-2026-11111">Matching finding</h1>' }));
   const findingOpened = context.waitForEvent('page');
   await lane.locator('[data-lane-destination]').click();
   const finding = await findingOpened;
-  await expect(finding).toHaveURL(`${emittedOrigin('SentryInsight')}#cve-2026-11111`);
+  await expect(finding).toHaveURL(`${editionUrl}#cve-2026-11111`);
   await expect(finding.locator('#cve-2026-11111')).toBeVisible();
   await finding.close();
   await page.locator('#resetFilters').click();

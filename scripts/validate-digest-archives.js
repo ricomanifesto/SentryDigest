@@ -42,6 +42,7 @@ var import_generated_artifact_contracts = require("./generated-artifact-contract
 var import_render_news_html = require("./render-news-html");
 var import_news_data_contract = require("./news-data-contract");
 var import_reporting_identity = require("./reporting-identity");
+var import_current_insight_findings = require("./current-insight-findings");
 var import_insight_sync_context = require("./insight-sync-context");
 var import_feed_content_policy = require("./feed-content-policy");
 var import_artifact_inspection = require("./artifact-inspection");
@@ -210,6 +211,10 @@ function validateDigestArchives(repoRoot, sitemapXml, failures, options = {}) {
       }
       const schemaVersion = manifest.schema_version;
       const expectedKeys = schemaVersion === 1 ? ["articles", "generated_at", "issue_date", "schema_version"] : ["articles", "generated_at", "insight_context", "issue_date", "schema_version"];
+      if (schemaVersion === 2 && manifest.insight_editions !== void 0) {
+        expectedKeys.push("insight_editions");
+        expectedKeys.sort();
+      }
       if (schemaVersion !== 1 && schemaVersion !== 2 || JSON.stringify(Object.keys(manifest).sort()) !== JSON.stringify(expectedKeys) || manifest.issue_date !== issueDate || !import_effect_runtime.Predicate.isString(manifest.generated_at) || !(0, import_news_data_contract.isValidDate)(manifest.generated_at) || !Array.isArray(manifest.articles)) {
         (0, import_artifact_inspection.fail)(issueFailures, `archive/${issueDate}/index.json must satisfy a supported dated archive schema`);
         failures.push(...issueFailures);
@@ -234,6 +239,9 @@ function validateDigestArchives(repoRoot, sitemapXml, failures, options = {}) {
       if (schemaVersion === 2) {
         try {
           const archiveContext = (0, import_insight_sync_context.assertInsightSyncContext)(manifest.insight_context);
+          if (manifest.insight_editions !== void 0) {
+            (0, import_current_insight_findings.assertInsightEditions)(manifest.insight_editions, manifest.generated_at);
+          }
           const expectedContextLine = (0, import_render_news_html.renderInsightContext)(archiveContext);
           const hasContextLine = issueHtml.includes('class="insight-context"');
           if (archiveContext.mode === "current" ? hasContextLine : !issueHtml.includes(expectedContextLine)) {

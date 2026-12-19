@@ -8,6 +8,7 @@ const {
   assertCurrentInsightFindings,
   getCurrentInsightCves,
 } = require('../scripts/current-insight-findings');
+const edition = require('./insight-edition-fixture');
 const { syncCurrentInsightFindings } = require('../scripts/sync-insight-findings');
 const {
   assertInsightSyncContext,
@@ -99,7 +100,9 @@ test('sync atomically replaces a valid current snapshot', async () => {
   const result = await syncCurrentInsightFindings({
     outputPath,
     now: new Date('2026-08-13T23:00:00Z'),
-    fetchImpl: async () => ({ ok: true, json: async () => MANIFEST }),
+    fetchImpl: async url => url.endsWith('.html')
+      ? new Response(edition(MANIFEST))
+      : Response.json(MANIFEST),
     logger: { log() {}, warn() {} },
   });
 
@@ -121,7 +124,9 @@ test('sync never replaces a newer current-finding snapshot with older state', as
   const result = await syncCurrentInsightFindings({
     outputPath,
     now: new Date('2026-08-13T23:00:00Z'),
-    fetchImpl: async () => ({ ok: true, json: async () => MANIFEST }),
+    fetchImpl: async url => url.endsWith('.html')
+      ? new Response(edition(MANIFEST))
+      : Response.json(MANIFEST),
     logger: { log() {}, warn() {} },
   });
 

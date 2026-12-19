@@ -247,7 +247,11 @@ function renderArchivePage(manifest, retainedIssueDates = []) {
     retainedIssueDates,
     // Historical context stamps do not contain a verified current finding set.
     currentInsightCves: null,
-    view: { kind: "issue", issueDate: manifest.issue_date }
+    view: {
+      kind: "issue",
+      issueDate: manifest.issue_date,
+      insightEditions: manifest.insight_editions === void 0 ? void 0 : (0, import_current_insight_findings.assertInsightEditions)(manifest.insight_editions, manifest.generated_at || "")
+    }
   });
 }
 function decodeExistingManifestBytes(rawBytes, issueDate) {
@@ -261,6 +265,9 @@ function decodeExistingManifestBytes(rawBytes, issueDate) {
   }
   if (decoded.success.schema_version === 2) {
     (0, import_insight_sync_context.assertInsightSyncContext)(decoded.success.insight_context);
+    if (decoded.success.insight_editions !== void 0) {
+      (0, import_current_insight_findings.assertInsightEditions)(decoded.success.insight_editions, decoded.success.generated_at);
+    }
   }
   return raw;
 }
@@ -380,11 +387,18 @@ function writeDigestArchive(options) {
   const articles = Array.from(byLink.values()).sort(
     (left, right) => right.date.localeCompare(left.date) || left.link.localeCompare(right.link)
   );
+  const editions = { ...previous.schema_version === 2 && previous.insight_editions };
+  const current = (0, import_insight_sync_context.currentInsightEditions)(validatedInsightContext, options.currentInsightCves);
+  for (const article of articles) {
+    const [cve] = (0, import_render_news_html.extractArticleCves)(article);
+    if (cve && current[cve]) editions[cve] ??= current[cve];
+  }
   const manifest = {
     schema_version: 2,
     issue_date: issueDate,
     generated_at: generated.toISOString(),
     insight_context: validatedInsightContext,
+    insight_editions: editions,
     articles
   };
   import_node_fs.default.mkdirSync(issueRoot, { recursive: true });
@@ -407,14 +421,15 @@ function runDigestArchive(options = {}) {
   const grcContextPath = import_node_path.default.join(outputRoot, "grcinsight-context.json");
   const insightContext = (0, import_insight_sync_context.loadInsightSyncContext)(insightContextPath);
   const grcSyncContext = import_node_fs.default.existsSync(grcContextPath) ? (0, import_grc_sync_context.loadGrcSyncContext)(grcContextPath) : null;
+  const generatedAt = new Date(feedInfo.lastUpdated);
+  const currentInsightCves = import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), generatedAt) : null;
   const result = presentationOnly ? { issueDates: refreshArchivePresentation(outputRoot) } : writeDigestArchive({
     newsItems,
     outputRoot,
-    generatedAt: new Date(feedInfo.lastUpdated),
+    generatedAt,
+    currentInsightCves,
     insightContext
   });
-  const generatedAt = new Date(feedInfo.lastUpdated);
-  const currentInsightCves = import_node_fs.default.existsSync(insightSnapshotPath) ? (0, import_current_insight_findings.getCurrentInsightCves)((0, import_current_insight_findings.loadCurrentInsightFindings)(insightSnapshotPath), generatedAt) : null;
   const currentGrcFragments = import_node_fs.default.existsSync(grcSnapshotPath) ? (0, import_current_grc_findings.getCurrentGrcFragments)((0, import_current_grc_findings.loadCurrentGrcFindings)(grcSnapshotPath), generatedAt) : null;
   const connectionsSnapshot = (0, import_reporting_connections.buildReportingConnections)({
     outputRoot,

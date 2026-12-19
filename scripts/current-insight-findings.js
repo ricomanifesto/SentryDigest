@@ -35,7 +35,10 @@ __export(current_insight_findings_exports, {
   INSIGHT_REPORT_URL: () => INSIGHT_REPORT_URL,
   INSIGHT_REPORT_URLS: () => INSIGHT_REPORT_URLS,
   assertCurrentInsightFindings: () => assertCurrentInsightFindings,
+  assertInsightEditions: () => assertInsightEditions,
   getCurrentInsightCves: () => getCurrentInsightCves,
+  insightEditionHref: () => insightEditionHref,
+  insightEditionUrl: () => insightEditionUrl,
   loadCurrentInsightFindings: () => loadCurrentInsightFindings
 });
 module.exports = __toCommonJS(current_insight_findings_exports);
@@ -156,6 +159,27 @@ function getCurrentInsightCves(value, generatedAt = /* @__PURE__ */ new Date()) 
 function loadCurrentInsightFindings(filePath) {
   return assertCurrentInsightFindings(JSON.parse(import_node_fs.default.readFileSync(filePath, "utf8")));
 }
+function insightEditionUrl(generatedAt) {
+  if (typeof generatedAt !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(generatedAt) || !Number.isFinite(Date.parse(generatedAt)) || new Date(generatedAt).toISOString() !== generatedAt.replace("Z", ".000Z")) {
+    return void 0;
+  }
+  return `${INSIGHT_REPORT_URL}reports/${generatedAt.replaceAll(":", "")}.html`;
+}
+function assertInsightEditions(value, issueGeneratedAt) {
+  const published = Date.parse(issueGeneratedAt);
+  if (!Number.isFinite(published) || !(0, import_effect_runtime.isPlainObject)(value) || Object.entries(value).some(
+    ([cve, stamp]) => !CVE_PATTERN.test(cve) || typeof stamp !== "string" || !insightEditionUrl(stamp) || Date.parse(stamp) > published + MAX_CLOCK_SKEW_MS
+  )) {
+    throw new Error("Invalid SentryInsight edition mapping");
+  }
+  return value;
+}
+function insightEditionHref(destination, editions) {
+  if (!editions || !destination?.startsWith(`${INSIGHT_REPORT_URL}#`)) return destination;
+  const anchor = destination.slice(INSIGHT_REPORT_URL.length + 1);
+  const edition = insightEditionUrl(editions[anchor.toUpperCase()]);
+  return edition ? `${edition}#${anchor}` : INSIGHT_REPORT_URL;
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   CURRENT_FINDINGS_URL,
@@ -163,6 +187,9 @@ function loadCurrentInsightFindings(filePath) {
   INSIGHT_REPORT_URL,
   INSIGHT_REPORT_URLS,
   assertCurrentInsightFindings,
+  assertInsightEditions,
   getCurrentInsightCves,
+  insightEditionHref,
+  insightEditionUrl,
   loadCurrentInsightFindings
 });

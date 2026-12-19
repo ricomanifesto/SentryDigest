@@ -29,6 +29,7 @@ const {
   fetchNewsSnapshot,
   fetchRSSFeed,
 } = require('../scripts/fetch-news');
+const edition = require('./insight-edition-fixture');
 const { syncCurrentInsightFindings } = require('../scripts/sync-insight-findings');
 const { classifyTrackedPath } = require('../scripts/build-static-artifact');
 
@@ -331,7 +332,8 @@ test('syncCurrentInsightFindings retries transient 5xx and succeeds without retr
     retryBaseDelayMs: 5,
     retryMaxDelayMs: 20,
     logger: { log() {}, warn() {} },
-    fetchImpl: async () => {
+    fetchImpl: async url => {
+      if (url.endsWith('.html')) return new Response(edition(manifest));
       transientAttempts += 1;
       if (transientAttempts === 1) {
         return { ok: false, status: 503, json: async () => ({}) };

@@ -34,6 +34,7 @@ __export(sync_insight_findings_exports, {
   syncCurrentInsightFindingsEffect: () => syncCurrentInsightFindingsEffect
 });
 module.exports = __toCommonJS(sync_insight_findings_exports);
+var cheerio = __toESM(require("cheerio"));
 var import_node_fs = __toESM(require("node:fs"));
 var import_node_path = __toESM(require("node:path"));
 var import_effect_runtime = require("./effect-runtime");
@@ -43,18 +44,19 @@ var DEFAULT_TIMEOUT_MS = 1e4;
 var DEFAULT_RETRIES = 2;
 var DEFAULT_RETRY_BASE_DELAY_MS = 50;
 var DEFAULT_RETRY_MAX_DELAY_MS = 500;
-var fetchCurrentManifestOnce = import_effect_runtime.Effect.fn("syncInsightFindings.fetchOnce")(
-  function* (fetchImpl, timeoutMs) {
+var fetchInsight = import_effect_runtime.Effect.fn("syncInsightFindings.fetch")(
+  function* (url, accept, fetchImpl, timeoutMs) {
     const response = yield* import_effect_runtime.Effect.tryPromise({
-      try: () => fetchImpl(import_current_insight_findings.CURRENT_FINDINGS_URL, {
+      try: () => fetchImpl(url, {
         headers: {
-          accept: "application/json",
+          accept,
           "cache-control": "no-cache"
         },
+        redirect: "error",
         signal: AbortSignal.timeout(timeoutMs)
       }),
       catch: (error) => new import_effect_runtime.FeedTransportError({
-        url: import_current_insight_findings.CURRENT_FINDINGS_URL,
+        url,
         message: (0, import_effect_runtime.extractErrorMessage)(error),
         status: null,
         retryable: true
@@ -65,7 +67,7 @@ var fetchCurrentManifestOnce = import_effect_runtime.Effect.fn("syncInsightFindi
         "TimeoutError",
         () => import_effect_runtime.Effect.fail(
           new import_effect_runtime.FeedTransportError({
-            url: import_current_insight_findings.CURRENT_FINDINGS_URL,
+            url,
             message: `SentryInsight fetch timed out after ${timeoutMs}ms`,
             status: null,
             retryable: true
@@ -77,12 +79,32 @@ var fetchCurrentManifestOnce = import_effect_runtime.Effect.fn("syncInsightFindi
       const status = typeof response.status === "number" ? response.status : 0;
       const retryable = status >= 500 || status === 429;
       return yield* new import_effect_runtime.FeedTransportError({
-        url: import_current_insight_findings.CURRENT_FINDINGS_URL,
+        url,
         message: `SentryInsight returned HTTP ${response.status}`,
         status: Number.isInteger(status) ? status : null,
         retryable
       });
     }
+    return response;
+  }
+);
+function verifyEdition(html, manifest) {
+  const $ = cheerio.load(html);
+  const script = $('[id="report-metadata"]');
+  if (script.length !== 1 || !script.is('script[type="application/json"]')) {
+    throw new Error("SentryInsight edition must have unique report metadata");
+  }
+  const metadata = JSON.parse(script.text());
+  if (metadata.generated_at !== manifest.generated_at || metadata.report_date !== manifest.report_date || metadata.finding_count !== manifest.finding_count || metadata.complete_cve_count !== manifest.complete_cve_count || manifest.cve_ids.some((cve) => {
+    const target = $(`[id="${cve.toLowerCase()}"]`);
+    return target.length !== 1 || !target.is("span.cve-handoff-target");
+  })) {
+    throw new Error("SentryInsight edition does not match the current findings");
+  }
+}
+var fetchCurrentManifestOnce = import_effect_runtime.Effect.fn("syncInsightFindings.fetchOnce")(
+  function* (fetchImpl, timeoutMs) {
+    const response = yield* fetchInsight(import_current_insight_findings.CURRENT_FINDINGS_URL, "application/json", fetchImpl, timeoutMs);
     const payload = yield* import_effect_runtime.Effect.tryPromise({
       try: () => response.json(),
       catch: (error) => new import_effect_runtime.FeedPolicyError({
@@ -90,13 +112,23 @@ var fetchCurrentManifestOnce = import_effect_runtime.Effect.fn("syncInsightFindi
         message: (0, import_effect_runtime.extractErrorMessage)(error)
       })
     });
-    return yield* import_effect_runtime.Effect.try({
+    const manifest = yield* import_effect_runtime.Effect.try({
       try: () => (0, import_current_insight_findings.assertCurrentInsightFindings)(payload),
       catch: (error) => new import_effect_runtime.FeedPolicyError({
         url: import_current_insight_findings.CURRENT_FINDINGS_URL,
         message: (0, import_effect_runtime.extractErrorMessage)(error)
       })
     });
+    const url = (0, import_current_insight_findings.insightEditionUrl)(manifest.generated_at);
+    if (!url) {
+      return yield* new import_effect_runtime.FeedPolicyError({ url: import_current_insight_findings.CURRENT_FINDINGS_URL, message: "Invalid Insight edition timestamp" });
+    }
+    const edition = yield* fetchInsight(url, "text/html", fetchImpl, timeoutMs);
+    yield* import_effect_runtime.Effect.tryPromise({
+      try: async () => verifyEdition(await edition.text(), manifest),
+      catch: (error) => new import_effect_runtime.FeedPolicyError({ url, message: (0, import_effect_runtime.extractErrorMessage)(error) })
+    });
+    return manifest;
   }
 );
 function readExistingManifest(outputPath) {
@@ -107,6 +139,14 @@ function readExistingManifest(outputPath) {
     return (0, import_current_insight_findings.assertCurrentInsightFindings)(JSON.parse(import_node_fs.default.readFileSync(outputPath, "utf8")));
   } catch {
     return null;
+  }
+}
+function retainedEditionVerified(contextPath, manifest) {
+  try {
+    const prior = (0, import_insight_sync_context.loadInsightSyncContext)(contextPath);
+    return prior.mode !== "unavailable" && prior.edition_verified === true && prior.manifest_generated_at === manifest.generated_at && prior.report_date === manifest.report_date && prior.report_url === manifest.report_url;
+  } catch {
+    return false;
   }
 }
 var syncCurrentInsightFindingsEffect = import_effect_runtime.Effect.fn("syncCurrentInsightFindings")(
@@ -122,7 +162,12 @@ var syncCurrentInsightFindingsEffect = import_effect_runtime.Effect.fn("syncCurr
     const retryMaxDelayMs = options.retryMaxDelayMs ?? DEFAULT_RETRY_MAX_DELAY_MS;
     const persistContext = (mode2, manifest = null) => (0, import_insight_sync_context.writeInsightSyncContext)(
       contextPath,
-      (0, import_insight_sync_context.createInsightSyncContext)({ mode: mode2, checkedAt: now, manifest })
+      (0, import_insight_sync_context.createInsightSyncContext)({
+        mode: mode2,
+        checkedAt: now,
+        manifest,
+        editionVerified: mode2 === "current" || mode2 === "retained" && !!manifest && retainedEditionVerified(contextPath, manifest)
+      })
     );
     const fetchWithRetry = fetchCurrentManifestOnce(fetchImpl, timeoutMs).pipe(
       retries > 0 ? import_effect_runtime.Effect.retry(

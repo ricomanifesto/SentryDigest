@@ -626,6 +626,8 @@ function renderMarkdownTwin(options) {
     "## Briefing Items",
     ""
   );
+  const knownInsightCves = currentInsightCves === null || currentInsightCves === void 0 ? null : currentInsightCves instanceof Set ? currentInsightCves : new Set(currentInsightCves);
+  const editions = (0, import_insight_sync_context.currentInsightEditions)(insightContext, knownInsightCves);
   bundle.items.forEach((item, index) => {
     const articleForFacets = newsItems?.[index] || {
       title: item.title,
@@ -637,14 +639,13 @@ function renderMarkdownTwin(options) {
     const facets = (0, import_render_news_html.deriveArticleFacets)(articleForFacets);
     const cues = (0, import_render_news_html.deriveHandoffCues)(articleForFacets, effectiveGrcFragments);
     const handoffLinks = [];
-    const knownInsightCves = currentInsightCves === null || currentInsightCves === void 0 ? null : currentInsightCves instanceof Set ? currentInsightCves : new Set(currentInsightCves);
     const hasInsightCue = cues.some((cue) => cue.startsWith("SentryInsight"));
     if (hasInsightCue) {
       const matchedCve = knownInsightCves === null ? item.cves[0] : item.cves.find((cve) => knownInsightCves.has(cve));
       if (matchedCve) {
         const destination = `${import_current_insight_findings.INSIGHT_REPORT_URL}#${matchedCve.toLowerCase()}`;
         const label = knownInsightCves === null ? `CVE reference: ${matchedCve}` : `CVE analysis: ${matchedCve}`;
-        handoffLinks.push(`[SentryInsight (${label})](${destination})`);
+        handoffLinks.push(`[SentryInsight (${label})](${(0, import_current_insight_findings.insightEditionHref)(destination, editions)})`);
       } else {
         const insightCue = cues.find((cue) => cue.startsWith("SentryInsight"));
         const destination = (0, import_render_news_html.getHandoffDestination)(insightCue, articleForFacets, knownInsightCves) || import_current_insight_findings.INSIGHT_REPORT_URL;
@@ -653,7 +654,7 @@ function renderMarkdownTwin(options) {
           article: articleForFacets,
           currentGrcFragments: effectiveGrcFragments
         });
-        handoffLinks.push(`[SentryInsight (${sanitizeMarkdownText(label)})](${destination})`);
+        handoffLinks.push(`[SentryInsight (${sanitizeMarkdownText(label)})](${(0, import_current_insight_findings.insightEditionHref)(destination, editions)})`);
       }
     }
     const hasGrcCue = cues.includes("GRCInsight: governance watch");

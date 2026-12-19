@@ -137,3 +137,38 @@ export function getCurrentInsightCves(
 export function loadCurrentInsightFindings(filePath: string): CurrentInsightFindings {
   return assertCurrentInsightFindings(JSON.parse(fs.readFileSync(filePath, "utf8")));
 }
+
+// Never accept a destination from a feed or retained issue. Editions are named
+// by the producer's exact UTC second, even across multiple runs on one day.
+export function insightEditionUrl(generatedAt: unknown): string | undefined {
+  if (typeof generatedAt !== "string"
+    || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(generatedAt)
+    || !Number.isFinite(Date.parse(generatedAt))
+    || new Date(generatedAt).toISOString() !== generatedAt.replace("Z", ".000Z")) {
+    return undefined;
+  }
+  return `${INSIGHT_REPORT_URL}reports/${generatedAt.replaceAll(":", "")}.html`;
+}
+
+export type InsightEditions = Readonly<Record<string, string>>;
+
+export function assertInsightEditions(value: unknown, issueGeneratedAt: string): InsightEditions {
+  const published = Date.parse(issueGeneratedAt);
+  if (!Number.isFinite(published) || !isPlainObject(value) || Object.entries(value).some(([cve, stamp]) =>
+    !CVE_PATTERN.test(cve) || typeof stamp !== "string" || !insightEditionUrl(stamp)
+    || Date.parse(stamp) > published + MAX_CLOCK_SKEW_MS
+  )) {
+    throw new Error("Invalid SentryInsight edition mapping");
+  }
+  return value as InsightEditions;
+}
+
+export function insightEditionHref(
+  destination: string | undefined,
+  editions?: InsightEditions,
+): string | undefined {
+  if (!editions || !destination?.startsWith(`${INSIGHT_REPORT_URL}#`)) return destination;
+  const anchor = destination.slice(INSIGHT_REPORT_URL.length + 1);
+  const edition = insightEditionUrl(editions[anchor.toUpperCase()]);
+  return edition ? `${edition}#${anchor}` : INSIGHT_REPORT_URL;
+}

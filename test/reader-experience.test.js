@@ -20,6 +20,10 @@ const {
 } = require('../scripts/validate-artifacts');
 
 const GENERATED_AT = new Date('2026-08-13T16:01:10.160Z');
+const verifiedInsight = {
+  insightContext: { mode: 'current', manifest_generated_at: '2026-08-13T15:54:18Z', edition_verified: true },
+  currentInsightCves: ['CVE-2026-59310'],
+};
 
 function article(overrides = {}) {
   return {
@@ -250,8 +254,8 @@ test('incident handoffs carry complete CVE context while generic and GRC links k
     }),
   ], { generatedAt: GENERATED_AT });
 
-  assert.match(cveHtml, /<a class="handoff-cue" href="https:\/\/sentryinsight\.ricomanifesto\.com\/#cve-2026-59310"[^>]*>SentryInsight: incident watch · CVE reference: CVE-2026-59310<\/a>/);
-  assert.match(cveHtml, /<a class="operator-lane-heading" data-lane-destination href="https:\/\/sentryinsight\.ricomanifesto\.com\/#cve-2026-59310"/);
+  assert.match(cveHtml, /<a class="handoff-cue" href="https:\/\/sentryinsight\.ricomanifesto\.com\/"[^>]*>SentryInsight: incident watch · CVE reference: CVE-2026-59310<\/a>/);
+  assert.match(cveHtml, /<a class="operator-lane-heading" data-lane-destination href="https:\/\/sentryinsight\.ricomanifesto\.com\/"/);
   assert.match(cveHtml, /<a class="handoff-cue" href="https:\/\/grcinsight\.ricomanifesto\.com\/"[^>]*>GRCInsight: governance watch · general report<\/a>/);
   assert.match(genericHtml, /<a class="handoff-cue" href="https:\/\/sentryinsight\.ricomanifesto\.com\/"[^>]*>SentryInsight: incident watch · general report<\/a>/);
 });
@@ -264,11 +268,11 @@ test('incident handoffs prefer the first CVE present in the current Insight repo
     }),
   ], {
     generatedAt: GENERATED_AT,
-    currentInsightCves: ['CVE-2026-59310'],
+    ...verifiedInsight,
   });
 
-  assert.match(html, /sentryinsight\.ricomanifesto\.com\/#cve-2026-59310/);
-  assert.doesNotMatch(html, /sentryinsight\.ricomanifesto\.com\/#cve-2026-00001/);
+  assert.match(html, /sentryinsight\.ricomanifesto\.com\/reports\/2026-08-13T155418Z\.html#cve-2026-59310/);
+  assert.doesNotMatch(html, /#cve-2026-00001/);
 });
 
 test('rolling article cards expose their stable reporting identity as a permalink', () => {
@@ -334,11 +338,11 @@ test('reader contracts reject an incident handoff that drops available CVE conte
     title: 'CVE-2026-59310 exploited in a ransomware intrusion',
     summary: 'Incident response teams are investigating stolen credentials.',
   })];
-  const html = generateHTML(articles, { generatedAt: GENERATED_AT })
-    .replaceAll(`${emittedOrigin('SentryInsight')}#cve-2026-59310`, emittedOrigin('SentryInsight'));
+  const html = generateHTML(articles, { generatedAt: GENERATED_AT, ...verifiedInsight })
+    .replaceAll(`${emittedOrigin('SentryInsight')}reports/2026-08-13T155418Z.html#cve-2026-59310`, emittedOrigin('SentryInsight'));
   const failures = [];
 
-  validateReaderExperience(html, articles, failures);
+  validateReaderExperience(html, articles, failures, verifiedInsight);
 
   assert.match(failures.join('\n'), /card 1 handoff cue 1 .* must link to its downstream product/);
 });

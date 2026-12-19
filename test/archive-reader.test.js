@@ -47,12 +47,12 @@ test('only verified issue and CVE pairs link cards and lanes to the dated report
     generated_at: '2026-08-13T15:00:00.000Z',
     articles: [{ ...article, title: 'VMware CVE-2026-59310 actively exploited' }],
   };
-  function checkLinks(html, cve, report) {
+  function checkLinks(html, cve, report, pin = true) {
     const $ = cheerio.load(html);
     const card = $('.handoff-cue[data-handoff-cue="SentryInsight: incident watch"]');
     const lane = $('[data-lane-cue="SentryInsight: incident watch"] [data-lane-destination]');
     for (const link of [card, lane]) {
-      assert.equal(link.attr('href'), `${report}#${cve.toLowerCase()}`);
+      assert.equal(link.attr('href'), pin ? `${report}#${cve.toLowerCase()}` : report);
       assert.ok(link.text().endsWith(`· CVE reference: ${cve}`));
     }
     assert.equal($('.handoff-cue[data-handoff-cue="SentryInsight: vuln triage"]').attr('href'), origin);
@@ -62,7 +62,7 @@ test('only verified issue and CVE pairs link cards and lanes to the dated report
   checkLinks(html, 'CVE-2026-59310', `${origin}reports/2026-08-13.html`);
   assert.equal(renderArchivePage(issue), html);
   checkLinks(renderArchivePage({ ...issue, articles: [article] }), 'CVE-2026-88779', origin);
-  checkLinks(generateHTML(issue.articles, { generatedAt: issue.generated_at }), 'CVE-2026-59310', origin);
+  checkLinks(generateHTML(issue.articles, { generatedAt: issue.generated_at }), 'CVE-2026-59310', origin, false);
 
   // Both CVEs appear on August 17. Only the SAP link is verified for August 18.
   const followUp = {
@@ -74,7 +74,7 @@ test('only verified issue and CVE pairs link cards and lanes to the dated report
   checkLinks(renderArchivePage({ ...issue, issue_date: '2026-08-18' }), 'CVE-2026-59310', origin);
   checkLinks(renderArchivePage(followUp), 'CVE-2026-58231', `${origin}reports/2026-08-17.html`);
   checkLinks(renderArchivePage({ ...followUp, issue_date: '2026-08-19' }), 'CVE-2026-58231', origin);
-  checkLinks(generateHTML(followUp.articles, { generatedAt: followUp.generated_at }), 'CVE-2026-58231', origin);
+  checkLinks(generateHTML(followUp.articles, { generatedAt: followUp.generated_at }), 'CVE-2026-58231', origin, false);
 
   const repeated = {
     ...manifest,
@@ -88,7 +88,7 @@ test('only verified issue and CVE pairs link cards and lanes to the dated report
   const $ = cheerio.load(renderArticleCard(issue.articles[0], 0, issue.generated_at, {
     retained: false, issueDate: '2026-08-13',
   }));
-  assert.equal($('.handoff-cue[data-handoff-cue="SentryInsight: incident watch"]').attr('href'), `${origin}#cve-2026-59310`);
+  assert.equal($('.handoff-cue[data-handoff-cue="SentryInsight: incident watch"]').attr('href'), origin);
 });
 
 test('archive index shares brand and theme with static issue links', () => {
@@ -123,7 +123,10 @@ test('presentation refresh leaves all historical JSON bytes unchanged and update
 test('handoff labels distinguish general reports, verified CVEs, and unverified references', () => {
   const governance = { ...article, title: 'tenfold Identity Governance adds features', summary: 'Governance tooling update.' };
   for (const [cves, expected] of [[null, 'CVE reference'], [[], 'general report'], [['CVE-2026-88779'], 'CVE analysis']]) {
-    const $ = cheerio.load(generateHTML([article, governance], { generatedAt: new Date(manifest.generated_at), currentInsightCves: cves }));
+    const $ = cheerio.load(generateHTML([article, governance], {
+      generatedAt: new Date(manifest.generated_at), currentInsightCves: cves,
+      insightContext: { mode: 'current', manifest_generated_at: '2026-10-04T12:00:00Z', edition_verified: true },
+    }));
     const incident = $('.handoff-cue').filter((_, el) => $(el).text().includes('incident watch')).first();
     assert.match(incident.text(), new RegExp(expected));
     if (cves?.length) assert.match(incident.attr('href'), /#cve-2026-88779$/);

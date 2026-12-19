@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { Predicate, Result, Schema, isPlainObject, writeFileAtomicSync } from "./effect-runtime";
-import { INSIGHT_REPORT_URLS, type CurrentInsightFindings } from "./current-insight-findings";
+import { INSIGHT_REPORT_URLS, insightEditionUrl, type CurrentInsightFindings, type InsightEditions } from "./current-insight-findings";
 
 const SCHEMA_VERSION = 2;
 
@@ -28,6 +28,7 @@ const SnapshotInsightSyncContextSchema = Schema.Struct({
   checked_at: UtcTimestampSchema,
   report_date: ReportDateSchema,
   manifest_generated_at: UtcTimestampSchema,
+  edition_verified: Schema.optionalKey(Schema.Literal(true)),
   report_url: Schema.String.pipe(
     Schema.check(Schema.makeFilter((value) => INSIGHT_REPORT_URLS.includes(value))),
   ),
@@ -66,7 +67,10 @@ export function assertInsightSyncContext(value: unknown): InsightSyncContext {
   if (!isPlainObject(value)) {
     throw new Error("SentryInsight sync context must be a JSON object");
   }
-  if (JSON.stringify(Object.keys(value).sort()) !== JSON.stringify(EXPECTED_KEYS)) {
+  const expectedKeys = value.edition_verified === true && value.mode !== "unavailable"
+    ? [...EXPECTED_KEYS, "edition_verified"].sort()
+    : EXPECTED_KEYS;
+  if (JSON.stringify(Object.keys(value).sort()) !== JSON.stringify(expectedKeys)) {
     throw new Error("SentryInsight sync context has an unexpected shape");
   }
   if (value.schema_version !== SCHEMA_VERSION || Result.isFailure(decodeMode(value.mode))) {
@@ -81,6 +85,7 @@ export function assertInsightSyncContext(value: unknown): InsightSyncContext {
     if (
       Result.isFailure(decodeUtcTimestamp(value.manifest_generated_at))
       || Result.isFailure(decodeReportDate(value.report_date))
+      || (value.edition_verified === true && !insightEditionUrl(value.manifest_generated_at))
     ) {
       throw new Error("SentryInsight sync context snapshot provenance is invalid");
     }
@@ -109,6 +114,7 @@ export function createInsightSyncContext(options: {
   readonly mode: InsightSyncMode;
   readonly checkedAt: Date | string | number;
   readonly manifest?: CurrentInsightFindings | null;
+  readonly editionVerified?: boolean;
 }): InsightSyncContext {
   const { mode, checkedAt, manifest = null } = options;
   return assertInsightSyncContext({
@@ -118,6 +124,7 @@ export function createInsightSyncContext(options: {
     report_date: manifest?.report_date ?? null,
     manifest_generated_at: manifest?.generated_at ?? null,
     report_url: manifest?.report_url ?? null,
+    ...(options.editionVerified && { edition_verified: true }),
   });
 }
 
@@ -129,4 +136,13 @@ export function writeInsightSyncContext(filePath: string, context: unknown): Ins
   const validated = assertInsightSyncContext(context);
   writeFileAtomicSync(filePath, `${JSON.stringify(validated, null, 2)}\n`);
   return validated;
+}
+
+export function currentInsightEditions(
+  context: InsightSyncContext | null | undefined,
+  cves: Iterable<string> | null | undefined,
+): InsightEditions {
+  if (!context || !cves || context.mode === "unavailable" || context.mode === "stale"
+    || !context.edition_verified || !insightEditionUrl(context.manifest_generated_at)) return {};
+  return Object.fromEntries(Array.from(cves, (cve) => [cve, context.manifest_generated_at]));
 }

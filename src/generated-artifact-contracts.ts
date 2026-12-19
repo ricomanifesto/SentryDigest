@@ -238,6 +238,7 @@ export const ArchiveManifestV2Schema = Schema.Struct({
   issue_date: ArchiveDateSchema,
   generated_at: Schema.String,
   insight_context: Schema.Unknown,
+  insight_editions: Schema.optionalKey(Schema.Unknown),
   articles: Schema.Array(Schema.Unknown),
 });
 

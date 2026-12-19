@@ -260,6 +260,7 @@ var ArchiveManifestV2Schema = import_effect_runtime.Schema.Struct({
   issue_date: ArchiveDateSchema,
   generated_at: import_effect_runtime.Schema.String,
   insight_context: import_effect_runtime.Schema.Unknown,
+  insight_editions: import_effect_runtime.Schema.optionalKey(import_effect_runtime.Schema.Unknown),
   articles: import_effect_runtime.Schema.Array(import_effect_runtime.Schema.Unknown)
 });
 var ArchiveManifestSchema = import_effect_runtime.Schema.Union([

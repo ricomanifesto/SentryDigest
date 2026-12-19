@@ -34,6 +34,7 @@ __export(insight_sync_context_exports, {
   InsightSyncModeSchema: () => InsightSyncModeSchema,
   assertInsightSyncContext: () => assertInsightSyncContext,
   createInsightSyncContext: () => createInsightSyncContext,
+  currentInsightEditions: () => currentInsightEditions,
   loadInsightSyncContext: () => loadInsightSyncContext,
   writeInsightSyncContext: () => writeInsightSyncContext
 });
@@ -62,6 +63,7 @@ var SnapshotInsightSyncContextSchema = import_effect_runtime.Schema.Struct({
   checked_at: UtcTimestampSchema,
   report_date: ReportDateSchema,
   manifest_generated_at: UtcTimestampSchema,
+  edition_verified: import_effect_runtime.Schema.optionalKey(import_effect_runtime.Schema.Literal(true)),
   report_url: import_effect_runtime.Schema.String.pipe(
     import_effect_runtime.Schema.check(import_effect_runtime.Schema.makeFilter((value) => import_current_insight_findings.INSIGHT_REPORT_URLS.includes(value)))
   )
@@ -94,7 +96,8 @@ function assertInsightSyncContext(value) {
   if (!(0, import_effect_runtime.isPlainObject)(value)) {
     throw new Error("SentryInsight sync context must be a JSON object");
   }
-  if (JSON.stringify(Object.keys(value).sort()) !== JSON.stringify(EXPECTED_KEYS)) {
+  const expectedKeys = value.edition_verified === true && value.mode !== "unavailable" ? [...EXPECTED_KEYS, "edition_verified"].sort() : EXPECTED_KEYS;
+  if (JSON.stringify(Object.keys(value).sort()) !== JSON.stringify(expectedKeys)) {
     throw new Error("SentryInsight sync context has an unexpected shape");
   }
   if (value.schema_version !== SCHEMA_VERSION || import_effect_runtime.Result.isFailure(decodeMode(value.mode))) {
@@ -105,7 +108,7 @@ function assertInsightSyncContext(value) {
   }
   const hasSnapshot = value.mode !== "unavailable";
   if (hasSnapshot) {
-    if (import_effect_runtime.Result.isFailure(decodeUtcTimestamp(value.manifest_generated_at)) || import_effect_runtime.Result.isFailure(decodeReportDate(value.report_date))) {
+    if (import_effect_runtime.Result.isFailure(decodeUtcTimestamp(value.manifest_generated_at)) || import_effect_runtime.Result.isFailure(decodeReportDate(value.report_date)) || value.edition_verified === true && !(0, import_current_insight_findings.insightEditionUrl)(value.manifest_generated_at)) {
       throw new Error("SentryInsight sync context snapshot provenance is invalid");
     }
     if (!import_effect_runtime.Predicate.isString(value.report_url)) {
@@ -130,7 +133,8 @@ function createInsightSyncContext(options) {
     checked_at: new Date(checkedAt).toISOString(),
     report_date: manifest?.report_date ?? null,
     manifest_generated_at: manifest?.generated_at ?? null,
-    report_url: manifest?.report_url ?? null
+    report_url: manifest?.report_url ?? null,
+    ...options.editionVerified && { edition_verified: true }
   });
 }
 function loadInsightSyncContext(filePath) {
@@ -142,12 +146,17 @@ function writeInsightSyncContext(filePath, context) {
 `);
   return validated;
 }
+function currentInsightEditions(context, cves) {
+  if (!context || !cves || context.mode === "unavailable" || context.mode === "stale" || !context.edition_verified || !(0, import_current_insight_findings.insightEditionUrl)(context.manifest_generated_at)) return {};
+  return Object.fromEntries(Array.from(cves, (cve) => [cve, context.manifest_generated_at]));
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   InsightSyncContextSchema,
   InsightSyncModeSchema,
   assertInsightSyncContext,
   createInsightSyncContext,
+  currentInsightEditions,
   loadInsightSyncContext,
   writeInsightSyncContext
 });

@@ -24,9 +24,10 @@ import { assertSourceConfigContract } from "./source-config-contract";
 import {
   getCurrentInsightCves,
   INSIGHT_REPORT_URL,
+  insightEditionHref,
   loadCurrentInsightFindings,
 } from "./current-insight-findings";
-import { loadInsightSyncContext, type InsightSyncContext } from "./insight-sync-context";
+import { currentInsightEditions, loadInsightSyncContext, type InsightSyncContext } from "./insight-sync-context";
 import {
   getCurrentGrcFragments,
   GRC_REPORT_URL,
@@ -784,6 +785,12 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
     "",
   );
 
+  const knownInsightCves = currentInsightCves === null || currentInsightCves === undefined
+    ? null
+    : currentInsightCves instanceof Set
+      ? currentInsightCves
+      : new Set(currentInsightCves);
+  const editions = currentInsightEditions(insightContext, knownInsightCves);
   bundle.items.forEach((item, index) => {
     const articleForFacets: RenderableArticle = newsItems?.[index] || {
       title: item.title,
@@ -795,12 +802,6 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
     const facets = deriveArticleFacets(articleForFacets);
     const cues = deriveHandoffCues(articleForFacets, effectiveGrcFragments);
     const handoffLinks: string[] = [];
-    const knownInsightCves = currentInsightCves === null || currentInsightCves === undefined
-      ? null
-      : currentInsightCves instanceof Set
-        ? currentInsightCves
-        : new Set(currentInsightCves);
-
     const hasInsightCue = cues.some((cue) => cue.startsWith("SentryInsight"));
     if (hasInsightCue) {
       const matchedCve = knownInsightCves === null
@@ -811,7 +812,7 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
         const label = knownInsightCves === null
           ? `CVE reference: ${matchedCve}`
           : `CVE analysis: ${matchedCve}`;
-        handoffLinks.push(`[SentryInsight (${label})](${destination})`);
+        handoffLinks.push(`[SentryInsight (${label})](${insightEditionHref(destination, editions)})`);
       } else {
         const insightCue = cues.find((cue) => cue.startsWith("SentryInsight"))!;
         const destination = getHandoffDestination(insightCue, articleForFacets, knownInsightCves) || INSIGHT_REPORT_URL;
@@ -820,7 +821,7 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
           article: articleForFacets,
           currentGrcFragments: effectiveGrcFragments,
         });
-        handoffLinks.push(`[SentryInsight (${sanitizeMarkdownText(label)})](${destination})`);
+        handoffLinks.push(`[SentryInsight (${sanitizeMarkdownText(label)})](${insightEditionHref(destination, editions)})`);
       }
     }
 
