@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-20
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-20/
-- Last Updated: 2026-12-20T00:20:03.167Z
+- Last Updated: 2026-12-20T03:10:04.597Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -20,7 +20,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Enabled sources: 20
 - Contributing sources: 12
 
-- Krebs on Security: quiet (quiet for 3d, last contributed 2026-12-16T03:00:29.000Z)
+- Krebs on Security: quiet (quiet for 4d, last contributed 2026-12-16T03:00:29.000Z)
 - The Hacker News: active (15 items)
 - Bleeping Computer: active (11 items)
 - Dark Reading: active (6 items)
@@ -43,8 +43,8 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T21:21:45Z`, checked `2026-12-20T00:19:46.871Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:20:12.834548Z`, checked `2026-12-20T00:19:47.659Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T21:21:45Z`, checked `2026-12-20T03:09:41.427Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:20:12.834548Z`, checked `2026-12-20T03:09:41.980Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
