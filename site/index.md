@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-20
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-20/
-- Last Updated: 2026-12-20T09:08:03.635Z
+- Last Updated: 2026-12-20T12:09:53.645Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -28,7 +28,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Google Project Zero: active (1 items)
 - Microsoft Security: active (2 items)
 - Cloudflare Security: quiet (quiet for 3d, last contributed 2026-12-16T14:01:07.000Z)
-- Trail of Bits: quiet (quiet for 9d, last contributed 2026-12-10T12:00:00.000Z)
+- Trail of Bits: quiet (quiet for 10d, last contributed 2026-12-10T12:00:00.000Z)
 - SANS Internet Storm Center: active (2 items)
 - SentinelOne Labs: quiet (quiet for 3d, last contributed 2026-12-16T14:00:00.000Z)
 - Huntress: active (1 items)
@@ -43,8 +43,8 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-20`, generated `2026-12-20T06:40:39Z`, checked `2026-12-20T09:07:47.762Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:20:12.834548Z`, checked `2026-12-20T09:07:48.407Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-20`, generated `2026-12-20T06:40:39Z`, checked `2026-12-20T12:09:41.409Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:20:12.834548Z`, checked `2026-12-20T12:09:41.983Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
