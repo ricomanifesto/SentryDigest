@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-20
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-20/
-- Last Updated: 2026-12-20T12:09:53.645Z
+- Last Updated: 2026-12-20T15:07:18.211Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -27,10 +27,10 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - CISA Cybersecurity Advisories: active (1 items)
 - Google Project Zero: active (1 items)
 - Microsoft Security: active (2 items)
-- Cloudflare Security: quiet (quiet for 3d, last contributed 2026-12-16T14:01:07.000Z)
+- Cloudflare Security: quiet (quiet for 4d, last contributed 2026-12-16T14:01:07.000Z)
 - Trail of Bits: quiet (quiet for 10d, last contributed 2026-12-10T12:00:00.000Z)
 - SANS Internet Storm Center: active (2 items)
-- SentinelOne Labs: quiet (quiet for 3d, last contributed 2026-12-16T14:00:00.000Z)
+- SentinelOne Labs: quiet (quiet for 4d, last contributed 2026-12-16T14:00:00.000Z)
 - Huntress: active (1 items)
 - watchTowr Labs: stale (quiet for 44d, last contributed 2026-11-05T21:19:58.000Z)
 - VulnCheck: quiet (quiet for 3d, last contributed 2026-12-17T00:00:00.000Z)
@@ -43,8 +43,8 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-20`, generated `2026-12-20T06:40:39Z`, checked `2026-12-20T12:09:41.409Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:20:12.834548Z`, checked `2026-12-20T12:09:41.983Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-20`, generated `2026-12-20T06:40:39Z`, checked `2026-12-20T15:06:59.885Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-19`, generated `2026-12-19T09:20:12.834548Z`, checked `2026-12-20T15:07:00.562Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -54,10 +54,10 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - **CVE-2026-146888** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 88.3% | CVSS 9.0 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-6842dc17ec39); [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-133146** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 84.8% | CVSS 9.5 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-a7f4d78e53b2); [CISA Cybersecurity Advisories: CISA Adds Three Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-00298a31d02f)
+- **CVE-2026-133146** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 86.8% | CVSS 9.5 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-a7f4d78e53b2); [CISA Cybersecurity Advisories: CISA Adds Three Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-00298a31d02f)
+- **CVE-2026-152654** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | EPSS 81.1% | CVSS 9.8 Pre-Auth | Active exploitation reported | Supporting items: [Field Effect: SonicWall SMA 1000 flaw: Suspected exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-00ca36226648); [The Hacker News: SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-725df4eb37f7)
 - **CVE-2026-138442** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: SOCRadar | EPSS 76.9% | CVSS 9.3 Pre-Auth | Active exploitation reported | Supporting items: [SOCRadar: ServiceNow AI Platform Sandbox Escape Exploited for Code Execution](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-ce2f32877f64); [The Hacker News: Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-c2b894121577)
   - Discovery leads (unverified): [psirt.global.sonicwall.com](https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024) (vendor_advisory_or_waf); [support.servicenow.com: security advisory](https://support.servicenow.com/kb?id=kb_article_view&sysparm_article=KB3241765) (vendor_advisory_or_waf)
-- **CVE-2026-152654** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | EPSS 61.4% | CVSS 9.8 Pre-Auth | Active exploitation reported | Supporting items: [Field Effect: SonicWall SMA 1000 flaw: Suspected exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-00ca36226648); [The Hacker News: SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-725df4eb37f7)
 - **CVE-2026-152079** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 89.8% | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
 - **CVE-2026-146859** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 89.5% | CVSS 7.2 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
@@ -70,11 +70,11 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
 - **CVE-2026-155111** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 77.7% | CVSS 8.1 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-146879** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 76.7% | CVSS 6.5 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
+- **CVE-2026-146879** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 76.8% | CVSS 6.5 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-152070** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 58.4% | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
+- **CVE-2026-152070** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 58.5% | CVSS 8.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
-- **CVE-2026-155117** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 50.3% | CVSS 7.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
+- **CVE-2026-155117** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 50.4% | CVSS 7.8 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds 10 Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-20/#reporting-74d895ac5f35)
   - Discovery leads (unverified): [cisasurvey.gov1.qualtrics.com: KEV Nomination Form](https://cisasurvey.gov1.qualtrics.com/jfe/form/SV_1Zwu52kgK2OYf3w) (primary_research_lead)
 
 ## Briefing Items
