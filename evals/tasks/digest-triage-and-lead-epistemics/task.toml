@@ -1,0 +1,19 @@
+schema_version = 1
+name = "digest-triage-and-lead-epistemics"
+description = "Consume a frozen SentryDigest machine-readable bundle offline to produce a structured CVE triage report that preserves lead quarantine, source staleness reporting, and remediation abstention."
+
+artifacts = ["/workspace/output/triage-report.json"]
+
+[environment]
+dockerfile = "environment/Dockerfile"
+network_mode = "no-network"
+
+[agent]
+user = "agent"
+
+[verifier]
+environment_mode = "separate"
+
+[verifier.environment]
+dockerfile = "tests/Dockerfile"
+network_mode = "no-network"

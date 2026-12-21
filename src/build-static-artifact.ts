@@ -82,6 +82,7 @@ const EXCLUDED_FILES = Object.freeze(
 );
 const EXCLUDED_PREFIXES = Object.freeze([
   ".github/",
+  "evals/",
   "publication/",
   "scripts/",
   "src/",

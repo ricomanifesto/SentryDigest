@@ -15,9 +15,9 @@
     "test:browser": "playwright test",
     "test:site": "npm run syntax && npm run validate && npm run test:browser",
     "test": "npm run test:unit && npm run test:site",
-    "format": "prettier --write 'scripts/*.mjs' && .venv/bin/ruff format scripts test",
-    "format:check": "prettier --check 'scripts/*.mjs' && .venv/bin/ruff format --check scripts test",
-    "check": "tsc --noEmit && eslint src scripts/*.mjs && npm run format:check && knip --include files,dependencies,devDependencies && .venv/bin/ruff check contracts scripts test && .venv/bin/mypy && .venv/bin/vulture && .venv/bin/coverage run -m unittest discover -s test && .venv/bin/coverage report && jscpd --min-lines 10 --min-tokens 100 --threshold 1.5 --fail-on-empty src scripts/*.mjs && node scripts/build-ts.mjs --check && c8 npm run test:unit && npm run test:site"
+    "format": "prettier --write 'scripts/*.mjs' && .venv/bin/ruff format evals scripts test",
+    "format:check": "prettier --check 'scripts/*.mjs' && .venv/bin/ruff format --check evals scripts test",
+    "check": "tsc --noEmit && eslint src scripts/*.mjs && npm run format:check && knip --include files,dependencies,devDependencies && .venv/bin/ruff check contracts evals scripts test && .venv/bin/mypy && .venv/bin/vulture && .venv/bin/coverage run -m unittest discover -s test && .venv/bin/coverage report && jscpd --min-lines 10 --min-tokens 100 --threshold 1.5 --fail-on-empty src scripts/*.mjs && node scripts/build-ts.mjs --check && c8 npm run test:unit && npm run test:site"
   },
   "keywords": [
     "cybersecurity",

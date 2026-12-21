@@ -19,7 +19,7 @@ max-complexity = 17
 [tool.mypy]
 strict = true
 cache_dir = ".cache/mypy"
-files = ["contracts", "scripts", "test"]
+files = ["contracts", "evals/__init__.py", "evals/task_harness.py", "scripts", "test"]
 
 # typeshed declares urlopen's response as Any. The shared, byte-verified
 # scripts return response.read() as bytes, covered by the binary fetch test.
@@ -38,11 +38,12 @@ warn_return_any = false
 quote-style = "double"
 
 [tool.vulture]
-paths = ["contracts", "scripts", "test"]
+paths = ["contracts", "evals", "scripts", "test"]
 
 [tool.coverage.run]
 branch = true
-source = ["contracts"]
+source = ["contracts", "evals"]
+omit = ["evals/tasks/*"]
 data_file = ".cache/python.coverage"
 
 [tool.coverage.report]

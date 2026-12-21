@@ -112,3 +112,20 @@ Build only a trusted revision. The production workflow checks the requested comm
 STATIC_ARTIFACT_STORE=<store> STATIC_ARTIFACT_SOURCE=. node --test tests/static-artifact/*.test.js
 STATIC_ARTIFACT_STORE=<store> npx playwright test -c playwright.artifact.config.js
 ```
+
+## Agentic Evaluations
+
+`evals/` contains a zero-dependency Python 3.11+ version-1 evaluation task harness (`evals/task_harness.py`) and offline consumer-agent evaluation task packages under `evals/tasks/`. The `evals/` directory is classified as excluded tooling and never enters the published static site artifact.
+
+Run static task linting, deterministic oracle trials, offline regrading, and blind pairwise rubric alignment locally:
+
+```bash
+python3 evals/task_harness.py lint evals/tasks/digest-triage-and-lead-epistemics
+python3 evals/task_harness.py oracle evals/tasks/digest-triage-and-lead-epistemics --output /tmp/triage-sol1 --solution 1
+python3 evals/task_harness.py oracle evals/tasks/digest-triage-and-lead-epistemics --output /tmp/triage-sol2 --solution 2
+python3 evals/task_harness.py regrade evals/tasks/digest-triage-and-lead-epistemics --trial /tmp/triage-sol1 --output /tmp/triage-regrade
+python3 evals/task_harness.py pair /tmp/triage-sol1 /tmp/triage-sol2 --seed 42 --output /tmp/pair.json
+python3 evals/task_harness.py prefer --ledger /tmp/preferences.jsonl --packet /tmp/pair.json --choice left --rationale "Cites telemetry catalog signals explicitly"
+python3 evals/task_harness.py tune-rubric --ledger /tmp/preferences.jsonl --rubric-scores /tmp/rubric-scores.json --json
+python3 evals/task_harness.py ablation /tmp/triage-sol1 /tmp/triage-sol2 --json
+```

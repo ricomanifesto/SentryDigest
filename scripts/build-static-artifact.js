@@ -113,6 +113,7 @@ var EXCLUDED_FILES = Object.freeze(
 );
 var EXCLUDED_PREFIXES = Object.freeze([
   ".github/",
+  "evals/",
   "publication/",
   "scripts/",
   "src/",

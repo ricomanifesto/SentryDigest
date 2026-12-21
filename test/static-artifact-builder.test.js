@@ -858,3 +858,19 @@ test('XML well-formedness rejects documents a conforming parser rejects', () => 
     assert.doesNotThrow(() => assertWellFormedXml(committed, relativePath), relativePath);
   }
 });
+
+test('excludes evals/ tooling and evaluation task packages from the static site artifact', (t) => {
+  assert.equal(classifyTrackedPath('evals/task_harness.py'), 'exclude');
+  assert.equal(classifyTrackedPath('evals/tasks/digest-triage-and-lead-epistemics/task.toml'), 'exclude');
+
+  const fixture = createSource(t);
+  writeFile(fixture.source, 'evals/task_harness.py', 'print("harness")\n');
+  writeFile(fixture.source, 'evals/tasks/example/task.toml', 'schema_version = 1\n');
+  const revision = commitAll(fixture.source, 'add evals tooling');
+
+  const result = build({ ...fixture, revision });
+
+  assert.equal(listFiles(result.artifactDir).some((file) => file.startsWith('evals/')), false);
+  assert.ok(result.excludedPaths.includes('evals/task_harness.py'));
+  assert.ok(result.excludedPaths.includes('evals/tasks/example/task.toml'));
+});
