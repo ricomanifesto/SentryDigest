@@ -2,13 +2,56 @@
   "schema_version": 1,
   "issue_date": "2026-12-21",
   "issue_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/",
-  "generated_at": "2026-12-21T15:08:13.093Z",
+  "generated_at": "2026-12-21T18:09:44.953Z",
   "source_health_summary": {
     "configured_sources": 20,
     "enabled_sources": 20,
-    "contributing_sources": 11
+    "contributing_sources": 12
   },
   "items": [
+    {
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/",
+      "canonical_url_sha256": "73d0c4448500b862dbb72fb9c30dbf663edfd8ae9cc017c157f47ee19f4d459d",
+      "reporting_fragment": "#reporting-73d0c4448500",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-73d0c4448500",
+      "title": "Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks",
+      "summary": "CyberStrikeAI allows threat actors to execute familiar intrusion techniques with agentic speed and scale. Microsoft examines observed activity and defenses that limit exposure. The post Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks appeared first on Microsoft Security Blog.",
+      "source_name": "Microsoft Security",
+      "published_at": "2026-12-21T16:48:41.000Z",
+      "categories": [],
+      "cves": []
+    },
+    {
+      "url": "https://www.bleepingcomputer.com/news/security/lastpass-warns-of-new-phishing-attacks-targeting-master-passwords/",
+      "canonical_url_sha256": "70e7cc9552d3c1ac57bda737b0117017432566b06eb444fd31aa724c581b2e2e",
+      "reporting_fragment": "#reporting-70e7cc9552d3",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-70e7cc9552d3",
+      "title": "LastPass warns of new phishing attacks targeting master passwords",
+      "summary": "LastPass is warning users about a phishing campaign that targets master passwords and multi-factor authentication (MFA) codes through messages posing as security notifications…",
+      "source_name": "Bleeping Computer",
+      "published_at": "2026-12-21T16:01:21.000Z",
+      "categories": [
+        "Identity"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://www.rapid7.com/blog/post/inside-an-artex-operator-workflow-how-automation-scales-credential-theft-and-follow-on-access",
+      "canonical_url_sha256": "efed9f76f4b66c3fd9c72df6693adf29f874549ca31cd3bb3b2f8dbca75e5776",
+      "reporting_fragment": "#reporting-efed9f76f4b6",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-efed9f76f4b6",
+      "title": "Inside an ARTEX Operator Workflow: How Automation Scales Credential Theft and Follow-on Access",
+      "summary": "An offline review of an ARTEX operator’s working files shows intrusion run as a pipeline: targets in, credentials out. The techniques are familiar. What changed is how many of them one operator can keep moving at once. The most revealing file in this collection was a progress script that showed how closely the operator was tracking throughput across three virtual machines. It repeatedly checked how many tasks were running, how many findings had arrived in the last hour, how many credentials had been collected, and when the platform had last performed an action, while other scripts adjusted task concurrency and worker counts or loaded hundreds of targets at a time. Together, those files show an operation built around throughput, with the operator feeding targets into ARTEX, extending its tooling, adjusting capacity, collecting results, and using recovered access to create further opportunities. Familiar techniques such as exposed administration interfaces, weak credentials, cloud keys, Docker sockets, and secrets in application configuration can all be pursued in parallel through an agentic orchestration layer that keeps multiple paths moving, retries after errors, and preserves results for follow-on work. Defenders still have opportunities to interrupt that activity, but doing so requires connecting actions across identities, workloads, applications, cloud services, and credentials rather than treating each alert in isolation. We have labelled claims so you can see where the evidence stops. [Observed] means an artifact present in the supplied collection. [Claimed] means something ARTEX or its operator recorded as having happened, which we have not validated. [Interpretation] is our reading across observations. [Hypothesis] is plausible and untested. [Unknown] is what the collection cannot tell us. What Rapid7 found in the ARTEX operator files The supplied ARTEX-associated collection holds 645 files, about 203 MiB. Two finding exports contain 3,554 records dated 30 November to 5 December 2026. A separate n8n credential export holds 174 records tied to 14 container identifiers. Later scripts and outputs refer to enterprise secret stores, identity infrastructure, source repositories and AI services. Offline extraction produced 310 distinct secret candidates. They include 31 Anthropic-associated tokens, nine OpenAI-attributed keys, 35 GitHub tokens, seven AWS access-key IDs, six Google API keys and seven OpenRouter keys. Categories overlap. Some candidates will be truncated, revoked or placeholders, and some may be credentials the operator was using rather than credentials taken from a victim. We did not authenticate with any recovered value. Three conclusions matter most: The operation targeted the connections between systems, not just vulnerable hosts. Access to one application could expose credentials for cloud, identity, source-control, email or AI services. Platforms that hold secrets were the prize. Workflow automation, deployment tooling, AI gateways and enterprise integration stores concentrate many downstream identities in one place. The evidence supports urgent notification of credential owners. It does not support declaring every scanned organization compromised, or naming an actor. What the ARTEX data does (and does not) prove Some numbers in this collection would travel well in a headline. They would also mislead. Number What it is What it is not 306 critical, 1,428 high Severity labels assigned by the source system Independent validation of exploitability 280 hostnames Hostname candidates extracted from finding titles and task labels A victim count 14 n8n containers Distinct container identifiers in the export 14 separate organizations 310 secret candidates Pattern matches that survived de-duplication 310 live credentials 4,000 “alive” proxies TCP reachability results, stopped at a configured limit Proven working application proxies Table 1. Numbers that need a caveat every time they are quoted. Counting artifacts tells you what an operator collected. It doesn’t tell you what happened to the people on the othe…",
+      "source_name": "Rapid7",
+      "published_at": "2026-12-21T15:32:08.000Z",
+      "categories": [
+        "AI Security",
+        "Cloud",
+        "Data Breach",
+        "Identity"
+      ],
+      "cves": []
+    },
     {
       "url": "https://www.darkreading.com/identity-access-management-security/how-selectquote-turned-compliance-better-access-control",
       "canonical_url_sha256": "003116d3006afbcbc5fd5499d0f89284f1d31f21bcf13677882cc83291aecdce",
@@ -20,6 +63,37 @@
       "published_at": "2026-12-21T15:27:39.000Z",
       "categories": [
         "Compliance"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://www.bleepingcomputer.com/news/security/coinbase-data-breach-exposes-customer-kyc-verification-information/",
+      "canonical_url_sha256": "5a3717a4d30f89e08ca3b430b4dc5922337c15879a6e627438b936174eb8dc76",
+      "reporting_fragment": "#reporting-5a3717a4d30f",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-5a3717a4d30f",
+      "title": "Coinbase data breach exposes customer KYC verification information",
+      "summary": "Coinbase, one of the world's largest cryptocurrency exchanges, says that attackers who hacked identity verification service provider AU10TIX stole some of its customers' KYC (Know Your Customer) verification information…",
+      "source_name": "Bleeping Computer",
+      "published_at": "2026-12-21T15:26:55.000Z",
+      "categories": [
+        "Data Breach",
+        "Identity"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://thehackernews.com/2026/12/recap-wechat-0-click-microsoft-365.html",
+      "canonical_url_sha256": "d25667245801918d64180c7937bf29f3dbda143a227ce3dc568f5d1975d203fb",
+      "reporting_fragment": "#reporting-d25667245801",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-d25667245801",
+      "title": "⚡ Recap: WeChat 0-Click, Microsoft 365 Spoofing, Redis Hack, AI Passcode Guessing and More",
+      "summary": "Somewhere in an old database, a security bug survived for 24 years. That's a long time for something nobody wants to find. And now that it's public, people are already poking at it. The newer stuff isn't much more reassuring. A job interview can end in a company breach. An official software download can come with malware. Even a simple friend request can put a phone at risk without the owner…",
+      "source_name": "The Hacker News",
+      "published_at": "2026-12-21T15:10:41.000Z",
+      "categories": [
+        "AI Security",
+        "Data Breach",
+        "Malware"
       ],
       "cves": []
     },
@@ -288,6 +362,30 @@
       "cves": []
     },
     {
+      "url": "https://www.vulncheck.com/blog/hunting-for-artex",
+      "canonical_url_sha256": "3a19894f83d0f4f04b0459a5471dbbad553320a3fe041fdf477b5d815f5cb2e4",
+      "reporting_fragment": "#reporting-3a19894f83d0",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-3a19894f83d0",
+      "title": "Hunting for Agentic Offensive Frameworks in VulnCheck Canary Intelligence",
+      "summary": "",
+      "source_name": "VulnCheck",
+      "published_at": "2026-12-21T00:00:00.000Z",
+      "categories": [],
+      "cves": []
+    },
+    {
+      "url": "https://www.greynoise.io/blog/scheduled-and-real-time-alerts",
+      "canonical_url_sha256": "e9b349fd7c79d95b13e2e7cf9bf5c4d91e1fcc5726f376a5a0349c7ba487f09a",
+      "reporting_fragment": "#reporting-e9b349fd7c79",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-e9b349fd7c79",
+      "title": "GreyNoise Expands Alerting Capabilities Across All Platform Tiers",
+      "summary": "Monitor every CVE, IP range, and tag you care about. GreyNoise now includes unlimited scheduled alerts on every plan, plus a redesigned Alerts experience.",
+      "source_name": "GreyNoise",
+      "published_at": "2026-12-21T00:00:00.000Z",
+      "categories": [],
+      "cves": []
+    },
+    {
       "url": "https://www.bleepingcomputer.com/news/security/hacker-sentenced-for-russian-backed-attacks-on-us-energy-sector/",
       "canonical_url_sha256": "64c9a29ff2bc00dc7a3620274c35b60273f3a6cf2b4baefd81557bf131e2e984",
       "reporting_fragment": "#reporting-64c9a29ff2bc",
@@ -544,99 +642,6 @@
       "published_at": "2026-12-18T17:00:00.000Z",
       "categories": [
         "Cryptography"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/",
-      "canonical_url_sha256": "9b0476340146385d3f99383ad2f7dbef1d8fa6f72a5ec122b6849d10dcd4b498",
-      "reporting_fragment": "#reporting-9b0476340146",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-9b0476340146",
-      "title": "The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement",
-      "summary": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them. The post The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement appeared first on Unit 42.",
-      "source_name": "Unit 42",
-      "published_at": "2026-12-18T15:00:21.000Z",
-      "categories": [
-        "Cloud",
-        "Identity",
-        "Ransomware"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.bleepingcomputer.com/news/security/chatbots-are-your-frontline-and-your-biggest-risk/",
-      "canonical_url_sha256": "7ee42d518a191b45d042b8607684d9c9f3b58b27c241ec44fd645344a95384f0",
-      "reporting_fragment": "#reporting-7ee42d518a19",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-7ee42d518a19",
-      "title": "Chatbots Are Your Frontline and Your Biggest Risk",
-      "summary": "AI chatbots can violate company policies, disclose sensitive information, and create regulatory risks even when interacting with well-intentioned users. Anaconda explains why organizations need automated security testing and continuously updated guardrails to govern chatbot behavior…",
-      "source_name": "Bleeping Computer",
-      "published_at": "2026-12-18T15:00:10.000Z",
-      "categories": [
-        "AI Security"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.darkreading.com/cyber-risk/ownership-is-your-largest-hidden-delay-reducing-risk",
-      "canonical_url_sha256": "dcee594f4384ac8ae7656292d7970f61d132de0e802bc73a5b95b19ef96b293c",
-      "reporting_fragment": "#reporting-dcee594f4384",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-dcee594f4384",
-      "title": "Time to Ownership Is Your Largest Hidden Delay in Reducing Risk",
-      "summary": "If your team can't report time to ownership, you need to build that metric.",
-      "source_name": "Dark Reading",
-      "published_at": "2026-12-18T15:00:00.000Z",
-      "categories": [],
-      "cves": []
-    },
-    {
-      "url": "https://www.darkreading.com/cybersecurity-operations/increasing-attacks-small-businesses-government-support",
-      "canonical_url_sha256": "eb8a037e5cb7201858e11d3f71f185667e7f4fb71572521dccad2f8bec2b4691",
-      "reporting_fragment": "#reporting-eb8a037e5cb7",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-eb8a037e5cb7",
-      "title": "Amid Increasing Attacks, Small Businesses Need More Government Support",
-      "summary": "The G7 Working Group on Cybersecurity says attacks on small and midsize enterprises (SMEs) put supply chains and the great economy at risk.",
-      "source_name": "Dark Reading",
-      "published_at": "2026-12-18T14:00:00.000Z",
-      "categories": [],
-      "cves": []
-    },
-    {
-      "url": "https://www.huntress.com/blog/2026-rapid-response-rewind",
-      "canonical_url_sha256": "c7af86e51d33955aefb94c4f4561cd5fc5afcaa5d8a77ef6366262a1b1f245cb",
-      "reporting_fragment": "#reporting-c7af86e51d33",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-c7af86e51d33",
-      "title": "Rapid Response Rewind: 2026 Incident Recap | Huntress",
-      "summary": "Tradecraft Tuesday recap: how Huntress runs a cybersecurity Rapid Response, 2026's biggest incidents, lessons learned and predictions for 2027.",
-      "source_name": "Huntress",
-      "published_at": "2026-12-18T14:00:00.000Z",
-      "categories": [],
-      "cves": []
-    },
-    {
-      "url": "https://www.rapid7.com/blog/post/pt-metasploit-wrapup-nemesiis-php2shell-nvidia-garak-plugin",
-      "canonical_url_sha256": "dcffc89b6f20ca6fbf60c6623e3190802bbc229d289eeb1f81347c17e66afa0a",
-      "reporting_fragment": "#reporting-dcffc89b6f20",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-dcffc89b6f20",
-      "title": "Metasploit Wrapup: NemesIIS, PHP2Shell, and a plugin to use NVIDIA’s garak scanner straight from Metasploit",
-      "summary": "",
-      "source_name": "Rapid7",
-      "published_at": "2026-12-18T14:00:00.000Z",
-      "categories": [],
-      "cves": []
-    },
-    {
-      "url": "https://fieldeffect.com/blog/mitre-attck-evaluations-results-2026",
-      "canonical_url_sha256": "f1493d3b998386f97e988549e3a9e13a50fb7d43ec7a6b2ac1c070e48ed3c6e2",
-      "reporting_fragment": "#reporting-f1493d3b9983",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-f1493d3b9983",
-      "title": "Field Effect MDR Earns Cohort-High Score in 2026 MITRE ATT&CK® Evaluations",
-      "summary": "The 2026 MITRE ATT&CK® Evaluations are in! Field Effect has once again delivered standout results, demonstrating the capabilities needed to outpace today’s AI-powered attackers which increasingly rely on exploiting trust.",
-      "source_name": "Field Effect",
-      "published_at": "2026-12-18T13:45:36.000Z",
-      "categories": [
-        "AI Security",
-        "Exploitation"
       ],
       "cves": []
     }
