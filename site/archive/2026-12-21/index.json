@@ -1,13 +1,13 @@
 {
   "schema_version": 2,
   "issue_date": "2026-12-21",
-  "generated_at": "2026-12-21T15:08:13.093Z",
+  "generated_at": "2026-12-21T18:09:44.953Z",
   "insight_context": {
     "schema_version": 2,
     "mode": "current",
-    "checked_at": "2026-12-21T15:07:55.856Z",
+    "checked_at": "2026-12-21T18:09:32.796Z",
     "report_date": "2026-12-21",
-    "manifest_generated_at": "2026-12-21T12:29:31Z",
+    "manifest_generated_at": "2026-12-21T15:25:04Z",
     "report_url": "https://sentryinsight.ricomanifesto.com/",
     "edition_verified": true
   },
@@ -23,6 +23,33 @@
   },
   "articles": [
     {
+      "id": "reporting-73d0c4448500",
+      "title": "Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks",
+      "link": "https://www.microsoft.com/en-us/security/blog/2026/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/",
+      "date": "2026-12-21T16:48:41.000Z",
+      "source": "Microsoft Security",
+      "summary": "CyberStrikeAI allows threat actors to execute familiar intrusion techniques with agentic speed and scale. Microsoft examines observed activity and defenses that limit exposure. The post Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks appeared first on Microsoft Security Blog.",
+      "firstSeen": "2026-12-21T18:09:34.568Z"
+    },
+    {
+      "id": "reporting-70e7cc9552d3",
+      "title": "LastPass warns of new phishing attacks targeting master passwords",
+      "link": "https://www.bleepingcomputer.com/news/security/lastpass-warns-of-new-phishing-attacks-targeting-master-passwords/",
+      "date": "2026-12-21T16:01:21.000Z",
+      "source": "Bleeping Computer",
+      "summary": "LastPass is warning users about a phishing campaign that targets master passwords and multi-factor authentication (MFA) codes through messages posing as security notifications…",
+      "firstSeen": "2026-12-21T18:09:34.568Z"
+    },
+    {
+      "id": "reporting-efed9f76f4b6",
+      "title": "Inside an ARTEX Operator Workflow: How Automation Scales Credential Theft and Follow-on Access",
+      "link": "https://www.rapid7.com/blog/post/inside-an-artex-operator-workflow-how-automation-scales-credential-theft-and-follow-on-access",
+      "date": "2026-12-21T15:32:08.000Z",
+      "source": "Rapid7",
+      "summary": "An offline review of an ARTEX operator’s working files shows intrusion run as a pipeline: targets in, credentials out. The techniques are familiar. What changed is how many of them one operator can keep moving at once. The most revealing file in this collection was a progress script that showed how closely the operator was tracking throughput across three virtual machines. It repeatedly checked how many tasks were running, how many findings had arrived in the last hour, how many credentials had been collected, and when the platform had last performed an action, while other scripts adjusted task concurrency and worker counts or loaded hundreds of targets at a time. Together, those files show an operation built around throughput, with the operator feeding targets into ARTEX, extending its tooling, adjusting capacity, collecting results, and using recovered access to create further opportunities. Familiar techniques such as exposed administration interfaces, weak credentials, cloud keys, Docker sockets, and secrets in application configuration can all be pursued in parallel through an agentic orchestration layer that keeps multiple paths moving, retries after errors, and preserves results for follow-on work. Defenders still have opportunities to interrupt that activity, but doing so requires connecting actions across identities, workloads, applications, cloud services, and credentials rather than treating each alert in isolation. We have labelled claims so you can see where the evidence stops. [Observed] means an artifact present in the supplied collection. [Claimed] means something ARTEX or its operator recorded as having happened, which we have not validated. [Interpretation] is our reading across observations. [Hypothesis] is plausible and untested. [Unknown] is what the collection cannot tell us. What Rapid7 found in the ARTEX operator files The supplied ARTEX-associated collection holds 645 files, about 203 MiB. Two finding exports contain 3,554 records dated 30 November to 5 December 2026. A separate n8n credential export holds 174 records tied to 14 container identifiers. Later scripts and outputs refer to enterprise secret stores, identity infrastructure, source repositories and AI services. Offline extraction produced 310 distinct secret candidates. They include 31 Anthropic-associated tokens, nine OpenAI-attributed keys, 35 GitHub tokens, seven AWS access-key IDs, six Google API keys and seven OpenRouter keys. Categories overlap. Some candidates will be truncated, revoked or placeholders, and some may be credentials the operator was using rather than credentials taken from a victim. We did not authenticate with any recovered value. Three conclusions matter most: The operation targeted the connections between systems, not just vulnerable hosts. Access to one application could expose credentials for cloud, identity, source-control, email or AI services. Platforms that hold secrets were the prize. Workflow automation, deployment tooling, AI gateways and enterprise integration stores concentrate many downstream identities in one place. The evidence supports urgent notification of credential owners. It does not support declaring every scanned organization compromised, or naming an actor. What the ARTEX data does (and does not) prove Some numbers in this collection would travel well in a headline. They would also mislead. Number What it is What it is not 306 critical, 1,428 high Severity labels assigned by the source system Independent validation of exploitability 280 hostnames Hostname candidates extracted from finding titles and task labels A victim count 14 n8n containers Distinct container identifiers in the export 14 separate organizations 310 secret candidates Pattern matches that survived de-duplication 310 live credentials 4,000 “alive” proxies TCP reachability results, stopped at a configured limit Proven working application proxies Table 1. Numbers that need a caveat every time they are quoted. Counting artifacts tells you what an operator collected. It doesn’t tell you what happened to the people on the othe…",
+      "firstSeen": "2026-12-21T18:09:34.568Z"
+    },
+    {
       "id": "reporting-003116d3006a",
       "title": "How SelectQuote Turned Compliance Into Better Access Control",
       "link": "https://www.darkreading.com/identity-access-management-security/how-selectquote-turned-compliance-better-access-control",
@@ -30,6 +57,24 @@
       "source": "Dark Reading",
       "summary": "Four years after setting out to improve SOX compliance, the $1.6 billion insurance marketplace has realized broader security and operational benefits.",
       "firstSeen": "2026-12-21T15:07:57.309Z"
+    },
+    {
+      "id": "reporting-5a3717a4d30f",
+      "title": "Coinbase data breach exposes customer KYC verification information",
+      "link": "https://www.bleepingcomputer.com/news/security/coinbase-data-breach-exposes-customer-kyc-verification-information/",
+      "date": "2026-12-21T15:26:55.000Z",
+      "source": "Bleeping Computer",
+      "summary": "Coinbase, one of the world's largest cryptocurrency exchanges, says that attackers who hacked identity verification service provider AU10TIX stole some of its customers' KYC (Know Your Customer) verification information…",
+      "firstSeen": "2026-12-21T18:09:34.568Z"
+    },
+    {
+      "id": "reporting-d25667245801",
+      "title": "⚡ Recap: WeChat 0-Click, Microsoft 365 Spoofing, Redis Hack, AI Passcode Guessing and More",
+      "link": "https://thehackernews.com/2026/12/recap-wechat-0-click-microsoft-365.html",
+      "date": "2026-12-21T15:10:41.000Z",
+      "source": "The Hacker News",
+      "summary": "Somewhere in an old database, a security bug survived for 24 years. That's a long time for something nobody wants to find. And now that it's public, people are already poking at it. The newer stuff isn't much more reassuring. A job interview can end in a company breach. An official software download can come with malware. Even a simple friend request can put a phone at risk without the owner…",
+      "firstSeen": "2026-12-21T18:09:34.568Z"
     },
     {
       "id": "reporting-656b04257dac",
@@ -201,6 +246,24 @@
       "source": "SANS Internet Storm Center",
       "summary": "(c) SANS Internet Storm Center. https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.",
       "firstSeen": "2026-12-21T03:11:01.666Z"
+    },
+    {
+      "id": "reporting-e9b349fd7c79",
+      "title": "GreyNoise Expands Alerting Capabilities Across All Platform Tiers",
+      "link": "https://www.greynoise.io/blog/scheduled-and-real-time-alerts",
+      "date": "2026-12-21T00:00:00.000Z",
+      "source": "GreyNoise",
+      "summary": "Monitor every CVE, IP range, and tag you care about. GreyNoise now includes unlimited scheduled alerts on every plan, plus a redesigned Alerts experience.",
+      "firstSeen": "2026-12-21T18:09:34.568Z"
+    },
+    {
+      "id": "reporting-3a19894f83d0",
+      "title": "Hunting for Agentic Offensive Frameworks in VulnCheck Canary Intelligence",
+      "link": "https://www.vulncheck.com/blog/hunting-for-artex",
+      "date": "2026-12-21T00:00:00.000Z",
+      "source": "VulnCheck",
+      "summary": "",
+      "firstSeen": "2026-12-21T18:09:34.568Z"
     },
     {
       "id": "reporting-64c9a29ff2bc",

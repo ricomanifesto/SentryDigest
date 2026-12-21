@@ -1,11 +1,51 @@
 [
   {
+    "title": "Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks",
+    "link": "https://www.microsoft.com/en-us/security/blog/2026/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/",
+    "date": "2026-12-21T16:48:41.000Z",
+    "source": "Microsoft Security",
+    "summary": "CyberStrikeAI allows threat actors to execute familiar intrusion techniques with agentic speed and scale. Microsoft examines observed activity and defenses that limit exposure. The post Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks appeared first on Microsoft Security Blog.",
+    "firstSeen": "2026-12-21T18:09:34.568Z"
+  },
+  {
+    "title": "LastPass warns of new phishing attacks targeting master passwords",
+    "link": "https://www.bleepingcomputer.com/news/security/lastpass-warns-of-new-phishing-attacks-targeting-master-passwords/",
+    "date": "2026-12-21T16:01:21.000Z",
+    "source": "Bleeping Computer",
+    "summary": "LastPass is warning users about a phishing campaign that targets master passwords and multi-factor authentication (MFA) codes through messages posing as security notifications…",
+    "firstSeen": "2026-12-21T18:09:34.568Z"
+  },
+  {
+    "title": "Inside an ARTEX Operator Workflow: How Automation Scales Credential Theft and Follow-on Access",
+    "link": "https://www.rapid7.com/blog/post/inside-an-artex-operator-workflow-how-automation-scales-credential-theft-and-follow-on-access",
+    "date": "2026-12-21T15:32:08.000Z",
+    "source": "Rapid7",
+    "summary": "An offline review of an ARTEX operator’s working files shows intrusion run as a pipeline: targets in, credentials out. The techniques are familiar. What changed is how many of them one operator can keep moving at once. The most revealing file in this collection was a progress script that showed how closely the operator was tracking throughput across three virtual machines. It repeatedly checked how many tasks were running, how many findings had arrived in the last hour, how many credentials had been collected, and when the platform had last performed an action, while other scripts adjusted task concurrency and worker counts or loaded hundreds of targets at a time. Together, those files show an operation built around throughput, with the operator feeding targets into ARTEX, extending its tooling, adjusting capacity, collecting results, and using recovered access to create further opportunities. Familiar techniques such as exposed administration interfaces, weak credentials, cloud keys, Docker sockets, and secrets in application configuration can all be pursued in parallel through an agentic orchestration layer that keeps multiple paths moving, retries after errors, and preserves results for follow-on work. Defenders still have opportunities to interrupt that activity, but doing so requires connecting actions across identities, workloads, applications, cloud services, and credentials rather than treating each alert in isolation. We have labelled claims so you can see where the evidence stops. [Observed] means an artifact present in the supplied collection. [Claimed] means something ARTEX or its operator recorded as having happened, which we have not validated. [Interpretation] is our reading across observations. [Hypothesis] is plausible and untested. [Unknown] is what the collection cannot tell us. What Rapid7 found in the ARTEX operator files The supplied ARTEX-associated collection holds 645 files, about 203 MiB. Two finding exports contain 3,554 records dated 30 November to 5 December 2026. A separate n8n credential export holds 174 records tied to 14 container identifiers. Later scripts and outputs refer to enterprise secret stores, identity infrastructure, source repositories and AI services. Offline extraction produced 310 distinct secret candidates. They include 31 Anthropic-associated tokens, nine OpenAI-attributed keys, 35 GitHub tokens, seven AWS access-key IDs, six Google API keys and seven OpenRouter keys. Categories overlap. Some candidates will be truncated, revoked or placeholders, and some may be credentials the operator was using rather than credentials taken from a victim. We did not authenticate with any recovered value. Three conclusions matter most: The operation targeted the connections between systems, not just vulnerable hosts. Access to one application could expose credentials for cloud, identity, source-control, email or AI services. Platforms that hold secrets were the prize. Workflow automation, deployment tooling, AI gateways and enterprise integration stores concentrate many downstream identities in one place. The evidence supports urgent notification of credential owners. It does not support declaring every scanned organization compromised, or naming an actor. What the ARTEX data does (and does not) prove Some numbers in this collection would travel well in a headline. They would also mislead. Number What it is What it is not 306 critical, 1,428 high Severity labels assigned by the source system Independent validation of exploitability 280 hostnames Hostname candidates extracted from finding titles and task labels A victim count 14 n8n containers Distinct container identifiers in the export 14 separate organizations 310 secret candidates Pattern matches that survived de-duplication 310 live credentials 4,000 “alive” proxies TCP reachability results, stopped at a configured limit Proven working application proxies Table 1. Numbers that need a caveat every time they are quoted. Counting artifacts tells you what an operator collected. It doesn’t tell you what happened to the people on the othe…",
+    "firstSeen": "2026-12-21T18:09:34.568Z"
+  },
+  {
     "title": "How SelectQuote Turned Compliance Into Better Access Control",
     "link": "https://www.darkreading.com/identity-access-management-security/how-selectquote-turned-compliance-better-access-control",
     "date": "2026-12-21T15:27:39.000Z",
     "source": "Dark Reading",
     "summary": "Four years after setting out to improve SOX compliance, the $1.6 billion insurance marketplace has realized broader security and operational benefits.",
     "firstSeen": "2026-12-21T15:07:57.309Z"
+  },
+  {
+    "title": "Coinbase data breach exposes customer KYC verification information",
+    "link": "https://www.bleepingcomputer.com/news/security/coinbase-data-breach-exposes-customer-kyc-verification-information/",
+    "date": "2026-12-21T15:26:55.000Z",
+    "source": "Bleeping Computer",
+    "summary": "Coinbase, one of the world's largest cryptocurrency exchanges, says that attackers who hacked identity verification service provider AU10TIX stole some of its customers' KYC (Know Your Customer) verification information…",
+    "firstSeen": "2026-12-21T18:09:34.568Z"
+  },
+  {
+    "title": "⚡ Recap: WeChat 0-Click, Microsoft 365 Spoofing, Redis Hack, AI Passcode Guessing and More",
+    "link": "https://thehackernews.com/2026/12/recap-wechat-0-click-microsoft-365.html",
+    "date": "2026-12-21T15:10:41.000Z",
+    "source": "The Hacker News",
+    "summary": "Somewhere in an old database, a security bug survived for 24 years. That's a long time for something nobody wants to find. And now that it's public, people are already poking at it. The newer stuff isn't much more reassuring. A job interview can end in a company breach. An official software download can come with malware. Even a simple friend request can put a phone at risk without the owner…",
+    "firstSeen": "2026-12-21T18:09:34.568Z"
   },
   {
     "title": "Why Infostealer-Stolen Passwords Outlive the Infection",
@@ -160,6 +200,22 @@
     "firstSeen": "2026-12-21T03:11:01.666Z"
   },
   {
+    "title": "Hunting for Agentic Offensive Frameworks in VulnCheck Canary Intelligence",
+    "link": "https://www.vulncheck.com/blog/hunting-for-artex",
+    "date": "2026-12-21T00:00:00.000Z",
+    "source": "VulnCheck",
+    "summary": "",
+    "firstSeen": "2026-12-21T18:09:34.568Z"
+  },
+  {
+    "title": "GreyNoise Expands Alerting Capabilities Across All Platform Tiers",
+    "link": "https://www.greynoise.io/blog/scheduled-and-real-time-alerts",
+    "date": "2026-12-21T00:00:00.000Z",
+    "source": "GreyNoise",
+    "summary": "Monitor every CVE, IP range, and tag you care about. GreyNoise now includes unlimited scheduled alerts on every plan, plus a redesigned Alerts experience.",
+    "firstSeen": "2026-12-21T18:09:34.568Z"
+  },
+  {
     "title": "Hacker sentenced for Russian-backed attacks on U.S. energy sector",
     "link": "https://www.bleepingcomputer.com/news/security/hacker-sentenced-for-russian-backed-attacks-on-us-energy-sector/",
     "date": "2026-12-20T15:26:44.000Z",
@@ -302,61 +358,5 @@
     "source": "Microsoft Security",
     "summary": "New cryptographic detection in MDASH helps teams strengthen cryptography in source code, understand the security impact, and plan the transition to post-quantum cryptography. The post MDASH helps teams strengthen cryptography in source code appeared first on Microsoft Security Blog.",
     "firstSeen": "2026-12-18T18:10:17.214Z"
-  },
-  {
-    "title": "The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement",
-    "link": "https://unit42.paloaltonetworks.com/identity-extortion-cloud-lateral-movement/",
-    "date": "2026-12-18T15:00:21.000Z",
-    "source": "Unit 42",
-    "summary": "Explore how Com-affiliated attackers hijack enterprise identities for cloud lateral movement and extortion, and learn how defenders detect them. The post The Com’s Identity-Centric Extortion Operations Are Using Cloud-Enabled Lateral Movement appeared first on Unit 42.",
-    "firstSeen": "2026-12-18T18:10:17.214Z"
-  },
-  {
-    "title": "Chatbots Are Your Frontline and Your Biggest Risk",
-    "link": "https://www.bleepingcomputer.com/news/security/chatbots-are-your-frontline-and-your-biggest-risk/",
-    "date": "2026-12-18T15:00:10.000Z",
-    "source": "Bleeping Computer",
-    "summary": "AI chatbots can violate company policies, disclose sensitive information, and create regulatory risks even when interacting with well-intentioned users. Anaconda explains why organizations need automated security testing and continuously updated guardrails to govern chatbot behavior…",
-    "firstSeen": "2026-12-18T15:07:36.976Z"
-  },
-  {
-    "title": "Time to Ownership Is Your Largest Hidden Delay in Reducing Risk",
-    "link": "https://www.darkreading.com/cyber-risk/ownership-is-your-largest-hidden-delay-reducing-risk",
-    "date": "2026-12-18T15:00:00.000Z",
-    "source": "Dark Reading",
-    "summary": "If your team can't report time to ownership, you need to build that metric.",
-    "firstSeen": "2026-12-18T15:07:36.976Z"
-  },
-  {
-    "title": "Amid Increasing Attacks, Small Businesses Need More Government Support",
-    "link": "https://www.darkreading.com/cybersecurity-operations/increasing-attacks-small-businesses-government-support",
-    "date": "2026-12-18T14:00:00.000Z",
-    "source": "Dark Reading",
-    "summary": "The G7 Working Group on Cybersecurity says attacks on small and midsize enterprises (SMEs) put supply chains and the great economy at risk.",
-    "firstSeen": "2026-12-18T15:07:36.976Z"
-  },
-  {
-    "title": "Rapid Response Rewind: 2026 Incident Recap | Huntress",
-    "link": "https://www.huntress.com/blog/2026-rapid-response-rewind",
-    "date": "2026-12-18T14:00:00.000Z",
-    "source": "Huntress",
-    "summary": "Tradecraft Tuesday recap: how Huntress runs a cybersecurity Rapid Response, 2026's biggest incidents, lessons learned and predictions for 2027.",
-    "firstSeen": "2026-12-18T15:07:36.976Z"
-  },
-  {
-    "title": "Metasploit Wrapup: NemesIIS, PHP2Shell, and a plugin to use NVIDIA’s garak scanner straight from Metasploit",
-    "link": "https://www.rapid7.com/blog/post/pt-metasploit-wrapup-nemesiis-php2shell-nvidia-garak-plugin",
-    "date": "2026-12-18T14:00:00.000Z",
-    "source": "Rapid7",
-    "summary": "",
-    "firstSeen": "2026-12-18T15:07:36.976Z"
-  },
-  {
-    "title": "Field Effect MDR Earns Cohort-High Score in 2026 MITRE ATT&CK® Evaluations",
-    "link": "https://fieldeffect.com/blog/mitre-attck-evaluations-results-2026",
-    "date": "2026-12-18T13:45:36.000Z",
-    "source": "Field Effect",
-    "summary": "The 2026 MITRE ATT&CK® Evaluations are in! Field Effect has once again delivered standout results, demonstrating the capabilities needed to outpace today’s AI-powered attackers which increasingly rely on exploiting trust.",
-    "firstSeen": "2026-12-18T15:07:36.976Z"
   }
 ]
