@@ -1,5 +1,53 @@
 [
   {
+    "title": "Introducing Autonomous WAF: The attack is in the pattern",
+    "link": "https://blog.cloudflare.com/autonomous-waf/",
+    "date": "2026-12-22T20:50:57.000Z",
+    "source": "Cloudflare Security",
+    "summary": "AI agents probe applications with requests that look harmless one at a time. Autonomous WAF watches how a zone's traffic behaves over minutes, spots attack campaigns and anomalies, and recommends a rule to stop them. It’s available in closed beta and will be an optional feature of Cloudflare WAF.",
+    "firstSeen": "2026-12-22T21:06:46.299Z"
+  },
+  {
+    "title": "Zero-Click RCE Chain Opens Devices to Takeover via Google Messages",
+    "link": "https://www.darkreading.com/mobile-security/zero-click-rce-chain-devices-takeover-google-messages",
+    "date": "2026-12-22T19:22:06.000Z",
+    "source": "Dark Reading",
+    "summary": "A researcher chained a path traversal flaw with a number of issues in Google Messages to achieve remote code execution without any user interaction.",
+    "firstSeen": "2026-12-22T21:06:46.299Z"
+  },
+  {
+    "title": "German police investigate teen behind AI-built Prime Market drug platform",
+    "link": "https://www.bleepingcomputer.com/news/legal/german-police-investigate-teen-behind-ai-built-prime-market-drug-platform/",
+    "date": "2026-12-22T18:50:58.000Z",
+    "source": "Bleeping Computer",
+    "summary": "German authorities have identified a teenager suspected of operating the Prime Market darkweb platform for selling drugs that was developed using AI agents…",
+    "firstSeen": "2026-12-22T21:06:46.299Z"
+  },
+  {
+    "title": "Hacker Breaches W3C via Critical HTML Validator Flaw, Steals Account Password Hashes",
+    "link": "https://thehackernews.com/2026/12/hacker-breaches-w3c-via-critical-html.html",
+    "date": "2026-12-22T17:42:41.000Z",
+    "source": "The Hacker News",
+    "summary": "The World Wide Web Consortium (W3C), the web standards organization, has reset every account password after an attacker broke into its network through its public HTML validator and copied its store of hashed account passwords, the organization said yesterday. The attacker got in late last week and moved through internal systems for 32 hours before being cut off. The attacker also read or…",
+    "firstSeen": "2026-12-22T21:06:46.299Z"
+  },
+  {
+    "title": "New Demon Cookies Phishing Kit Enables Microsoft 365 Account Takeover Despite MFA",
+    "link": "https://thehackernews.com/2026/12/new-demon-cookies-phishing-kit-enables.html",
+    "date": "2026-12-22T17:31:20.000Z",
+    "source": "The Hacker News",
+    "summary": "Cybersecurity researchers have disclosed details of a previously unreported adversary-in-the-middle (AitM) phishing kit called Demon Cookies that's used to steal access to Microsoft 365 accounts even with multi-factor authentication (MFA) enabled. The discovery, reported by ZeroBEC, comes after it identified a phishing campaign on December 11, 2026, disguised as an Adobe Sign request lure…",
+    "firstSeen": "2026-12-22T21:06:46.299Z"
+  },
+  {
+    "title": "CVE-2026-113805, CVE-2026-113806, CVE-2026-113807: Cloud Inventory / ScanWorkX / Multiple CVEs",
+    "link": "https://www.rapid7.com/blog/post/ve-cve-2026-113805-cve-2026-113806-cve-2026-113807-cloud-inventory-scanworkx",
+    "date": "2026-12-22T17:17:56.000Z",
+    "source": "Rapid7",
+    "summary": "Overview While performing continuous red-teaming exercises through Vector Command, Rapid7 Intelligence discovered three vulnerabilities in the ScanWorkX software: an unauthenticated deserialization leading to RCE, an unauthenticated arbitrary file write, and an unauthenticated directory read. Product description ScanWorkX is a barcode-driven warehouse solution to help facilitate production picking operations. Impact The main deserialization vulnerability allows for an unauthenticated attacker to submit a crafted packet to the ScanWorkX service running on port 20001 to trigger code execution in the context of the service account running the ScanWorkX service on the host. Additionally, the file write vulnerability allows an unauthenticated attacker to write any arbitrary file type to the server. The directory read also allows unauthenticated attackers to list directory contents on the server. Credit This vulnerability was discovered by Jared Carpenter, Security Consultant at Rapid7, and is being disclosed in accordance with Rapid7's vulnerability disclosure policy. Technical analysis CVE-2026-113805: Deserialization via ‘GetLabelArchive’ function leading to potential RCE Root cause: The handler deserializes attacker-controlled bytes with BinaryFormatter, an inherently unsafe serializer, with no type restriction and no authentication. The dispatcher routes to it by element name alone, so the sink is pre-authentication. Relevant decompiled code A crafted XML document structure can be submitted to the ScanWorkX service running on port 20001. A user can include a serialized payload in the XML document’s body targeting the label archive loading functionality. The submitted XML document containing the serialized payload flows through three functions across two assemblies: the network dispatcher in Listener.dll, and the archive loader plus its deserialization helper in AXInterface.dll. Each is shown separately below. 1. Listener.dll — NetworkListener.Listener.GetLabelArchive(XmlDocument) private XmlDocument GetLabelArchive(XmlDocument requestDoc) { XmlElement xmlElement = requestDoc.GetElementsByTagName(\"LabelArchive\")[0] as XmlElement; // [1] SerializeLabelData serializeLabelData = LabelArchive.Load(xmlElement.InnerText); // [2] return requestDoc; } At [1], the handler pulls the attacker-supplied inner text of the element straight out of the request. At [2], it passes that text into LabelArchive.Load. 2. AXInterface.dll — AXInterface.LabelArchive.Load(string) public static SerializeLabelData Load(string serializedData) // [3] { return (SerializeLabelData)StringToObject(serializedData); } At [3], Load is a thin pass-through. It forwards the attacker string directly to StringToObject and casts the result, adding no validation of its own. 3. AXInterface.dll — AXInterface.LabelArchive.StringToObject(string) public static object StringToObject(string base64EncodedValue) { byte[] array = Convert.FromBase64String(base64EncodedValue); // [4] using MemoryStream memoryStream = new MemoryStream(array, 0, array.Length); memoryStream.Write(array, 0, array.Length); memoryStream.Position = 0L; return new BinaryFormatter().Deserialize(memoryStream); // [5] <-- SINK } At [4], StringToObject base64-decodes the attacker string into a byte array and wraps it in a MemoryStream. At [5], those attacker-controlled bytes are handed to BinaryFormatter().Deserialize with no SerializationBinder or type restriction. The object graph is instantiated from attacker data, triggering a gadget chain and remote code execution as the service account. Vulnerability flow below: CVE-2026-113806: Arbitrary file write via ‘DropLabelFile’ function Root cause: The handler writes a file to a fully attacker-controlled path with fully attacker-controlled contents, with no authentication and no validation or canonicalization of the destination path (no base-directory restriction, no traversal check, no extension enforcement). Relevant decompiled code // NetworkListener.Listener.DropLabelFile(XmlDocument) string innerText = (requestDoc.GetElementsByTagName(\"DropLabel\")[0] as…",
+    "firstSeen": "2026-12-22T21:06:46.299Z"
+  },
+  {
     "title": "Lessons from the front lines: Defending against AI-powered cyber attacks",
     "link": "https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/",
     "date": "2026-12-22T17:10:18.000Z",
@@ -62,6 +110,14 @@
     "source": "The Hacker News",
     "summary": "Shanghai-based cybersecurity and AI security firm Tophant Technology has detailed the technical architecture and dual-use safeguards behind MopMonk-DS-1.0-Preview—a domain-specific large language model developed by its MopMonk AI research unit for offensive security, specifically engineered for authorized red-teaming, penetration testing, and automated binary and web vulnerability validation.",
     "firstSeen": "2026-12-22T17:47:06.384Z"
+  },
+  {
+    "title": "CISA Adds Two Known Exploited Vulnerabilities to Catalog",
+    "link": "https://www.cisa.gov/news-events/alerts/2026/12/22/cisa-adds-two-known-exploited-vulnerabilities-catalog",
+    "date": "2026-12-22T12:00:00.000Z",
+    "source": "CISA Cybersecurity Advisories",
+    "summary": "CISA has added two new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog, based on evidence of active exploitation. CVE-2026-138442 ServiceNow AI Platform Unsafe Reflection Vulnerability CVE-2026-145459 Apple iOS and iPadOS SQL Injection Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities. CISA will continue to add vulnerabilities to the catalog that meet the specified criteria. Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form. Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.",
+    "firstSeen": "2026-12-22T21:06:46.299Z"
   },
   {
     "title": "Escaping the Lean web editor's sandbox",
@@ -176,11 +232,11 @@
     "firstSeen": "2026-12-22T17:47:06.384Z"
   },
   {
-    "title": "AI Auditors Are Training Up to Find Proof of Governance In Action",
+    "title": "AI Auditors Are Training Up to Find Proof of Governance in Action",
     "link": "https://www.darkreading.com/cybersecurity-careers/ai-auditors-trust-issues-job-requirement",
     "date": "2026-12-21T23:18:38.000Z",
     "source": "Dark Reading",
-    "summary": "A new certificate teaches auditors how to ask for and evaluate proof that AI governance isn't just a vague checklist filed someplace; it's being followed and enforced.",
+    "summary": "A new certificate teaches auditors how to ask for and evaluate proof that AI governance isn't just a vague checklist filed someplace.",
     "firstSeen": "2026-12-22T17:47:06.384Z"
   },
   {
@@ -302,61 +358,5 @@
     "source": "Rapid7",
     "summary": "An offline review of an ARTEX operator’s working files shows intrusion run as a pipeline: targets in, credentials out. The techniques are familiar. What changed is how many of them one operator can keep moving at once. The most revealing file in this collection was a progress script that showed how closely the operator was tracking throughput across three virtual machines. It repeatedly checked how many tasks were running, how many findings had arrived in the last hour, how many credentials had been collected, and when the platform had last performed an action, while other scripts adjusted task concurrency and worker counts or loaded hundreds of targets at a time. Together, those files show an operation built around throughput, with the operator feeding targets into ARTEX, extending its tooling, adjusting capacity, collecting results, and using recovered access to create further opportunities. Familiar techniques such as exposed administration interfaces, weak credentials, cloud keys, Docker sockets, and secrets in application configuration can all be pursued in parallel through an agentic orchestration layer that keeps multiple paths moving, retries after errors, and preserves results for follow-on work. Defenders still have opportunities to interrupt that activity, but doing so requires connecting actions across identities, workloads, applications, cloud services, and credentials rather than treating each alert in isolation. We have labelled claims so you can see where the evidence stops. [Observed] means an artifact present in the supplied collection. [Claimed] means something ARTEX or its operator recorded as having happened, which we have not validated. [Interpretation] is our reading across observations. [Hypothesis] is plausible and untested. [Unknown] is what the collection cannot tell us. What Rapid7 found in the ARTEX operator files The supplied ARTEX-associated collection holds 645 files, about 203 MiB. Two finding exports contain 3,554 records dated 30 November to 5 December 2026. A separate n8n credential export holds 174 records tied to 14 container identifiers. Later scripts and outputs refer to enterprise secret stores, identity infrastructure, source repositories and AI services. Offline extraction produced 310 distinct secret candidates. They include 31 Anthropic-associated tokens, nine OpenAI-attributed keys, 35 GitHub tokens, seven AWS access-key IDs, six Google API keys and seven OpenRouter keys. Categories overlap. Some candidates will be truncated, revoked or placeholders, and some may be credentials the operator was using rather than credentials taken from a victim. We did not authenticate with any recovered value. Three conclusions matter most: The operation targeted the connections between systems, not just vulnerable hosts. Access to one application could expose credentials for cloud, identity, source-control, email or AI services. Platforms that hold secrets were the prize. Workflow automation, deployment tooling, AI gateways and enterprise integration stores concentrate many downstream identities in one place. The evidence supports urgent notification of credential owners. It does not support declaring every scanned organization compromised, or naming an actor. What the ARTEX data does (and does not) prove Some numbers in this collection would travel well in a headline. They would also mislead. Number What it is What it is not 306 critical, 1,428 high Severity labels assigned by the source system Independent validation of exploitability 280 hostnames Hostname candidates extracted from finding titles and task labels A victim count 14 n8n containers Distinct container identifiers in the export 14 separate organizations 310 secret candidates Pattern matches that survived de-duplication 310 live credentials 4,000 “alive” proxies TCP reachability results, stopped at a configured limit Proven working application proxies Table 1. Numbers that need a caveat every time they are quoted. Counting artifacts tells you what an operator collected. It doesn’t tell you what happened to the people on the othe…",
     "firstSeen": "2026-12-21T18:09:34.568Z"
-  },
-  {
-    "title": "How SelectQuote Turned Compliance Into Better Access Control",
-    "link": "https://www.darkreading.com/identity-access-management-security/how-selectquote-turned-compliance-better-access-control",
-    "date": "2026-12-21T15:27:39.000Z",
-    "source": "Dark Reading",
-    "summary": "Four years after setting out to improve SOX compliance, the $1.6 billion insurance marketplace has realized broader security and operational benefits.",
-    "firstSeen": "2026-12-21T15:07:57.309Z"
-  },
-  {
-    "title": "Coinbase discloses vendor data breach exposing KYC verification info",
-    "link": "https://www.bleepingcomputer.com/news/security/coinbase-discloses-vendor-data-breach-exposing-kyc-verification-info/",
-    "date": "2026-12-21T15:26:55.000Z",
-    "source": "Bleeping Computer",
-    "summary": "Coinbase, one of the world's largest cryptocurrency exchanges, says that attackers who hacked identity verification service provider AU10TIX stole some of its customers' KYC (Know Your Customer) verification information…",
-    "firstSeen": "2026-12-22T17:47:06.384Z"
-  },
-  {
-    "title": "⚡ Recap: WeChat 0-Click, Microsoft 365 Spoofing, Redis Hack, AI Passcode Guessing and More",
-    "link": "https://thehackernews.com/2026/12/recap-wechat-0-click-microsoft-365.html",
-    "date": "2026-12-21T15:10:41.000Z",
-    "source": "The Hacker News",
-    "summary": "Somewhere in an old database, a security bug survived for 24 years. That's a long time for something nobody wants to find. And now that it's public, people are already poking at it. The newer stuff isn't much more reassuring. A job interview can end in a company breach. An official software download can come with malware. Even a simple friend request can put a phone at risk without the owner…",
-    "firstSeen": "2026-12-21T18:09:34.568Z"
-  },
-  {
-    "title": "Why Infostealer-Stolen Passwords Outlive the Infection",
-    "link": "https://www.bleepingcomputer.com/news/security/why-infostealer-stolen-passwords-outlive-the-infection/",
-    "date": "2026-12-21T15:01:11.000Z",
-    "source": "Bleeping Computer",
-    "summary": "Passwords stolen by infostealers can remain usable for months or even years after the original infection has been remediated. Specops Software examines why these credentials pose a lasting threat and how organizations can detect exposed passwords and prevent their continued use…",
-    "firstSeen": "2026-12-21T15:07:57.309Z"
-  },
-  {
-    "title": "America's Cybersecurity Wake-Up Call",
-    "link": "https://www.darkreading.com/cyber-risk/america-cybersecurity-wake-up-call",
-    "date": "2026-12-21T14:00:24.000Z",
-    "source": "Dark Reading",
-    "summary": "How the US cybersecurity community can put its expertise and know-how behind solutions to today's mounting risk.",
-    "firstSeen": "2026-12-21T15:07:57.309Z"
-  },
-  {
-    "title": "Introducing global rate limiting",
-    "link": "https://blog.cloudflare.com/global-rate-limiting/",
-    "date": "2026-12-21T14:00:00.000Z",
-    "source": "Cloudflare Security",
-    "summary": "Cloudflare's new global rate limiting protects origin servers from highly distributed attacks. Learn how we built a tiered, push-based replication system to synchronize counters across our edge network without sacrificing performance.",
-    "firstSeen": "2026-12-21T15:07:57.309Z"
-  },
-  {
-    "title": "Nestlé data breach exposed information of 1 million accounts",
-    "link": "https://www.bleepingcomputer.com/news/security/nestl-data-breach-exposed-information-of-1-million-accounts/",
-    "date": "2026-12-21T12:56:24.000Z",
-    "source": "Bleeping Computer",
-    "summary": "Breach notification service Have I Been Pwned (HIBP) says attackers who breached the systems of Swiss food and beverage giant Nestlé stole the email addresses and other personal information of more than 1 million accounts…",
-    "firstSeen": "2026-12-21T15:07:57.309Z"
   }
 ]
