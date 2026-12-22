@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-22
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-22/
-- Last Updated: 2026-12-22T17:47:17.826Z
+- Last Updated: 2026-12-22T18:09:43.277Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -43,8 +43,8 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-22`, generated `2026-12-22T06:46:10Z`, checked `2026-12-22T17:47:04.883Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-21`, generated `2026-12-21T18:38:33.791643Z`, checked `2026-12-22T17:47:05.671Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-22`, generated `2026-12-22T06:46:10Z`, checked `2026-12-22T18:09:29.052Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-21`, generated `2026-12-21T18:38:33.791643Z`, checked `2026-12-22T18:09:29.904Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
