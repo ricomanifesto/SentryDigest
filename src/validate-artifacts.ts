@@ -434,13 +434,20 @@ function validateMarkdownTwin(
   if (!/^# SentryDigest\b/m.test(indexMd)) {
     fail(failures, "index.md must open with a SentryDigest heading");
   }
+  const situationIndex = indexMd.indexOf("## Situation & Signal Velocity");
+  const briefingIndex = indexMd.indexOf("## Briefing Items");
+  if (situationIndex === -1) {
+    fail(failures, "index.md must include a Situation & Signal Velocity section");
+  } else if (briefingIndex !== -1 && situationIndex > briefingIndex) {
+    fail(failures, "index.md must render ## Situation & Signal Velocity above ## Briefing Items");
+  }
   if (!indexMd.includes("## Source Health Summary")) {
     fail(failures, "index.md must include a Source Health Summary section");
   }
   if (!indexMd.includes("## Cross-Report Context")) {
     fail(failures, "index.md must include a Cross-Report Context section");
   }
-  if (!indexMd.includes("## Briefing Items")) {
+  if (briefingIndex === -1) {
     fail(failures, "index.md must include a Briefing Items section");
   }
   if (feedInfoRecord && Predicate.isString(feedInfoRecord.lastUpdated)) {
@@ -513,6 +520,7 @@ function validateLlmsTxt(llmsTxt: string | null, failures: string[]): void {
     `${siteOrigin}contracts/exploitation-signals-v1.json`,
     `${PORTFOLIO_URL}llms.txt`,
     `${INSIGHT_REPORT_URL}llms.txt`,
+    `${INSIGHT_REPORT_URL}reports/trends.json`,
     `${GRC_REPORT_URL}llms.txt`,
     `${SENTRYSEARCH_URL}llms.txt`,
     NEWSLETTER_URL,

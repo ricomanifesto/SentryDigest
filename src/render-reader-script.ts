@@ -7,7 +7,6 @@ interface ReaderScriptOptions {
   readonly generatedAt: Date | string | number;
   readonly totalItems: number;
   readonly sourceCount: number;
-  readonly showSignals: boolean;
 }
 
 function renderArchiveIndexScript(): string {
@@ -117,7 +116,7 @@ function renderArchiveIndexScript(): string {
 }
 
 export function renderReaderScript({
-  archiveIndex, retained, generatedAt, totalItems, sourceCount, showSignals,
+  archiveIndex, retained, generatedAt, totalItems, sourceCount,
 }: ReaderScriptOptions): string {
   const themeBootstrap = `  <script>
     (function(){
@@ -138,9 +137,6 @@ ${renderArchiveIndexScript()}
     })();
   </script>`;
   }
-  const exploitationSignalsScript = showSignals
-    ? `\n      const expPanel = q('#exploitationSignalsPanel');\n      if (expPanel && window.matchMedia && window.matchMedia('(min-width: 641px)').matches) expPanel.open = true;`
-    : "";
   return `${themeBootstrap}
 
       const q = (sel) => document.querySelector(sel);
@@ -158,7 +154,7 @@ ${renderArchiveIndexScript()}
       const filterStatusAnnouncement = q('#filterStatusAnnouncement');
       const resetFilters = q('#resetFilters');
       const emptyResetFilters = q('#emptyResetFilters');
-      const advancedFilters = q('#advancedFilters');${exploitationSignalsScript}
+      const advancedFilters = q('#advancedFilters');
       const filterInsights = q('#filterInsights');
       const sourceFilterStatus = q('${SOURCE_COVERAGE_CONTRACT.statusSelector}');
       const operatorLanes = qa('.operator-lane');

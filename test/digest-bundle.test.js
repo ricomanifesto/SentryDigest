@@ -455,9 +455,11 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
 
   assert.match(md, /^# SentryDigest/m);
   assert.ok(md.includes('2026-12-06T12:13:28.368Z'));
+  assert.ok(md.includes('## Situation & Signal Velocity'));
   assert.ok(md.includes('## Source Health Summary'));
   assert.ok(md.includes('## Cross-Report Context'));
   assert.ok(md.includes('## Briefing Items'));
+  assert.ok(md.indexOf('## Situation & Signal Velocity') < md.indexOf('## Briefing Items'));
   assert.ok(md.includes('https://example.com/security/advisory'));
   assert.ok(md.includes(bundle.items[0].reporting_fragment));
   assert.ok(md.includes('https://sentryinsight.ricomanifesto.com/reports/2026-12-06T064736Z.html#cve-2026-99101'));
@@ -481,17 +483,105 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
     'https://sentrydigest.ricomanifesto.com/contracts/digest-bundle-v1.json',
     'https://ricomanifesto.com/llms.txt',
     'https://sentryinsight.ricomanifesto.com/llms.txt',
+    'https://sentryinsight.ricomanifesto.com/reports/trends.json',
     'https://grcinsight.ricomanifesto.com/llms.txt',
     'https://sentrysearch.ricomanifesto.com/llms.txt',
     'https://newsletter.ricomanifesto.com/',
   ]) {
     assert.ok(llms.includes(requiredUrl), `llms.txt missing ${requiredUrl}`);
   }
+  assert.equal(llms.includes('grcinsight.ricomanifesto.com/control-trends.json'), false);
+  assert.equal(llms.includes('newsletter.ricomanifesto.com/llms.txt'), false);
   assert.ok(
     llms.includes('- [Security & GRC Notes](https://newsletter.ricomanifesto.com/): Email briefings combining active exploitation, governance shifts, and security radar.'),
     'llms.txt must include Security & GRC Notes description under Sibling Portfolio Indexes',
   );
   assert.equal(llms.includes('\u2014'), false, 'llms.txt must contain zero em-dashes');
+});
+
+test('renderMarkdownTwin distinguishes unmeasured snapshots from measured-empty zero counts and surfaces unobserved feeds', () => {
+  const { buildDigestBundle, renderMarkdownTwin } = require('../scripts/digest-bundle');
+  const bundle = buildDigestBundle({
+    newsItems: SAMPLE_NEWS,
+    config: SAMPLE_CONFIG,
+    feedInfo: SAMPLE_FEED_INFO,
+  });
+
+  // 1. Unmeasured (null/undefined) snapshots must NOT collapse to numeric 0
+  const unmeasuredMd = renderMarkdownTwin({
+    bundle,
+    newsItems: SAMPLE_NEWS,
+    feedInfo: null,
+    connections: null,
+    exploitationSignals: null,
+  });
+  assert.ok(unmeasuredMd.includes('- Exploitation signal tiers (14d): unmeasured (snapshot unavailable)'));
+  assert.ok(unmeasuredMd.includes('- Developing threads (30d): unmeasured (snapshot unavailable)'));
+  assert.ok(unmeasuredMd.includes('- Stale feeds (>=30d quiet): unmeasured (snapshot unavailable)'));
+  assert.equal(unmeasuredMd.includes('going_wild: 0'), false);
+  assert.equal(unmeasuredMd.includes('0 items linked to prior coverage'), false);
+
+  // 2. Measured-empty snapshots emit explicit numeric 0 counts
+  const measuredEmptyMd = renderMarkdownTwin({
+    bundle,
+    newsItems: SAMPLE_NEWS,
+    feedInfo: { lastUpdated: bundle.generated_at, sourceHealth: [] },
+    connections: {
+      schema_version: 1,
+      contract: 'reporting-connections',
+      contract_version: 1,
+      issue_date: bundle.issue_date,
+      generated_at: bundle.generated_at,
+      window_days: 30,
+      archive_dates_scanned: [],
+      prior_items_scanned: 0,
+      epistemic_disclosure: 'Connections identify prior coverage within 30 days.',
+      connections: [],
+    },
+    exploitationSignals: {
+      schema_version: 1,
+      contract: 'exploitation-signals',
+      contract_version: 1,
+      issue_date: bundle.issue_date,
+      generated_at: bundle.generated_at,
+      window_days: 14,
+      epistemic_disclosure: 'Signals fuse deterministic public catalogs.',
+      telemetry_providers: {
+        cisa_kev: { status: 'offline', checked_at: null },
+        enisa_euvd: { status: 'offline', checked_at: null },
+        first_epss: { status: 'offline', checked_at: null },
+      },
+      signals: [],
+    },
+  });
+  assert.ok(
+    measuredEmptyMd.includes(
+      '- Exploitation signal tiers (14d): going_wild: 0; confirmed_exploited: 0; weaponization_watch: 0',
+    ),
+  );
+  assert.ok(measuredEmptyMd.includes('- Developing threads (30d): 0 items linked to prior coverage'));
+  assert.ok(measuredEmptyMd.includes('- Stale feeds (>=30d quiet): 0 | Quiet feeds (<30d): 0'));
+  assert.equal(measuredEmptyMd.includes('unmeasured'), false);
+  assert.equal(measuredEmptyMd.includes('Unobserved feeds:'), false);
+
+  // 3. Unobserved feeds are surfaced explicitly when present alongside stale/quiet counts
+  const unobservedMd = renderMarkdownTwin({
+    bundle,
+    newsItems: SAMPLE_NEWS,
+    feedInfo: {
+      lastUpdated: bundle.generated_at,
+      sourceHealth: [
+        { name: 'Bleeping Computer', itemCount: 1, lastContributedAt: '2026-12-05T20:33:30.000Z', status: 'active', quietForDays: 0 },
+        { name: 'watchTowr Labs', itemCount: 0, lastContributedAt: '2026-11-01T00:00:00.000Z', status: 'stale', quietForDays: 35 },
+        { name: 'New Feed', itemCount: 0, lastContributedAt: null, status: 'unobserved', quietForDays: null },
+      ],
+    },
+  });
+  assert.ok(
+    unobservedMd.includes(
+      '- Stale feeds (>=30d quiet): 1 (watchTowr Labs: quiet for 35d) | Quiet feeds (<30d): 0 | Unobserved feeds: 1 (New Feed)',
+    ),
+  );
 });
 
 test('root index.html emits alternate markdown and llms.txt discovery links without altering retained archive pages', () => {
@@ -589,18 +679,28 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
   assert.match(validateArtifacts(copyRoot).failures.join('\n'), /index\.md must exclude virtual event promotions/);
   fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
 
-  // 4. Em-dash, missing contract link, and missing newsletter link in llms.txt
+  // 4. Em-dash, missing contract link, and missing sibling/newsletter links in llms.txt
   fs.writeFileSync(
     path.join(copyRoot, 'llms.txt'),
     baseLlms
       .replace('digest-bundle-v1.json', 'other.json')
-      .replace('https://newsletter.ricomanifesto.com/', 'https://example.invalid/') + '\nNote \u2014 bad\n',
+      .replace('reports/trends.json', 'reports/other.json')
+      .replaceAll('https://newsletter.ricomanifesto.com/', 'https://example.invalid/') + '\nNote \u2014 bad\n',
   );
   const llmsFailures = validateArtifacts(copyRoot).failures.join('\n');
   assert.match(llmsFailures, /llms\.txt must not contain em-dash/);
   assert.match(llmsFailures, /llms\.txt must link to .*digest-bundle-v1\.json/);
+  assert.match(llmsFailures, /llms\.txt must link to https:\/\/sentryinsight\.ricomanifesto\.com\/reports\/trends\.json/);
   assert.match(llmsFailures, /llms\.txt must link to https:\/\/newsletter\.ricomanifesto\.com\//);
   fs.writeFileSync(path.join(copyRoot, 'llms.txt'), baseLlms);
+
+  // 4b. Missing Situation & Signal Velocity section in index.md
+  fs.writeFileSync(
+    path.join(copyRoot, 'index.md'),
+    baseMd.replace('## Situation & Signal Velocity', '## Removed Velocity'),
+  );
+  assert.match(validateArtifacts(copyRoot).failures.join('\n'), /index\.md must include a Situation & Signal Velocity section/);
+  fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
 
   // 5. Missing <link rel="alternate"> tags in index.html
   fs.writeFileSync(

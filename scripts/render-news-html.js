@@ -426,7 +426,7 @@ function renderExploitationSignals(snapshot, currentFragments, discoveryLeads) {
   }).join("");
   const countLabel = active.length === 1 ? "active CVE" : "active CVEs";
   return `<section class="exploitation-signals" ${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.surfaceAttribute}="${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.surfaceValue}" aria-label="${escapeAttribute(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.ariaLabel)}">
-      <details id="exploitationSignalsPanel" class="exploitation-signals-details">
+      <details id="exploitationSignalsPanel" class="exploitation-signals-details" open>
         <summary class="exploitation-signals-summary"><span class="exploitation-signals-heading">${escapeHtml(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.headingText)}</span> <span class="exploitation-signals-count"><strong>${active.length}</strong> ${countLabel}</span></summary>
         <div class="exploitation-signals-body">
           <ul class="exploitation-signals-list">${items}</ul>
@@ -1117,9 +1117,9 @@ function generateHTML(newsItems, options = {}) {
     <div class="stats" id="stats" hidden>Showing ${totalItems} of ${totalItems} articles from ${uniqueSources.length} sources</div>
     <div id="filterInsights" class="filter-insights" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <span id="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.sourceCoverageAnchorId}" class="anchor-target" aria-hidden="true"></span>
-    ${sourceCoverage}
-    ${operatorLanes}${exploitationSignalsSection ? `
+    ${sourceCoverage}${exploitationSignalsSection ? `
     ${exploitationSignalsSection}` : ""}
+    ${operatorLanes}
     <div id="emptyFilteredState" class="empty-filtered" hidden>
       <p id="emptyFilteredMessage" class="empty-filtered-message">No articles match the current filters.</p>
       <button id="emptyResetFilters" class="btn empty-reset-filters" type="button">Reset filters</button>
@@ -1141,8 +1141,7 @@ ${(0, import_render_reader_script.renderReaderScript)({
     retained,
     generatedAt,
     totalItems,
-    sourceCount: uniqueSources.length,
-    showSignals: Boolean(exploitationSignalsSection)
+    sourceCount: uniqueSources.length
   })}
 </body>
 </html>

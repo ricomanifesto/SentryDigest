@@ -87,6 +87,65 @@ function git(cwd, ...args) {
   return childProcess.execFileSync('git', args, { cwd, env: GIT_ENV, encoding: 'utf8' }).trim();
 }
 
+function gitRaw(cwd, ...args) {
+  return childProcess.execFileSync('git', args, { cwd, env: GIT_ENV, encoding: 'utf8' });
+}
+
+function stageWorkingTreeIntoTemplate(sourceRoot, templateDir) {
+  const diffTokens = gitRaw(sourceRoot, 'diff', '--name-status', '-z', 'HEAD').split('\0');
+  let staged = false;
+  for (let i = 0; i < diffTokens.length; ) {
+    const status = diffTokens[i++];
+    if (!status) break;
+    if (status.startsWith('R') || status.startsWith('C')) {
+      const oldPath = diffTokens[i++];
+      const newPath = diffTokens[i++];
+      if (status.startsWith('R') && oldPath) {
+        fs.rmSync(path.join(templateDir, oldPath), { force: true });
+        staged = true;
+      }
+      if (newPath) {
+        const sourcePath = path.join(sourceRoot, newPath);
+        if (fs.existsSync(sourcePath) && fs.lstatSync(sourcePath).isFile()) {
+          writeFile(templateDir, newPath, fs.readFileSync(sourcePath));
+          staged = true;
+        }
+      }
+      continue;
+    }
+    const relativePath = diffTokens[i++];
+    if (!relativePath) break;
+    if (status === 'D') {
+      fs.rmSync(path.join(templateDir, relativePath), { force: true });
+      staged = true;
+      continue;
+    }
+    const sourcePath = path.join(sourceRoot, relativePath);
+    if (fs.existsSync(sourcePath) && fs.lstatSync(sourcePath).isFile()) {
+      writeFile(templateDir, relativePath, fs.readFileSync(sourcePath));
+      staged = true;
+    }
+  }
+
+  const untrackedPaths = gitRaw(sourceRoot, 'ls-files', '--others', '--exclude-standard', '-z')
+    .split('\0')
+    .filter(Boolean);
+  for (const relativePath of untrackedPaths) {
+    if (classifyTrackedPath(relativePath) !== 'include') {
+      continue;
+    }
+    const sourcePath = path.join(sourceRoot, relativePath);
+    if (fs.existsSync(sourcePath) && fs.lstatSync(sourcePath).isFile()) {
+      writeFile(templateDir, relativePath, fs.readFileSync(sourcePath));
+      staged = true;
+    }
+  }
+
+  if (staged && git(templateDir, 'status', '--porcelain')) {
+    commitAll(templateDir, 'stage uncommitted working tree state for disposable content gate');
+  }
+}
+
 function writeFile(root, relativePath, contents) {
   const filePath = path.join(root, relativePath);
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -678,51 +737,7 @@ test('content gate on committed content keeps the accepted build', async (t) => 
   const template = path.join(workspace, 'template');
   git(root, 'clone', '--quiet', '--shared', '--no-checkout', root, template);
   git(template, 'checkout', '--quiet', 'HEAD', '--', '.');
-  if (!fs.existsSync(path.join(template, 'contracts', 'portfolio-primitives-v1.json'))) {
-    writeFile(
-      template,
-      'contracts/portfolio-primitives-v1.json',
-      fs.readFileSync(path.join(root, 'contracts', 'portfolio-primitives-v1.json')),
-    );
-    commitAll(template, 'stage portfolio-primitives contract for uncommitted tree');
-  }
-  if (
-    !fs.existsSync(path.join(template, 'grcinsight-context.json'))
-    && fs.existsSync(path.join(root, 'grcinsight-context.json'))
-  ) {
-    fs.copyFileSync(
-      path.join(root, 'grcinsight-context.json'),
-      path.join(template, 'grcinsight-context.json'),
-    );
-    commitAll(template, 'include uncommitted grcinsight-context.json');
-  }
-  const uncommittedRequired = [
-    'contracts/digest-bundle-v1.json',
-    'contracts/exploitation-signals-v1.json',
-    'contracts/portfolio-primitives-v2.json',
-    'contracts/portfolio-primitives-v3.json',
-    'contracts/portfolio-primitives-v4.json',
-    'contracts/reporting-connections-v1.json',
-    'digest-bundle.json',
-    'connections-30d.json',
-    'cve-signals.json',
-    'cve-discovery-leads.json',
-    'index.md',
-    'llms.txt',
-  ];
-  let stagedNewArtifacts = false;
-  for (const relativePath of uncommittedRequired) {
-    if (
-      !fs.existsSync(path.join(template, relativePath))
-      && fs.existsSync(path.join(root, relativePath))
-    ) {
-      writeFile(template, relativePath, fs.readFileSync(path.join(root, relativePath)));
-      stagedNewArtifacts = true;
-    }
-  }
-  if (stagedNewArtifacts) {
-    commitAll(template, 'stage uncommitted digest-bundle, connections-30d, and markdown/llms artifacts');
-  }
+  stageWorkingTreeIntoTemplate(root, template);
   const issueDates = git(template, 'ls-files', 'archive')
     .split('\n')
     .map((name) => name.match(/^archive\/(\d{4}-\d{2}-\d{2})\/index\.json$/)?.[1])
@@ -883,4 +898,100 @@ test('inventory paths cannot span lines', () => {
   for (const value of ['archive/a\nb', 'assets/a\rb']) {
     assert.throws(() => assertPublicPath(value), /safe relative path/);
   }
+});
+
+test('working-tree staging mirrors uncommitted UTC midnight date rollover, tracked deletions, and ignores non-public untracked files', (t) => {
+  const writeSignalFixture = require('./cve-signal-fixture');
+  const { INSIGHT_REPORT_URL } = require('../scripts/current-insight-findings');
+  const { runDigestArchive } = require('../scripts/digest-archive');
+  const { generateRSSFeed } = require('../scripts/generate-rss');
+  const { createInsightSyncContext } = require('../scripts/insight-sync-context');
+  const { validateArtifacts } = require('../scripts/validate-artifacts');
+
+  const workspace = makeTempDir(t, 'digest-rollover-');
+  const sourceRepo = path.join(workspace, 'source');
+  const templateDir = path.join(workspace, 'template');
+  fs.mkdirSync(sourceRepo, { recursive: true });
+  git(sourceRepo, 'init', '--quiet', '-b', 'main');
+
+  // Day 1 committed baseline (2026-12-09) plus a tracked file that will be deleted on rollover
+  writeSignalFixture(sourceRepo, 'CVE-2026-142748 actively exploited in the wild');
+  writeFile(sourceRepo, 'obsolete-note.txt', 'remove me\n');
+  commitAll(sourceRepo, 'day 1 baseline');
+
+  // Simulate uncommitted UTC midnight rollover (2026-12-10): modifies tracked sitemap.xml and
+  // archive/index.html while creating untracked archive/2026-12-10/index.{html,json}
+  const day2Now = new Date('2026-12-10T00:15:00.000Z');
+  const day2ArticleDate = '2026-12-10T00:05:00.000Z';
+  const day2Manifest = {
+    schema_version: 1,
+    report_date: '2026-12-10',
+    generated_at: day2ArticleDate,
+    report_url: INSIGHT_REPORT_URL,
+    finding_count: 1,
+    complete_cve_count: 1,
+    cve_ids: ['CVE-2026-142748'],
+  };
+  writeFile(sourceRepo, 'sentryinsight-findings.json', JSON.stringify(day2Manifest));
+  writeFile(
+    sourceRepo,
+    'sentryinsight-context.json',
+    JSON.stringify(createInsightSyncContext({ mode: 'current', checkedAt: day2Now, manifest: day2Manifest })),
+  );
+  writeFile(
+    sourceRepo,
+    'config/news-sources.json',
+    JSON.stringify({
+      sources: [
+        {
+          name: 'Huntress',
+          url: 'https://www.huntress.com/blog/rss.xml',
+          enabled: true,
+          lastContributedAt: day2ArticleDate,
+        },
+      ],
+      settings: { maxNewsItems: 45, lastUpdated: day2Now.toISOString() },
+    }),
+  );
+  writeFile(
+    sourceRepo,
+    'news-data.json',
+    JSON.stringify([
+      {
+        title: 'CVE-2026-142748 actively exploited in the wild (day 2)',
+        date: day2ArticleDate,
+        source: 'Huntress',
+        link: 'https://www.huntress.com/blog/advisory-day-2',
+        summary: 'Day 2 update is available for affected systems.',
+      },
+    ]),
+  );
+  generateRSSFeed({
+    newsDataPath: path.join(sourceRepo, 'news-data.json'),
+    configPath: path.join(sourceRepo, 'config/news-sources.json'),
+    rssOutputPath: path.join(sourceRepo, 'feed.xml'),
+    feedInfoPath: path.join(sourceRepo, 'feed-info.json'),
+    now: day2Now,
+    logger: { log() {} },
+  });
+  runDigestArchive({ outputRoot: sourceRepo });
+  fs.rmSync(path.join(sourceRepo, 'obsolete-note.txt'));
+  writeFile(sourceRepo, 'untracked-scratch.tmp', 'must not be staged\n');
+
+  // Verify the source repo truly has untracked rollover archive files and modified sitemap/archive index
+  const untracked = git(sourceRepo, 'ls-files', '--others', '--exclude-standard').split('\n');
+  assert.ok(untracked.includes('archive/2026-12-10/index.html'));
+  assert.ok(untracked.includes('archive/2026-12-10/index.json'));
+  assert.ok(untracked.includes('untracked-scratch.tmp'));
+
+  git(sourceRepo, 'clone', '--quiet', '--shared', '--no-checkout', sourceRepo, templateDir);
+  git(templateDir, 'checkout', '--quiet', 'HEAD', '--', '.');
+  stageWorkingTreeIntoTemplate(sourceRepo, templateDir);
+
+  assert.equal(fs.existsSync(path.join(templateDir, 'archive/2026-12-10/index.html')), true);
+  assert.equal(fs.existsSync(path.join(templateDir, 'archive/2026-12-10/index.json')), true);
+  assert.equal(fs.existsSync(path.join(templateDir, 'obsolete-note.txt')), false);
+  assert.equal(fs.existsSync(path.join(templateDir, 'untracked-scratch.tmp')), false);
+  const validation = validateArtifacts(templateDir);
+  assert.equal(validation.valid, true, validation.failures.join('\n'));
 });

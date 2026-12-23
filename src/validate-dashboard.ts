@@ -835,6 +835,24 @@ export function validateRenderedExploitationSignals(
           `index.html exploitation-signals section must declare aria-label "${EXPLOITATION_SIGNALS_CONTRACT.ariaLabel}"`,
         );
       }
+      const panel = section.find("#exploitationSignalsPanel");
+      if (panel.length !== 1 || panel.attr("open") === undefined) {
+        fail(
+          failures,
+          "index.html Active Exploitation Signals panel must render open by default when active signals exist",
+        );
+      }
+      if ($("#operatorScan").length > 0) {
+        const orderedIds = $("#exploitationSignalsPanel, #operatorScan")
+          .map((_, el) => $(el).attr("id") || "")
+          .get();
+        if (orderedIds[0] !== "exploitationSignalsPanel") {
+          fail(
+            failures,
+            "index.html Active Exploitation Signals panel must precede #operatorScan in DOM order",
+          );
+        }
+      }
       const disclosure = section.find(EXPLOITATION_SIGNALS_CONTRACT.disclosureSelector).text().replace(/\s+/g, " ").trim();
       if (disclosure !== signalsSnapshot.epistemic_disclosure) {
         fail(failures, "index.html exploitation-signals epistemic disclosure must match cve-signals.json");

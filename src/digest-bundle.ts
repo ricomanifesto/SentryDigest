@@ -18,6 +18,7 @@ import {
 import {
   collectSourceHealth,
   describeSourceHealth,
+  SOURCE_STALE_AFTER_DAYS,
   type DescribedSourceHealth,
 } from "./source-health";
 import { assertSourceConfigContract } from "./source-config-contract";
@@ -682,6 +683,12 @@ function formatMarkdownSignalAttestations(signal: ExploitationSignalRecord): str
   return details;
 }
 
+const UNMEASURED_SNAPSHOT_TEXT = "unmeasured (snapshot unavailable)";
+
+function formatTierVelocitySummary(label: string, cves: ReadonlyArray<string>): string {
+  return cves.length > 0 ? `${label}: ${cves.length} (${cves.join(", ")})` : `${label}: 0`;
+}
+
 export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
   const {
     bundle,
@@ -699,6 +706,55 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
   const grcSyncInactive = grcSyncContext?.mode === "unavailable" || grcSyncContext?.mode === "stale";
   const effectiveGrcFragments = grcSyncInactive ? null : currentGrcFragments;
   const connectionsByFragment = groupConnectionsBySourceFragment(connections);
+  const hasMeasuredSourceHealth = Array.isArray(feedInfo?.sourceHealth);
+  const sourceHealth = hasMeasuredSourceHealth ? feedInfo!.sourceHealth! : [];
+
+  let signalTiersSummary = UNMEASURED_SNAPSHOT_TEXT;
+  if (exploitationSignals && Array.isArray(exploitationSignals.signals)) {
+    const allSignals = exploitationSignals.signals;
+    const goingWildCves = allSignals
+      .filter((signal) => signal.tier === "going_wild")
+      .map((signal) => signal.cve_id);
+    const confirmedExploitedCves = allSignals
+      .filter((signal) => signal.tier === "confirmed_exploited")
+      .map((signal) => signal.cve_id);
+    const weaponizationWatchCves = allSignals
+      .filter((signal) => signal.tier === "weaponization_watch")
+      .map((signal) => signal.cve_id);
+    signalTiersSummary = `${formatTierVelocitySummary("going_wild", goingWildCves)}; ${formatTierVelocitySummary("confirmed_exploited", confirmedExploitedCves)}; ${formatTierVelocitySummary("weaponization_watch", weaponizationWatchCves)}`;
+  }
+
+  let developingThreadsSummary = UNMEASURED_SNAPSHOT_TEXT;
+  if (connections && Array.isArray(connections.connections)) {
+    const developingThreadItemCount = connectionsByFragment.size;
+    const priorConnectionCount = connections.connections.length;
+    developingThreadsSummary = priorConnectionCount > 0
+      ? `${developingThreadItemCount} ${developingThreadItemCount === 1 ? "item" : "items"} linked across ${priorConnectionCount} prior-coverage ${priorConnectionCount === 1 ? "connection" : "connections"}`
+      : "0 items linked to prior coverage";
+  }
+
+  let sourceHealthVelocityLine = `- Stale feeds (>=${SOURCE_STALE_AFTER_DAYS}d quiet): ${UNMEASURED_SNAPSHOT_TEXT}`;
+  if (hasMeasuredSourceHealth) {
+    const staleSources = sourceHealth
+      .filter((entry) => entry.status === "stale")
+      .slice()
+      .sort((left, right) => compareAscii(left.name, right.name));
+    const quietSourceCount = sourceHealth.filter((entry) => entry.status === "quiet").length;
+    const unobservedSources = sourceHealth
+      .filter((entry) => entry.status === "unobserved")
+      .slice()
+      .sort((left, right) => compareAscii(left.name, right.name));
+    const staleFeedsSummary = staleSources.length > 0
+      ? `${staleSources.length} (${staleSources.map((entry) => {
+          const daysLabel = entry.quietForDays === null ? "quiet days unknown" : `quiet for ${entry.quietForDays}d`;
+          return `${sanitizeMarkdownText(entry.name)}: ${daysLabel}`;
+        }).join("; ")})`
+      : "0";
+    const unobservedSuffix = unobservedSources.length > 0
+      ? ` | Unobserved feeds: ${unobservedSources.length} (${unobservedSources.map((entry) => sanitizeMarkdownText(entry.name)).join("; ")})`
+      : "";
+    sourceHealthVelocityLine = `- Stale feeds (>=${SOURCE_STALE_AFTER_DAYS}d quiet): ${staleFeedsSummary} | Quiet feeds (<${SOURCE_STALE_AFTER_DAYS}d): ${quietSourceCount}${unobservedSuffix}`;
+  }
 
   const lines: string[] = [
     "# SentryDigest",
@@ -717,36 +773,12 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
     `- RSS Feed: ${siteOrigin}feed.xml`,
     `- LLM Context Index: ${siteOrigin}llms.txt`,
     "",
-    "## Source Health Summary",
+    "## Situation & Signal Velocity",
     "",
-    `- Configured sources: ${bundle.source_health_summary.configured_sources}`,
-    `- Enabled sources: ${bundle.source_health_summary.enabled_sources}`,
-    `- Contributing sources: ${bundle.source_health_summary.contributing_sources}`,
+    `- Exploitation signal tiers (14d): ${signalTiersSummary}`,
+    `- Developing threads (30d): ${developingThreadsSummary}`,
+    sourceHealthVelocityLine,
   ];
-
-  const sourceHealth = Array.isArray(feedInfo?.sourceHealth) ? feedInfo.sourceHealth : [];
-  if (sourceHealth.length > 0) {
-    lines.push("");
-    for (const entry of sourceHealth) {
-      const lastContributed = entry.lastContributedAt || "none recorded";
-      const quietDetail = entry.status === "active"
-        ? `${entry.itemCount} items`
-        : entry.quietForDays === null
-          ? "no contribution recorded"
-          : `quiet for ${entry.quietForDays}d, last contributed ${lastContributed}`;
-      lines.push(`- ${sanitizeMarkdownText(entry.name)}: ${entry.status} (${quietDetail})`);
-    }
-  }
-
-  lines.push(
-    "",
-    "## Cross-Report Context",
-    "",
-    formatContextSummaryLine("SentryInsight", insightContext, INSIGHT_REPORT_URL),
-    formatContextSummaryLine("GRCInsight", grcSyncContext, GRC_REPORT_URL),
-    `- SentrySearch: search and verification workspace ([${SENTRYSEARCH_URL}](${SENTRYSEARCH_URL}))`,
-    `- Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([${NEWSLETTER_URL}](${NEWSLETTER_URL}))`,
-  );
 
   const activeSignals = getActiveExploitationSignals(exploitationSignals);
   const discoveryLeadsByCve = new Map(
@@ -778,6 +810,38 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
       }
     }
   }
+
+  lines.push(
+    "",
+    "## Source Health Summary",
+    "",
+    `- Configured sources: ${bundle.source_health_summary.configured_sources}`,
+    `- Enabled sources: ${bundle.source_health_summary.enabled_sources}`,
+    `- Contributing sources: ${bundle.source_health_summary.contributing_sources}`,
+  );
+
+  if (sourceHealth.length > 0) {
+    lines.push("");
+    for (const entry of sourceHealth) {
+      const lastContributed = entry.lastContributedAt || "none recorded";
+      const quietDetail = entry.status === "active"
+        ? `${entry.itemCount} items`
+        : entry.quietForDays === null
+          ? "no contribution recorded"
+          : `quiet for ${entry.quietForDays}d, last contributed ${lastContributed}`;
+      lines.push(`- ${sanitizeMarkdownText(entry.name)}: ${entry.status} (${quietDetail})`);
+    }
+  }
+
+  lines.push(
+    "",
+    "## Cross-Report Context",
+    "",
+    formatContextSummaryLine("SentryInsight", insightContext, INSIGHT_REPORT_URL),
+    formatContextSummaryLine("GRCInsight", grcSyncContext, GRC_REPORT_URL),
+    `- SentrySearch: search and verification workspace ([${SENTRYSEARCH_URL}](${SENTRYSEARCH_URL}))`,
+    `- Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([${NEWSLETTER_URL}](${NEWSLETTER_URL}))`,
+  );
 
   lines.push(
     "",
@@ -910,6 +974,7 @@ export function renderLlmsTxt(siteOriginInput: string = SITE_METADATA_CONTRACT.p
     "",
     `- [Rico Manifesto Portfolio](${PORTFOLIO_URL}llms.txt): Root portfolio context index.`,
     `- [SentryInsight](${INSIGHT_REPORT_URL}llms.txt): Threat intelligence and CVE analysis reports.`,
+    `- [SentryInsight Threat Trends (JSON)](${INSIGHT_REPORT_URL}reports/trends.json): Longitudinal CVE, vendor, and threat trend feed from SentryInsight.`,
     `- [GRCInsight](${GRC_REPORT_URL}llms.txt): Governance, risk, and compliance briefings.`,
     `- [SentrySearch](${SENTRYSEARCH_URL}llms.txt): Evidence search and verification workspace.`,
     `- [Security & GRC Notes](${NEWSLETTER_URL}): Email briefings combining active exploitation, governance shifts, and security radar.`,

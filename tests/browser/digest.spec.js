@@ -76,6 +76,11 @@ test('rendered digest shows cards and preserves its core interactions', async ({
   const desktopExpPanel = page.locator('#exploitationSignalsPanel');
   if ((await desktopExpPanel.count()) > 0) {
     await expect(desktopExpPanel).toHaveAttribute('open', '');
+    const expSummary = desktopExpPanel.locator('summary');
+    await expSummary.click();
+    await expect(desktopExpPanel).not.toHaveAttribute('open', '');
+    await expSummary.click();
+    await expect(desktopExpPanel).toHaveAttribute('open', '');
   }
   await expect(cards.first().locator('time')).toContainText('UTC');
   const firstCardId = await cards.first().getAttribute('id');
@@ -158,11 +163,14 @@ test('mobile digest has no horizontal overflow', async ({ page }) => {
   await expect(firstCard.locator('a.item-permalink')).toHaveAttribute('href', `#${firstCardId}`);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
-  const firstCardTop = await firstCard.evaluate((element) => element.getBoundingClientRect().top);
-  expect(firstCardTop).toBeLessThan(844);
   const mobileExpPanel = page.locator('#exploitationSignalsPanel');
   if ((await mobileExpPanel.count()) > 0) {
-    await expect(mobileExpPanel).not.toHaveAttribute('open', '');
+    await expect(mobileExpPanel).toHaveAttribute('open', '');
+    const expPanelTop = await mobileExpPanel.evaluate((element) => element.getBoundingClientRect().top);
+    expect(expPanelTop).toBeLessThan(844);
+  } else {
+    const firstCardTop = await firstCard.evaluate((element) => element.getBoundingClientRect().top);
+    expect(firstCardTop).toBeLessThan(844);
   }
   expect(runtimeFailures).toEqual([]);
   await captureFullPage(page, path.join(screenshotDirectory, 'digest-mobile.png'));
@@ -177,6 +185,10 @@ test('pre-rendered cards remain readable without JavaScript', async ({ browser }
   expect(response?.ok()).toBeTruthy();
   expect(await page.locator('article.news-item').count()).toBeGreaterThan(0);
   await expect(page.locator('article.news-item').first()).toBeVisible();
+  const noJsExpPanel = page.locator('#exploitationSignalsPanel');
+  if ((await noJsExpPanel.count()) > 0) {
+    await expect(noJsExpPanel).toHaveAttribute('open', '');
+  }
   const firstCard = page.locator('article.news-item').first();
   const firstCardId = await firstCard.getAttribute('id');
   await expect(firstCard.locator('a.item-permalink')).toHaveAttribute('href', `#${firstCardId}`);

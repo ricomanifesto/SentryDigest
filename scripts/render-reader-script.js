@@ -135,8 +135,7 @@ function renderReaderScript({
   retained,
   generatedAt,
   totalItems,
-  sourceCount,
-  showSignals
+  sourceCount
 }) {
   const themeBootstrap = `  <script>
     (function(){
@@ -157,9 +156,6 @@ ${renderArchiveIndexScript()}
     })();
   </script>`;
   }
-  const exploitationSignalsScript = showSignals ? `
-      const expPanel = q('#exploitationSignalsPanel');
-      if (expPanel && window.matchMedia && window.matchMedia('(min-width: 641px)').matches) expPanel.open = true;` : "";
   return `${themeBootstrap}
 
       const q = (sel) => document.querySelector(sel);
@@ -177,7 +173,7 @@ ${renderArchiveIndexScript()}
       const filterStatusAnnouncement = q('#filterStatusAnnouncement');
       const resetFilters = q('#resetFilters');
       const emptyResetFilters = q('#emptyResetFilters');
-      const advancedFilters = q('#advancedFilters');${exploitationSignalsScript}
+      const advancedFilters = q('#advancedFilters');
       const filterInsights = q('#filterInsights');
       const sourceFilterStatus = q('${import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.statusSelector}');
       const operatorLanes = qa('.operator-lane');

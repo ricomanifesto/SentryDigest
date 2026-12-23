@@ -646,6 +646,22 @@ function validateRenderedExploitationSignals(indexHtml, indexMd, signalsSnapshot
           `index.html exploitation-signals section must declare aria-label "${import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.ariaLabel}"`
         );
       }
+      const panel = section.find("#exploitationSignalsPanel");
+      if (panel.length !== 1 || panel.attr("open") === void 0) {
+        (0, import_artifact_inspection.fail)(
+          failures,
+          "index.html Active Exploitation Signals panel must render open by default when active signals exist"
+        );
+      }
+      if ($("#operatorScan").length > 0) {
+        const orderedIds = $("#exploitationSignalsPanel, #operatorScan").map((_, el) => $(el).attr("id") || "").get();
+        if (orderedIds[0] !== "exploitationSignalsPanel") {
+          (0, import_artifact_inspection.fail)(
+            failures,
+            "index.html Active Exploitation Signals panel must precede #operatorScan in DOM order"
+          );
+        }
+      }
       const disclosure = section.find(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.disclosureSelector).text().replace(/\s+/g, " ").trim();
       if (disclosure !== signalsSnapshot.epistemic_disclosure) {
         (0, import_artifact_inspection.fail)(failures, "index.html exploitation-signals epistemic disclosure must match cve-signals.json");

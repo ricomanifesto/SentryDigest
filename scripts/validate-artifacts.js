@@ -288,13 +288,20 @@ function validateMarkdownTwin(indexMd, newsData, feedInfoRecord, failures) {
   if (!/^# SentryDigest\b/m.test(indexMd)) {
     (0, import_artifact_inspection.fail)(failures, "index.md must open with a SentryDigest heading");
   }
+  const situationIndex = indexMd.indexOf("## Situation & Signal Velocity");
+  const briefingIndex = indexMd.indexOf("## Briefing Items");
+  if (situationIndex === -1) {
+    (0, import_artifact_inspection.fail)(failures, "index.md must include a Situation & Signal Velocity section");
+  } else if (briefingIndex !== -1 && situationIndex > briefingIndex) {
+    (0, import_artifact_inspection.fail)(failures, "index.md must render ## Situation & Signal Velocity above ## Briefing Items");
+  }
   if (!indexMd.includes("## Source Health Summary")) {
     (0, import_artifact_inspection.fail)(failures, "index.md must include a Source Health Summary section");
   }
   if (!indexMd.includes("## Cross-Report Context")) {
     (0, import_artifact_inspection.fail)(failures, "index.md must include a Cross-Report Context section");
   }
-  if (!indexMd.includes("## Briefing Items")) {
+  if (briefingIndex === -1) {
     (0, import_artifact_inspection.fail)(failures, "index.md must include a Briefing Items section");
   }
   if (feedInfoRecord && import_effect_runtime.Predicate.isString(feedInfoRecord.lastUpdated)) {
@@ -365,6 +372,7 @@ function validateLlmsTxt(llmsTxt, failures) {
     `${siteOrigin}contracts/exploitation-signals-v1.json`,
     `${import_digest_bundle.PORTFOLIO_URL}llms.txt`,
     `${import_current_insight_findings.INSIGHT_REPORT_URL}llms.txt`,
+    `${import_current_insight_findings.INSIGHT_REPORT_URL}reports/trends.json`,
     `${import_current_grc_findings.GRC_REPORT_URL}llms.txt`,
     `${import_digest_bundle.SENTRYSEARCH_URL}llms.txt`,
     import_digest_bundle.NEWSLETTER_URL

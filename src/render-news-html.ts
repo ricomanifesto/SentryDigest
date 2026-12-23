@@ -588,7 +588,7 @@ function renderExploitationSignals(
     .join("");
   const countLabel = active.length === 1 ? "active CVE" : "active CVEs";
   return `<section class="exploitation-signals" ${EXPLOITATION_SIGNALS_CONTRACT.surfaceAttribute}="${EXPLOITATION_SIGNALS_CONTRACT.surfaceValue}" aria-label="${escapeAttribute(EXPLOITATION_SIGNALS_CONTRACT.ariaLabel)}">
-      <details id="exploitationSignalsPanel" class="exploitation-signals-details">
+      <details id="exploitationSignalsPanel" class="exploitation-signals-details" open>
         <summary class="exploitation-signals-summary"><span class="exploitation-signals-heading">${escapeHtml(EXPLOITATION_SIGNALS_CONTRACT.headingText)}</span> <span class="exploitation-signals-count"><strong>${active.length}</strong> ${countLabel}</span></summary>
         <div class="exploitation-signals-body">
           <ul class="exploitation-signals-list">${items}</ul>
@@ -1359,8 +1359,8 @@ export function generateHTML(
     <div class="stats" id="stats" hidden>Showing ${totalItems} of ${totalItems} articles from ${uniqueSources.length} sources</div>
     <div id="filterInsights" class="filter-insights" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <span id="${ISSUE_TRAIL_CONTRACT.sourceCoverageAnchorId}" class="anchor-target" aria-hidden="true"></span>
-    ${sourceCoverage}
-    ${operatorLanes}${exploitationSignalsSection ? `\n    ${exploitationSignalsSection}` : ""}
+    ${sourceCoverage}${exploitationSignalsSection ? `\n    ${exploitationSignalsSection}` : ""}
+    ${operatorLanes}
     <div id="emptyFilteredState" class="empty-filtered" hidden>
       <p id="emptyFilteredMessage" class="empty-filtered-message">No articles match the current filters.</p>
       <button id="emptyResetFilters" class="btn empty-reset-filters" type="button">Reset filters</button>
@@ -1380,7 +1380,6 @@ export function generateHTML(
 ${renderReaderScript({
     archiveIndex, retained, generatedAt, totalItems,
     sourceCount: uniqueSources.length,
-    showSignals: Boolean(exploitationSignalsSection),
   })}
 </body>
 </html>

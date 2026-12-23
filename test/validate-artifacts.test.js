@@ -420,7 +420,7 @@ function createFixture(overrides = {}) {
             insightContext: fixtureInsightContext,
             grcSyncContext: fixtureGrcContext,
           })
-        : `# SentryDigest\n\n- Last Updated: ${feedInfoLastUpdated}\n\n## Source Health Summary\n\n## Cross-Report Context\n\n## Briefing Items\n`;
+        : `# SentryDigest\n\n- Last Updated: ${feedInfoLastUpdated}\n\n## Situation & Signal Velocity\n\n## Source Health Summary\n\n## Cross-Report Context\n\n## Briefing Items\n`;
     writeText(path.join(repoRoot, 'index.md'), renderedMd);
   }
 
