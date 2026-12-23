@@ -230,3 +230,23 @@ test('invalid entries do not displace valid stories or poison source timestamps'
   assert.deepEqual(result.newsItems.map(item => item.title), ['Security update']);
   assert.equal(result.sourceContributions[0].lastContributedAt, '2026-11-23T12:00:00.000Z');
 });
+
+test('snapshot selection accepts Date and ISO timestamps and drops invalid or future values', async () => {
+  const dates = [
+    new Date('2026-11-23T12:00:00Z'),
+    '2026-11-23T12:30:00.000Z',
+    'invalid',
+    new Date(NaN),
+    '2026-11-23T13:06:00Z',
+    new Date('2026-11-23T13:06:00Z'),
+  ];
+  const snapshot = await fetchNewsSnapshot({
+    sourceConfig: { enabledRssSources: [SOURCE], maxNewsItems: 10 },
+    now: new Date('2026-11-23T13:00:00Z'),
+    fetchFeed: async () => dates.map((date, index) => ({
+      date, link: 'https://example.com/' + index, title: 'Update ' + index, source: SOURCE.name, summary: 'Details',
+    })),
+  });
+  assert.deepEqual(snapshot.newsItems.map(item => item.title), ['Update 1', 'Update 0']);
+  assert.equal(snapshot.sourceContributions[0].lastContributedAt, dates[1]);
+});

@@ -748,9 +748,13 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
   } = options;
   const sources = sourceConfig.enabledRssSources;
   const latestDate = (options.now ?? new Date()).getTime() + 5 * 60_000;
-  const eligible = (article: FetchedNewsArticle) =>
-    Boolean(article?.title.trim()) && isPublicArticleLink(article.link) &&
-    article.date.getTime() <= latestDate && !isVirtualEventPromotion(article);
+  const eligible = (article: FetchedNewsArticle) => {
+    if (typeof article?.title !== "string" || !article.title.trim() || !isPublicArticleLink(article.link)) {
+      return false;
+    }
+    const date = parseFeedDate(article.date);
+    return date !== null && date.getTime() <= latestDate && !isVirtualEventPromotion(article);
+  };
 
   const fetchResults = yield* Effect.forEach(
     sources,

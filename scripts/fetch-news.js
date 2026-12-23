@@ -573,7 +573,13 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
   } = options;
   const sources = sourceConfig.enabledRssSources;
   const latestDate = (options.now ?? /* @__PURE__ */ new Date()).getTime() + 5 * 6e4;
-  const eligible = (article) => Boolean(article?.title.trim()) && isPublicArticleLink(article.link) && article.date.getTime() <= latestDate && !(0, import_feed_content_policy.isVirtualEventPromotion)(article);
+  const eligible = (article) => {
+    if (typeof article?.title !== "string" || !article.title.trim() || !isPublicArticleLink(article.link)) {
+      return false;
+    }
+    const date = parseFeedDate(article.date);
+    return date !== null && date.getTime() <= latestDate && !(0, import_feed_content_policy.isVirtualEventPromotion)(article);
+  };
   const fetchResults = yield* import_effect_runtime.Effect.forEach(
     sources,
     (source) => import_effect_runtime.Effect.tryPromise({
