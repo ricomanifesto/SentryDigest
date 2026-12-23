@@ -777,6 +777,7 @@ function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SIT
     `- [GRCInsight Control-Area Trends (JSON)](${import_current_grc_findings.GRC_REPORT_URL}control-trends.json): 30-day control-area source velocity, prior-window comparisons, and coverage boundaries from GRCInsight.`,
     `- [SentrySearch](${SENTRYSEARCH_URL}llms.txt): Evidence search and verification workspace.`,
     `- [Security & GRC Notes](${import_generated_artifact_contracts.NEWSLETTER_URL}): Email briefings combining active exploitation, governance shifts, and security radar.`,
+    `- [Security & GRC Notes LLM Context Index](${import_generated_artifact_contracts.NEWSLETTER_URL}llms.txt): Machine-readable context index for Security & GRC Notes.`,
     ""
   ];
   return lines.join("\n");

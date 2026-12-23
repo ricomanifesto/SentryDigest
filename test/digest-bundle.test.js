@@ -488,6 +488,7 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
     'https://grcinsight.ricomanifesto.com/control-trends.json',
     'https://sentrysearch.ricomanifesto.com/llms.txt',
     'https://newsletter.ricomanifesto.com/',
+    'https://newsletter.ricomanifesto.com/llms.txt',
   ]) {
     assert.ok(llms.includes(requiredUrl), `llms.txt missing ${requiredUrl}`);
   }
@@ -498,10 +499,12 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
     ),
     'llms.txt must place GRCInsight Control-Area Trends directly after GRCInsight under Sibling Portfolio Indexes',
   );
-  assert.equal(llms.includes('newsletter.ricomanifesto.com/llms.txt'), false);
   assert.ok(
-    llms.includes('- [Security & GRC Notes](https://newsletter.ricomanifesto.com/): Email briefings combining active exploitation, governance shifts, and security radar.'),
-    'llms.txt must include Security & GRC Notes description under Sibling Portfolio Indexes',
+    llms.includes(
+      '- [Security & GRC Notes](https://newsletter.ricomanifesto.com/): Email briefings combining active exploitation, governance shifts, and security radar.\n' +
+      '- [Security & GRC Notes LLM Context Index](https://newsletter.ricomanifesto.com/llms.txt): Machine-readable context index for Security & GRC Notes.',
+    ),
+    'llms.txt must place Security & GRC Notes LLM Context Index directly after Security & GRC Notes under Sibling Portfolio Indexes',
   );
   assert.equal(llms.includes('\u2014'), false, 'llms.txt must contain zero em-dashes');
 });
@@ -701,6 +704,21 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
   assert.match(llmsFailures, /llms\.txt must link to https:\/\/sentryinsight\.ricomanifesto\.com\/reports\/trends\.json/);
   assert.match(llmsFailures, /llms\.txt must link to https:\/\/grcinsight\.ricomanifesto\.com\/control-trends\.json/);
   assert.match(llmsFailures, /llms\.txt must link to https:\/\/newsletter\.ricomanifesto\.com\//);
+  assert.match(llmsFailures, /llms\.txt must link to https:\/\/newsletter\.ricomanifesto\.com\/llms\.txt/);
+  fs.writeFileSync(path.join(copyRoot, 'llms.txt'), baseLlms);
+
+  // 4a. Missing newsletter llms.txt alone is rejected by validateArtifacts
+  fs.writeFileSync(
+    path.join(copyRoot, 'llms.txt'),
+    baseLlms.replace(
+      'https://newsletter.ricomanifesto.com/llms.txt',
+      'https://newsletter.ricomanifesto.com/missing.txt',
+    ),
+  );
+  assert.match(
+    validateArtifacts(copyRoot).failures.join('\n'),
+    /llms\.txt must link to https:\/\/newsletter\.ricomanifesto\.com\/llms\.txt/,
+  );
   fs.writeFileSync(path.join(copyRoot, 'llms.txt'), baseLlms);
 
   // 4b. Missing Situation & Signal Velocity section in index.md
@@ -835,7 +853,7 @@ test('repository working tree passes full validateArtifacts including digest-bun
   assert.equal(repoLlms, renderLlmsTxt(), 'checked-in llms.txt must match renderLlmsTxt()');
   assert.ok(repoLlms.includes('https://sentryinsight.ricomanifesto.com/reports/trends.json'));
   assert.ok(repoLlms.includes('https://grcinsight.ricomanifesto.com/control-trends.json'));
-  assert.equal(repoLlms.includes('newsletter.ricomanifesto.com/llms.txt'), false);
+  assert.ok(repoLlms.includes('https://newsletter.ricomanifesto.com/llms.txt'));
 
   const result = validateArtifacts(REPO_ROOT);
   assert.equal(result.valid, true, result.failures.join('\n'));

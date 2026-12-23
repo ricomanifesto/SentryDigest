@@ -376,7 +376,8 @@ function validateLlmsTxt(llmsTxt, failures) {
     `${import_current_grc_findings.GRC_REPORT_URL}llms.txt`,
     `${import_current_grc_findings.GRC_REPORT_URL}control-trends.json`,
     `${import_digest_bundle.SENTRYSEARCH_URL}llms.txt`,
-    import_digest_bundle.NEWSLETTER_URL
+    import_digest_bundle.NEWSLETTER_URL,
+    `${import_digest_bundle.NEWSLETTER_URL}llms.txt`
   ];
   for (const requiredUrl of requiredLinks) {
     if (!llmsTxt.includes(requiredUrl)) {

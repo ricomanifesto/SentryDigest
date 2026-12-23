@@ -525,6 +525,7 @@ function validateLlmsTxt(llmsTxt: string | null, failures: string[]): void {
     `${GRC_REPORT_URL}control-trends.json`,
     `${SENTRYSEARCH_URL}llms.txt`,
     NEWSLETTER_URL,
+    `${NEWSLETTER_URL}llms.txt`,
   ];
   for (const requiredUrl of requiredLinks) {
     if (!llmsTxt.includes(requiredUrl)) {

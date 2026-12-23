@@ -979,6 +979,7 @@ export function renderLlmsTxt(siteOriginInput: string = SITE_METADATA_CONTRACT.p
     `- [GRCInsight Control-Area Trends (JSON)](${GRC_REPORT_URL}control-trends.json): 30-day control-area source velocity, prior-window comparisons, and coverage boundaries from GRCInsight.`,
     `- [SentrySearch](${SENTRYSEARCH_URL}llms.txt): Evidence search and verification workspace.`,
     `- [Security & GRC Notes](${NEWSLETTER_URL}): Email briefings combining active exploitation, governance shifts, and security radar.`,
+    `- [Security & GRC Notes LLM Context Index](${NEWSLETTER_URL}llms.txt): Machine-readable context index for Security & GRC Notes.`,
     "",
   ];
   return lines.join("\n");
