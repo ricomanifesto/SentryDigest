@@ -774,6 +774,7 @@ function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SIT
     `- [SentryInsight](${import_current_insight_findings.INSIGHT_REPORT_URL}llms.txt): Threat intelligence and CVE analysis reports.`,
     `- [SentryInsight Threat Trends (JSON)](${import_current_insight_findings.INSIGHT_REPORT_URL}reports/trends.json): Longitudinal CVE, vendor, and threat trend feed from SentryInsight.`,
     `- [GRCInsight](${import_current_grc_findings.GRC_REPORT_URL}llms.txt): Governance, risk, and compliance briefings.`,
+    `- [GRCInsight Control-Area Trends (JSON)](${import_current_grc_findings.GRC_REPORT_URL}control-trends.json): 30-day control-area source velocity, prior-window comparisons, and coverage boundaries from GRCInsight.`,
     `- [SentrySearch](${SENTRYSEARCH_URL}llms.txt): Evidence search and verification workspace.`,
     `- [Security & GRC Notes](${import_generated_artifact_contracts.NEWSLETTER_URL}): Email briefings combining active exploitation, governance shifts, and security radar.`,
     ""

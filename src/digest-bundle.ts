@@ -976,6 +976,7 @@ export function renderLlmsTxt(siteOriginInput: string = SITE_METADATA_CONTRACT.p
     `- [SentryInsight](${INSIGHT_REPORT_URL}llms.txt): Threat intelligence and CVE analysis reports.`,
     `- [SentryInsight Threat Trends (JSON)](${INSIGHT_REPORT_URL}reports/trends.json): Longitudinal CVE, vendor, and threat trend feed from SentryInsight.`,
     `- [GRCInsight](${GRC_REPORT_URL}llms.txt): Governance, risk, and compliance briefings.`,
+    `- [GRCInsight Control-Area Trends (JSON)](${GRC_REPORT_URL}control-trends.json): 30-day control-area source velocity, prior-window comparisons, and coverage boundaries from GRCInsight.`,
     `- [SentrySearch](${SENTRYSEARCH_URL}llms.txt): Evidence search and verification workspace.`,
     `- [Security & GRC Notes](${NEWSLETTER_URL}): Email briefings combining active exploitation, governance shifts, and security radar.`,
     "",

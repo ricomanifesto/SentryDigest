@@ -522,6 +522,7 @@ function validateLlmsTxt(llmsTxt: string | null, failures: string[]): void {
     `${INSIGHT_REPORT_URL}llms.txt`,
     `${INSIGHT_REPORT_URL}reports/trends.json`,
     `${GRC_REPORT_URL}llms.txt`,
+    `${GRC_REPORT_URL}control-trends.json`,
     `${SENTRYSEARCH_URL}llms.txt`,
     NEWSLETTER_URL,
   ];

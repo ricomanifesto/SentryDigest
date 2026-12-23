@@ -374,6 +374,7 @@ function validateLlmsTxt(llmsTxt, failures) {
     `${import_current_insight_findings.INSIGHT_REPORT_URL}llms.txt`,
     `${import_current_insight_findings.INSIGHT_REPORT_URL}reports/trends.json`,
     `${import_current_grc_findings.GRC_REPORT_URL}llms.txt`,
+    `${import_current_grc_findings.GRC_REPORT_URL}control-trends.json`,
     `${import_digest_bundle.SENTRYSEARCH_URL}llms.txt`,
     import_digest_bundle.NEWSLETTER_URL
   ];

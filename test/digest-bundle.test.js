@@ -485,12 +485,19 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
     'https://sentryinsight.ricomanifesto.com/llms.txt',
     'https://sentryinsight.ricomanifesto.com/reports/trends.json',
     'https://grcinsight.ricomanifesto.com/llms.txt',
+    'https://grcinsight.ricomanifesto.com/control-trends.json',
     'https://sentrysearch.ricomanifesto.com/llms.txt',
     'https://newsletter.ricomanifesto.com/',
   ]) {
     assert.ok(llms.includes(requiredUrl), `llms.txt missing ${requiredUrl}`);
   }
-  assert.equal(llms.includes('grcinsight.ricomanifesto.com/control-trends.json'), false);
+  assert.ok(
+    llms.includes(
+      '- [GRCInsight](https://grcinsight.ricomanifesto.com/llms.txt): Governance, risk, and compliance briefings.\n' +
+      '- [GRCInsight Control-Area Trends (JSON)](https://grcinsight.ricomanifesto.com/control-trends.json): 30-day control-area source velocity, prior-window comparisons, and coverage boundaries from GRCInsight.',
+    ),
+    'llms.txt must place GRCInsight Control-Area Trends directly after GRCInsight under Sibling Portfolio Indexes',
+  );
   assert.equal(llms.includes('newsletter.ricomanifesto.com/llms.txt'), false);
   assert.ok(
     llms.includes('- [Security & GRC Notes](https://newsletter.ricomanifesto.com/): Email briefings combining active exploitation, governance shifts, and security radar.'),
@@ -685,12 +692,14 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
     baseLlms
       .replace('digest-bundle-v1.json', 'other.json')
       .replace('reports/trends.json', 'reports/other.json')
+      .replace('control-trends.json', 'other-control-trends.json')
       .replaceAll('https://newsletter.ricomanifesto.com/', 'https://example.invalid/') + '\nNote \u2014 bad\n',
   );
   const llmsFailures = validateArtifacts(copyRoot).failures.join('\n');
   assert.match(llmsFailures, /llms\.txt must not contain em-dash/);
   assert.match(llmsFailures, /llms\.txt must link to .*digest-bundle-v1\.json/);
   assert.match(llmsFailures, /llms\.txt must link to https:\/\/sentryinsight\.ricomanifesto\.com\/reports\/trends\.json/);
+  assert.match(llmsFailures, /llms\.txt must link to https:\/\/grcinsight\.ricomanifesto\.com\/control-trends\.json/);
   assert.match(llmsFailures, /llms\.txt must link to https:\/\/newsletter\.ricomanifesto\.com\//);
   fs.writeFileSync(path.join(copyRoot, 'llms.txt'), baseLlms);
 
@@ -821,6 +830,13 @@ test('validateArtifacts copy fixture preserves optional grcinsight-findings.json
 });
 
 test('repository working tree passes full validateArtifacts including digest-bundle.json, index.md, and llms.txt', () => {
+  const { renderLlmsTxt } = require('../scripts/digest-bundle');
+  const repoLlms = fs.readFileSync(path.join(REPO_ROOT, 'llms.txt'), 'utf8');
+  assert.equal(repoLlms, renderLlmsTxt(), 'checked-in llms.txt must match renderLlmsTxt()');
+  assert.ok(repoLlms.includes('https://sentryinsight.ricomanifesto.com/reports/trends.json'));
+  assert.ok(repoLlms.includes('https://grcinsight.ricomanifesto.com/control-trends.json'));
+  assert.equal(repoLlms.includes('newsletter.ricomanifesto.com/llms.txt'), false);
+
   const result = validateArtifacts(REPO_ROOT);
   assert.equal(result.valid, true, result.failures.join('\n'));
 });
