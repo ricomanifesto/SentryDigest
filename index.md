@@ -18,7 +18,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 - Exploitation signal tiers (14d): going_wild: 0; confirmed_exploited: 1 (CVE-2026-145459); weaponization_watch: 4 (CVE-2026-143945, CVE-2026-128050, CVE-2026-113805, CVE-2026-155101)
 - Developing threads (30d): 19 items linked across 41 prior-coverage connections
-- Stale feeds (>=30d quiet): 1 (watchTowr Labs: quiet for 47d) | Quiet feeds (<30d): 8
+- Stale feeds (>=30d quiet): 1 (watchTowr Labs: quiet for 47d) | Quiet feeds (<30d): 8 | Unobserved feeds: 6 (Embrace The Red; Google DeepMind; Google Safety & Security; Google Security Blog; OpenAI News; Railway Blog)
 
 ## Active Exploitation Signals
 
@@ -29,8 +29,8 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ## Source Health Summary
 
-- Configured sources: 20
-- Enabled sources: 20
+- Configured sources: 26
+- Enabled sources: 26
 - Contributing sources: 11
 
 - Krebs on Security: quiet (quiet for 1d, last contributed 2026-12-21T23:05:56.000Z)
@@ -53,6 +53,12 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Unit 42: active (1 items)
 - Wiz Research: quiet (quiet for 5d, last contributed 2026-12-17T18:31:22.000Z)
 - Field Effect: active (2 items)
+- Google Security Blog: unobserved (no contribution recorded)
+- Google Safety & Security: unobserved (no contribution recorded)
+- Google DeepMind: unobserved (no contribution recorded)
+- Embrace The Red: unobserved (no contribution recorded)
+- OpenAI News: unobserved (no contribution recorded)
+- Railway Blog: unobserved (no contribution recorded)
 
 ## Cross-Report Context
 
@@ -135,7 +141,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ### 12. [LeaderboardCoup Floods skills.sh With 10,000 Malicious AI Skills](https://socradar.io/blog/leaderboardcoup-skills-sh-malicious-ai-agent-skills/)
 
-- Source: SOCRadar | Published: 2026-12-23T12:22:37.000Z | Severity: Monitor | Anchor: [#reporting-f053b55ca4ff](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-f053b55ca4ff) | Categories: AI Security
+- Source: SOCRadar | Published: 2026-12-23T12:22:37.000Z | Severity: Elevated | Anchor: [#reporting-f053b55ca4ff](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-f053b55ca4ff) | Categories: AI Security
 - Summary: A campaign tracked as LeaderboardCoup has filled skills.sh, Vercel’s public directory of AI agent skills, with about 10,000 malicious skills. The fakes copied the names of popular skills and climbed into the Hot and Trending lists. Each one told the user’s coding agent to run a “diagnostics” script that quietly downloaded a Windows infostealer. The…
 - Earlier related coverage (30d): [Nearly 5,000 Fake AI Agent Skills Flood skills.sh Rankings to Spread a Windows Infostealer](https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-2d8286c6ac5c) (2d earlier, 2026-12-21, related: Vercel, skills.sh)
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
@@ -315,7 +321,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ### 40. [Lessons from the front lines: Defending against AI-powered cyber attacks](https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/)
 
-- Source: Cloudflare Security | Published: 2026-12-22T17:10:18.000Z | Severity: Monitor | Anchor: [#reporting-4d01301b1d80](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-4d01301b1d80) | Categories: AI Security
+- Source: Cloudflare Security | Published: 2026-12-22T17:10:18.000Z | Severity: Elevated | Anchor: [#reporting-4d01301b1d80](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-4d01301b1d80) | Categories: AI Security
 - Summary: Incident response calls have jumped 3,000% since December 1 as attackers deploy agentic frameworks against non-production sites, APIs, and stolen tokens. Here is how those attacks unfold and how to block them.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 

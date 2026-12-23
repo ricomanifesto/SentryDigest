@@ -53,17 +53,42 @@ function safeArticleLink(value) {
   }
   return "#";
 }
+var AI_SECURITY_TOPIC_PATTERN = /\b(ai|llms?|large language models?|machine learning|prompt[\s-]injection|indirect[\s-]injection|jailbreak(?:s|ing)?|jailbroken|agentic|ai agents?|coding agents?|agent skills?|mcps?|model context protocol|tool poisoning|model weights?|model distillation|model extraction|abliterated|frontier cyber(?:security)?|cyber[\s-]?defense models?|neural networks?|guardrails?)\b/i;
+var AI_ELEVATED_THREAT_PATTERN = new RegExp(
+  [
+    "\\bactive[\\s-]+compromise\\b",
+    "\\b(?:agent|agentic|skill|mcp|model|sandbox|isolation|build|ai)[\\s-]+compromise\\b",
+    "\\bcompromised[\\s-]+(?:ai|llm|agent|agentic|skill|skills|mcp|model|sandbox|build)\\b",
+    "\\b(?:indirect[\\s-]+)?prompt[\\s-]+injection[\\s-]+(?:attack|attacks|execution|exploit|exploits|payload|chain|bypass|compromise|exfiltration)\\b",
+    "\\b(?:prompt|indirect)[\\s-]+injection\\b.{0,80}\\b(?:execut(?:e|es|ed|ing|ion)|rce|exfiltrat(?:e|es|ed|ing|ion)|hijack(?:s|ed|ing)?|steal(?:s|ing)?|stolen|bypass(?:es|ed|ing)?|arbitrary\\s+(?:code|commands?)|shell\\s+commands?)\\b",
+    "\\b(?:code|command)[\\s-]+execution\\b.{0,60}\\b(?:prompt|indirect)[\\s-]+injection\\b",
+    "\\b(?:sandbox|isolation|container|build(?:[\\s-]+environment)?)[\\s-]+escape\\b",
+    "\\bescap(?:e|ed|es|ing)\\s+(?:[\\w-]+[\\s-]+){0,3}(?:sandbox|isolation|container|build[\\s-]+environment)\\b",
+    "\\babliterated\\b",
+    "\\b(?:ai[\\s-]+(?:powered|driven|assisted)|agentic)[\\s-]+(?:cyber[\\s-]?)?attacks?\\b",
+    "\\b(?:malicious|poisoned|backdoored|trojanized|rogue)[\\s-]+(?:ai[\\s-]+)?(?:agent[\\s-]+)?(?:skills?|plugins?|extensions?|tools?|mcps?|mcp[\\s-]+servers?)\\b",
+    "\\btool[\\s-]+poisoning\\b",
+    "\\bmcp[\\s-]+(?:attack|attacks|abuse|compromise|hijack|hijacking|exploit|exploits|injection|poisoning)\\b",
+    "\\b(?:model|api|llm|ai)[\\s-]+(?:key|keys|token|tokens|credential|credentials|secret|secrets)[\\s-]+(?:theft|steal(?:ing|er)?|stolen|leak(?:ed|s)?|exfiltration|harvesting)\\b",
+    "\\b(?:steal(?:s|ing)?|stolen|harvest(?:s|ing)?|exfiltrat(?:e|es|ed|ing|ion)|theft\\s+of)\\s+(?:[\\w-]+[\\s-]+){0,3}(?:model|api|llm|ai)[\\s-]+(?:keys?|tokens?|credentials?|secrets?|weights?)\\b",
+    "\\b(?:unauthorized|illicit|abusive|mass)[\\s-]+(?:model[\\s-]+)?(?:distillation|extraction)\\b",
+    "\\bmodel[\\s-]+(?:distillation|extraction)[\\s-]+(?:abuse|attack|attacks|campaign|incident|theft)\\b",
+    "\\binfostealer\\b",
+    "\\b(?:arbitrary|remote|unauthorized)[\\s-]+(?:code|command)[\\s-]+execution\\b"
+  ].join("|"),
+  "i"
+);
 var TOPIC_RULES = [
   { label: "Ransomware", pattern: /\b(ransomware|extortion|encryptor)\b/i },
   { label: "Vulnerability", pattern: /\b(cve-\d{4}-\d+|vulnerabilities|vulnerability|zero-day|0-day|flaw|patch|patched|critical bug)\b/i },
   { label: "Exploitation", pattern: /\b(exploit|exploited|exploiting|exploitation|in the wild|active attacks?)\b/i },
   { label: "Data Breach", pattern: /\b(data breach|data[- ]theft|breach|leaks?|leaked data|stolen (?:customer )?(?:data|records|credentials?)|steal credentials?|stealing credentials?|exposed data|credential theft)\b/i },
+  { label: "AI Security", pattern: AI_SECURITY_TOPIC_PATTERN },
   { label: "Identity", pattern: /\b(identity|credentials?|passwords?|oauth|sso|mfa|phishing)\b/i },
   { label: "Cloud", pattern: /\b(cloud|aws|azure|gcp|kubernetes|container)\b/i },
   { label: "Malware", pattern: /\b(malware|trojan|backdoor|loader|spyware|botnet)\b/i },
   { label: "Supply Chain", pattern: /\b(supply chain|dependency confusion|dependency hijacking|dependency attack|dependency compromise|malicious packages?|backdoored packages?|compromised packages?|tampered packages?|npm|pypi|github actions?)\b/i },
   { label: "Compliance", pattern: /\b(compliance|regulator|regulation|privacy|gdpr|sec\b|audit)\b/i },
-  { label: "AI Security", pattern: /\b(ai|llm|machine learning|prompt injection|model)\b/i },
   { label: "Cryptography", pattern: /\b(post-quantum|pqc|cnsa|ml-kem|ml-dsa|ecdsa|certificate authority|root store|tls\b|pki\b)\b/i }
 ];
 var VENDOR_RULES = [
@@ -80,10 +105,14 @@ var VENDOR_RULES = [
   { label: "Ivanti", pattern: /\b(ivanti|connect secure|pulse secure)\b/i },
   { label: "Atlassian", pattern: /\b(atlassian|confluence|jira|bitbucket)\b/i },
   { label: "GitHub", pattern: /\b(github|gitlab actions?)\b/i },
-  { label: "OpenAI", pattern: /\b(openai|chatgpt)\b/i }
+  { label: "OpenAI", pattern: /\b(openai|chatgpt)\b/i },
+  { label: "Anthropic", pattern: /\b(anthropic|claude)\b/i },
+  { label: "DeepMind", pattern: /\b(deepmind|gemini titanium)\b/i },
+  { label: "NVIDIA", pattern: /\b(nvidia|garak)\b/i },
+  { label: "Hugging Face", pattern: /\b(hugging\s*face)\b/i }
 ];
 var SOURCE_SIGNAL_RULES = [
-  { label: "Vendor advisory", pattern: /\b(microsoft|google|apple|cisco|fortinet|palo alto|okta|aws|amazon|github|atlassian|vmware|ivanti|openai|cloudflare)\b/i },
+  { label: "Vendor advisory", pattern: /\b(microsoft|google|apple|cisco|fortinet|palo alto|okta|aws|amazon|github|atlassian|vmware|ivanti|openai|cloudflare|anthropic|deepmind|nvidia|hugging\s*face|railway)\b/i },
   { label: "Research team", pattern: /\b(unit 42|talos|mandiant|trail of bits|sans internet storm center|isc\.sans\.edu|threat intelligence|research|labs|team)\b/i },
   { label: "Industry media", pattern: /\b(securityweek|bleepingcomputer|the hacker news|dark reading|krebsonsecurity|threatpost|wired|therecord)\b/i }
 ];
@@ -123,16 +152,20 @@ function deriveSeverity(text, tags) {
   if (tags.some((tag) => elevatedTags.includes(tag))) {
     return "Elevated";
   }
+  if (tags.includes("AI Security") && AI_ELEVATED_THREAT_PATTERN.test(text)) {
+    return "Elevated";
+  }
   return "Monitor";
 }
 function deriveArticleFacets(article) {
   const safeLink = safeArticleLink(article.link);
   const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
   const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
-  const tags = TOPIC_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label).slice(0, 4);
+  const matchedTags = TOPIC_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label);
+  const tags = matchedTags.length > 4 && matchedTags.includes("AI Security") && !matchedTags.slice(0, 4).includes("AI Security") ? [...matchedTags.slice(0, 3), "AI Security"] : matchedTags.slice(0, 4);
   const vendors = VENDOR_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label).slice(0, 3);
   const sourceSignal = SOURCE_SIGNAL_RULES.find((rule) => matchesRule(`${article.source || ""} ${host}`, rule))?.label || "General source";
-  const severity = deriveSeverity(text, tags);
+  const severity = deriveSeverity(text, matchedTags);
   return {
     severity,
     tags,
