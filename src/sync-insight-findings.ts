@@ -27,11 +27,28 @@ import {
   type InsightSyncMode,
 } from "./insight-sync-context";
 
-export interface SyncFetchResponse {
-  readonly ok: boolean;
-  readonly status?: number;
-  json(): Promise<unknown>;
-  text(): Promise<string>;
+export type SyncFetchResponse = Pick<Response, "ok" | "status" | "body" | "headers">;
+
+async function readBoundedText(response: SyncFetchResponse, limit: number): Promise<string> {
+  if (!response.body) throw new Error("SentryInsight response is missing a body");
+  const reader = response.body.getReader();
+  const buffer = Buffer.alloc(limit);
+  let total = 0;
+  try {
+    if (Number(response.headers.get("content-length")) > limit) {
+      throw new Error("SentryInsight response exceeds byte limit");
+    }
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return buffer.toString("utf8", 0, total);
+      if (value.byteLength > limit - total) throw new Error("SentryInsight response exceeds byte limit");
+      buffer.set(value, total);
+      total += value.byteLength;
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }
 
 export type SyncFetchImpl = (
@@ -147,7 +164,7 @@ const fetchCurrentManifestOnce = Effect.fn("syncInsightFindings.fetchOnce")(
   ): Effect.fn.Return<CurrentInsightFindings, FeedPolicyError | FeedTransportError> {
     const response = yield* fetchInsight(CURRENT_FINDINGS_URL, "application/json", fetchImpl, timeoutMs);
     const payload = yield* Effect.tryPromise({
-      try: () => response.json(),
+      try: async () => JSON.parse(await readBoundedText(response, 1024 * 1024)) as unknown,
       catch: (error) =>
         new FeedPolicyError({
           url: CURRENT_FINDINGS_URL,
@@ -169,7 +186,7 @@ const fetchCurrentManifestOnce = Effect.fn("syncInsightFindings.fetchOnce")(
     }
     const edition = yield* fetchInsight(url, "text/html", fetchImpl, timeoutMs);
     yield* Effect.tryPromise({
-      try: async () => verifyEdition(await edition.text(), manifest),
+      try: async () => verifyEdition(await readBoundedText(edition, 8 * 1024 * 1024), manifest),
       catch: (error) => new FeedPolicyError({ url, message: extractErrorMessage(error) }),
     });
     return manifest;
@@ -201,7 +218,7 @@ function retainedEditionVerified(contextPath: string, manifest: CurrentInsightFi
 
 export const syncCurrentInsightFindingsEffect = Effect.fn("syncCurrentInsightFindings")(
   function* (options: SyncCurrentInsightFindingsOptions = {}) {
-    const fetchImpl: SyncFetchImpl = options.fetchImpl || (fetch as unknown as SyncFetchImpl);
+    const fetchImpl: SyncFetchImpl = options.fetchImpl || fetch;
     const outputPath = options.outputPath || path.join(__dirname, "../sentryinsight-findings.json");
     const contextPath =
       options.contextPath || path.join(path.dirname(outputPath), "sentryinsight-context.json");

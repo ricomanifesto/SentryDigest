@@ -344,3 +344,21 @@ test('generateRSSFeed stamps integer schema_version 1 as the leading feed-info.j
   assert.equal(Object.keys(parsed)[0], 'schema_version');
   assert.match(raw, /^\{\n  "schema_version": 1,\n/);
 });
+
+test('RSS serializes source names as element text including XML punctuation', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-xml-source-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const name = 'Research -- News & Reports <daily>';
+  const newsDataPath = path.join(root, 'news.json');
+  const configPath = path.join(root, 'sources.json');
+  const rssOutputPath = path.join(root, 'feed.xml');
+  fs.writeFileSync(configPath, JSON.stringify({ sources: [{ name, url: 'https://example.com/rss', enabled: true }] }));
+  fs.writeFileSync(newsDataPath, JSON.stringify([{
+    source: name, title: 'Update', summary: 'Details', date: '2026-06-17T00:30:00.000Z', link: 'https://example.com/story',
+  }]));
+  generateRSSFeed({ newsDataPath, configPath, rssOutputPath, feedInfoPath: path.join(root, 'info.json'), logger: { log() {} } });
+  const xml = fs.readFileSync(rssOutputPath, 'utf8');
+  const $ = require('cheerio').load(xml, { xmlMode: true });
+  assert.equal($('channel > comment').text(), 'News aggregated from: ' + name);
+  assert.equal($('daily').length, 0);
+});

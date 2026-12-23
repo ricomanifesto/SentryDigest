@@ -40,6 +40,28 @@ var import_node_path = __toESM(require("node:path"));
 var import_effect_runtime = require("./effect-runtime");
 var import_current_insight_findings = require("./current-insight-findings");
 var import_insight_sync_context = require("./insight-sync-context");
+async function readBoundedText(response, limit) {
+  if (!response.body) throw new Error("SentryInsight response is missing a body");
+  const reader = response.body.getReader();
+  const buffer = Buffer.alloc(limit);
+  let total = 0;
+  try {
+    if (Number(response.headers.get("content-length")) > limit) {
+      throw new Error("SentryInsight response exceeds byte limit");
+    }
+    for (; ; ) {
+      const { done, value } = await reader.read();
+      if (done) return buffer.toString("utf8", 0, total);
+      if (value.byteLength > limit - total) throw new Error("SentryInsight response exceeds byte limit");
+      buffer.set(value, total);
+      total += value.byteLength;
+    }
+  } finally {
+    await reader.cancel().catch(() => {
+    });
+    reader.releaseLock();
+  }
+}
 var DEFAULT_TIMEOUT_MS = 1e4;
 var DEFAULT_RETRIES = 2;
 var DEFAULT_RETRY_BASE_DELAY_MS = 50;
@@ -106,7 +128,7 @@ var fetchCurrentManifestOnce = import_effect_runtime.Effect.fn("syncInsightFindi
   function* (fetchImpl, timeoutMs) {
     const response = yield* fetchInsight(import_current_insight_findings.CURRENT_FINDINGS_URL, "application/json", fetchImpl, timeoutMs);
     const payload = yield* import_effect_runtime.Effect.tryPromise({
-      try: () => response.json(),
+      try: async () => JSON.parse(await readBoundedText(response, 1024 * 1024)),
       catch: (error) => new import_effect_runtime.FeedPolicyError({
         url: import_current_insight_findings.CURRENT_FINDINGS_URL,
         message: (0, import_effect_runtime.extractErrorMessage)(error)
@@ -125,7 +147,7 @@ var fetchCurrentManifestOnce = import_effect_runtime.Effect.fn("syncInsightFindi
     }
     const edition = yield* fetchInsight(url, "text/html", fetchImpl, timeoutMs);
     yield* import_effect_runtime.Effect.tryPromise({
-      try: async () => verifyEdition(await edition.text(), manifest),
+      try: async () => verifyEdition(await readBoundedText(edition, 8 * 1024 * 1024), manifest),
       catch: (error) => new import_effect_runtime.FeedPolicyError({ url, message: (0, import_effect_runtime.extractErrorMessage)(error) })
     });
     return manifest;

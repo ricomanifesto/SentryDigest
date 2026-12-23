@@ -56,6 +56,7 @@ SentryDigest also owns the cross-portfolio primitives contracts shared across `S
 - `portfolio-primitives-verifier-v1.py` verifies exact byte parity against the canonical v1 artifacts and checks shared `publication/` kit files against `portfolio-primitives-v1.json`.
 - `portfolio-primitives-v2.json` preserves all v1 boundary, fetch, JEV, route provenance, and epistemic surface definitions while updating `publication_kit_files` digests to the v2 shared `publication/` kit (explicit admission lifecycle state machine and CAS-safe chronological release state machine).
 - `portfolio-primitives-verifier-v2.py` verifies exact byte parity against the canonical v2 artifacts (`ricomanifesto/SentryDigest`) and checks shared `publication/` kit files against `portfolio-primitives-v2.json`.
+- `portfolio-primitives-v4.json` and `portfolio-primitives-verifier-v4.py` pin the publisher with current-main authorization, full served-byte verification and run-bound admissions. Other primitive definitions are unchanged.
 - `portfolio-primitives-v3.json` pins the shared publisher that validates disabled builds without resuming a previous release. The other contract definitions are unchanged.
 - `portfolio-primitives-verifier-v3.py` checks the v3 kit and rejects partial or ambiguously framed downloads as unavailable before replacing a local copy.
 
@@ -64,6 +65,17 @@ Subcommands:
 - `fetch --artifact <contract|verifier> --canonical-output <path> [--canonical-url <url>] [--timeout-seconds 15]` exits `0` on success or `2` when the canonical artifact is unavailable or exceeds the size ceiling.
 - `compare --artifact <contract|verifier> --local-artifact <path> --canonical-artifact <path>` exits `0` on exact byte match, `2` when the canonical artifact is missing or unreadable, or `3` on local missing file or byte drift.
 - `verify-publication-kit --repo-root <path> [--contract-path <path>]` checks every file under `publication/` except `publication/site.json` against `publication_kit_files` in the contract, exiting `0` on exact parity or `3` on missing, modified, or unexpected files.
+
+### Workflows That Enforce Portfolio Primitives Version 4
+
+Release SentryDigest first. Consumers adopt the v4 files after the owner publishes them.
+
+- SentryDigest: `.github/workflows/validate.yml`
+- SentryDigest: `.github/workflows/publish-production.yml`
+- SentryInsight: `.github/workflows/validate.yml`
+- SentryInsight: `.github/workflows/generate-report.yml`
+- GRCInsight: `.github/workflows/ci.yml`
+- GRCInsight: `.github/workflows/generate-report.yml`
 
 ### Workflows That Enforce Portfolio Primitives Version 3
 

@@ -34,6 +34,7 @@ const REQUIRED_FILES = Object.freeze([
   "contracts/portfolio-primitives-v1.json",
   "contracts/portfolio-primitives-v2.json",
   "contracts/portfolio-primitives-v3.json",
+  "contracts/portfolio-primitives-v4.json",
   "contracts/reporting-connections-v1.json",
   "contracts/reporting-identity-v1.json",
   "cve-discovery-leads.json",
@@ -69,6 +70,7 @@ const EXCLUDED_FILES = Object.freeze(
     "contracts/portfolio-primitives-verifier-v1.py",
     "contracts/portfolio-primitives-verifier-v2.py",
     "contracts/portfolio-primitives-verifier-v3.py",
+    "contracts/portfolio-primitives-verifier-v4.py",
     "contracts/reporting-connections-verifier-v1.py",
     "contracts/reporting-identity-verifier-v1.py",
     "eslint.config.mjs",
@@ -147,7 +149,7 @@ export function assertPublicPath(
 ): void {
   const allowedDotFiles = options?.allowedDotFiles;
   const segments = relativePath.split("/");
-  if (path.isAbsolute(relativePath) || relativePath.includes("\\") || relativePath.includes("\0")) {
+  if (path.isAbsolute(relativePath) || relativePath.includes("\\") || /[\0\r\n]/.test(relativePath)) {
     fail(`${relativePath} is not a safe relative path`);
   }
   for (const segment of segments) {
@@ -611,7 +613,7 @@ function validatorClosure(git: GitRunner, entries: ReadonlyArray<TreeEntry>, rev
     if (
       path.posix.isAbsolute(relativePath)
       || relativePath.includes("\\")
-      || relativePath.includes("\0")
+      || /[\0\r\n]/.test(relativePath)
       || relativePath.split("/").some((segment) => !segment || segment === "." || segment === "..")
     ) {
       fail(`artifact validator dependency ${relativePath} is not a safe relative path`);

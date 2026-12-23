@@ -338,7 +338,7 @@ test('syncCurrentInsightFindings retries transient 5xx and succeeds without retr
       if (transientAttempts === 1) {
         return { ok: false, status: 503, json: async () => ({}) };
       }
-      return { ok: true, status: 200, json: async () => manifest };
+      return Response.json(manifest);
     },
   });
   assert.equal(transientAttempts, 2);

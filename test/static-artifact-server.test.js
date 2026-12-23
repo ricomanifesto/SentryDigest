@@ -147,7 +147,7 @@ function startServerProcess(t, root) {
 function rawRequest(port, target) {
   return new Promise((resolve) => {
     const socket = net.connect(port, '127.0.0.1', () => {
-      socket.write(`GET ${target} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n`);
+      socket.write(`GET ${target} HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nConnection: close\r\n\r\n`);
     });
     const chunks = [];
     socket.on('data', (chunk) => chunks.push(chunk));
@@ -173,4 +173,38 @@ test('a malformed request target gets a bounded error and the listener stays ali
     assert.equal((await rawRequest(port, '/')).status, 200, `listener alive after ${target}`);
   }
   assert.equal((await rawRequest(port, '//')).status, 400);
+});
+
+test('artifact preview binds Host to the listening loopback port', async t => {
+  const base = await startServer(t);
+  for (const host of ['example.invalid', '127.0.0.1:1']) {
+    const status = await new Promise((resolve, reject) => {
+      http.get(base, { headers: { host } }, response => {
+        response.resume();
+        resolve(response.statusCode);
+      }).on('error', reject);
+    });
+    assert.equal(status, 403);
+  }
+  assert.equal((await request(base, '/')).status, 200);
+});
+
+test('the browser runner passes the artifact store as data and validates the port', t => {
+  const configPath = require.resolve('../playwright.artifact.config.js');
+  const previous = { ...process.env };
+  t.after(() => {
+    process.env = previous;
+    delete require.cache[configPath];
+  });
+  process.env.STATIC_ARTIFACT_STORE = 'store with spaces';
+  process.env.STATIC_ARTIFACT_PORT = '4174';
+  const { webServer } = require(configPath);
+  assert.equal(webServer.url, 'http://127.0.0.1:4174/');
+  assert.equal(webServer.command, 'node scripts/serve-static-artifact.js');
+  assert.equal(webServer.env.STATIC_ARTIFACT_STORE, process.env.STATIC_ARTIFACT_STORE);
+  for (const port of ['4174extra', '0', '65536']) {
+    delete require.cache[configPath];
+    process.env.STATIC_ARTIFACT_PORT = port;
+    assert.throws(() => require(configPath), /port/i);
+  }
 });

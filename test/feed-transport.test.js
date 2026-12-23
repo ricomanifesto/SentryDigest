@@ -207,3 +207,26 @@ test('a parseable XML prefix from an aborted response cannot contribute to the s
   assert.deepEqual(snapshot.newsItems.map(item => item.title), ['Later story']);
   assert.deepEqual(snapshot.sourceContributions.map(source => source.name), [later.name]);
 });
+
+test('feed parsing rejects excessive item counts before normalization', async t => {
+  const entries = '<item><title>News</title></item>'.repeat(501);
+  mockTransport(t, [{ chunks: [XML.replace('</channel>', entries + '</channel>')] }]);
+  await assert.rejects(fetchRSSFeed(SOURCE), /item limit/);
+});
+
+test('invalid entries do not displace valid stories or poison source timestamps', async t => {
+  const entries = [
+    '<item><title>No link</title></item>',
+    '<item><title>Local</title><link>http://localhost/item</link></item>',
+    '<item><title>Private</title><link>https://192.168.2.3/item</link></item>',
+    '<item><title>Future</title><link>https://example.com/later</link><pubDate>2029-01-01</pubDate></item>',
+    '<item><title>Duplicate</title><link>https://example.com/update</link></item>',
+  ].join('');
+  mockTransport(t, [{ chunks: [XML.replace('</channel>', entries + '</channel>')] }]);
+  const result = await fetchNewsSnapshot({
+    sourceConfig: { enabledRssSources: [SOURCE], maxNewsItems: 2 },
+    now: new Date('2026-11-23T13:00:00Z'),
+  });
+  assert.deepEqual(result.newsItems.map(item => item.title), ['Security update']);
+  assert.equal(result.sourceContributions[0].lastContributedAt, '2026-11-23T12:00:00.000Z');
+});

@@ -102,7 +102,12 @@ test('sync atomically replaces a valid current snapshot', async () => {
     now: new Date('2026-08-13T23:00:00Z'),
     fetchImpl: async url => url.endsWith('.html')
       ? new Response(edition(MANIFEST))
-      : Response.json(MANIFEST),
+      : new Response(new ReadableStream({
+          start(controller) {
+            for (const byte of Buffer.from(JSON.stringify(MANIFEST))) controller.enqueue(Uint8Array.of(byte));
+            controller.close();
+          },
+        })),
     logger: { log() {}, warn() {} },
   });
 
@@ -195,4 +200,34 @@ test('sync context requires the attested report URL only when a snapshot exists'
     }),
     /cannot claim snapshot provenance/,
   );
+});
+
+test('oversized Insight responses are cancelled and preserve the last good snapshot', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-sync-bounds-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const outputPath = path.join(root, 'findings.json');
+  const saved = JSON.stringify(MANIFEST);
+  fs.writeFileSync(outputPath, saved);
+  for (const oversizedEdition of [false, true]) {
+    let cancelled = false;
+    const result = await syncCurrentInsightFindings({
+      outputPath, now: new Date('2026-08-13T23:00:00Z'), retries: 0,
+      logger: { log() {}, warn() {} },
+      fetchImpl: async (url, init) => {
+        assert.equal(init.redirect, 'error');
+        if (oversizedEdition && !url.endsWith('.html')) return Response.json(MANIFEST);
+        let count = 0;
+        return new Response(new ReadableStream({
+          pull(controller) {
+            if (++count > 10) return controller.close();
+            controller.enqueue(new Uint8Array(1024 * 1024));
+          },
+          cancel() { cancelled = true; },
+        }));
+      },
+    });
+    assert.equal(cancelled, true);
+    assert.equal(result.retained, true);
+    assert.equal(fs.readFileSync(outputPath, 'utf8'), saved);
+  }
 });

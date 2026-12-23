@@ -67,6 +67,7 @@ var REQUIRED_FILES = Object.freeze([
   "contracts/portfolio-primitives-v1.json",
   "contracts/portfolio-primitives-v2.json",
   "contracts/portfolio-primitives-v3.json",
+  "contracts/portfolio-primitives-v4.json",
   "contracts/reporting-connections-v1.json",
   "contracts/reporting-identity-v1.json",
   "cve-discovery-leads.json",
@@ -100,6 +101,7 @@ var EXCLUDED_FILES = Object.freeze(
     "contracts/portfolio-primitives-verifier-v1.py",
     "contracts/portfolio-primitives-verifier-v2.py",
     "contracts/portfolio-primitives-verifier-v3.py",
+    "contracts/portfolio-primitives-verifier-v4.py",
     "contracts/reporting-connections-verifier-v1.py",
     "contracts/reporting-identity-verifier-v1.py",
     "eslint.config.mjs",
@@ -162,7 +164,7 @@ function classifyTrackedPath(relativePath) {
 function assertPublicPath(relativePath, options) {
   const allowedDotFiles = options?.allowedDotFiles;
   const segments = relativePath.split("/");
-  if (import_node_path.default.isAbsolute(relativePath) || relativePath.includes("\\") || relativePath.includes("\0")) {
+  if (import_node_path.default.isAbsolute(relativePath) || relativePath.includes("\\") || /[\0\r\n]/.test(relativePath)) {
     fail(`${relativePath} is not a safe relative path`);
   }
   for (const segment of segments) {
@@ -550,7 +552,7 @@ function validatorClosure(git, entries, revision) {
   while (pending.length > 0) {
     const relativePath = pending.shift();
     if (files.has(relativePath)) continue;
-    if (import_node_path.default.posix.isAbsolute(relativePath) || relativePath.includes("\\") || relativePath.includes("\0") || relativePath.split("/").some((segment) => !segment || segment === "." || segment === "..")) {
+    if (import_node_path.default.posix.isAbsolute(relativePath) || relativePath.includes("\\") || /[\0\r\n]/.test(relativePath) || relativePath.split("/").some((segment) => !segment || segment === "." || segment === "..")) {
       fail(`artifact validator dependency ${relativePath} is not a safe relative path`);
     }
     const entry = byPath.get(relativePath);

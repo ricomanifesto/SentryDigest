@@ -5,6 +5,10 @@ const { defineConfig, devices } = require('@playwright/test');
 const port = process.env.STATIC_ARTIFACT_PORT || '4174';
 const store = process.env.STATIC_ARTIFACT_STORE;
 
+if (!/^[1-9][0-9]{0,4}$/.test(port) || Number(port) > 65535) {
+  throw new Error('STATIC_ARTIFACT_PORT must be an integer from 1 through 65535');
+}
+
 if (!store) {
   throw new Error('STATIC_ARTIFACT_STORE must name a store built by scripts/build-static-artifact.js');
 }
@@ -29,7 +33,8 @@ module.exports = defineConfig({
     },
   ],
   webServer: {
-    command: `node scripts/serve-static-artifact.js --store ${JSON.stringify(store)} --port ${port}`,
+    command: 'node scripts/serve-static-artifact.js',
+    env: { STATIC_ARTIFACT_STORE: store, STATIC_ARTIFACT_PORT: port },
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: false,
   },

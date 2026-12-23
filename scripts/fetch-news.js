@@ -57,6 +57,7 @@ var import_node_dns = __toESM(require("node:dns"));
 var import_node_http = __toESM(require("node:http"));
 var import_node_https = __toESM(require("node:https"));
 var import_rss_parser = __toESM(require("rss-parser"));
+var import_sax = require("sax");
 var import_effect_runtime = require("./effect-runtime");
 var import_feed_content_policy = require("./feed-content-policy");
 var import_render_news_html = require("./render-news-html");
@@ -79,7 +80,11 @@ var INVALID_FEED_DATE_FALLBACK = /* @__PURE__ */ new Date("1970-01-01T00:00:00.0
 var FEED_FETCH_LIMITS = Object.freeze({
   timeoutMs: 1e4,
   maxRedirects: 5,
-  maxBytes: 5 * 1024 * 1024
+  maxBytes: 5 * 1024 * 1024,
+  maxElements: 25e3,
+  maxDepth: 64,
+  maxItems: 500,
+  maxFieldLength: 128 * 1024
 });
 var DEFAULT_FETCH_CONCURRENCY = 6;
 function createDefaultSourceConfig(now = /* @__PURE__ */ new Date()) {
@@ -469,6 +474,35 @@ async function fetchFeedXml(value, options = {}) {
   }
   return exit.value;
 }
+function checkFeedStructure(xml) {
+  let depth = 0;
+  let elements = 0;
+  let items = 0;
+  const parser = (0, import_sax.parser)(true);
+  parser.ondoctype = () => {
+    throw new Error("Feed document types are not supported");
+  };
+  parser.onopentag = ({ name }) => {
+    if (++depth > FEED_FETCH_LIMITS.maxDepth || ++elements > FEED_FETCH_LIMITS.maxElements) {
+      throw new Error("Feed XML structure exceeds limit");
+    }
+    if (/(?:^|:)(?:item|entry)$/i.test(name) && ++items > FEED_FETCH_LIMITS.maxItems) {
+      throw new Error("Feed item limit exceeded");
+    }
+  };
+  parser.onclosetag = () => {
+    depth -= 1;
+  };
+  parser.write(xml).close();
+}
+function isPublicArticleLink(link) {
+  try {
+    (0, import_source_config_contract.assertPublicFeedUrl)(link);
+    return true;
+  } catch {
+    return false;
+  }
+}
 var fetchRSSFeedEffect = import_effect_runtime.Effect.fn("fetchRSSFeed")(function* (source, options = {}) {
   const retries = options.retries ?? 2;
   const xml = yield* fetchFeedXmlEffect(source.url, options).pipe(
@@ -481,22 +515,30 @@ var fetchRSSFeedEffect = import_effect_runtime.Effect.fn("fetchRSSFeed")(functio
     ) : (effect) => effect
   );
   const feed = yield* import_effect_runtime.Effect.tryPromise({
-    try: () => new import_rss_parser.default().parseString(xml),
+    try: async () => {
+      checkFeedStructure(xml);
+      return new import_rss_parser.default().parseString(xml);
+    },
     catch: (error) => new import_effect_runtime.FeedPolicyError({
       url: source.url,
       message: (0, import_effect_runtime.extractErrorMessage)(error)
     })
   });
-  return (feed.items || []).map((article) => {
+  return (feed.items || []).flatMap((article) => {
     const raw = article;
+    if (!article || !isPublicArticleLink(article.link) || !article.title || [article.title, article.link, article.contentSnippet, article.content, raw["content:encoded"], raw.description].some((field) => field != null && (typeof field !== "string" || field.length > FEED_FETCH_LIMITS.maxFieldLength))) {
+      return [];
+    }
+    const title = (0, import_feed_content_policy.normalizeFeedText)(article.title);
+    if (!title) return [];
     const outboundLinks = (0, import_cve_discovery_leads.extractOutboundLinksFromHtml)([
       raw["content:encoded"],
       article.content,
       raw.description
     ]);
-    return {
-      title: (0, import_feed_content_policy.normalizeFeedText)(article.title),
-      link: article.link || "",
+    return [{
+      title,
+      link: article.link,
       date: normalizeArticleDate({
         pubDate: article.pubDate,
         isoDate: article.isoDate,
@@ -507,7 +549,7 @@ var fetchRSSFeedEffect = import_effect_runtime.Effect.fn("fetchRSSFeed")(functio
         article.contentSnippet || article.content || raw.description || ""
       ),
       ...outboundLinks.length > 0 ? { outboundLinks } : {}
-    };
+    }];
   });
 });
 async function fetchRSSFeed(source, options = {}) {
@@ -530,6 +572,8 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
     concurrency = DEFAULT_FETCH_CONCURRENCY
   } = options;
   const sources = sourceConfig.enabledRssSources;
+  const latestDate = (options.now ?? /* @__PURE__ */ new Date()).getTime() + 5 * 6e4;
+  const eligible = (article) => Boolean(article?.title.trim()) && isPublicArticleLink(article.link) && article.date.getTime() <= latestDate && !(0, import_feed_content_policy.isVirtualEventPromotion)(article);
   const fetchResults = yield* import_effect_runtime.Effect.forEach(
     sources,
     (source) => import_effect_runtime.Effect.tryPromise({
@@ -546,7 +590,7 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
     const sourceName = sources[index].name;
     if (import_effect_runtime.Result.isSuccess(result)) {
       successfulLiveFetchCount += 1;
-      const eligibleArticles = result.success.filter((article) => !(0, import_feed_content_policy.isVirtualEventPromotion)(article));
+      const eligibleArticles = result.success.filter(eligible);
       allNewsArrays.push(eligibleArticles);
       sourceContributions.push({
         name: sourceName,
@@ -570,7 +614,7 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
       errorMessage
     );
     const retainedArticles = previousNewsItems.filter(
-      (article) => Boolean(article) && article.source === sourceName && !(0, import_feed_content_policy.isVirtualEventPromotion)(article)
+      (article) => Boolean(article) && article.source === sourceName && eligible(article)
     );
     if (retainedArticles.length > 0) {
       allNewsArrays.push(retainedArticles);
@@ -595,7 +639,12 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
     );
   }
   allNews.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  const newsItems = allNews.slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
+  const seen = /* @__PURE__ */ new Set();
+  const newsItems = allNews.filter(({ link }) => {
+    if (seen.has(link)) return false;
+    seen.add(link);
+    return true;
+  }).slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
   const selectedCounts = /* @__PURE__ */ new Map();
   for (const item of newsItems) {
     selectedCounts.set(item.source, (selectedCounts.get(item.source) || 0) + 1);
@@ -768,7 +817,8 @@ async function main() {
     }
     const snapshot = await fetchNewsSnapshot({
       sourceConfig,
-      previousNewsItems: existingNewsItems
+      previousNewsItems: existingNewsItems,
+      now
     });
     console.log(`Fetched ${snapshot.newsItems.length} news items from ${sources.length} active sources`);
     const insightSnapshotPath = import_node_path.default.join(__dirname, "../sentryinsight-findings.json");

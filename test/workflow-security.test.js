@@ -178,16 +178,30 @@ function localWorld(t) {
   };
 }
 
-test('provenance accepts the fresh producer commit and main ancestors despite a stale event SHA', (t) => {
+test('provenance accepts only the fresh producer commit even on reusable calls', (t) => {
   const world = localWorld(t);
+  const result = world.run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.outputs, `source_sha=${world.generatedSha}\n`);
+  assert.equal(result.head, world.eventSha);
   world.advanceMain();
-  for (const source of [world.generatedSha, world.eventSha]) {
-    const result = world.run({ source });
-    assert.equal(result.status, 0, result.stderr);
-    assert.equal(result.outputs, `source_sha=${source}\n`);
-    assert.equal(result.head, world.eventSha, 'verification does not select requested code');
+  for (const source of [world.generatedSha, world.eventSha, '']) {
+    const stale = world.run({ source });
+    assert.notEqual(stale.status, 0);
+    assert.equal(stale.outputs, '');
+    assert.match(stale.stderr, /current main/);
   }
-  assert.equal(world.run({ source: '', event: 'push' }).outputs, `source_sha=${world.eventSha}\n`);
+});
+
+test('manual recovery requires the owner as both original actor and rerun actor', () => {
+  const [guard] = parse(publisher()).jobs.publish.steps;
+  assert.equal(guard.if, "inputs.invocation != 'publish' && inputs.invocation != 'resume'");
+  const env = { OWNER: 'owner', ACTOR: 'owner', TRIGGER: 'owner', EVENT: 'workflow_dispatch' };
+  const check = changes => spawnSync('bash', ['-c', guard.run], { env: { ...env, ...changes } }).status;
+  assert.equal(check({}), 0);
+  for (const changes of [{ ACTOR: 'collaborator' }, { TRIGGER: 'collaborator' }, { EVENT: 'schedule' }]) {
+    assert.notEqual(check(changes), 0);
+  }
 });
 
 test('provenance rejects other branches, incomplete or unknown commits before selecting code', (t) => {

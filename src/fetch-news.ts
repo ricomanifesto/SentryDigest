@@ -4,6 +4,7 @@ import dns from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import Parser from "rss-parser";
+import { parser as xmlParser } from "sax";
 import {
   Cause,
   Effect,
@@ -79,6 +80,10 @@ export const FEED_FETCH_LIMITS = Object.freeze({
   timeoutMs: 10000,
   maxRedirects: 5,
   maxBytes: 5 * 1024 * 1024,
+  maxElements: 25_000,
+  maxDepth: 64,
+  maxItems: 500,
+  maxFieldLength: 128 * 1024,
 });
 
 export const DEFAULT_FETCH_CONCURRENCY = 6;
@@ -605,6 +610,34 @@ export async function fetchFeedXml(
   return exit.value;
 }
 
+// Count structure without allocating a complete object tree or parsing item HTML.
+function checkFeedStructure(xml: string): void {
+  let depth = 0;
+  let elements = 0;
+  let items = 0;
+  const parser = xmlParser(true);
+  parser.ondoctype = () => { throw new Error("Feed document types are not supported"); };
+  parser.onopentag = ({ name }) => {
+    if (++depth > FEED_FETCH_LIMITS.maxDepth || ++elements > FEED_FETCH_LIMITS.maxElements) {
+      throw new Error("Feed XML structure exceeds limit");
+    }
+    if (/(?:^|:)(?:item|entry)$/i.test(name) && ++items > FEED_FETCH_LIMITS.maxItems) {
+      throw new Error("Feed item limit exceeded");
+    }
+  };
+  parser.onclosetag = () => { depth -= 1; };
+  parser.write(xml).close();
+}
+
+function isPublicArticleLink(link: unknown): link is string {
+  try {
+    assertPublicFeedUrl(link);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Parse only XML returned by the bounded, public-destination transport.
 export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
   source: { readonly name: string; readonly url: string },
@@ -624,7 +657,10 @@ export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
   );
 
   const feed = yield* Effect.tryPromise({
-    try: () => new Parser().parseString(xml),
+    try: async () => {
+      checkFeedStructure(xml);
+      return new Parser().parseString(xml);
+    },
     catch: (error) =>
       new FeedPolicyError({
         url: source.url,
@@ -632,16 +668,23 @@ export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
       }),
   });
 
-  return (feed.items || []).map((article): FetchedNewsArticle => {
+  return (feed.items || []).flatMap((article): FetchedNewsArticle[] => {
     const raw = article as unknown as Record<string, unknown>;
+    if (!article || !isPublicArticleLink(article.link) || !article.title ||
+        [article.title, article.link, article.contentSnippet, article.content, raw["content:encoded"], raw.description]
+          .some(field => field != null && (typeof field !== "string" || field.length > FEED_FETCH_LIMITS.maxFieldLength))) {
+      return [];
+    }
+    const title = normalizeFeedText(article.title);
+    if (!title) return [];
     const outboundLinks = extractOutboundLinksFromHtml([
       raw["content:encoded"],
       article.content,
       raw.description,
     ]);
-    return {
-      title: normalizeFeedText(article.title),
-      link: article.link || "",
+    return [{
+      title,
+      link: article.link,
       date: normalizeArticleDate({
         pubDate: article.pubDate,
         isoDate: article.isoDate,
@@ -652,7 +695,7 @@ export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
         article.contentSnippet || article.content || raw.description || "",
       ),
       ...(outboundLinks.length > 0 ? { outboundLinks } : {}),
-    };
+    }];
   });
 });
 
@@ -704,6 +747,10 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
     concurrency = DEFAULT_FETCH_CONCURRENCY,
   } = options;
   const sources = sourceConfig.enabledRssSources;
+  const latestDate = (options.now ?? new Date()).getTime() + 5 * 60_000;
+  const eligible = (article: FetchedNewsArticle) =>
+    Boolean(article?.title.trim()) && isPublicArticleLink(article.link) &&
+    article.date.getTime() <= latestDate && !isVirtualEventPromotion(article);
 
   const fetchResults = yield* Effect.forEach(
     sources,
@@ -730,7 +777,7 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
     const sourceName = sources[index].name;
     if (Result.isSuccess(result)) {
       successfulLiveFetchCount += 1;
-      const eligibleArticles = result.success.filter((article) => !isVirtualEventPromotion(article));
+      const eligibleArticles = result.success.filter(eligible);
       allNewsArrays.push(eligibleArticles);
       sourceContributions.push({
         name: sourceName,
@@ -758,7 +805,7 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
       (article) =>
         Boolean(article)
         && article.source === sourceName
-        && !isVirtualEventPromotion(article),
+        && eligible(article),
     );
     if (retainedArticles.length > 0) {
       allNewsArrays.push(retainedArticles);
@@ -789,7 +836,12 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
   // Keep full text for exclusions above. Only shorten the selected articles.
   allNews.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  const newsItems = allNews.slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
+  const seen = new Set<string>();
+  const newsItems = allNews.filter(({ link }) => {
+    if (seen.has(link)) return false;
+    seen.add(link);
+    return true;
+  }).slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
   const selectedCounts = new Map<string, number>();
   for (const item of newsItems) {
     selectedCounts.set(item.source, (selectedCounts.get(item.source) || 0) + 1);
@@ -1014,6 +1066,7 @@ async function main(): Promise<void> {
     const snapshot = await fetchNewsSnapshot({
       sourceConfig,
       previousNewsItems: existingNewsItems,
+      now,
     });
     console.log(`Fetched ${snapshot.newsItems.length} news items from ${sources.length} active sources`);
 

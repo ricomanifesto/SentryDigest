@@ -19,6 +19,7 @@ KIT_VERIFIERS = (
     (CONTRACTS / "portfolio-primitives-verifier-v1.py", "portfolio-primitives-v1.json"),
     (CONTRACTS / "portfolio-primitives-verifier-v2.py", "portfolio-primitives-v2.json"),
     (CONTRACTS / "portfolio-primitives-verifier-v3.py", "portfolio-primitives-v3.json"),
+    (CONTRACTS / "portfolio-primitives-verifier-v4.py", "portfolio-primitives-v4.json"),
 )
 
 

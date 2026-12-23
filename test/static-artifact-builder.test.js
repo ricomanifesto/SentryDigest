@@ -55,6 +55,7 @@ const PUBLIC_FILES = {
   'contracts/portfolio-primitives-v1.json': '{"schema_version":1,"contract":"portfolio-primitives","version":1}\n',
   'contracts/portfolio-primitives-v2.json': '{"schema_version":1,"contract":"portfolio-primitives","version":2}\n',
   'contracts/portfolio-primitives-v3.json': '{"schema_version":1,"contract":"portfolio-primitives","version":3}\n',
+  'contracts/portfolio-primitives-v4.json': '{"schema_version":1,"contract":"portfolio-primitives","version":4}\n',
   'contracts/reporting-connections-v1.json': '{"schema_version":1,"contract":"reporting-connections","version":1}\n',
   'contracts/reporting-identity-v1.json': '{"version":1}\n',
   LICENSE: 'MIT License\n',
@@ -70,6 +71,7 @@ const PRIVATE_OR_SOURCE_FILES = {
   'contracts/portfolio-primitives-verifier-v1.py': 'print("verify")\n',
   'contracts/portfolio-primitives-verifier-v2.py': 'print("verify")\n',
   'contracts/portfolio-primitives-verifier-v3.py': 'print("verify")\n',
+  'contracts/portfolio-primitives-verifier-v4.py': 'print("verify")\n',
   'contracts/reporting-connections-verifier-v1.py': 'print("verify")\n',
   'contracts/reporting-identity-verifier-v1.py': 'print("verify")\n',
   'package.json': '{"name":"fixture"}\n',
@@ -699,6 +701,7 @@ test('content gate on committed content keeps the accepted build', async (t) => 
     'contracts/exploitation-signals-v1.json',
     'contracts/portfolio-primitives-v2.json',
     'contracts/portfolio-primitives-v3.json',
+    'contracts/portfolio-primitives-v4.json',
     'contracts/reporting-connections-v1.json',
     'digest-bundle.json',
     'connections-30d.json',
@@ -873,4 +876,11 @@ test('excludes evals/ tooling and evaluation task packages from the static site 
   assert.equal(listFiles(result.artifactDir).some((file) => file.startsWith('evals/')), false);
   assert.ok(result.excludedPaths.includes('evals/task_harness.py'));
   assert.ok(result.excludedPaths.includes('evals/tasks/example/task.toml'));
+});
+
+test('inventory paths cannot span lines', () => {
+  const { assertPublicPath } = require('../scripts/build-static-artifact');
+  for (const value of ['archive/a\nb', 'assets/a\rb']) {
+    assert.throws(() => assertPublicPath(value), /safe relative path/);
+  }
 });

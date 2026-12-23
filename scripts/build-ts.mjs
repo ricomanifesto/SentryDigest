@@ -17,6 +17,7 @@ const EXTERNAL_PACKAGES = [
   "cheerio",
   "rss",
   "rss-parser",
+  "sax",
   "../publication/kit/config",
   "../publication/site.json",
 ];

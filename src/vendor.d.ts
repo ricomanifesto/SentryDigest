@@ -32,3 +32,14 @@ declare module "rss" {
 
   export = RSS;
 }
+
+declare module "sax" {
+  interface XmlParser {
+    onopentag: (tag: { name: string }) => void;
+    onclosetag: () => void;
+    ondoctype: () => void;
+    write(text: string): XmlParser;
+    close(): void;
+  }
+  export function parser(strict: boolean): XmlParser;
+}

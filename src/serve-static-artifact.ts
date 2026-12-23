@@ -74,6 +74,10 @@ export function createArtifactServer(options: {
       body?: string | Buffer,
     ) => void,
   ) => {
+    if (request.headers.host !== `127.0.0.1:${request.socket.localPort}`) {
+      send(403);
+      return;
+    }
     if (!request.method || !["GET", "HEAD"].includes(request.method)) {
       send(405, { Allow: "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" }, "Method not allowed\n");
       return;
@@ -160,7 +164,7 @@ function runCli(): void {
     const index = args.indexOf(name);
     return index === -1 ? undefined : args[index + 1];
   };
-  const store = option("--store");
+  const store = option("--store") ?? process.env.STATIC_ARTIFACT_STORE;
   const port = Number.parseInt(option("--port") || process.env.STATIC_ARTIFACT_PORT || "4174", 10);
   if (!store) {
     console.error("usage: serve-static-artifact.js --store <store> [--port <port>]");
