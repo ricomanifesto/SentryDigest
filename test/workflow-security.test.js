@@ -100,16 +100,22 @@ test('privileged workflow actions use the reviewed immutable upstream commits', 
   }
 });
 
-test('only the final publisher step receives a repository-scoped App token after the gates', () => {
-  const workflow = parse(publisher());
-  const { environment, steps } = workflow.jobs.publish;
-  assert.equal(environment, 'sentrydigest-publisher');
-  assert.equal(workflow.on.workflow_call.secrets.PUBLISHER_APP_PRIVATE_KEY.required, false);
+test('the scheduled publisher passes only the named repository token and environment key', () => {
   const callers = fs.readdirSync(path.join(ROOT, '.github/workflows'))
     .filter(name => /\.ya?ml$/.test(name))
     .flatMap(name => Object.values(parse(readWorkflow(name)).jobs))
     .filter(job => job.uses === './.github/workflows/publish-production.yml');
-  assert.deepEqual(callers.map(job => job.secrets), [{ REPO_ACCESS_TOKEN: '${{ secrets.REPO_ACCESS_TOKEN }}' }]);
+  assert.deepEqual(callers.map(job => job.secrets), [{
+    REPO_ACCESS_TOKEN: '${{ secrets.REPO_ACCESS_TOKEN }}',
+    PUBLISHER_APP_PRIVATE_KEY: '${{ secrets.PUBLISHER_APP_PRIVATE_KEY }}',
+  }]);
+});
+
+test('only the final publisher step receives a repository-scoped App token after the gates', () => {
+  const workflow = parse(publisher());
+  const { environment, steps } = workflow.jobs.publish;
+  assert.equal(environment, 'sentrydigest-publisher');
+  assert.equal(workflow.on.workflow_call.secrets.PUBLISHER_APP_PRIVATE_KEY.required, true);
   const mint = steps.at(-2);
   const writer = steps.at(-1);
   assert.equal(mint.id, 'publisher_token');
