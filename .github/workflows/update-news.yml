@@ -189,6 +189,5 @@ jobs:
       source_sha: ${{ needs.update-news.outputs.head_sha }}
     secrets:
       REPO_ACCESS_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN }}
-    # The reusable publisher cannot elevate its caller's token.
     permissions:
-      contents: write
+      contents: read

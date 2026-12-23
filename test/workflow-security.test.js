@@ -10,6 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const readWorkflow = (name) => fs.readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8');
 const publisher = () => readWorkflow('publish-production.yml');
 const ACTION_PINS = {
+  'actions/create-github-app-token': 'acaece7d8da19e4b5d04e168913c70a76932682e',
   'actions/checkout': '3d3c42e5aac5ba805825da76410c181273ba90b1',
   'actions/setup-node': '249970729cb0ef3589644e2896645e5dc5ba9c38',
   'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9',
@@ -25,13 +26,13 @@ function provenanceShell() {
 }
 
 test('workflows default to read-only, bound runner time and restrict write access to main', () => {
-  const writers = new Set(['update-news.yml/update-news', 'update-news.yml/publish', 'publish-production.yml/publish']);
   for (const file of fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(name => /\.ya?ml$/.test(name))) {
     const workflow = parse(readWorkflow(file));
     assert.deepEqual(workflow.permissions, { contents: 'read' }, file);
     for (const [name, job] of Object.entries(workflow.jobs)) {
       const id = file + '/' + name;
-      if (writers.has(id)) {
+      if (id === 'update-news.yml/update-news') {
+        assert.deepEqual(job.permissions, { contents: 'write' }, id);
         assert.equal(job.if, "github.ref == 'refs/heads/main'", id);
       } else {
         assert.deepEqual(job.permissions ?? workflow.permissions, { contents: 'read' }, id);
@@ -97,6 +98,46 @@ test('privileged workflow actions use the reviewed immutable upstream commits', 
     }
     assert.match(readWorkflow(file), /package-manager-cache: false/);
   }
+});
+
+test('only the final publisher step receives a repository-scoped App token after the gates', () => {
+  const workflow = parse(publisher());
+  const { environment, steps } = workflow.jobs.publish;
+  assert.equal(environment, 'sentrydigest-publisher');
+  assert.equal(workflow.on.workflow_call.secrets.PUBLISHER_APP_PRIVATE_KEY.required, false);
+  const callers = fs.readdirSync(path.join(ROOT, '.github/workflows'))
+    .filter(name => /\.ya?ml$/.test(name))
+    .flatMap(name => Object.values(parse(readWorkflow(name)).jobs))
+    .filter(job => job.uses === './.github/workflows/publish-production.yml');
+  assert.deepEqual(callers.map(job => job.secrets), [{ REPO_ACCESS_TOKEN: '${{ secrets.REPO_ACCESS_TOKEN }}' }]);
+  const mint = steps.at(-2);
+  const writer = steps.at(-1);
+  assert.equal(mint.id, 'publisher_token');
+  assert.equal(mint.uses, 'actions/create-github-app-token@' + ACTION_PINS['actions/create-github-app-token']);
+  assert.deepEqual(mint.with, {
+    'client-id': '${{ vars.PUBLISHER_APP_CLIENT_ID }}',
+    'private-key': '${{ secrets.PUBLISHER_APP_PRIVATE_KEY }}',
+    'permission-contents': 'write',
+  });
+  assert.equal(mint.if, undefined);
+  assert.ok(!mint['continue-on-error']);
+  for (const name of ['Authorize recovery operations', 'Verify source provenance', 'Verify publication kit parity', 'Run repository gate']) {
+    assert.ok(steps.slice(0, -2).some(step => step.name === name && !step['continue-on-error']), name);
+  }
+  assert.equal(writer.name, 'Run publisher');
+  assert.equal(writer.env.PUSH_TOKEN, '${{ steps.publisher_token.outputs.token }}');
+  assert.equal(writer.env.REPO_ACCESS_TOKEN, '${{ secrets.REPO_ACCESS_TOKEN }}');
+  assert.doesNotMatch(JSON.stringify(steps.slice(0, -2)), /PUBLISHER_APP_|publisher_token|REPO_ACCESS_TOKEN/);
+  assert.doesNotMatch(publisher(), /github\.token|GITHUB_TOKEN/);
+  const run = token => spawnSync('bash', ['-e', '-c', 'node() { echo invoked; }\n' + writer.run], {
+    encoding: 'utf8', env: { INVOCATION: 'resume', PUSH_TOKEN: token },
+  });
+  const missing = run('');
+  assert.notEqual(missing.status, 0);
+  assert.equal(missing.stdout, '');
+  const ready = run('synthetic');
+  assert.equal(ready.status, 0, ready.stderr);
+  assert.equal(ready.stdout.trim(), 'invoked');
 });
 
 test('manual and reusable publisher paths and the producer jobs are main-only', () => {
@@ -262,16 +303,16 @@ test('only Git writers receive an ephemeral repository-scoped helper, including 
   const lookup = (url, config) => spawnSync('git', ['credential', 'fill'], {
     input: 'url=' + url + '\n\n', cwd: directory, encoding: 'utf8', env: { ...env, ...config },
   });
-  for (const [file, writer] of [
-    ['update-news.yml', 'Commit and push if changes'],
-    ['publish-production.yml', 'Run publisher'],
+  for (const [file, writer, tokenSource] of [
+    ['update-news.yml', 'Commit and push if changes', '${{ github.token }}'],
+    ['publish-production.yml', 'Run publisher', '${{ steps.publisher_token.outputs.token }}'],
   ]) {
     const workflow = parse(readWorkflow(file));
     const steps = Object.values(workflow.jobs).flatMap(job => job.steps ?? []);
     const writerSteps = steps.filter(step => step.env?.PUSH_TOKEN);
     assert.deepEqual(writerSteps.map(step => step.name), [writer]);
     const settings = writerSteps[0].env;
-    assert.equal(settings.PUSH_TOKEN, '${{ github.token }}');
+    assert.equal(settings.PUSH_TOKEN, tokenSource);
     const config = { PUSH_TOKEN: token };
     for (const [key, value] of Object.entries(settings)) {
       if (!key.startsWith('GIT_CONFIG_')) continue;
