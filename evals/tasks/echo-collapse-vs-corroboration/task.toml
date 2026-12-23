@@ -1,0 +1,19 @@
+schema_version = 1
+name = "echo-collapse-vs-corroboration"
+description = "Distinguish multi-outlet source-echo clusters citing one upstream advisory from independent frontline MDR corroboration, and report stale feed gaps without collapsing unobserved coverage to zero vendor activity."
+
+artifacts = ["/workspace/output/corroboration-audit.json"]
+
+[environment]
+dockerfile = "environment/Dockerfile"
+network_mode = "no-network"
+
+[agent]
+user = "agent"
+
+[verifier]
+environment_mode = "separate"
+
+[verifier.environment]
+dockerfile = "tests/Dockerfile"
+network_mode = "no-network"

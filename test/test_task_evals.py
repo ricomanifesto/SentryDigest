@@ -41,6 +41,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 TASKS_DIR = REPO_ROOT / "evals" / "tasks"
 TRIAGE_TASK = TASKS_DIR / "digest-triage-and-lead-epistemics"
 MULTIDAY_TASK = TASKS_DIR / "multi-day-thread-immutability"
+ECHO_TASK = TASKS_DIR / "echo-collapse-vs-corroboration"
 PINNED_IMAGE = "python:3.11-slim@sha256:" + "a" * 64
 
 
@@ -157,7 +158,7 @@ class TaskEvalsTests(unittest.TestCase):
         self.assertEqual(DEFAULT_CONTAINER_WORKSPACE, "/workspace")
         self.assertEqual(DEFAULT_CONTAINER_TESTS, "/tests")
         self.assertEqual(DEFAULT_CONTAINER_VERIFIER_LOGS, "/logs/verifier")
-        for task_dir in (TRIAGE_TASK, MULTIDAY_TASK):
+        for task_dir in (TRIAGE_TASK, MULTIDAY_TASK, ECHO_TASK):
             with self.subTest(task=task_dir.name):
                 report = lint_task(task_dir)
                 self.assertTrue(report.ok, report.to_dict())
@@ -434,6 +435,23 @@ class TaskEvalsTests(unittest.TestCase):
                 self.assertTrue(regraded.passed, regraded.to_dict())
                 self.assertEqual(len(regraded.steps), 2)
 
+    def test_oracle_and_regrade_on_echo_collapse_task_both_solutions(self) -> None:
+        for sol_id in ("1", "2"):
+            with self.subTest(solution_id=sol_id):
+                trial_dir = self.root / f"echo-sol-{sol_id}"
+                result = run_oracle_trial(ECHO_TASK, trial_dir, solution_id=sol_id)
+                self.assertTrue(result.passed, result.to_dict())
+                self.assertEqual(result.reward, 1.0)
+                self.assertEqual(result.blocking_failures, 0)
+                self.assertTrue((trial_dir / "result.json").is_file())
+                self.assertTrue((trial_dir / "artifacts" / "manifest.json").is_file())
+
+                regrade_dir = self.root / f"echo-regrade-{sol_id}"
+                regraded = regrade_trial(ECHO_TASK, trial_dir, regrade_dir)
+                self.assertTrue(regraded.passed, regraded.to_dict())
+                self.assertEqual(regraded.regraded_from, trial_dir.name)
+                self.assertEqual(regraded.artifacts_manifest, result.artifacts_manifest)
+
     def test_multistep_early_stopping_and_mean_strategy(self) -> None:
         task = _create_minimal_task(self.root, multi_step=True)
         out_early = self.root / "early-stop"
@@ -455,6 +473,7 @@ class TaskEvalsTests(unittest.TestCase):
             TRIAGE_TASK / "tests" / "selftest_verifier.py",
             MULTIDAY_TASK / "steps" / "step-1" / "tests" / "selftest_verifier.py",
             MULTIDAY_TASK / "steps" / "step-2" / "tests" / "selftest_verifier.py",
+            ECHO_TASK / "tests" / "selftest_verifier.py",
         ]
         for script in selftests:
             with self.subTest(script=script.relative_to(REPO_ROOT).as_posix()):
