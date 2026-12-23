@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
   "issue_date": "2026-12-23",
-  "generated_at": "2026-12-23T18:09:27.100Z",
+  "generated_at": "2026-12-23T19:08:33.186Z",
   "insight_context": {
     "schema_version": 2,
     "mode": "current",
-    "checked_at": "2026-12-23T18:09:13.576Z",
+    "checked_at": "2026-12-23T19:08:20.226Z",
     "report_date": "2026-12-23",
     "manifest_generated_at": "2026-12-23T15:26:52Z",
     "report_url": "https://sentryinsight.ricomanifesto.com/",
@@ -18,6 +18,15 @@
   },
   "articles": [
     {
+      "id": "reporting-fd56b5cbea44",
+      "title": "W3C resets all account passwords after hackers breach its systems",
+      "link": "https://www.bleepingcomputer.com/news/security/w3c-resets-all-account-passwords-after-hackers-breach-its-systems/",
+      "date": "2026-12-23T18:33:14.000Z",
+      "source": "Bleeping Computer",
+      "summary": "The World Wide Web Consortium (W3C) disclosed a security breach that exposed account credentials, internal databases, emails, confidential documents, and source code…",
+      "firstSeen": "2026-12-23T19:08:21.723Z"
+    },
+    {
       "id": "reporting-789d5377403f",
       "title": "DigiCert, Barnes & Noble sites compromised to steal credit cards",
       "link": "https://www.bleepingcomputer.com/news/security/digicert-barnes-and-noble-sites-compromised-to-steal-credit-cards/",
@@ -25,6 +34,15 @@
       "source": "Bleeping Computer",
       "summary": "Hackers compromised third-party scripts used by companies including DigiCert and Barnes & Noble, planting malicious code that stole payment card data from DigiCert's checkout page…",
       "firstSeen": "2026-12-23T18:09:14.925Z"
+    },
+    {
+      "id": "reporting-f23dc8a2ef45",
+      "title": "'SyncPress' Campaign Kicks Off WordPress Attackapalooza",
+      "link": "https://www.darkreading.com/application-security/syncpress-campaign-wordpress-attackapalooza",
+      "date": "2026-12-23T17:05:31.000Z",
+      "source": "Dark Reading",
+      "summary": "A single campaign combines credential-stealing malware, ClickFix attacks, and payment skimming to profit off compromised WordPress admins, visitors, and shoppers.",
+      "firstSeen": "2026-12-23T19:08:21.723Z"
     },
     {
       "id": "reporting-b3c8df720cee",
@@ -151,6 +169,15 @@
       "source": "Trail of Bits",
       "summary": "Before you can migrate to post-quantum cryptography, you need to know which cryptographic algorithms your code uses. Today we’re releasing Cryptogrep, a static analysis tool that finds and inventories cryptographic use across an entire codebase. It lets you identify use of 256-bit elliptic curve cryptography or non-post-quantum cryptography and builds a CycloneDX inventory for your codebase. Cryptogrep supports 26 libraries across nine languages, including Go, Java, Kotlin, JavaScript, TypeScript, Python, Swift, C, and C++. Answering the call to accelerate post-quantum migration On December 2, the NSA released new guidance urging US companies to accelerate their transition to post-quantum cryptography. On December 5, OpenAI and Anthropic released a joint statement confirming that both labs had independently identified previously unknown weaknesses in cryptographic algorithms used to secure the internet. Together, they urged developers to migrate to post-quantum primitives that do not share these weaknesses. However, migrating to quantum-safe alternatives is a multi-step process and requires an up-to-date inventory of the cryptographic code running in your systems. Reviewing internal codebases for cryptographic use is time-consuming and error-prone, and determining which algorithms are vulnerable to quantum attackers requires domain-specific expertise. Why we made Cryptogrep We built Cryptogrep to expedite this work. Cryptogrep searches an entire codebase for calls to known cryptographic libraries and accesses to cryptographic variables like keys and domain parameters. It records these and outputs the results to stdout as a report. You can also produce the inventory as JSON (which can be passed to downstream tools and agents), SARIF (for use with GitHub code scanning), or a CycloneDX cryptographic bill of materials (CBOM), which represents a point-in-time inventory of all cryptography used in the codebase. Here is an example of running Cryptogrep to find instances of ChaCha20 and XChaCha20 in the Go implementation of the WireGuard VPN. Cryptogrep attempts to classify each cryptographic use by its algorithm (e.g., AES-256, SHA-256, or ChaCha20-Poly1305) and operation (e.g., encrypt, decrypt, sign, or verify), and also displays the corresponding key size when this is known. Figure 1: Cryptogrep finding uses of ChaCha20 and XChaCha20 in the Go implementation of the WireGuard VPN We can also use Cryptogrep to identify uses of non-post-quantum secure algorithms. WireGuard relies on the X25519 key exchange, which is not post-quantum secure. This is correctly flagged by the quantum-vulnerable policy, which ships with Cryptogrep. Figure 2: quantum-vulnerable flags use of a non-post-quantum-secure algorithm Cryptographic uses where the underlying algorithm is unknown are flagged separately to ensure nothing is missed. 26 libraries, nine languages, and counting Since Cryptogrep recognizes calls, types, and constants defined by commonly used cryptographic libraries, it only works with libraries that have already been cataloged. Today, the tool supports 26 libraries across nine different languages, including the following: Go: crypto, x/crypto, and Tink Java and Kotlin: JDK (java.security, javax.crypto, javax.net.ssl), Bouncy Castle (including Spongy Castle), Android (Keystore, biometrics, TLS), AndroidX Security, and AndroidX Biometric JavaScript and TypeScript: Node.js (crypto, tls), Web Crypto (crypto.subtle), jsonwebtoken, and jose Python: the standard library (hashlib, hmac, secrets, ssl), cryptography, and bcrypt Swift: CryptoKit (also swift-crypto’s Crypto), Security, CommonCrypto, and CryptoExtras C and C++: OpenSSL, macOS/iOS CommonCrypto, Security, libsodium, Mbed TLS (including PSA Crypto), Windows CNG, and Windows CryptoAPI We’re planning to extend support for additional languages and libraries over the coming weeks and months. Build your cryptographic inventory Please download Cryptogrep, run it on your code, and tell us if it’s useful! If there is a library or language you use that is missing from the list of supported…",
       "firstSeen": "2026-12-23T12:11:18.180Z"
+    },
+    {
+      "id": "reporting-c231f62fa340",
+      "title": "CISA Adds Four Known Exploited Vulnerabilities to Catalog",
+      "link": "https://www.cisa.gov/news-events/alerts/2026/12/23/cisa-adds-four-known-exploited-vulnerabilities-catalog",
+      "date": "2026-12-23T12:00:00.000Z",
+      "source": "CISA Cybersecurity Advisories",
+      "summary": "CISA has added four new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog, based on evidence of active exploitation. CVE-2026-125615 Six Apart Movable Type OS Command Injection Vulnerability CVE-2026-144980 Six Apart Movable Type Observable Discrepancy Vulnerability CVE-2026-156441 Quantum CatDV Server Missing Authentication for Critical Function Vulnerability CVE-2026-156442 Quantum CatDV Server Improper Neutralization of Special Elements used in an SQL Command Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities. CISA will continue to add vulnerabilities to the catalog that meet the specified criteria. Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form. Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.",
+      "firstSeen": "2026-12-23T19:08:21.723Z"
     },
     {
       "id": "reporting-0d3d09ed0caa",
@@ -331,6 +358,15 @@
       "source": "Dark Reading",
       "summary": "A researcher chained a path traversal flaw with a number of issues in Google Messages to achieve remote code execution without any user interaction.",
       "firstSeen": "2026-12-22T21:06:46.299Z"
+    },
+    {
+      "id": "reporting-3dfee51dbd73",
+      "title": "How we got Gemini back to the frontier",
+      "link": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
+      "date": "2026-12-22T19:20:00.000Z",
+      "source": "Google Safety & Security",
+      "summary": "Melvin Johnson shares how his team rebuilt Gemini post-training, builds safe agents, and tests daily with 100,000 Google engineers.",
+      "firstSeen": "2026-12-23T19:08:21.723Z"
     },
     {
       "id": "reporting-93602a7abf7a",
