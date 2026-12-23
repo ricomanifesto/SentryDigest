@@ -2,13 +2,100 @@
   "schema_version": 1,
   "issue_date": "2026-12-23",
   "issue_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/",
-  "generated_at": "2026-12-23T09:09:34.650Z",
+  "generated_at": "2026-12-23T12:11:30.880Z",
   "source_health_summary": {
     "configured_sources": 20,
     "enabled_sources": 20,
-    "contributing_sources": 15
+    "contributing_sources": 13
   },
   "items": [
+    {
+      "url": "https://blog.trailofbits.com/2026/12/23/its-10-p.m.-do-you-know-what-your-crypto-is-doing/",
+      "canonical_url_sha256": "f362ecab27a77ad0184df4b53e447c5446c33820b709e5773dcb3c86927968c1",
+      "reporting_fragment": "#reporting-f362ecab27a7",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-f362ecab27a7",
+      "title": "It’s 10 p.m. Do you know what your crypto is doing?",
+      "summary": "Before you can migrate to post-quantum cryptography, you need to know which cryptographic algorithms your code uses. Today we’re releasing Cryptogrep, a static analysis tool that finds and inventories cryptographic use across an entire codebase. It lets you identify use of 256-bit elliptic curve cryptography or non-post-quantum cryptography and builds a CycloneDX inventory for your codebase. Cryptogrep supports 26 libraries across nine languages, including Go, Java, Kotlin, JavaScript, TypeScript, Python, Swift, C, and C++. Answering the call to accelerate post-quantum migration On December 2, the NSA released new guidance urging US companies to accelerate their transition to post-quantum cryptography. On December 5, OpenAI and Anthropic released a joint statement confirming that both labs had independently identified previously unknown weaknesses in cryptographic algorithms used to secure the internet. Together, they urged developers to migrate to post-quantum primitives that do not share these weaknesses. However, migrating to quantum-safe alternatives is a multi-step process and requires an up-to-date inventory of the cryptographic code running in your systems. Reviewing internal codebases for cryptographic use is time-consuming and error-prone, and determining which algorithms are vulnerable to quantum attackers requires domain-specific expertise. Why we made Cryptogrep We built Cryptogrep to expedite this work. Cryptogrep searches an entire codebase for calls to known cryptographic libraries and accesses to cryptographic variables like keys and domain parameters. It records these and outputs the results to stdout as a report. You can also produce the inventory as JSON (which can be passed to downstream tools and agents), SARIF (for use with GitHub code scanning), or a CycloneDX cryptographic bill of materials (CBOM), which represents a point-in-time inventory of all cryptography used in the codebase. Here is an example of running Cryptogrep to find instances of ChaCha20 and XChaCha20 in the Go implementation of the WireGuard VPN. Cryptogrep attempts to classify each cryptographic use by its algorithm (e.g., AES-256, SHA-256, or ChaCha20-Poly1305) and operation (e.g., encrypt, decrypt, sign, or verify), and also displays the corresponding key size when this is known. Figure 1: Cryptogrep finding uses of ChaCha20 and XChaCha20 in the Go implementation of the WireGuard VPN We can also use Cryptogrep to identify uses of non-post-quantum secure algorithms. WireGuard relies on the X25519 key exchange, which is not post-quantum secure. This is correctly flagged by the quantum-vulnerable policy, which ships with Cryptogrep. Figure 2: quantum-vulnerable flags use of a non-post-quantum-secure algorithm Cryptographic uses where the underlying algorithm is unknown are flagged separately to ensure nothing is missed. 26 libraries, nine languages, and counting Since Cryptogrep recognizes calls, types, and constants defined by commonly used cryptographic libraries, it only works with libraries that have already been cataloged. Today, the tool supports 26 libraries across nine different languages, including the following: Go: crypto, x/crypto, and Tink Java and Kotlin: JDK (java.security, javax.crypto, javax.net.ssl), Bouncy Castle (including Spongy Castle), Android (Keystore, biometrics, TLS), AndroidX Security, and AndroidX Biometric JavaScript and TypeScript: Node.js (crypto, tls), Web Crypto (crypto.subtle), jsonwebtoken, and jose Python: the standard library (hashlib, hmac, secrets, ssl), cryptography, and bcrypt Swift: CryptoKit (also swift-crypto’s Crypto), Security, CommonCrypto, and CryptoExtras C and C++: OpenSSL, macOS/iOS CommonCrypto, Security, libsodium, Mbed TLS (including PSA Crypto), Windows CNG, and Windows CryptoAPI We’re planning to extend support for additional languages and libraries over the coming weeks and months. Build your cryptographic inventory Please download Cryptogrep, run it on your code, and tell us if it’s useful! If there is a library or language you use that is missing from the list of supported…",
+      "source_name": "Trail of Bits",
+      "published_at": "2026-12-23T12:00:00.000Z",
+      "categories": [
+        "Cryptography"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://thehackernews.com/2026/12/why-helpdesk-verification-has-to-work.html",
+      "canonical_url_sha256": "0d3d09ed0caa8ff1796c99040ef64cb3771865ab4a065ea3e3088647d7abb34a",
+      "reporting_fragment": "#reporting-0d3d09ed0caa",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-0d3d09ed0caa",
+      "title": "Why Helpdesk Verification Has to Work Both Ways",
+      "summary": "A Teams message arrives from \"IT Service Desk.\" Teams marks the sender as external, but the request sounds routine. There's a problem with the employee's mailbox, and IT needs a quick remote session to fix it. Could they open Quick Assist and enter the code IT is about to send? Add the time pressure most social engineering relies on, and it's the kind of request that can catch even a careful…",
+      "source_name": "The Hacker News",
+      "published_at": "2026-12-23T11:43:04.000Z",
+      "categories": [],
+      "cves": []
+    },
+    {
+      "url": "https://thehackernews.com/2026/12/hackers-deploy-darksword-on-news-sites.html",
+      "canonical_url_sha256": "54049e9b12cae2ee9878722dbe86528e6670c6780c0e83de290da164f4237a35",
+      "reporting_fragment": "#reporting-54049e9b12ca",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-54049e9b12ca",
+      "title": "Hackers Deploy DarkSword on News Sites to Steal iPhone Passwords, Messages and Crypto Wallets",
+      "summary": "A cluster of nine news sites in the U.A.E., Turkey, Argentina, Venezuela, Nigeria, and Georgia has been observed serving the Coruna and DarkSword exploit chains. This includes the website of Khaleej Times (\"khaleejtimes[.]com\"), one of the Gulf's largest English-language newspapers and digital news outlets. \"Add the ten media brands reached by November's Optimizely supply-chain attack…",
+      "source_name": "The Hacker News",
+      "published_at": "2026-12-23T11:41:17.000Z",
+      "categories": [
+        "Exploitation",
+        "Identity"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://www.bleepingcomputer.com/news/security/voya-financial-discloses-data-breach-exposing-financial-advisors-info/",
+      "canonical_url_sha256": "0abda17ccc7f50053c94541d7a2ccc37df143216503b90e09a28725f9b4b62be",
+      "reporting_fragment": "#reporting-0abda17ccc7f",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-0abda17ccc7f",
+      "title": "Financial services giant Voya discloses data breach affecting advisors",
+      "summary": "American financial services company Voya Financial disclosed a data breach after attackers breached its online portals and stole the personal information of thousands of financial advisors…",
+      "source_name": "Bleeping Computer",
+      "published_at": "2026-12-23T10:40:05.000Z",
+      "categories": [
+        "Data Breach"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://thehackernews.com/2026/12/scylla-attacker-got-back-in-using.html",
+      "canonical_url_sha256": "06bbdc7dd2993926fffb8229580e91519e8f4cc634665ac5a58d8a749d14f52d",
+      "reporting_fragment": "#reporting-06bbdc7dd299",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-06bbdc7dd299",
+      "title": "Scylla Attacker Got Back In Using Stolen Credentials ScyllaDB Had Already Deleted From Jenkins",
+      "summary": "The attacker who broke into Scylla Cloud last week got back in on Saturday, using stolen credentials that ScyllaDB had already deleted from its Jenkins build server, according to NebuSec, the incident response firm the database company hired to investigate. The services that had issued those credentials still accepted them. The attacker got into the cloud database service last week through a…",
+      "source_name": "The Hacker News",
+      "published_at": "2026-12-23T10:00:46.000Z",
+      "categories": [
+        "Cloud",
+        "Data Breach",
+        "Identity"
+      ],
+      "cves": []
+    },
+    {
+      "url": "https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks/",
+      "canonical_url_sha256": "3380de9b3fc1eca463c90f7747c82bd586fa1a16a9b65c5a268e7e42e14cb212",
+      "reporting_fragment": "#reporting-3380de9b3fc1",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-3380de9b3fc1",
+      "title": "ServiceNow warns of AI Platform zero-day exploited in attacks",
+      "summary": "ServiceNow warned customers to patch a critical-severity zero-day vulnerability in its AI Platform that threat actors have been exploiting in the wild…",
+      "source_name": "Bleeping Computer",
+      "published_at": "2026-12-23T09:34:17.000Z",
+      "categories": [
+        "AI Security",
+        "Exploitation",
+        "Vulnerability"
+      ],
+      "cves": []
+    },
     {
       "url": "https://www.bleepingcomputer.com/news/security/man-pleads-guilty-to-laundering-crypto-stolen-in-190-million-heist/",
       "canonical_url_sha256": "4dd3bd62ddb05d2790b43c4fd8a963d2a253e23b49946ad97ab67a5c290d6b35",
@@ -570,89 +657,6 @@
       "summary": "(c) SANS Internet Storm Center. https://isc.sans.edu Creative Commons Attribution-Noncommercial 3.0 United States License.",
       "source_name": "SANS Internet Storm Center",
       "published_at": "2026-12-22T02:00:02.000Z",
-      "categories": [],
-      "cves": []
-    },
-    {
-      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/21/meeting-the-pace-of-ai-powered-attacks-new-agentic-defenses-against-artex/",
-      "canonical_url_sha256": "3219a00f04be9508de35945bbe3537642683b15779a71d6e6f34c3ec7c41dba3",
-      "reporting_fragment": "#reporting-3219a00f04be",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-3219a00f04be",
-      "title": "Meeting the pace of AI-powered attacks: New agentic defenses against ARTEX",
-      "summary": "Learn how Microsoft Perception and Defender help you counter agentic attacks like ARTEX, from web app pen testing to automated incident remediation. The post Meeting the pace of AI-powered attacks: New agentic defenses against ARTEX appeared first on Microsoft Security Blog.",
-      "source_name": "Microsoft Security",
-      "published_at": "2026-12-22T02:00:00.000Z",
-      "categories": [
-        "AI Security"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.vulncheck.com/blog/canary-pre-exploitation-activity",
-      "canonical_url_sha256": "04ca1e4792bd01eef03431d901aac4ebdcaef5406082e7520b2d3b5eff6a7f3f",
-      "reporting_fragment": "#reporting-04ca1e4792bd",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-04ca1e4792bd",
-      "title": "Seeing What Attackers Do Before They Strike: New Canary Features Reveal Targeted Exploitation",
-      "summary": "",
-      "source_name": "VulnCheck",
-      "published_at": "2026-12-22T00:00:00.000Z",
-      "categories": [
-        "Exploitation"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.darkreading.com/cybersecurity-careers/ai-auditors-trust-issues-job-requirement",
-      "canonical_url_sha256": "432101ead3201e165389127f3fc1ad92ea436eb88c1a8ef71127ac2f9bc25725",
-      "reporting_fragment": "#reporting-432101ead320",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-432101ead320",
-      "title": "AI Auditors Are Training Up to Find Proof of Governance in Action",
-      "summary": "A new certificate teaches auditors how to ask for and evaluate proof that AI governance isn't just a vague checklist filed someplace.",
-      "source_name": "Dark Reading",
-      "published_at": "2026-12-21T23:18:38.000Z",
-      "categories": [
-        "AI Security"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://krebsonsecurity.com/2026/12/alleged-shinyhunters-members-indicted-as-murder-for-hire-details-emerge/",
-      "canonical_url_sha256": "b5adacb2321c57a365fdd5a1e6daad5af2a09212690c80de8baa8d1b6e280c51",
-      "reporting_fragment": "#reporting-b5adacb2321c",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-b5adacb2321c",
-      "title": "Alleged ShinyHunters Members Indicted as Murder-for-Hire Details Emerge",
-      "summary": "The Department of Justice (DOJ) today unsealed an indictment against two French nationals wanted for alleged involvement with ShinyHunters, a prolific data theft and cyber extortion group. Meanwhile, the alleged leader of the cybercrime gang faced murder-for-hire charges in a Netherlands court today, where he was accused of plotting to kill one of the French suspects and a security researcher at Google.",
-      "source_name": "Krebs on Security",
-      "published_at": "2026-12-21T23:05:56.000Z",
-      "categories": [
-        "Data Breach",
-        "Ransomware"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://www.bleepingcomputer.com/news/security/yazio-data-breach-exposes-personal-data-of-265-million-users/",
-      "canonical_url_sha256": "c5e761caf55380e212b801b1adc841cad599cf8e9dba0501610eb84d3d2c748a",
-      "reporting_fragment": "#reporting-c5e761caf553",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-c5e761caf553",
-      "title": "Yazio data breach exposes personal data of 26.5 million users",
-      "summary": "Calorie-tracking app Yazio has suffered a data breach in an internal data analytics environment, exposing the personal information of more than 26 million users…",
-      "source_name": "Bleeping Computer",
-      "published_at": "2026-12-21T23:00:16.000Z",
-      "categories": [
-        "Data Breach"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://unit42.paloaltonetworks.com/defense-against-agentic-offensive-frameworks/",
-      "canonical_url_sha256": "11da7a6afb9df3103ebe88eb8cc0bfdc3edf3c3a620f33ebe785128efac324c2",
-      "reporting_fragment": "#reporting-11da7a6afb9d",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-11da7a6afb9d",
-      "title": "Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks",
-      "summary": "We explore how attackers use AOFs to boost attack speed and effectiveness, analyzing key platforms and sharing defender mitigation strategies. The post Breaking the Agentic Attack Lifecycle: Tactical Defense Against Agentic Offensive Frameworks appeared first on Unit 42.",
-      "source_name": "Unit 42",
-      "published_at": "2026-12-21T22:15:05.000Z",
       "categories": [],
       "cves": []
     }
