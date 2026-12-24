@@ -2,13 +2,28 @@
   "schema_version": 1,
   "issue_date": "2026-12-24",
   "issue_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-24/",
-  "generated_at": "2026-12-24T18:09:47.127Z",
+  "generated_at": "2026-12-24T21:07:32.626Z",
   "source_health_summary": {
     "configured_sources": 26,
     "enabled_sources": 26,
     "contributing_sources": 9
   },
   "items": [
+    {
+      "url": "https://www.bleepingcomputer.com/news/security/singapore-healthcare-data-breach-impacts-11-million-people/",
+      "canonical_url_sha256": "58f4d3493225aaf308f4c88101eb4cb5e32bffef0239022464019c0ede10c519",
+      "reporting_fragment": "#reporting-58f4d3493225",
+      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-24/#reporting-58f4d3493225",
+      "title": "Singapore healthcare data breach impacts 1.1 million people",
+      "summary": "Singapore's NHG Health has disclosed a data breach affecting approximately 1.1 million people, with the country's health minister indicating that threat actors may have used AI tools in the attack…",
+      "source_name": "Bleeping Computer",
+      "published_at": "2026-12-24T20:35:45.000Z",
+      "categories": [
+        "AI Security",
+        "Data Breach"
+      ],
+      "cves": []
+    },
     {
       "url": "https://fieldeffect.com/blog/active-exploitation-of-zero-day-vulnerabilities-in-ngmf-servers",
       "canonical_url_sha256": "f1e82fac8663aff8f1c76d2d056276c966c6514980c040b86fe735695648ce5d",
@@ -30,13 +45,14 @@
       "canonical_url_sha256": "d99f24c7d7d13030b48c91392be88056b0d1d0b5c18955c7d220c7d536bd6306",
       "reporting_fragment": "#reporting-d99f24c7d7d1",
       "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-24/#reporting-d99f24c7d7d1",
-      "title": "PaperCut Warns of AI-Generated Attacks Targeting Internet-Facing NG/MF Servers",
-      "summary": "PaperCut has issued an advance warning that threat actors are using artificial intelligence (AI) tools to devise sophisticated attacks against internet-exposed PaperCut NG/MF servers. The software company said it has been made aware of \"complex AI-generated multi-step attacks\" that are being developed and used against NG/MF servers as part of \"targeted exploitation\" efforts, citing information…",
+      "title": "PaperCut Warns of Active Exploitation of Multiple Unpatched Flaws in Internet-Facing NG/MF Servers",
+      "summary": "PaperCut has warned that threat actors are actively exploiting multiple zero-day vulnerabilities in internet-facing instances of its NG/MF print management software through what it describes as artificial intelligence (AI)-generated, multi-step attacks. The software company said it has received confidential briefings from security intelligence groups and Anthropic's security research lab about…",
       "source_name": "The Hacker News",
       "published_at": "2026-12-24T16:02:30.000Z",
       "categories": [
         "AI Security",
-        "Exploitation"
+        "Exploitation",
+        "Vulnerability"
       ],
       "cves": []
     },
@@ -603,7 +619,7 @@
       "canonical_url_sha256": "f362ecab27a77ad0184df4b53e447c5446c33820b709e5773dcb3c86927968c1",
       "reporting_fragment": "#reporting-f362ecab27a7",
       "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-24/#reporting-f362ecab27a7",
-      "title": "It’s 10 p.m. Do you know what your crypto is doing?",
+      "title": "Build a cryptographic inventory with Cryptogrep",
       "summary": "Before you can migrate to post-quantum cryptography, you need to know which cryptographic algorithms your code uses. Today we’re releasing Cryptogrep, a static analysis tool that finds and inventories cryptographic use across an entire codebase. It lets you identify use of 256-bit elliptic curve cryptography or non-post-quantum cryptography and builds a CycloneDX inventory for your codebase. Cryptogrep supports 26 libraries across nine languages, including Go, Java, Kotlin, JavaScript, TypeScript, Python, Swift, C, and C++. Answering the call to accelerate post-quantum migration On December 2, the NSA released new guidance urging US companies to accelerate their transition to post-quantum cryptography. On December 5, OpenAI and Anthropic released a joint statement confirming that both labs had independently identified previously unknown weaknesses in cryptographic algorithms used to secure the internet. Together, they urged developers to migrate to post-quantum primitives that do not share these weaknesses. However, migrating to quantum-safe alternatives is a multi-step process and requires an up-to-date inventory of the cryptographic code running in your systems. Reviewing internal codebases for cryptographic use is time-consuming and error-prone, and determining which algorithms are vulnerable to quantum attackers requires domain-specific expertise. Why we made Cryptogrep We built Cryptogrep to expedite this work. Cryptogrep searches an entire codebase for calls to known cryptographic libraries and accesses to cryptographic variables like keys and domain parameters. It records these and outputs the results to stdout as a report. You can also produce the inventory as JSON (which can be passed to downstream tools and agents), SARIF (for use with GitHub code scanning), or a CycloneDX cryptographic bill of materials (CBOM), which represents a point-in-time inventory of all cryptography used in the codebase. Here is an example of running Cryptogrep to find instances of ChaCha20 and XChaCha20 in the Go implementation of the WireGuard VPN. Cryptogrep attempts to classify each cryptographic use by its algorithm (e.g., AES-256, SHA-256, or ChaCha20-Poly1305) and operation (e.g., encrypt, decrypt, sign, or verify), and also displays the corresponding key size when this is known. Figure 1: Cryptogrep finding uses of ChaCha20 and XChaCha20 in the Go implementation of the WireGuard VPN We can also use Cryptogrep to identify uses of non-post-quantum secure algorithms. WireGuard relies on the X25519 key exchange, which is not post-quantum secure. This is correctly flagged by the quantum-vulnerable policy, which ships with Cryptogrep. Figure 2: quantum-vulnerable flags use of a non-post-quantum-secure algorithm Cryptographic uses where the underlying algorithm is unknown are flagged separately to ensure nothing is missed. 26 libraries, nine languages, and counting Since Cryptogrep recognizes calls, types, and constants defined by commonly used cryptographic libraries, it only works with libraries that have already been cataloged. Today, the tool supports 26 libraries across nine different languages, including the following: Go: crypto, x/crypto, and Tink Java and Kotlin: JDK (java.security, javax.crypto, javax.net.ssl), Bouncy Castle (including Spongy Castle), Android (Keystore, biometrics, TLS), AndroidX Security, and AndroidX Biometric JavaScript and TypeScript: Node.js (crypto, tls), Web Crypto (crypto.subtle), jsonwebtoken, and jose Python: the standard library (hashlib, hmac, secrets, ssl), cryptography, and bcrypt Swift: CryptoKit (also swift-crypto’s Crypto), Security, CommonCrypto, and CryptoExtras C and C++: OpenSSL, macOS/iOS CommonCrypto, Security, libsodium, Mbed TLS (including PSA Crypto), Windows CNG, and Windows CryptoAPI We’re planning to extend support for additional languages and libraries over the coming weeks and months. Build your cryptographic inventory Please download Cryptogrep, run it on your code, and tell us if it’s useful! If there is a library or language you use that is missing from the list of supported…",
       "source_name": "Trail of Bits",
       "published_at": "2026-12-23T12:00:00.000Z",
@@ -650,22 +666,6 @@
       "published_at": "2026-12-23T10:40:05.000Z",
       "categories": [
         "Data Breach"
-      ],
-      "cves": []
-    },
-    {
-      "url": "https://thehackernews.com/2026/12/scylla-attacker-got-back-in-using.html",
-      "canonical_url_sha256": "06bbdc7dd2993926fffb8229580e91519e8f4cc634665ac5a58d8a749d14f52d",
-      "reporting_fragment": "#reporting-06bbdc7dd299",
-      "digest_item_url": "https://sentrydigest.ricomanifesto.com/archive/2026-12-24/#reporting-06bbdc7dd299",
-      "title": "Scylla Attacker Got Back In Using Stolen Credentials ScyllaDB Had Already Deleted From Jenkins",
-      "summary": "The attacker who broke into Scylla Cloud last week got back in on Saturday, using stolen credentials that ScyllaDB had already deleted from its Jenkins build server, according to NebuSec, the incident response firm the database company hired to investigate. The services that had issued those credentials still accepted them. The attacker got into the cloud database service last week through a…",
-      "source_name": "The Hacker News",
-      "published_at": "2026-12-23T10:00:46.000Z",
-      "categories": [
-        "Cloud",
-        "Data Breach",
-        "Identity"
       ],
       "cves": []
     }
