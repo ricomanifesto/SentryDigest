@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-25
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-25/
-- Last Updated: 2026-12-25T12:11:33.910Z
+- Last Updated: 2026-12-25T15:07:47.480Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -16,7 +16,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Situation & Signal Velocity
 
-- Exploitation signal tiers (14d): going_wild: 0; confirmed_exploited: 3 (CVE-2026-156441, CVE-2026-107101, CVE-2026-145459); weaponization_watch: 1 (CVE-2026-155101)
+- Exploitation signal tiers (14d): going_wild: 0; confirmed_exploited: 3 (CVE-2026-156441, CVE-2026-145459, CVE-2026-107101); weaponization_watch: 1 (CVE-2026-155101)
 - Developing threads (30d): 15 items linked across 26 prior-coverage connections
 - Stale feeds (>=30d quiet): 3 (Embrace The Red: quiet for 72d; Google Security Blog: quiet for 245d; watchTowr Labs: quiet for 49d) | Quiet feeds (<30d): 14 | Unobserved feeds: 1 (OpenAI News)
 
@@ -24,10 +24,10 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) with multi-source reporting velocity across the 14-day digest window. Tiers prioritize defender review and do not assert unverified compromise.
 
-- **CVE-2026-156441** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 74.2% | CVSS 9.1 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: Hackers Exploit Two Quantum CatDV Zero-Days to Create Admin Accounts and Write Files](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-345cdcb168dd); [CISA Cybersecurity Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-c231f62fa340)
-- **CVE-2026-107101** (Confirmed Active Exploitation): 1 publisher (7d) | ENISA EUVD Exploited | EPSS 55.0% | CVSS 9.2 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-ce0a01345b9e)
-- **CVE-2026-145459** (Confirmed Active Exploitation): 3 publishers (7d) | MDR: CISA Cybersecurity Advisories, SOCRadar | CISA KEV | ENISA EUVD Exploited | EPSS 49.0% | CVSS 7.0 | Active exploitation reported | Supporting items: [SOCRadar: CVE-2026-145459: Apple MobileBackup Zero-Day Exploited](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-416e796516aa); [CISA Cybersecurity Advisories: CISA Adds Two Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-22/#reporting-a05aa314a345); [The Hacker News: Apple Patches iPhone Zero-Day Vulnerability Suspected of Exploitation in Targeted Attacks](https://sentrydigest.ricomanifesto.com/archive/2026-12-22/#reporting-1275d9a358d9)
+- **CVE-2026-156441** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 77.6% | CVSS 9.1 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: Hackers Exploit Two Quantum CatDV Zero-Days to Create Admin Accounts and Write Files](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-345cdcb168dd); [CISA Cybersecurity Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-c231f62fa340)
+- **CVE-2026-145459** (Confirmed Active Exploitation): 3 publishers (7d) | MDR: CISA Cybersecurity Advisories, SOCRadar | CISA KEV | ENISA EUVD Exploited | EPSS 80.2% | CVSS 7.0 | Active exploitation reported | Supporting items: [SOCRadar: CVE-2026-145459: Apple MobileBackup Zero-Day Exploited](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-416e796516aa); [CISA Cybersecurity Advisories: CISA Adds Two Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-22/#reporting-a05aa314a345); [The Hacker News: Apple Patches iPhone Zero-Day Vulnerability Suspected of Exploitation in Targeted Attacks](https://sentrydigest.ricomanifesto.com/archive/2026-12-22/#reporting-1275d9a358d9)
   - Discovery leads (unverified): [9to5mac.com: reporting](https://9to5mac.com/2026/12/15/icloud-private-relay-privacy-failure-is-back-in-ios-27-3/) (primary_research_lead); [cyberscoop.com: reporting](https://cyberscoop.com/apple-patches-ios-27-3-1-zero-day-cve-2026-145459-mobilebackup/) (primary_research_lead); [support.apple.com: security notes](https://support.apple.com/en-us/150281) (primary_research_lead)
+- **CVE-2026-107101** (Confirmed Active Exploitation): 1 publisher (7d) | ENISA EUVD Exploited | EPSS 58.8% | CVSS 9.2 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-ce0a01345b9e)
 
 ## Source Health Summary
 
@@ -45,7 +45,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Cloudflare Security: quiet (quiet for 2d, last contributed 2026-12-22T20:50:57.000Z)
 - Trail of Bits: quiet (quiet for 2d, last contributed 2026-12-23T12:00:00.000Z)
 - SANS Internet Storm Center: active (1 items)
-- SentinelOne Labs: quiet (quiet for 8d, last contributed 2026-12-16T14:00:00.000Z)
+- SentinelOne Labs: quiet (quiet for 9d, last contributed 2026-12-16T14:00:00.000Z)
 - Huntress: quiet (quiet for 3d, last contributed 2026-12-22T08:00:00.000Z)
 - watchTowr Labs: stale (quiet for 49d, last contributed 2026-11-05T21:19:58.000Z)
 - VulnCheck: quiet (quiet for 3d, last contributed 2026-12-22T00:00:00.000Z)
@@ -57,15 +57,15 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Field Effect: active (2 items)
 - Google Security Blog: stale (quiet for 245d, last contributed 2026-04-23T21:38:00.001Z)
 - Google Safety & Security: quiet (quiet for 2d, last contributed 2026-12-22T19:20:00.000Z)
-- Google DeepMind: quiet (quiet for 2d, last contributed 2026-12-22T14:02:46.000Z)
+- Google DeepMind: quiet (quiet for 3d, last contributed 2026-12-22T14:02:46.000Z)
 - Embrace The Red: stale (quiet for 72d, last contributed 2026-10-13T22:00:40.000Z)
 - OpenAI News: unobserved (no contribution recorded)
 - Railway Blog: quiet (quiet for 7d, last contributed 2026-12-17T20:29:00.000Z)
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-24`, generated `2026-12-24T18:29:00Z`, checked `2026-12-25T12:11:24.615Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-25`, generated `2026-12-25T09:23:39.784647Z`, checked `2026-12-25T12:11:24.911Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-24`, generated `2026-12-24T18:29:00Z`, checked `2026-12-25T15:07:36.044Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-25`, generated `2026-12-25T12:23:14.098893Z`, checked `2026-12-25T15:07:36.571Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -75,7 +75,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: SOCRadar | Published: 2026-12-25T11:41:35.000Z | Severity: Elevated | Anchor: [#reporting-197b9bbae26d](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-197b9bbae26d) | Categories: AI Security, Exploitation
 - Summary: PaperCut is warning that attackers are exploiting internet-facing PaperCut NG/MF print management servers in targeted attacks, and the fix is still days away. In an advance notice published on December 24, 2026, the company said it had received confidential briefings that “complex AI generated multi-step attacks” are being developed and used against NG/MF. The fixed…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 2. [Wireshark's Distribution Feature, (Fri, Dec 25th)](https://isc.sans.edu/diary/rss/33654)
 
@@ -100,14 +100,14 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: The Hacker News | Published: 2026-12-25T09:15:38.000Z | Severity: Elevated | Anchor: [#reporting-b53c2986a4bf](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-b53c2986a4bf) | Categories: Cryptography, Vulnerability
 - Summary: An nginx server that rejected a client's certificate accepted the same client's next request, because the failed first attempt had changed which certificate authorities the server trusted. The result, disclosed this week by security researcher Abhinav Agarwal, is one of three ways he found to get past client certificate authentication in wolfSSL, a TLS library that servers and embedded devices…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 6. [iOS Certificate Flaw Could Let Nearby Attackers Force iPhones to Open AirDrop PDFs Without a Tap](https://thehackernews.com/2026/12/researchers-exploit-ios-certificate.html)
 
 - Source: The Hacker News | Published: 2026-12-25T06:53:34.000Z | Severity: Elevated | Anchor: [#reporting-959925edd58a](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-959925edd58a) | Categories: Vulnerability | CVEs: CVE-2026-114015
 - Summary: A certificate flaw in iOS let a nearby attacker pose as an iPhone's owner via AirDrop and push a file that opened without a tap, even on phones set to receive only from contacts, security firm Calif reported yesterday. Apple fixed the flaw, tracked as CVE-2026-114015, on Monday in iOS 27.3.1. The advisory that accompanied the fix described only a risk of traffic interception. Research by the…
 - Earlier related coverage (30d): [WhatsApp blocks logins on iPhones running older iOS versions](https://sentrydigest.ricomanifesto.com/archive/2026-12-02/#reporting-7818bac7e14a) (23d earlier, 2026-12-02, related: iPhones)
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 7. [Leaked Adoptium Key Used to Sign Temurin 17 Marketplace Listing with Altered Download URL](https://thehackernews.com/2026/12/leaked-adoptium-key-used-to-sign.html)
 
@@ -120,19 +120,19 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-25T05:46:28.000Z | Severity: Elevated | Anchor: [#reporting-b9ca2ca4fb5a](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-b9ca2ca4fb5a) | Categories: Malware
 - Summary: Cybersecurity researchers have disclosed details of a backdoor inserted into Debian's anacron that's capable of running a small, preselected payload with root privileges. The modification, which originally occurred in December 2025, affects versions 2.3-46 through 2.3-53, Google security researcher Charlie Schaezlein reported on the oss-security mailing list. Anacron is a Linux time-based job…
 - Earlier related coverage (30d): [26-Year-Old glibc Flaw Could Let Local Attackers Escalate Privileges on Ubuntu and Debian](https://sentrydigest.ricomanifesto.com/archive/2026-12-09/#reporting-180c455b0154) (16d earlier, 2026-12-09, related: Debian)
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 9. [Singapore healthcare data breach impacts 1.1 million people](https://www.bleepingcomputer.com/news/security/singapore-healthcare-data-breach-impacts-11-million-people/)
 
 - Source: Bleeping Computer | Published: 2026-12-24T20:35:45.000Z | Severity: Critical | Anchor: [#reporting-58f4d3493225](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-58f4d3493225) | Categories: AI Security, Data Breach
 - Summary: Singapore's NHG Health has disclosed a data breach affecting approximately 1.1 million people, with the country's health minister indicating that threat actors may have used AI tools in the attack…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 10. [Active exploitation of zero-day vulnerabilities in NG/MF servers](https://fieldeffect.com/blog/active-exploitation-of-zero-day-vulnerabilities-in-ngmf-servers)
 
 - Source: Field Effect | Published: 2026-12-24T16:38:42.000Z | Severity: Critical | Anchor: [#reporting-f1e82fac8663](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-f1e82fac8663) | Categories: AI Security, Exploitation, Vulnerability
 - Summary: At a glance: On December 24, 2026, PaperCut warned of active exploitation of vulnerabilities in internet-facing PaperCut NG and MF servers through artificial intelligence (AI)-assisted, multi-stage attacks. Threat actors are exploiting chains of vulnerabilities identified by external security researchers. Even the recently updated versions 26.0.7 and 25.0.14 remain vulnerable. PaperCut plans to release security updates 26.0.8 and 25.0.15 on December 28, 2026, at 23:00 Coordinated Universal Time (UTC). Until then, the vendor recommends blocking internet access to affected servers and checking for signs of compromise.
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 11. [PaperCut Warns of Active Exploitation of Multiple Unpatched Flaws in Internet-Facing NG/MF Servers](https://thehackernews.com/2026/12/papercut-warns-of-ai-generated-attacks.html)
 
@@ -206,7 +206,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: The Hacker News | Published: 2026-12-24T09:24:16.000Z | Severity: Critical | Anchor: [#reporting-ce0a01345b9e](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-ce0a01345b9e) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-107101
 - Summary: Multiple security vulnerabilities impacting Trellix HX appliances have come under active exploitation, European cybersecurity agencies have warned. The three critical-severity security flaws are listed below - CVE-2026-107101 (CVSS score: 9.2) - An authentication bypass via host header injection vulnerability that could allow an attacker to gain access to protected information.
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-107101)](https://sentryinsight.ricomanifesto.com/reports/2026-12-24T182900Z.html#cve-2026-107101), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-107101)](https://sentryinsight.ricomanifesto.com/reports/2026-12-24T182900Z.html#cve-2026-107101), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 23. [Microsoft Warns of Unpatched SMB Flaw That Defeats Signing in Windows 11 and Windows Server](https://thehackernews.com/2026/12/microsoft-warns-of-unpatched-smb-flaw.html)
 
@@ -219,7 +219,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-24T05:48:28.000Z | Severity: Critical | Anchor: [#reporting-345cdcb168dd](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-345cdcb168dd) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-156441
 - Summary: The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added four vulnerabilities impacting Six Apart Movable Type and Quantum CatDV Server to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The vulnerabilities are listed below - CVE-2026-156441 (CVSS v3 score: 9.1) - A missing authentication for critical function…
 - Earlier related coverage (30d): [CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-c231f62fa340) (1d earlier, 2026-12-23, same CVE: CVE-2026-156441)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-156441)](https://sentryinsight.ricomanifesto.com/reports/2026-12-24T182900Z.html#cve-2026-156441), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-156441)](https://sentryinsight.ricomanifesto.com/reports/2026-12-24T182900Z.html#cve-2026-156441), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 25. [2026 Wrapped: Unit 42 Insights Edition](https://unit42.paloaltonetworks.com/2026-insights-wrapped/)
 
