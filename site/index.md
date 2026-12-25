@@ -5,7 +5,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-25
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-25/
-- Last Updated: 2026-12-25T00:19:34.517Z
+- Last Updated: 2026-12-25T03:09:44.541Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -16,7 +16,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 ## Situation & Signal Velocity
 
-- Exploitation signal tiers (14d): going_wild: 1 (CVE-2026-125615); confirmed_exploited: 5 (CVE-2026-156441, CVE-2026-156442, CVE-2026-144980, CVE-2026-107101, CVE-2026-145459); weaponization_watch: 1 (CVE-2026-155101)
+- Exploitation signal tiers (14d): going_wild: 1 (CVE-2026-125615); confirmed_exploited: 5 (CVE-2026-156441, CVE-2026-144980, CVE-2026-107101, CVE-2026-145459, CVE-2026-156442); weaponization_watch: 1 (CVE-2026-155101)
 - Developing threads (30d): 15 items linked across 29 prior-coverage connections
 - Stale feeds (>=30d quiet): 3 (Embrace The Red: quiet for 72d; Google Security Blog: quiet for 245d; watchTowr Labs: quiet for 49d) | Quiet feeds (<30d): 13 | Unobserved feeds: 1 (OpenAI News)
 
@@ -24,13 +24,13 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
 Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) with multi-source reporting velocity across the 14-day digest window. Tiers prioritize defender review and do not assert unverified compromise.
 
-- **CVE-2026-125615** (Going Wild (Mass Exploitation)): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 98.1% | CVSS 9.3 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-c231f62fa340)
+- **CVE-2026-125615** (Going Wild (Mass Exploitation)): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 99.5% | CVSS 9.3 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-c231f62fa340)
 - **CVE-2026-156441** (Confirmed Active Exploitation): 2 publishers (7d) | 2 in 24h | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 74.2% | CVSS 9.1 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: Hackers Exploit Two Quantum CatDV Zero-Days to Create Admin Accounts and Write Files](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-345cdcb168dd); [CISA Cybersecurity Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-c231f62fa340)
-- **CVE-2026-156442** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 60.7% | CVSS 7.7 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-c231f62fa340)
 - **CVE-2026-144980** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 57.2% | CVSS 8.7 Pre-Auth | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-c231f62fa340)
 - **CVE-2026-107101** (Confirmed Active Exploitation): 1 publisher (7d) | ENISA EUVD Exploited | EPSS 55.0% | CVSS 9.2 Pre-Auth | Active exploitation reported | Supporting items: [The Hacker News: Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-ce0a01345b9e)
 - **CVE-2026-145459** (Confirmed Active Exploitation): 3 publishers (7d) | MDR: CISA Cybersecurity Advisories, SOCRadar | CISA KEV | ENISA EUVD Exploited | EPSS 49.0% | CVSS 7.0 | Active exploitation reported | Supporting items: [SOCRadar: CVE-2026-145459: Apple MobileBackup Zero-Day Exploited](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-416e796516aa); [CISA Cybersecurity Advisories: CISA Adds Two Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-22/#reporting-a05aa314a345); [The Hacker News: Apple Patches iPhone Zero-Day Vulnerability Suspected of Exploitation in Targeted Attacks](https://sentrydigest.ricomanifesto.com/archive/2026-12-22/#reporting-1275d9a358d9)
   - Discovery leads (unverified): [9to5mac.com: reporting](https://9to5mac.com/2026/12/15/icloud-private-relay-privacy-failure-is-back-in-ios-27-3/) (primary_research_lead); [cyberscoop.com: reporting](https://cyberscoop.com/apple-patches-ios-27-3-1-zero-day-cve-2026-145459-mobilebackup/) (primary_research_lead); [support.apple.com: security notes](https://support.apple.com/en-us/150281) (primary_research_lead)
+- **CVE-2026-156442** (Confirmed Active Exploitation): 1 publisher (7d) | MDR: CISA Cybersecurity Advisories | CISA KEV | ENISA EUVD Exploited | EPSS 41.3% | CVSS 7.7 | Active exploitation reported | Supporting items: [CISA Cybersecurity Advisories: CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-25/#reporting-c231f62fa340)
 
 ## Source Health Summary
 
@@ -67,8 +67,8 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-24`, generated `2026-12-24T18:29:00Z`, checked `2026-12-25T00:19:21.781Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-24`, generated `2026-12-24T21:22:52.401872Z`, checked `2026-12-25T00:19:22.324Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-24`, generated `2026-12-24T18:29:00Z`, checked `2026-12-25T03:09:33.902Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-24`, generated `2026-12-24T21:22:52.401872Z`, checked `2026-12-25T03:09:34.459Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
