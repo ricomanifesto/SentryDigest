@@ -529,6 +529,7 @@ test('validateArtifacts validates connections-30d.json and rejects drift on a co
     'index.html',
     'index.md',
     'llms.txt',
+    'robots.txt',
     'sentryinsight-findings.json',
     'sentryinsight-context.json',
     'grcinsight-context.json',

@@ -40,6 +40,7 @@ const PUBLISHED_FILES = new Set([
   'index.md',
   'llms.txt',
   'news-data.json',
+  'robots.txt',
   'sentryinsight-context.json',
   'sentryinsight-findings.json',
   'site.webmanifest',

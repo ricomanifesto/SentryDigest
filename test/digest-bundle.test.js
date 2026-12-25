@@ -624,6 +624,7 @@ test('static artifact classifier includes new public artifacts and excludes dige
   assert.equal(classifyTrackedPath('digest-bundle.json'), 'include');
   assert.equal(classifyTrackedPath('index.md'), 'include');
   assert.equal(classifyTrackedPath('llms.txt'), 'include');
+  assert.equal(classifyTrackedPath('robots.txt'), 'include');
   assert.equal(classifyTrackedPath('contracts/digest-bundle-verifier-v1.py'), 'exclude');
 });
 
@@ -640,6 +641,7 @@ function copyDigestValidationFixture(sourceRoot, copyRoot) {
     'index.html',
     'index.md',
     'llms.txt',
+    'robots.txt',
     'sentryinsight-findings.json',
     'sentryinsight-context.json',
     'grcinsight-context.json',
@@ -842,18 +844,29 @@ test('validateArtifacts copy fixture preserves optional grcinsight-findings.json
   const copyRoot = makeTempDir(t, 'digest-bundle-grc-copy-');
   copyDigestValidationFixture(sourceRoot, copyRoot);
   assert.equal(fs.existsSync(path.join(copyRoot, 'grcinsight-findings.json')), true);
+  assert.equal(
+    fs.readFileSync(path.join(sourceRoot, 'robots.txt'), 'utf8'),
+    'User-agent: *\nAllow: /\n\nSitemap: https://sentrydigest.ricomanifesto.com/sitemap.xml\n',
+  );
 
   const result = validateArtifacts(copyRoot);
   assert.equal(result.valid, true, result.failures.join('\n'));
 });
 
-test('repository working tree passes full validateArtifacts including digest-bundle.json, index.md, and llms.txt', () => {
-  const { renderLlmsTxt } = require('../scripts/digest-bundle');
+test('repository working tree passes full validateArtifacts including digest-bundle.json, index.md, llms.txt, and robots.txt', () => {
+  const { renderLlmsTxt, renderRobotsTxt } = require('../scripts/digest-bundle');
   const repoLlms = fs.readFileSync(path.join(REPO_ROOT, 'llms.txt'), 'utf8');
   assert.equal(repoLlms, renderLlmsTxt(), 'checked-in llms.txt must match renderLlmsTxt()');
   assert.ok(repoLlms.includes('https://sentryinsight.ricomanifesto.com/reports/trends.json'));
   assert.ok(repoLlms.includes('https://grcinsight.ricomanifesto.com/control-trends.json'));
   assert.ok(repoLlms.includes('https://newsletter.ricomanifesto.com/llms.txt'));
+
+  const repoRobots = fs.readFileSync(path.join(REPO_ROOT, 'robots.txt'), 'utf8');
+  assert.equal(
+    repoRobots,
+    'User-agent: *\nAllow: /\n\nSitemap: https://sentrydigest.ricomanifesto.com/sitemap.xml\n',
+  );
+  assert.equal(repoRobots, renderRobotsTxt(), 'checked-in robots.txt must match renderRobotsTxt()');
 
   const result = validateArtifacts(REPO_ROOT);
   assert.equal(result.valid, true, result.failures.join('\n'));

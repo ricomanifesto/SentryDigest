@@ -119,6 +119,7 @@ function cleanVirtualEventArtifacts(options = {}) {
     "index.html",
     "index.md",
     "llms.txt",
+    "robots.txt",
     "digest-bundle.json",
     "connections-30d.json",
     "cve-signals.json",

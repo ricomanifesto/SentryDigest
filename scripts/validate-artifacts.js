@@ -218,7 +218,10 @@ function validateSiteMetadata(indexHtml, sitemapXml, failures) {
     } else {
       try {
         const identity = JSON.parse(jsonLdText);
-        if (identity["@context"] !== "https://schema.org" || identity["@type"] !== "WebSite" || identity.name !== "SentryDigest" || identity.url !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl || identity.description !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.description || identity.author?.name !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorName || identity.author?.url !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl || identity.publisher?.name !== "Rico Manifesto" || identity.publisher?.url !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl || identity.sameAs !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.githubUrl) {
+        const authorSameAsMatches = Array.isArray(identity.author?.sameAs) && identity.author.sameAs.length === import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorSameAs.length && identity.author.sameAs.every(
+          (entry, index) => entry === import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorSameAs[index]
+        );
+        if (identity["@context"] !== "https://schema.org" || identity["@type"] !== "WebSite" || identity.name !== "SentryDigest" || identity.url !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl || identity.description !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.description || identity.author?.["@type"] !== "Person" || identity.author?.["@id"] !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorId || identity.author?.name !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorName || identity.author?.url !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl || !authorSameAsMatches || identity.publisher?.["@type"] !== "Organization" || identity.publisher?.name !== "Rico Manifesto" || identity.publisher?.url !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl || identity.sameAs !== import_generated_artifact_contracts.SITE_METADATA_CONTRACT.githubUrl) {
           (0, import_artifact_inspection.fail)(failures, "index.html JSON-LD must match the public SentryDigest identity contract");
         }
       } catch (error) {
@@ -385,6 +388,81 @@ function validateLlmsTxt(llmsTxt, failures) {
     }
   }
 }
+function readUtf8Text(label, filePath, repoRoot, failures) {
+  if (!import_node_fs.default.existsSync(filePath)) {
+    (0, import_artifact_inspection.fail)(failures, `${label} is missing at ${import_node_path.default.relative(repoRoot, filePath)}`);
+    return null;
+  }
+  const bytes = import_node_fs.default.readFileSync(filePath);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    (0, import_artifact_inspection.fail)(failures, `${label} must be valid UTF-8`);
+    return null;
+  }
+}
+function validateRobotsTxt(robotsTxt, failures) {
+  if (robotsTxt === null) {
+    return;
+  }
+  if (!robotsTxt.trim()) {
+    (0, import_artifact_inspection.fail)(failures, "robots.txt must not be empty");
+    return;
+  }
+  const expectedSitemapUrl = `${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}sitemap.xml`;
+  let activeWildcardGroup = false;
+  let seenRuleInGroup = false;
+  let hasWildcardAgent = false;
+  let hasWildcardAllowRoot = false;
+  let hasWildcardDisallowRoot = false;
+  let hasExpectedSitemap = false;
+  for (const rawLine of robotsTxt.split(/\r?\n/)) {
+    const line = rawLine.replace(/#.*$/, "").trim();
+    if (!line) {
+      continue;
+    }
+    const separatorIndex = line.indexOf(":");
+    if (separatorIndex === -1) {
+      continue;
+    }
+    const directive = line.slice(0, separatorIndex).trim().toLowerCase();
+    const value = line.slice(separatorIndex + 1).trim();
+    if (directive === "user-agent") {
+      if (seenRuleInGroup) {
+        activeWildcardGroup = false;
+        seenRuleInGroup = false;
+      }
+      if (value === "*") {
+        activeWildcardGroup = true;
+        hasWildcardAgent = true;
+      }
+    } else if (directive === "allow") {
+      seenRuleInGroup = true;
+      if (activeWildcardGroup && value === "/") {
+        hasWildcardAllowRoot = true;
+      }
+    } else if (directive === "disallow") {
+      seenRuleInGroup = true;
+      if (activeWildcardGroup && (value === "/" || value === "/*")) {
+        hasWildcardDisallowRoot = true;
+      }
+    } else if (directive === "sitemap" && value === expectedSitemapUrl) {
+      hasExpectedSitemap = true;
+    }
+  }
+  if (!hasWildcardAgent) {
+    (0, import_artifact_inspection.fail)(failures, "robots.txt must include User-agent: *");
+  }
+  if (!hasWildcardAllowRoot) {
+    (0, import_artifact_inspection.fail)(failures, "robots.txt must include Allow: / under User-agent: *");
+  }
+  if (hasWildcardDisallowRoot) {
+    (0, import_artifact_inspection.fail)(failures, "robots.txt must not contain a wildcard Disallow: / directive");
+  }
+  if (!hasExpectedSitemap) {
+    (0, import_artifact_inspection.fail)(failures, `robots.txt must include Sitemap: ${expectedSitemapUrl}`);
+  }
+}
 function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "..")) {
   const artifacts = {
     config: import_node_path.default.join(repoRoot, "config/news-sources.json"),
@@ -398,6 +476,7 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
     indexHtml: import_node_path.default.join(repoRoot, "index.html"),
     indexMd: import_node_path.default.join(repoRoot, "index.md"),
     llmsTxt: import_node_path.default.join(repoRoot, "llms.txt"),
+    robotsTxt: import_node_path.default.join(repoRoot, "robots.txt"),
     insightFindings: import_node_path.default.join(repoRoot, "sentryinsight-findings.json"),
     insightContext: import_node_path.default.join(repoRoot, "sentryinsight-context.json"),
     grcFindings: import_node_path.default.join(repoRoot, "grcinsight-findings.json"),
@@ -421,6 +500,7 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
   const indexHtml = (0, import_artifact_inspection.readText)("index.html", artifacts.indexHtml, repoRoot, failures);
   const indexMd = (0, import_artifact_inspection.readText)("index.md", artifacts.indexMd, repoRoot, failures);
   const llmsTxt = (0, import_artifact_inspection.readText)("llms.txt", artifacts.llmsTxt, repoRoot, failures);
+  const robotsTxt = readUtf8Text("robots.txt", artifacts.robotsTxt, repoRoot, failures);
   const insightFindings = (0, import_artifact_inspection.readJson)(
     "sentryinsight-findings.json",
     artifacts.insightFindings,
@@ -676,6 +756,7 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
   }
   validateMarkdownTwin(indexMd, Array.isArray(newsData) ? newsData : null, feedInfoRecord, failures);
   validateLlmsTxt(llmsTxt, failures);
+  validateRobotsTxt(robotsTxt, failures);
   const assetsRoot = import_node_path.default.join(repoRoot, "assets");
   const siteWebmanifest = import_node_path.default.join(repoRoot, "site.webmanifest");
   const isDefaultRepoRoot = import_node_path.default.resolve(repoRoot) === import_node_path.default.resolve(__dirname, "..");

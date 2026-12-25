@@ -985,11 +985,17 @@ export function renderLlmsTxt(siteOriginInput: string = SITE_METADATA_CONTRACT.p
   return lines.join("\n");
 }
 
+export function renderRobotsTxt(siteOriginInput: string = SITE_METADATA_CONTRACT.publicSiteUrl): string {
+  const siteOrigin = normalizeSiteOrigin(siteOriginInput);
+  return `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}sitemap.xml\n`;
+}
+
 export function writeDigestBundleArtifacts(options: {
   readonly outputRoot?: string;
   readonly digestBundlePath?: string;
   readonly indexMdPath?: string;
   readonly llmsTxtPath?: string;
+  readonly robotsTxtPath?: string;
   readonly newsItems: ReadonlyArray<RenderableArticle>;
   readonly config?: BuildDigestBundleOptions["config"];
   readonly feedInfo?: BuildDigestBundleOptions["feedInfo"];
@@ -1006,11 +1012,13 @@ export function writeDigestBundleArtifacts(options: {
   readonly bundle: DigestBundleV1;
   readonly markdownTwin: string;
   readonly llmsTxt: string;
+  readonly robotsTxt: string;
 } {
   const outputRoot = options.outputRoot || path.resolve(__dirname, "..");
   const digestBundlePath = options.digestBundlePath || path.join(outputRoot, "digest-bundle.json");
   const indexMdPath = options.indexMdPath || path.join(outputRoot, "index.md");
   const llmsTxtPath = options.llmsTxtPath || path.join(outputRoot, "llms.txt");
+  const robotsTxtPath = options.robotsTxtPath || path.join(outputRoot, "robots.txt");
 
   const bundle = buildDigestBundle({
     newsItems: options.newsItems,
@@ -1057,12 +1065,14 @@ export function writeDigestBundleArtifacts(options: {
     siteOrigin: options.siteOrigin,
   });
   const llmsTxt = renderLlmsTxt(options.siteOrigin);
+  const robotsTxt = renderRobotsTxt(options.siteOrigin);
 
   writeFileAtomicSync(digestBundlePath, `${JSON.stringify(bundle, null, 2)}\n`);
   writeFileAtomicSync(indexMdPath, markdownTwin);
   writeFileAtomicSync(llmsTxtPath, llmsTxt);
+  writeFileAtomicSync(robotsTxtPath, robotsTxt);
 
-  return { bundle, markdownTwin, llmsTxt };
+  return { bundle, markdownTwin, llmsTxt, robotsTxt };
 }
 
 function main(): void {
@@ -1138,7 +1148,7 @@ function main(): void {
   });
 
   console.log(
-    `Generated digest-bundle.json (${bundle.items.length} items for ${bundle.issue_date}), index.md, and llms.txt`,
+    `Generated digest-bundle.json (${bundle.items.length} items for ${bundle.issue_date}), index.md, llms.txt, and robots.txt`,
   );
 }
 

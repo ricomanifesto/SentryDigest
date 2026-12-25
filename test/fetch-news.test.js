@@ -417,6 +417,20 @@ test('generateHTML publishes discoverable project identity metadata', () => {
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
   assert.match(html, /<meta name="twitter:image" content="https:\/\/sentrydigest\.ricomanifesto\.com\/assets\/social-preview\.png">/);
   assert.match(html, /<script type="application\/ld\+json">[\s\S]*"@type":"WebSite"[\s\S]*"name":"Michael Rico"[\s\S]*<\/script>/);
+  const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(jsonLdMatch, 'expected JSON-LD script block');
+  const jsonLd = JSON.parse(jsonLdMatch[1]);
+  assert.deepEqual(jsonLd.author, {
+    '@type': 'Person',
+    '@id': 'https://ricomanifesto.com/#michael-rico',
+    name: 'Michael Rico',
+    url: 'https://ricomanifesto.com/',
+    sameAs: [
+      'https://github.com/ricomanifesto',
+      'https://www.linkedin.com/in/ricomanifesto',
+      'https://x.com/ricomanifesto',
+    ],
+  });
   assert.match(html, /<a href="https:\/\/ricomanifesto\.com\/">Michael Rico<\/a>/);
   assert.doesNotMatch(html, /\/Users\//);
 });

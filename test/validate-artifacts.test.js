@@ -23,6 +23,7 @@ const {
   buildDigestBundle,
   renderLlmsTxt,
   renderMarkdownTwin,
+  renderRobotsTxt,
 } = require('../scripts/digest-bundle');
 const {
   buildReportingConnections,
@@ -76,8 +77,10 @@ function renderDashboardRssHead() {
     description: SITE_METADATA_CONTRACT.description,
     author: {
       '@type': 'Person',
+      '@id': SITE_METADATA_CONTRACT.authorId,
       name: SITE_METADATA_CONTRACT.authorName,
       url: SITE_METADATA_CONTRACT.authorUrl,
+      sameAs: SITE_METADATA_CONTRACT.authorSameAs,
     },
     publisher: {
       '@type': 'Organization',
@@ -518,6 +521,10 @@ function createFixture(overrides = {}) {
     writeText(path.join(repoRoot, 'llms.txt'), overrides.llmsTxt ?? renderLlmsTxt());
   }
 
+  if (overrides.robotsTxt !== null) {
+    writeText(path.join(repoRoot, 'robots.txt'), overrides.robotsTxt ?? renderRobotsTxt());
+  }
+
   return repoRoot;
 }
 
@@ -696,6 +703,84 @@ test('validateArtifacts rejects a missing project sitemap', () => {
 
   assert.equal(result.valid, false);
   assert.match(result.failures.join('\n'), /sitemap\.xml is missing/);
+});
+
+test('validateArtifacts rejects missing, invalid UTF-8, incomplete, or wildcard-disallowing robots.txt', () => {
+  const missingRoot = createFixture();
+  fs.unlinkSync(path.join(missingRoot, 'robots.txt'));
+  const missingResult = validateArtifacts(missingRoot);
+  assert.equal(missingResult.valid, false);
+  assert.match(missingResult.failures.join('\n'), /robots\.txt is missing/);
+
+  const invalidUtf8Root = createFixture();
+  fs.writeFileSync(path.join(invalidUtf8Root, 'robots.txt'), Buffer.from([0xff, 0xfe, 0xfd]));
+  const invalidUtf8Result = validateArtifacts(invalidUtf8Root);
+  assert.equal(invalidUtf8Result.valid, false);
+  assert.match(invalidUtf8Result.failures.join('\n'), /robots\.txt must be valid UTF-8/);
+
+  const emptyRoot = createFixture({ robotsTxt: '   \n' });
+  const emptyResult = validateArtifacts(emptyRoot);
+  assert.equal(emptyResult.valid, false);
+  assert.match(emptyResult.failures.join('\n'), /robots\.txt must not be empty/);
+
+  const disallowRoot = createFixture({
+    robotsTxt: `User-agent: *\nAllow: /\nDisallow: /\n\nSitemap: ${SITE_METADATA_CONTRACT.publicSiteUrl}sitemap.xml\n`,
+  });
+  const disallowResult = validateArtifacts(disallowRoot);
+  assert.equal(disallowResult.valid, false);
+  assert.match(disallowResult.failures.join('\n'), /must not contain a wildcard Disallow: \//);
+
+  const groupedDisallowRoot = createFixture({
+    robotsTxt: `User-agent: *\nUser-agent: ExampleBot\nDisallow: /*\n\nSitemap: ${SITE_METADATA_CONTRACT.publicSiteUrl}sitemap.xml\n`,
+  });
+  const groupedDisallowResult = validateArtifacts(groupedDisallowRoot);
+  assert.equal(groupedDisallowResult.valid, false);
+  assert.match(groupedDisallowResult.failures.join('\n'), /must not contain a wildcard Disallow: \//);
+
+  const missingDirectivesRoot = createFixture({
+    robotsTxt: 'User-agent: ExampleBot\nAllow: /\n',
+  });
+  const missingDirectivesResult = validateArtifacts(missingDirectivesRoot);
+  assert.equal(missingDirectivesResult.valid, false);
+  assert.match(missingDirectivesResult.failures.join('\n'), /must include User-agent: \*/);
+  assert.match(missingDirectivesResult.failures.join('\n'), /must include Allow: \//);
+  assert.match(
+    missingDirectivesResult.failures.join('\n'),
+    new RegExp(`must include Sitemap: ${SITE_METADATA_CONTRACT.publicSiteUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}sitemap\\.xml`),
+  );
+});
+
+test('validateArtifacts rejects JSON-LD missing canonical author @id or drifted author sameAs', () => {
+  const sampleItems = [
+    {
+      title: 'Newer item',
+      link: 'https://example.com/newer',
+      date: '2026-06-17T18:00:00.000Z',
+      source: 'Example Security',
+      summary: 'Newest story',
+    },
+    {
+      title: 'Older item',
+      link: 'https://example.com/older',
+      date: '2026-06-17T17:00:00.000Z',
+      source: 'Example Security',
+      summary: 'Older story',
+    },
+  ];
+  const baseHtml = generateHTML(sampleItems, {
+    generatedAt: new Date('2026-06-17T18:30:00.000Z'),
+    sourceNames: ['Example Security'],
+  });
+
+  const missingIdHtml = baseHtml.replace(`"@id":"${SITE_METADATA_CONTRACT.authorId}",`, '');
+  const missingIdResult = validateArtifacts(createFixture({ indexHtml: missingIdHtml }));
+  assert.equal(missingIdResult.valid, false);
+  assert.match(missingIdResult.failures.join('\n'), /index\.html JSON-LD must match the public SentryDigest identity contract/);
+
+  const driftedSameAsHtml = baseHtml.replace('https://x.com/ricomanifesto', 'https://example.invalid/ricomanifesto');
+  const driftedSameAsResult = validateArtifacts(createFixture({ indexHtml: driftedSameAsHtml }));
+  assert.equal(driftedSameAsResult.valid, false);
+  assert.match(driftedSameAsResult.failures.join('\n'), /index\.html JSON-LD must match the public SentryDigest identity contract/);
 });
 
 test('validateArtifacts rejects missing canonical site metadata', () => {

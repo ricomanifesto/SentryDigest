@@ -715,8 +715,10 @@ function generateHTML(newsItems, options = {}) {
     description: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.description,
     author: {
       "@type": "Person",
+      "@id": import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorId,
       name: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorName,
-      url: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl
+      url: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl,
+      sameAs: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorSameAs
     },
     publisher: {
       "@type": "Organization",

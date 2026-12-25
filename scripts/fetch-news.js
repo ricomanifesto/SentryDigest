@@ -690,6 +690,7 @@ function writeGeneratedNewsArtifacts(options) {
     digestBundlePath: outputDigestBundlePath,
     indexMdPath: outputIndexMdPath,
     llmsTxtPath: outputLlmsTxtPath,
+    robotsTxtPath: outputRobotsTxtPath,
     logger = console,
     now = /* @__PURE__ */ new Date(),
     previousNewsItems,
@@ -782,6 +783,7 @@ function writeGeneratedNewsArtifacts(options) {
     digestBundlePath: outputDigestBundlePath,
     indexMdPath: outputIndexMdPath,
     llmsTxtPath: outputLlmsTxtPath,
+    robotsTxtPath: outputRobotsTxtPath,
     newsItems: serializableNewsItems,
     config,
     generatedAt: now,
@@ -794,7 +796,7 @@ function writeGeneratedNewsArtifacts(options) {
     cveDiscoveryLeads
   });
   logger.log(
-    "Generated connections-30d.json, cve-signals.json, cve-discovery-leads.json, digest-bundle.json, index.md, and llms.txt"
+    "Generated connections-30d.json, cve-signals.json, cve-discovery-leads.json, digest-bundle.json, index.md, llms.txt, and robots.txt"
   );
 }
 async function main() {

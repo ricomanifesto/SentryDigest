@@ -39,6 +39,7 @@ test('update workflow only stages generated artifacts and config metadata', () =
     'index.html',
     'index.md',
     'llms.txt',
+    'robots.txt',
     'digest-bundle.json',
     'connections-30d.json',
     'cve-signals.json',
@@ -56,6 +57,9 @@ test('update workflow only stages generated artifacts and config metadata', () =
 
   assert.doesNotMatch(workflow, /^\s*git add \.\s*$/m);
   assert.match(workflow, new RegExp(`^\\s*git add ${generatedFiles.join(' ')}\\s*$`, 'm'));
+  for (const file of generatedFiles) {
+    assert.match(workflow, new RegExp(`^\\s+${file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'm'));
+  }
   assert.match(
     workflow,
     /^\s*if \[ -f grcinsight-findings\.json \]; then\n\s+git add grcinsight-findings\.json\n\s+fi\s*$/m,

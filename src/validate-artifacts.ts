@@ -309,18 +309,34 @@ function validateSiteMetadata(
           name?: unknown;
           url?: unknown;
           description?: unknown;
-          author?: { name?: unknown; url?: unknown };
-          publisher?: { name?: unknown; url?: unknown };
+          author?: {
+            "@type"?: unknown;
+            "@id"?: unknown;
+            name?: unknown;
+            url?: unknown;
+            sameAs?: unknown;
+          };
+          publisher?: { "@type"?: unknown; name?: unknown; url?: unknown };
           sameAs?: unknown;
         };
+        const authorSameAsMatches =
+          Array.isArray(identity.author?.sameAs)
+          && identity.author.sameAs.length === SITE_METADATA_CONTRACT.authorSameAs.length
+          && identity.author.sameAs.every(
+            (entry, index) => entry === SITE_METADATA_CONTRACT.authorSameAs[index],
+          );
         if (
           identity["@context"] !== "https://schema.org"
           || identity["@type"] !== "WebSite"
           || identity.name !== "SentryDigest"
           || identity.url !== SITE_METADATA_CONTRACT.publicSiteUrl
           || identity.description !== SITE_METADATA_CONTRACT.description
+          || identity.author?.["@type"] !== "Person"
+          || identity.author?.["@id"] !== SITE_METADATA_CONTRACT.authorId
           || identity.author?.name !== SITE_METADATA_CONTRACT.authorName
           || identity.author?.url !== SITE_METADATA_CONTRACT.authorUrl
+          || !authorSameAsMatches
+          || identity.publisher?.["@type"] !== "Organization"
           || identity.publisher?.name !== "Rico Manifesto"
           || identity.publisher?.url !== SITE_METADATA_CONTRACT.authorUrl
           || identity.sameAs !== SITE_METADATA_CONTRACT.githubUrl
@@ -534,6 +550,90 @@ function validateLlmsTxt(llmsTxt: string | null, failures: string[]): void {
   }
 }
 
+function readUtf8Text(
+  label: string,
+  filePath: string,
+  repoRoot: string,
+  failures: string[],
+): string | null {
+  if (!fs.existsSync(filePath)) {
+    fail(failures, `${label} is missing at ${path.relative(repoRoot, filePath)}`);
+    return null;
+  }
+  const bytes = fs.readFileSync(filePath);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    fail(failures, `${label} must be valid UTF-8`);
+    return null;
+  }
+}
+
+function validateRobotsTxt(robotsTxt: string | null, failures: string[]): void {
+  if (robotsTxt === null) {
+    return;
+  }
+  if (!robotsTxt.trim()) {
+    fail(failures, "robots.txt must not be empty");
+    return;
+  }
+  const expectedSitemapUrl = `${SITE_METADATA_CONTRACT.publicSiteUrl}sitemap.xml`;
+  let activeWildcardGroup = false;
+  let seenRuleInGroup = false;
+  let hasWildcardAgent = false;
+  let hasWildcardAllowRoot = false;
+  let hasWildcardDisallowRoot = false;
+  let hasExpectedSitemap = false;
+
+  for (const rawLine of robotsTxt.split(/\r?\n/)) {
+    const line = rawLine.replace(/#.*$/, "").trim();
+    if (!line) {
+      continue;
+    }
+    const separatorIndex = line.indexOf(":");
+    if (separatorIndex === -1) {
+      continue;
+    }
+    const directive = line.slice(0, separatorIndex).trim().toLowerCase();
+    const value = line.slice(separatorIndex + 1).trim();
+    if (directive === "user-agent") {
+      if (seenRuleInGroup) {
+        activeWildcardGroup = false;
+        seenRuleInGroup = false;
+      }
+      if (value === "*") {
+        activeWildcardGroup = true;
+        hasWildcardAgent = true;
+      }
+    } else if (directive === "allow") {
+      seenRuleInGroup = true;
+      if (activeWildcardGroup && value === "/") {
+        hasWildcardAllowRoot = true;
+      }
+    } else if (directive === "disallow") {
+      seenRuleInGroup = true;
+      if (activeWildcardGroup && (value === "/" || value === "/*")) {
+        hasWildcardDisallowRoot = true;
+      }
+    } else if (directive === "sitemap" && value === expectedSitemapUrl) {
+      hasExpectedSitemap = true;
+    }
+  }
+
+  if (!hasWildcardAgent) {
+    fail(failures, "robots.txt must include User-agent: *");
+  }
+  if (!hasWildcardAllowRoot) {
+    fail(failures, "robots.txt must include Allow: / under User-agent: *");
+  }
+  if (hasWildcardDisallowRoot) {
+    fail(failures, "robots.txt must not contain a wildcard Disallow: / directive");
+  }
+  if (!hasExpectedSitemap) {
+    fail(failures, `robots.txt must include Sitemap: ${expectedSitemapUrl}`);
+  }
+}
+
 export function validateArtifacts(
   repoRoot: string = path.join(__dirname, ".."),
 ): ValidateArtifactsResult {
@@ -549,6 +649,7 @@ export function validateArtifacts(
     indexHtml: path.join(repoRoot, "index.html"),
     indexMd: path.join(repoRoot, "index.md"),
     llmsTxt: path.join(repoRoot, "llms.txt"),
+    robotsTxt: path.join(repoRoot, "robots.txt"),
     insightFindings: path.join(repoRoot, "sentryinsight-findings.json"),
     insightContext: path.join(repoRoot, "sentryinsight-context.json"),
     grcFindings: path.join(repoRoot, "grcinsight-findings.json"),
@@ -572,6 +673,7 @@ export function validateArtifacts(
   const indexHtml = readText("index.html", artifacts.indexHtml, repoRoot, failures);
   const indexMd = readText("index.md", artifacts.indexMd, repoRoot, failures);
   const llmsTxt = readText("llms.txt", artifacts.llmsTxt, repoRoot, failures);
+  const robotsTxt = readUtf8Text("robots.txt", artifacts.robotsTxt, repoRoot, failures);
   const insightFindings = readJson(
     "sentryinsight-findings.json",
     artifacts.insightFindings,
@@ -875,6 +977,7 @@ export function validateArtifacts(
   }
   validateMarkdownTwin(indexMd, Array.isArray(newsData) ? newsData : null, feedInfoRecord, failures);
   validateLlmsTxt(llmsTxt, failures);
+  validateRobotsTxt(robotsTxt, failures);
   const assetsRoot = path.join(repoRoot, "assets");
   const siteWebmanifest = path.join(repoRoot, "site.webmanifest");
   const isDefaultRepoRoot = path.resolve(repoRoot) === path.resolve(__dirname, "..");

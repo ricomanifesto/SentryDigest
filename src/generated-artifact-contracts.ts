@@ -187,7 +187,13 @@ export const RSS_CHANNEL_CONTRACT = Object.freeze({
 });
 
 export const SITE_METADATA_CONTRACT = Object.freeze({
+  authorId: "https://ricomanifesto.com/#michael-rico",
   authorName: "Michael Rico",
+  authorSameAs: Object.freeze([
+    "https://github.com/ricomanifesto",
+    "https://www.linkedin.com/in/ricomanifesto",
+    "https://x.com/ricomanifesto",
+  ]),
   authorUrl: "https://ricomanifesto.com/",
   description: RSS_CHANNEL_CONTRACT.description,
   githubUrl: "https://github.com/ricomanifesto/SentryDigest",

@@ -47,6 +47,7 @@ const REQUIRED_FILES = Object.freeze([
   "index.md",
   "llms.txt",
   "news-data.json",
+  "robots.txt",
   "sentryinsight-context.json",
   "sentryinsight-findings.json",
   "site.webmanifest",

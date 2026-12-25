@@ -1000,8 +1000,10 @@ export function generateHTML(
     description: SITE_METADATA_CONTRACT.description,
     author: {
       "@type": "Person",
+      "@id": SITE_METADATA_CONTRACT.authorId,
       name: SITE_METADATA_CONTRACT.authorName,
       url: SITE_METADATA_CONTRACT.authorUrl,
+      sameAs: SITE_METADATA_CONTRACT.authorSameAs,
     },
     publisher: {
       "@type": "Organization",

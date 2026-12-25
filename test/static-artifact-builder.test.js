@@ -43,6 +43,7 @@ const PUBLIC_FILES = {
   'feed-info.json': '{"schema_version":1,"lastUpdated":"2026-01-02T00:00:00Z"}\n',
   'grcinsight-context.json': '{"schema_version":1,"mode":"unavailable"}\n',
   'news-data.json': '[]\n',
+  'robots.txt': 'User-agent: *\nAllow: /\n\nSitemap: https://sentrydigest.ricomanifesto.com/sitemap.xml\n',
   'sentryinsight-findings.json': '{"schema_version":1}\n',
   'sentryinsight-context.json': '{"schema_version":2}\n',
   'sitemap.xml': '<?xml version="1.0"?><urlset></urlset>\n',
@@ -406,7 +407,7 @@ test('refuses a tracked symlink in the public set', (t) => {
 });
 
 test('refuses unclassified tracked paths and private names', (t) => {
-  for (const relativePath of ['.env', 'AGENTS.md', 'robots.txt', 'test-results/x.html', 'assets/.hidden.svg']) {
+  for (const relativePath of ['.env', 'AGENTS.md', 'humans.txt', 'test-results/x.html', 'assets/.hidden.svg']) {
     const fixture = createSource(t);
     writeFile(fixture.source, relativePath, 'planted\n');
     git(fixture.source, 'add', '--force', relativePath);

@@ -77,6 +77,7 @@ jobs:
             index.html
             index.md
             llms.txt
+            robots.txt
             digest-bundle.json
             connections-30d.json
             cve-signals.json
@@ -135,7 +136,7 @@ jobs:
           GIT_CONFIG_VALUE_1: >-
             !f() { if [ "$1" = get ]; then printf "username=x-access-token\npassword=%s\n" "$PUSH_TOKEN"; fi; }; f
         run: |
-          git add index.html index.md llms.txt digest-bundle.json connections-30d.json cve-signals.json cve-discovery-leads.json news-data.json feed.xml feed-info.json sentryinsight-findings.json sentryinsight-context.json grcinsight-context.json config/news-sources.json archive sitemap.xml
+          git add index.html index.md llms.txt robots.txt digest-bundle.json connections-30d.json cve-signals.json cve-discovery-leads.json news-data.json feed.xml feed-info.json sentryinsight-findings.json sentryinsight-context.json grcinsight-context.json config/news-sources.json archive sitemap.xml
           if [ -f grcinsight-findings.json ]; then
             git add grcinsight-findings.json
           fi

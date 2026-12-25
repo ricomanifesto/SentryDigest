@@ -47,6 +47,7 @@ __export(digest_bundle_exports, {
   normalizeReportingUrl: () => normalizeReportingUrl,
   renderLlmsTxt: () => renderLlmsTxt,
   renderMarkdownTwin: () => renderMarkdownTwin,
+  renderRobotsTxt: () => renderRobotsTxt,
   reportingFragment: () => reportingFragment,
   sentrydigestIssueDate: () => sentrydigestIssueDate,
   sentrydigestIssueUrl: () => sentrydigestIssueUrl,
@@ -782,11 +783,20 @@ function renderLlmsTxt(siteOriginInput = import_generated_artifact_contracts.SIT
   ];
   return lines.join("\n");
 }
+function renderRobotsTxt(siteOriginInput = import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl) {
+  const siteOrigin = normalizeSiteOrigin(siteOriginInput);
+  return `User-agent: *
+Allow: /
+
+Sitemap: ${siteOrigin}sitemap.xml
+`;
+}
 function writeDigestBundleArtifacts(options) {
   const outputRoot = options.outputRoot || import_node_path.default.resolve(__dirname, "..");
   const digestBundlePath = options.digestBundlePath || import_node_path.default.join(outputRoot, "digest-bundle.json");
   const indexMdPath = options.indexMdPath || import_node_path.default.join(outputRoot, "index.md");
   const llmsTxtPath = options.llmsTxtPath || import_node_path.default.join(outputRoot, "llms.txt");
+  const robotsTxtPath = options.robotsTxtPath || import_node_path.default.join(outputRoot, "robots.txt");
   const bundle = buildDigestBundle({
     newsItems: options.newsItems,
     config: options.config,
@@ -824,11 +834,13 @@ function writeDigestBundleArtifacts(options) {
     siteOrigin: options.siteOrigin
   });
   const llmsTxt = renderLlmsTxt(options.siteOrigin);
+  const robotsTxt = renderRobotsTxt(options.siteOrigin);
   (0, import_effect_runtime.writeFileAtomicSync)(digestBundlePath, `${JSON.stringify(bundle, null, 2)}
 `);
   (0, import_effect_runtime.writeFileAtomicSync)(indexMdPath, markdownTwin);
   (0, import_effect_runtime.writeFileAtomicSync)(llmsTxtPath, llmsTxt);
-  return { bundle, markdownTwin, llmsTxt };
+  (0, import_effect_runtime.writeFileAtomicSync)(robotsTxtPath, robotsTxt);
+  return { bundle, markdownTwin, llmsTxt, robotsTxt };
 }
 function main() {
   const outputRoot = import_node_path.default.resolve(__dirname, "..");
@@ -889,7 +901,7 @@ function main() {
     cveDiscoveryLeads
   });
   console.log(
-    `Generated digest-bundle.json (${bundle.items.length} items for ${bundle.issue_date}), index.md, and llms.txt`
+    `Generated digest-bundle.json (${bundle.items.length} items for ${bundle.issue_date}), index.md, llms.txt, and robots.txt`
   );
 }
 if (require.main === module) {
@@ -921,6 +933,7 @@ if (require.main === module) {
   normalizeReportingUrl,
   renderLlmsTxt,
   renderMarkdownTwin,
+  renderRobotsTxt,
   reportingFragment,
   sentrydigestIssueDate,
   sentrydigestIssueUrl,
