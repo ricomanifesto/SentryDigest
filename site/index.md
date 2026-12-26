@@ -2,10 +2,12 @@
 
 Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
+- Author: [Michael Rico](https://ricomanifesto.com/)
+- Source Repository: https://github.com/ricomanifesto/SentryDigest
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-26
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-26/
-- Last Updated: 2026-12-26T18:08:43.266Z
+- Last Updated: 2026-12-26T21:06:34.530Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -40,7 +42,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - CISA Cybersecurity Advisories: quiet (quiet for 3d, last contributed 2026-12-23T12:00:00.000Z)
 - Google Project Zero: quiet (quiet for 8d, last contributed 2026-12-18T08:00:00.000Z)
 - Microsoft Security: active (1 items)
-- Cloudflare Security: quiet (quiet for 3d, last contributed 2026-12-22T20:50:57.000Z)
+- Cloudflare Security: quiet (quiet for 4d, last contributed 2026-12-22T20:50:57.000Z)
 - Trail of Bits: quiet (quiet for 3d, last contributed 2026-12-23T12:00:00.000Z)
 - SANS Internet Storm Center: active (1 items)
 - SentinelOne Labs: quiet (quiet for 10d, last contributed 2026-12-16T14:00:00.000Z)
@@ -51,19 +53,19 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Rapid7: quiet (quiet for 4d, last contributed 2026-12-22T17:17:56.000Z)
 - GreyNoise: quiet (quiet for 5d, last contributed 2026-12-21T00:00:00.000Z)
 - Unit 42: active (1 items)
-- Wiz Research: quiet (quiet for 8d, last contributed 2026-12-17T18:31:22.000Z)
+- Wiz Research: quiet (quiet for 9d, last contributed 2026-12-17T18:31:22.000Z)
 - Field Effect: active (1 items)
 - Google Security Blog: stale (quiet for 246d, last contributed 2026-04-23T21:38:00.001Z)
-- Google Safety & Security: quiet (quiet for 3d, last contributed 2026-12-22T19:20:00.000Z)
+- Google Safety & Security: quiet (quiet for 4d, last contributed 2026-12-22T19:20:00.000Z)
 - Google DeepMind: quiet (quiet for 4d, last contributed 2026-12-22T14:02:46.000Z)
 - Embrace The Red: stale (quiet for 73d, last contributed 2026-10-13T22:00:40.000Z)
 - OpenAI News: unobserved (no contribution recorded)
-- Railway Blog: quiet (quiet for 8d, last contributed 2026-12-17T20:29:00.000Z)
+- Railway Blog: quiet (quiet for 9d, last contributed 2026-12-17T20:29:00.000Z)
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-24`, generated `2026-12-24T18:29:00Z`, checked `2026-12-26T18:08:29.457Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-26`, generated `2026-12-26T15:20:25.473474Z`, checked `2026-12-26T18:08:30.319Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-24`, generated `2026-12-24T18:29:00Z`, checked `2026-12-26T21:06:22.060Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-26`, generated `2026-12-26T15:20:25.473474Z`, checked `2026-12-26T21:06:22.523Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
