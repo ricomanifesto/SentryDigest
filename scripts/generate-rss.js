@@ -81,7 +81,10 @@ function generateRSSFeed(options = {}) {
     ttl: String(import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceHours * 60),
     custom_namespaces: {
       dc: "http://purl.org/dc/elements/1.1/"
-    }
+    },
+    custom_elements: [
+      { "dc:creator": import_generated_artifact_contracts.RSS_CHANNEL_CONTRACT.creator }
+    ]
   });
   const activeSources = Array.from(new Set(newsData.map((item) => item.source)));
   feed.custom_elements.push({

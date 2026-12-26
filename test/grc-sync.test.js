@@ -559,6 +559,7 @@ test('validateArtifacts validates grcinsight-context.json, grcinsight-findings.j
       <description>${RSS_CHANNEL_CONTRACT.description}</description>
       <link>${RSS_CHANNEL_CONTRACT.publicSiteUrl}</link>
       <atom:link href="${RSS_CHANNEL_CONTRACT.publicFeedUrl}" rel="self" type="application/rss+xml" />
+      <dc:creator>${RSS_CHANNEL_CONTRACT.creator}</dc:creator>
       <item>
         <title>${newsData[0].title}</title>
         <link>${newsData[0].link}</link>

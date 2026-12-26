@@ -594,6 +594,8 @@ function renderMarkdownTwin(options) {
     "",
     "Clean Markdown twin of the current SentryDigest cybersecurity briefing.",
     "",
+    `- Author: [${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorName}](${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl})`,
+    `- Source Repository: ${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.githubUrl}`,
     `- Canonical URL: ${siteOrigin}`,
     `- Issue Date: ${bundle.issue_date}`,
     `- Issue URL: ${bundle.issue_url}`,

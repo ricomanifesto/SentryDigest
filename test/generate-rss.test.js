@@ -8,6 +8,7 @@ const { generateRSSFeed } = require('../scripts/generate-rss');
 const {
   FEED_INFO_CONTRACT,
   FEED_INFO_SCHEMA_VERSION,
+  RSS_CHANNEL_CONTRACT,
 } = require('../scripts/generated-artifact-contracts');
 
 test('generateRSSFeed writes explicit output paths without relying on repo globals', () => {
@@ -62,6 +63,9 @@ test('generateRSSFeed writes explicit output paths without relying on repo globa
     assert.equal(result.feedInfoPath, feedInfoPath);
     assert.equal(result.rssOutputPath, rssOutputPath);
     assert.match(writes.get(rssOutputPath), /<dc:date>2026-06-17<\/dc:date>/);
+    const $rss = require('cheerio').load(writes.get(rssOutputPath), { xmlMode: true });
+    assert.equal($rss('channel').children('dc\\:creator').first().text().trim(), RSS_CHANNEL_CONTRACT.creator);
+    assert.equal($rss('channel > item').first().children('dc\\:creator').first().text().trim(), 'Vendor Advisory');
     const writtenFeedInfo = JSON.parse(writes.get(feedInfoPath));
     assert.equal(writtenFeedInfo.schema_version, FEED_INFO_SCHEMA_VERSION);
     assert.equal(writtenFeedInfo.schema_version, FEED_INFO_CONTRACT.schemaVersion);

@@ -225,12 +225,14 @@ function renderFeedXml(newsData, overrides = {}) {
   const description = overrides.description || RSS_CHANNEL_CONTRACT.description;
   const siteUrl = overrides.siteUrl || RSS_CHANNEL_CONTRACT.publicSiteUrl;
   const feedUrl = overrides.feedUrl || RSS_CHANNEL_CONTRACT.publicFeedUrl;
+  const creator = overrides.creator !== undefined ? overrides.creator : RSS_CHANNEL_CONTRACT.creator;
+  const creatorXml = creator === null ? '' : `\n        <dc:creator>${creator}</dc:creator>`;
 
   return `<?xml version="1.0" encoding="UTF-8"?><rss><channel>
         <title>${title}</title>
         <description>${description}</description>
         <link>${siteUrl}</link>
-        <atom:link href="${feedUrl}" rel="self" type="application/rss+xml" />
+        <atom:link href="${feedUrl}" rel="self" type="application/rss+xml" />${creatorXml}
         ${newsData.map((item) => renderFeedItem(item)).join('\n')}
       </channel></rss>`;
 }
@@ -423,7 +425,7 @@ function createFixture(overrides = {}) {
             insightContext: fixtureInsightContext,
             grcSyncContext: fixtureGrcContext,
           })
-        : `# SentryDigest\n\n- Last Updated: ${feedInfoLastUpdated}\n\n## Situation & Signal Velocity\n\n## Source Health Summary\n\n## Cross-Report Context\n\n## Briefing Items\n`;
+        : `# SentryDigest\n\n- Author: [${SITE_METADATA_CONTRACT.authorName}](${SITE_METADATA_CONTRACT.authorUrl})\n- Source Repository: ${SITE_METADATA_CONTRACT.githubUrl}\n- Last Updated: ${feedInfoLastUpdated}\n\n## Situation & Signal Velocity\n\n## Source Health Summary\n\n## Cross-Report Context\n\n## Briefing Items\n`;
     writeText(path.join(repoRoot, 'index.md'), renderedMd);
   }
 
@@ -896,6 +898,7 @@ test('validateArtifacts rejects malformed RSS channel identity fields', () => {
       description: 'Alternate feed description',
       siteUrl: 'https://example.com/',
       feedUrl: 'https://example.com/feed.xml',
+      creator: 'Alternate Curator',
     }),
   });
 
@@ -906,6 +909,32 @@ test('validateArtifacts rejects malformed RSS channel identity fields', () => {
   assert.match(result.failures.join('\n'), /feed\.xml channel description must match the RSS channel contract/);
   assert.match(result.failures.join('\n'), /feed\.xml channel link must match the public SentryDigest site URL/);
   assert.match(result.failures.join('\n'), /feed\.xml atom self link must match the public SentryDigest feed URL/);
+  assert.match(result.failures.join('\n'), /feed\.xml channel dc:creator must match the RSS channel contract/);
+});
+
+test('validateArtifacts rejects missing channel dc:creator even when items declare dc:creator', () => {
+  const newsData = [
+    {
+      title: 'Newer item',
+      link: 'https://example.com/newer',
+      date: '2026-06-17T18:00:00.000Z',
+      source: 'Example Security',
+      summary: 'Newest story',
+    },
+  ];
+  const feedXmlWithoutChannelCreator = renderFeedXml(newsData, { creator: null }).replace(
+    '</dc:date>',
+    `</dc:date>\n        <dc:creator>${RSS_CHANNEL_CONTRACT.creator}</dc:creator>`,
+  );
+  const repoRoot = createFixture({
+    newsData,
+    feedXml: feedXmlWithoutChannelCreator,
+  });
+
+  const result = validateArtifacts(repoRoot);
+
+  assert.equal(result.valid, false);
+  assert.match(result.failures.join('\n'), /feed\.xml channel dc:creator must match the RSS channel contract/);
 });
 
 test('validateArtifacts rejects feed-info and RSS atom self link drift', () => {

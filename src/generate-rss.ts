@@ -75,6 +75,9 @@ export function generateRSSFeed(options: GenerateRssOptions = {}): GenerateRssRe
     custom_namespaces: {
       dc: "http://purl.org/dc/elements/1.1/",
     },
+    custom_elements: [
+      { "dc:creator": RSS_CHANNEL_CONTRACT.creator },
+    ],
   });
 
   // Describe the sources represented in this rolling feed, not every configured input.

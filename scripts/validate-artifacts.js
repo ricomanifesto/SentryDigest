@@ -165,13 +165,14 @@ function getRssChannelIdentity(feedXml) {
   const channel = $("channel").first();
   return {
     atomSelfLink: channel.children('atom\\:link[rel="self"]').attr("href") || "",
+    creator: channel.children("dc\\:creator").first().text().trim(),
     description: channel.children("description").first().text().trim(),
     link: channel.children("link").first().text().trim(),
     title: channel.children("title").first().text().trim()
   };
 }
 function validateRssChannelContract(channelIdentity, failures) {
-  const { atomSelfLink, description, link, title } = channelIdentity;
+  const { atomSelfLink, creator, description, link, title } = channelIdentity;
   if (title !== import_generated_artifact_contracts.RSS_CHANNEL_CONTRACT.title) {
     (0, import_artifact_inspection.fail)(failures, "feed.xml channel title must match the RSS channel contract");
   }
@@ -183,6 +184,9 @@ function validateRssChannelContract(channelIdentity, failures) {
   }
   if (atomSelfLink !== import_generated_artifact_contracts.RSS_CHANNEL_CONTRACT.publicFeedUrl) {
     (0, import_artifact_inspection.fail)(failures, "feed.xml atom self link must match the public SentryDigest feed URL");
+  }
+  if (creator !== import_generated_artifact_contracts.RSS_CHANNEL_CONTRACT.creator) {
+    (0, import_artifact_inspection.fail)(failures, "feed.xml channel dc:creator must match the RSS channel contract");
   }
 }
 function validateFeedIdentityCrossArtifactContract(feedInfo, channelIdentity, failures) {
@@ -290,6 +294,15 @@ function validateMarkdownTwin(indexMd, newsData, feedInfoRecord, failures) {
   }
   if (!/^# SentryDigest\b/m.test(indexMd)) {
     (0, import_artifact_inspection.fail)(failures, "index.md must open with a SentryDigest heading");
+  }
+  const lines = indexMd.split(/\r?\n/);
+  const expectedAuthorLine = `- Author: [${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorName}](${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.authorUrl})`;
+  if (!lines.includes(expectedAuthorLine)) {
+    (0, import_artifact_inspection.fail)(failures, `index.md must declare ${expectedAuthorLine}`);
+  }
+  const expectedRepoLine = `- Source Repository: ${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.githubUrl}`;
+  if (!lines.includes(expectedRepoLine)) {
+    (0, import_artifact_inspection.fail)(failures, `index.md must declare ${expectedRepoLine}`);
   }
   const situationIndex = indexMd.indexOf("## Situation & Signal Velocity");
   const briefingIndex = indexMd.indexOf("## Briefing Items");

@@ -179,6 +179,7 @@ export const FEED_INFO_CONTRACT = Object.freeze({
 });
 
 export const RSS_CHANNEL_CONTRACT = Object.freeze({
+  creator: "Michael Rico",
   description: "A fresh, scannable cybersecurity brief from trusted sources",
   imageUrl: `${DIGEST_ROOT}assets/icon-512.png`,
   publicFeedUrl: FEED_INFO_CONTRACT.publicFeedUrl,

@@ -209,6 +209,7 @@ var FEED_INFO_CONTRACT = Object.freeze({
   title: "SentryDigest RSS Feed"
 });
 var RSS_CHANNEL_CONTRACT = Object.freeze({
+  creator: "Michael Rico",
   description: "A fresh, scannable cybersecurity brief from trusted sources",
   imageUrl: `${DIGEST_ROOT}assets/icon-512.png`,
   publicFeedUrl: FEED_INFO_CONTRACT.publicFeedUrl,

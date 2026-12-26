@@ -224,6 +224,7 @@ function validateFeedMetadataContract(
 
 interface RssChannelIdentity {
   readonly atomSelfLink: string;
+  readonly creator: string;
   readonly description: string;
   readonly link: string;
   readonly title: string;
@@ -234,6 +235,7 @@ function getRssChannelIdentity(feedXml: string): RssChannelIdentity {
   const channel = $("channel").first();
   return {
     atomSelfLink: channel.children('atom\\:link[rel="self"]').attr("href") || "",
+    creator: channel.children("dc\\:creator").first().text().trim(),
     description: channel.children("description").first().text().trim(),
     link: channel.children("link").first().text().trim(),
     title: channel.children("title").first().text().trim(),
@@ -241,7 +243,7 @@ function getRssChannelIdentity(feedXml: string): RssChannelIdentity {
 }
 
 function validateRssChannelContract(channelIdentity: RssChannelIdentity, failures: string[]): void {
-  const { atomSelfLink, description, link, title } = channelIdentity;
+  const { atomSelfLink, creator, description, link, title } = channelIdentity;
 
   if (title !== RSS_CHANNEL_CONTRACT.title) {
     fail(failures, "feed.xml channel title must match the RSS channel contract");
@@ -257,6 +259,10 @@ function validateRssChannelContract(channelIdentity: RssChannelIdentity, failure
 
   if (atomSelfLink !== RSS_CHANNEL_CONTRACT.publicFeedUrl) {
     fail(failures, "feed.xml atom self link must match the public SentryDigest feed URL");
+  }
+
+  if (creator !== RSS_CHANNEL_CONTRACT.creator) {
+    fail(failures, "feed.xml channel dc:creator must match the RSS channel contract");
   }
 }
 
@@ -449,6 +455,15 @@ function validateMarkdownTwin(
   }
   if (!/^# SentryDigest\b/m.test(indexMd)) {
     fail(failures, "index.md must open with a SentryDigest heading");
+  }
+  const lines = indexMd.split(/\r?\n/);
+  const expectedAuthorLine = `- Author: [${SITE_METADATA_CONTRACT.authorName}](${SITE_METADATA_CONTRACT.authorUrl})`;
+  if (!lines.includes(expectedAuthorLine)) {
+    fail(failures, `index.md must declare ${expectedAuthorLine}`);
+  }
+  const expectedRepoLine = `- Source Repository: ${SITE_METADATA_CONTRACT.githubUrl}`;
+  if (!lines.includes(expectedRepoLine)) {
+    fail(failures, `index.md must declare ${expectedRepoLine}`);
   }
   const situationIndex = indexMd.indexOf("## Situation & Signal Velocity");
   const briefingIndex = indexMd.indexOf("## Briefing Items");

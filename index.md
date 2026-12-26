@@ -2,6 +2,8 @@
 
 Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 
+- Author: [Michael Rico](https://ricomanifesto.com/)
+- Source Repository: https://github.com/ricomanifesto/SentryDigest
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-26
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-26/

@@ -454,6 +454,14 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
   });
 
   assert.match(md, /^# SentryDigest/m);
+  assert.ok(
+    md.includes(
+      '- Author: [Michael Rico](https://ricomanifesto.com/)\n' +
+      '- Source Repository: https://github.com/ricomanifesto/SentryDigest\n' +
+      '- Canonical URL: https://sentrydigest.ricomanifesto.com/',
+    ),
+    'index.md must declare author and source repository directly above Canonical URL',
+  );
   assert.ok(md.includes('2026-12-06T12:13:28.368Z'));
   assert.ok(md.includes('## Situation & Signal Velocity'));
   assert.ok(md.includes('## Source Health Summary'));
@@ -729,6 +737,18 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
     baseMd.replace('## Situation & Signal Velocity', '## Removed Velocity'),
   );
   assert.match(validateArtifacts(copyRoot).failures.join('\n'), /index\.md must include a Situation & Signal Velocity section/);
+  fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
+
+  // 4c. Missing or drifted Author and Source Repository attribution in index.md
+  fs.writeFileSync(
+    path.join(copyRoot, 'index.md'),
+    baseMd
+      .replace('- Author: [Michael Rico](https://ricomanifesto.com/)\n', '')
+      .replace('- Source Repository: https://github.com/ricomanifesto/SentryDigest\n', ''),
+  );
+  const attributionFailures = validateArtifacts(copyRoot).failures.join('\n');
+  assert.match(attributionFailures, /index\.md must declare - Author: \[Michael Rico\]\(https:\/\/ricomanifesto\.com\/\)/);
+  assert.match(attributionFailures, /index\.md must declare - Source Repository: https:\/\/github\.com\/ricomanifesto\/SentryDigest/);
   fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
 
   // 5. Missing <link rel="alternate"> tags in index.html
