@@ -7,7 +7,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-27
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-27/
-- Last Updated: 2026-12-27T18:09:07.666Z
+- Last Updated: 2026-12-27T21:06:58.581Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -42,7 +42,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - CISA Cybersecurity Advisories: quiet (quiet for 4d, last contributed 2026-12-23T12:00:00.000Z)
 - Google Project Zero: quiet (quiet for 9d, last contributed 2026-12-18T08:00:00.000Z)
 - Microsoft Security: active (1 items)
-- Cloudflare Security: quiet (quiet for 4d, last contributed 2026-12-22T20:50:57.000Z)
+- Cloudflare Security: quiet (quiet for 5d, last contributed 2026-12-22T20:50:57.000Z)
 - Trail of Bits: quiet (quiet for 4d, last contributed 2026-12-23T12:00:00.000Z)
 - SANS Internet Storm Center: active (2 items)
 - SentinelOne Labs: quiet (quiet for 11d, last contributed 2026-12-16T14:00:00.000Z)
@@ -53,19 +53,19 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Rapid7: quiet (quiet for 5d, last contributed 2026-12-22T17:17:56.000Z)
 - GreyNoise: quiet (quiet for 6d, last contributed 2026-12-21T00:00:00.000Z)
 - Unit 42: active (1 items)
-- Wiz Research: quiet (quiet for 9d, last contributed 2026-12-17T18:31:22.000Z)
+- Wiz Research: quiet (quiet for 10d, last contributed 2026-12-17T18:31:22.000Z)
 - Field Effect: active (1 items)
 - Google Security Blog: stale (quiet for 247d, last contributed 2026-04-23T21:38:00.001Z)
-- Google Safety & Security: quiet (quiet for 4d, last contributed 2026-12-22T19:20:00.000Z)
+- Google Safety & Security: quiet (quiet for 5d, last contributed 2026-12-22T19:20:00.000Z)
 - Google DeepMind: active (1 items)
 - Embrace The Red: stale (quiet for 74d, last contributed 2026-10-13T22:00:40.000Z)
 - OpenAI News: unobserved (no contribution recorded)
-- Railway Blog: quiet (quiet for 9d, last contributed 2026-12-17T20:29:00.000Z)
+- Railway Blog: quiet (quiet for 10d, last contributed 2026-12-17T20:29:00.000Z)
 
 ## Cross-Report Context
 
-- SentryInsight: mode `stale`, report date `2026-12-24`, generated `2026-12-24T18:29:00Z`, checked `2026-12-27T18:08:54.845Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-27`, generated `2026-12-27T13:13:24.592855Z`, checked `2026-12-27T18:08:55.609Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-27`, generated `2026-12-27T20:23:46Z`, checked `2026-12-27T21:06:45.322Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-27`, generated `2026-12-27T18:23:08.299651Z`, checked `2026-12-27T21:06:46.028Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -75,13 +75,13 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: Bleeping Computer | Published: 2026-12-27T16:40:59.000Z | Severity: Critical | Anchor: [#reporting-38569d1f2dc8](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-38569d1f2dc8) | Categories: Data Breach
 - Summary: Vodafone has confirmed a data breach affecting fewer than 25,000 UK customers, potentially exposing personal information, bank account details, and partial payment card information…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 2. [Rogers warns of data breach impacting internet and TV customers](https://www.bleepingcomputer.com/news/security/rogers-warns-of-data-breach-impacting-internet-and-tv-customers/)
 
 - Source: Bleeping Computer | Published: 2026-12-27T15:37:46.000Z | Severity: Critical | Anchor: [#reporting-f3a6a4f5a1c8](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-f3a6a4f5a1c8) | Categories: Data Breach
 - Summary: Canadian telecommunications giant Rogers Communications is warning customers of a data breach after attackers gained access to an internal system containing customer information…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 3. [Dedicated cryptanalysis safeguards for Gemini](https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/)
 
@@ -93,20 +93,20 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: SANS Internet Storm Center | Published: 2026-12-27T09:37:43.000Z | Severity: Elevated | Anchor: [#reporting-a92b9aedac3d](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-a92b9aedac3d) | Categories: Vulnerability
 - Summary: Wireshark release 5.0.1 fixes 17 vulnerabilities and 8 bugs.
 - Earlier related coverage (30d): [Wireshark 5.0.0 Released, (Sun, Dec 6th)](https://sentrydigest.ricomanifesto.com/archive/2026-12-06/#reporting-dbaedacd105c) (21d earlier, 2026-12-06, related: Wireshark)
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 5. [Orlando Health confirms disruption caused by AI-powered ARTEX cyberattack](https://www.bleepingcomputer.com/news/security/orlando-health-confirms-ai-powered-artex-cyberattack/)
 
 - Source: Bleeping Computer | Published: 2026-12-26T16:49:38.000Z | Severity: Elevated | Anchor: [#reporting-d83bcec0872d](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-d83bcec0872d) | Categories: AI Security
 - Summary: Florida healthcare system Orlando Health has confirmed that it's recent disruptions were caused by an ARTEX AI-powered cyberattack that forced the organization to take IT systems offline…
-- Handoffs: [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 6. [Coinbase confirms Christmas Day exploit after $80 million in crypto withdrawals](https://www.bleepingcomputer.com/news/security/coinbase-confirms-christmas-day-exploit-after-80-million-in-crypto-withdrawals/)
 
 - Source: Bleeping Computer | Published: 2026-12-26T15:32:34.000Z | Severity: Elevated | Anchor: [#reporting-a5074d175fa4](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-a5074d175fa4) | Categories: Exploitation, Vulnerability
 - Summary: Cryptocurrency exchange Coinbase has confirmed that threat actors exploited a vulnerability in its platform on Christmas Day to steal corporate funds, following reports of over $86 million in suspicious cryptocurrency withdrawals…
 - Earlier related coverage (30d): [SantAI Fraud: How Stolen Data and AI Make Christmas Scams Harder to Spot](https://sentrydigest.ricomanifesto.com/archive/2026-12-10/#reporting-61b8cdb04753) (16d earlier, 2026-12-10, related: Christmas); [Coinbase discloses vendor data breach exposing KYC verification info](https://sentrydigest.ricomanifesto.com/archive/2026-12-22/#reporting-caa805b824a9) (5d earlier, 2026-12-22, related: Coinbase); [Coinbase data breach exposes customer KYC verification information](https://sentrydigest.ricomanifesto.com/archive/2026-12-21/#reporting-5a3717a4d30f) (5d earlier, 2026-12-21, related: Coinbase)
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 7. [Kali Linux 2026.4 released with 5 new tools, GNOME 51](https://www.bleepingcomputer.com/news/security/kali-linux-20264-released-with-5-new-tools-gnome-51/)
 
@@ -118,14 +118,14 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: The Hacker News | Published: 2026-12-26T08:47:44.000Z | Severity: Critical | Anchor: [#reporting-e2f7fc1710f0](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-e2f7fc1710f0) | Categories: Data Breach
 - Summary: Italian payments group Nexi has disclosed that it detected unauthorized access to its systems, allowing the attackers to harvest sensitive payment transaction data from a "limited number" of customers. The incident, which it detected on December 10, 2026, allowed unknown attackers to steal certain payment transaction data, including card details. In a small number of cases, the breach also led…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 9. [WebRTC Skimmer May Have Stolen 32,000+ Supré Customers’ Credit Card Data](https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html)
 
 - Source: The Hacker News | Published: 2026-12-26T06:46:11.000Z | Severity: Monitor | Anchor: [#reporting-ae7e46dbea82](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-ae7e46dbea82)
 - Summary: Australian fashion retailer Supré has disclosed that more than 32,000 customers may have had their credit card information stolen by threat actors as part of a skimming attack that recently came to light. According to ABC News, the skimmer was present on the retailer's checkout page from November 10 until December 24, 2026. In a statement shared with Australia's public broadcaster, a…
 - Earlier related coverage (30d): [Hackers Abuse jsDelivr and Lowe's CDNs to Deploy WebRTC Payment Card Skimmers](https://sentrydigest.ricomanifesto.com/archive/2026-12-17/#reporting-e23978a4067d) (9d earlier, 2026-12-17, related: WebRTC)
-- Handoffs: [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 10. [INTERPOL-Led Cyber Fraud Operation Seizes $142 Million, Identifies 5,760 Suspects](https://thehackernews.com/2026/12/interpol-led-cyber-fraud-operation.html)
 
@@ -197,7 +197,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-25T06:53:34.000Z | Severity: Elevated | Anchor: [#reporting-959925edd58a](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-959925edd58a) | Categories: Vulnerability | CVEs: CVE-2026-114015
 - Summary: A certificate flaw in iOS let a nearby attacker pose as an iPhone's owner via AirDrop and push a file that opened without a tap, even on phones set to receive only from contacts, security firm Calif reported yesterday. Apple fixed the flaw, tracked as CVE-2026-114015, on Monday in iOS 27.3.1. The advisory that accompanied the fix described only a risk of traffic interception. Research by the…
 - Earlier related coverage (30d): [WhatsApp blocks logins on iPhones running older iOS versions](https://sentrydigest.ricomanifesto.com/archive/2026-12-02/#reporting-7818bac7e14a) (23d earlier, 2026-12-02, related: iPhones)
-- Handoffs: [SentryInsight (CVE reference: CVE-2026-114015)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-114015)](https://sentryinsight.ricomanifesto.com/reports/2026-12-27T202346Z.html#cve-2026-114015), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 21. [Leaked Adoptium Key Used to Sign Temurin 17 Marketplace Listing with Altered Download URL](https://thehackernews.com/2026/12/leaked-adoptium-key-used-to-sign.html)
 
@@ -298,7 +298,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-24T09:24:16.000Z | Severity: Critical | Anchor: [#reporting-ce0a01345b9e](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-ce0a01345b9e) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-107101
 - Summary: Multiple security vulnerabilities impacting Trellix HX appliances have come under active exploitation, European cybersecurity agencies have warned. The three critical-severity security flaws are listed below - CVE-2026-107101 (CVSS score: 9.2) - An authentication bypass via host header injection vulnerability that could allow an attacker to gain access to protected information.
 - Earlier related coverage (30d): [Trellix HX zero-day exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-97e96ab0f76b) (1d earlier, 2026-12-23, related: Trellix)
-- Handoffs: [SentryInsight (CVE reference: CVE-2026-107101)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-107101)](https://sentryinsight.ricomanifesto.com/reports/2026-12-27T202346Z.html#cve-2026-107101), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 37. [Microsoft Warns of Unpatched SMB Flaw That Defeats Signing in Windows 11 and Windows Server](https://thehackernews.com/2026/12/microsoft-warns-of-unpatched-smb-flaw.html)
 
@@ -311,7 +311,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-24T05:48:28.000Z | Severity: Critical | Anchor: [#reporting-345cdcb168dd](https://sentrydigest.ricomanifesto.com/archive/2026-12-27/#reporting-345cdcb168dd) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-156441
 - Summary: The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added four vulnerabilities impacting Six Apart Movable Type and Quantum CatDV Server to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The vulnerabilities are listed below - CVE-2026-156441 (CVSS v3 score: 9.1) - A missing authentication for critical function…
 - Earlier related coverage (30d): [CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-c231f62fa340) (1d earlier, 2026-12-23, same CVE: CVE-2026-156441)
-- Handoffs: [SentryInsight (CVE reference: CVE-2026-156441)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-156441)](https://sentryinsight.ricomanifesto.com/reports/2026-12-27T202346Z.html#cve-2026-156441), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 39. [2026 Wrapped: Unit 42 Insights Edition](https://unit42.paloaltonetworks.com/2026-insights-wrapped/)
 
