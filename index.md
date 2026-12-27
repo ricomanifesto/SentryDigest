@@ -7,7 +7,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-27
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-27/
-- Last Updated: 2026-12-27T06:12:46.470Z
+- Last Updated: 2026-12-27T09:08:30.299Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -40,13 +40,13 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Bleeping Computer: active (13 items)
 - Dark Reading: active (6 items)
 - CISA Cybersecurity Advisories: quiet (quiet for 3d, last contributed 2026-12-23T12:00:00.000Z)
-- Google Project Zero: quiet (quiet for 8d, last contributed 2026-12-18T08:00:00.000Z)
+- Google Project Zero: quiet (quiet for 9d, last contributed 2026-12-18T08:00:00.000Z)
 - Microsoft Security: active (1 items)
 - Cloudflare Security: quiet (quiet for 4d, last contributed 2026-12-22T20:50:57.000Z)
 - Trail of Bits: quiet (quiet for 3d, last contributed 2026-12-23T12:00:00.000Z)
 - SANS Internet Storm Center: active (1 items)
 - SentinelOne Labs: quiet (quiet for 10d, last contributed 2026-12-16T14:00:00.000Z)
-- Huntress: quiet (quiet for 4d, last contributed 2026-12-22T08:00:00.000Z)
+- Huntress: quiet (quiet for 5d, last contributed 2026-12-22T08:00:00.000Z)
 - watchTowr Labs: stale (quiet for 51d, last contributed 2026-11-05T21:19:58.000Z)
 - VulnCheck: quiet (quiet for 5d, last contributed 2026-12-22T00:00:00.000Z)
 - SOCRadar: active (3 items)
@@ -64,8 +64,8 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ## Cross-Report Context
 
-- SentryInsight: mode `stale`, report date `2026-12-24`, generated `2026-12-24T18:29:00Z`, checked `2026-12-27T06:12:36.497Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-26`, generated `2026-12-26T15:20:25.473474Z`, checked `2026-12-27T06:12:36.856Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `stale`, report date `2026-12-24`, generated `2026-12-24T18:29:00Z`, checked `2026-12-27T09:08:20.043Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-26`, generated `2026-12-26T15:20:25.473474Z`, checked `2026-12-27T09:08:20.400Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
