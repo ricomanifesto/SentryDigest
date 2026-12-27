@@ -355,6 +355,52 @@ for (const provenance of ['retained', 'production']) {
   });
 }
 
+function measureCardFooterHierarchy(page) {
+  return page.evaluate(() => {
+    const cards = Array.from(document.querySelectorAll('article.news-item'));
+    const firstCard = cards[0] || null;
+    const summarySelector = 'p.news-summary, details.summary-disclosure';
+    const firstSummaryEl = firstCard?.querySelector(summarySelector) || null;
+    const firstFooterEl = firstCard?.querySelector('.card-footer') || null;
+    const firstTitleEl = firstCard?.querySelector('.news-title') || null;
+    const firstMetaEl = firstCard?.querySelector('.news-meta') || null;
+    const firstBodyEls = firstCard && firstFooterEl
+      ? Array.from(firstCard.children).filter((child) => child !== firstFooterEl)
+      : [];
+    const firstFooterRect = firstFooterEl?.getBoundingClientRect() || null;
+    const firstCardFooterBelowBody = Boolean(
+      firstTitleEl
+      && firstMetaEl
+      && firstFooterRect
+      && firstTitleEl.getBoundingClientRect().height > 0
+      && firstMetaEl.getBoundingClientRect().height > 0
+      && firstFooterRect.height > 0
+      && firstBodyEls.length > 0
+      && firstBodyEls.every((el) => firstFooterRect.top >= el.getBoundingClientRect().bottom - 1),
+    );
+
+    const summaryCard = cards.find((card) => Boolean(card.querySelector(summarySelector))) || null;
+    const summaryEl = summaryCard?.querySelector(summarySelector) || null;
+    const summaryFooterEl = summaryCard?.querySelector('.card-footer') || null;
+    const summaryRect = summaryEl?.getBoundingClientRect() || null;
+    const summaryFooterRect = summaryFooterEl?.getBoundingClientRect() || null;
+    const footerBelowSummary = Boolean(
+      summaryRect
+      && summaryFooterRect
+      && summaryRect.height > 0
+      && summaryFooterRect.height > 0
+      && summaryFooterRect.top >= summaryRect.bottom - 1,
+    );
+
+    return {
+      firstCardHasSummary: Boolean(firstSummaryEl),
+      firstCardFooterBelowBody,
+      hasSummaryCard: Boolean(summaryCard),
+      footerBelowSummary,
+    };
+  });
+}
+
 test('light-theme contrast, calm card hierarchy, 375px fit, and 2-lane desktop grid hold in Chromium', async ({ page }) => {
   const runtimeFailures = observeRuntimeFailures(page);
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -403,8 +449,6 @@ test('light-theme contrast, calm card hierarchy, 375px fit, and 2-lane desktop g
     const severity = firstCard?.querySelector('.severity');
     const sourceChip = firstCard?.querySelector('.source-chip');
     const ageChip = firstCard?.querySelector('.age-chip');
-    const summaryEl = firstCard?.querySelector('p.news-summary, details.summary-disclosure');
-    const footerEl = firstCard?.querySelector('.card-footer');
 
     return {
       desktopOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -418,9 +462,9 @@ test('light-theme contrast, calm card hierarchy, 375px fit, and 2-lane desktop g
       severityBgAlpha: severity ? parseRgb(getComputedStyle(severity).backgroundColor)?.a : null,
       sourceChipBgAlpha: sourceChip ? parseRgb(getComputedStyle(sourceChip).backgroundColor)?.a : null,
       ageChipBgAlpha: ageChip ? parseRgb(getComputedStyle(ageChip).backgroundColor)?.a : null,
-      footerBelowSummary: Boolean(summaryEl && footerEl && footerEl.getBoundingClientRect().top >= summaryEl.getBoundingClientRect().bottom - 1),
     };
   });
+  const cardFooterHierarchy = await measureCardFooterHierarchy(page);
 
   expect(metrics.desktopOverflow).toBeLessThanOrEqual(1);
   for (const [label, ratio] of Object.entries(metrics.contrasts)) {
@@ -429,7 +473,10 @@ test('light-theme contrast, calm card hierarchy, 375px fit, and 2-lane desktop g
   expect(metrics.severityBgAlpha).toBeGreaterThan(0);
   expect(metrics.sourceChipBgAlpha).toBe(0);
   expect(metrics.ageChipBgAlpha).toBe(0);
-  expect(metrics.footerBelowSummary).toBe(true);
+  expect(cardFooterHierarchy.firstCardFooterBelowBody).toBe(true);
+  if (cardFooterHierarchy.hasSummaryCard) {
+    expect(cardFooterHierarchy.footerBelowSummary).toBe(true);
+  }
 
   await page.setViewportSize({ width: 375, height: 812 });
   const mobileOverflow = await page.evaluate(
@@ -463,5 +510,52 @@ test('light-theme contrast, calm card hierarchy, 375px fit, and 2-lane desktop g
   });
   expect(laneFill.count).toBe(2);
   expect(laneFill.laneWidths[0] + laneFill.laneWidths[1]).toBeGreaterThan(laneFill.gridWidth * 0.9);
+  expect(runtimeFailures).toEqual([]);
+});
+
+test('card footer hierarchy holds when the newest card has no summary', async ({ page }) => {
+  const runtimeFailures = observeRuntimeFailures(page);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const html = generateHTML([
+    {
+      title: 'Security advisory published without an RSS summary',
+      link: 'https://publisher.example/no-summary-lead',
+      date: '2026-10-19T11:30:00.000Z',
+      source: 'Example Research',
+      summary: '',
+    },
+    {
+      title: 'Ransomware breach CVE-2026-59310 exploited in active attacks',
+      link: 'https://publisher.example/summarized-story',
+      date: '2026-10-19T10:00:00.000Z',
+      source: 'Example News',
+      summary: 'Responders investigate stolen credentials and active exploitation.',
+    },
+  ], { generatedAt: new Date('2026-10-19T12:00:00.000Z') });
+
+  await page.route('http://127.0.0.1:4173/newest-without-summary', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: html,
+  }));
+  await page.goto('http://127.0.0.1:4173/newest-without-summary');
+
+  const firstCard = page.locator('article.news-item').first();
+  await expect(firstCard.locator('p.news-summary, details.summary-disclosure')).toHaveCount(0);
+
+  const hierarchy = await measureCardFooterHierarchy(page);
+  expect(hierarchy.firstCardHasSummary).toBe(false);
+  expect(hierarchy.firstCardFooterBelowBody).toBe(true);
+  expect(hierarchy.hasSummaryCard).toBe(true);
+  expect(hierarchy.footerBelowSummary).toBe(true);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const mobileHierarchy = await measureCardFooterHierarchy(page);
+  expect(mobileHierarchy.firstCardHasSummary).toBe(false);
+  expect(mobileHierarchy.firstCardFooterBelowBody).toBe(true);
+  expect(mobileHierarchy.hasSummaryCard).toBe(true);
+  expect(mobileHierarchy.footerBelowSummary).toBe(true);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBeLessThanOrEqual(1);
   expect(runtimeFailures).toEqual([]);
 });
