@@ -79,6 +79,7 @@
     .btn:hover { border-color: var(--accent); }
     .select:focus-visible, .btn:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
     .stats { color: var(--muted); font-size: var(--text-small); margin-top: 8px; }
+    .stats, .issue-stat, .issue-trail-updated, .source-count, .source-health-summary, .source-filter-status, .feed-link-count, .operator-lane-count, .age-chip, .news-meta time { font-variant-numeric: tabular-nums; }
     .stats[hidden] { display: none; }
     .issue-strip { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 10px; }
     .issue-label { color: var(--fg); font-size: var(--text-small); font-weight: 700; }
@@ -236,7 +237,7 @@
   <header class="site-header">
     <div class="container masthead">
       <div class="brand">
-        <img src="../../assets/icon.svg" alt="SentryDigest" />
+        <img src="../../assets/icon.svg" alt="SentryDigest" width="28" height="28" />
         <div>
           <h1 class="title">SentryDigest</h1>
           <div class="subtitle">Digest for September 13, 2026</div>
@@ -244,7 +245,7 @@
       </div>
       <div class="controls">
         <div class="search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="7.5" stroke="currentColor" stroke-width="2"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="7.5" stroke="currentColor" stroke-width="2"/></svg>
           <input id="search" type="text" placeholder="Search title or summary..." aria-label="Search" />
         </div>
         <select id="sourceFilter" class="select" aria-label="Filter by source">
@@ -363,7 +364,7 @@
 
     <div class="news-container" id="newsContainer">
 
-        <article class="news-item reporting-item" id="reporting-b2a972265875" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Hackers exploit Tencent app flaw to deploy GrayRabbit malware" data-summary="Threat actors linked to a China-aligned espionage group are exploiting a critical vulnerability (CVE-2026-51990) in Tencent&#39;s Sogou Input Method for Windows to deploy the GrayRabbit backdoor…" data-severity="Critical" data-tags="Vulnerability,Exploitation,Malware" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-13T14:26:32.000Z">
+        <article class="news-item reporting-item" id="reporting-b2a972265875" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Vulnerability,Exploitation,Malware" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-13T14:26:32.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -379,7 +380,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/reports/2026-09-13.html#cve-2026-51990" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-51990">SentryInsight: incident watch · CVE reference: CVE-2026-51990</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-fa59062d0b2f" data-source="The Hacker News" data-host="thehackernews.com" data-title="Attackers Use Passkey Phishing to Hijack Microsoft Cloud Accounts and Exfiltrate Data" data-summary="Microsoft has disclosed details of two campaigns in which threat actors are abusing third-party email delivery infrastructure to blast financial fraud scam messages and using passkey-themed social engineering to breach cloud environments. The first campaign, per the tech giant, involved sending over a million scam emails between August 3 and 5, 2026, by masquerading as chief executive officers…" data-severity="Critical" data-tags="Data Breach,Identity,Cloud" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-13T10:11:48.000Z">
+        <article class="news-item reporting-item" id="reporting-fa59062d0b2f" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Data Breach,Identity,Cloud" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-13T10:11:48.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -395,7 +396,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-0ddc7c58e041" data-source="The Hacker News" data-host="thehackernews.com" data-title="CISA Adds 5 Actively Exploited Artifactory, ScreenConnect, and RouterOS Flaws to KEV" data-summary="The U.S. Cybersecurity and Infrastructure Security Agency (CISA) has added five security flaws impacting JFrog Artifactory, ConnectWise ScreenConnect, and MikroTik RouterOS to its Known Exploited Vulnerabilities (KEV) catalog, following reports of active exploitation in the wild. Details of the vulnerabilities are as follows - CVE-2026-42016 (CVSS score: 8.1) - An incorrect authorization…" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-12T15:54:45.000Z">
+        <article class="news-item reporting-item" id="reporting-0ddc7c58e041" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-12T15:54:45.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -411,7 +412,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/reports/2026-09-13.html#cve-2026-42016" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-42016">SentryInsight: incident watch · CVE reference: CVE-2026-42016</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-59b3d76728f8" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Dutch NCSC: Critical Check Point VPN flaws exploitation is imminent" data-summary="The Dutch Nationaal Cyber Security Centrum (NCSC) is warning of imminent exploitation of two critical flaws in Check Point VPN tracked as CVE-2026-85102 and CVE-2026-85103…" data-severity="Elevated" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-12T14:14:32.000Z">
+        <article class="news-item reporting-item" id="reporting-59b3d76728f8" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Elevated" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-12T14:14:32.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -427,7 +428,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-d66479afd965" data-source="The Hacker News" data-host="thehackernews.com" data-title="When the Whole Company Adopts AI: What It Does to Your SOC" data-summary="Over the past year, we watched a new class of alert appear in enterprise security operations centers and grow faster than anything else in the stream: alerts that were triggered by AI tools and agents. Not attacks against AI, but the ordinary, everyday footprint of an organization using it, from developers running coding agents and non-technical staff signing consumer AI tools into corporate…" data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-12T10:24:44.000Z">
+        <article class="news-item reporting-item" id="reporting-d66479afd965" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-12T10:24:44.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -443,7 +444,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-f05890c0a6ff" data-source="The Hacker News" data-host="thehackernews.com" data-title="OpenAI Agents Linked to RubyGems Campaign That Gained RCE on RubyDoc Servers" data-summary="The &quot;major malicious attack&quot; that targeted RubyGems in May 2026 was the work of a swarm of OpenAI agents, according to a new report published by researchers Spencer Kitts, Thomas Larsen, and Sydney Von Arx. On May 12, Maciej Mensfeld, senior product manager for software supply chain security at Mend.io, disclosed details of a coordinated cyber attack that targeted the package manager for the…" data-severity="Elevated" data-tags="Supply Chain" data-vendors="OpenAI" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-12T09:07:56.000Z">
+        <article class="news-item reporting-item" id="reporting-f05890c0a6ff" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="Supply Chain" data-vendors="OpenAI" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-12T09:07:56.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -459,7 +460,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-ed5e0e272a95" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Hackers abused Claude to extract secrets from 1.8M Android apps" data-summary="Anthropic says multiple threat groups, including the financially motivated and state-sponsored espionage groups linked to Russia and China, tried to abuse its Claude AI model for malicious purposes…" data-severity="Monitor" data-tags="AI Security" data-vendors="Google,Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T20:19:09.000Z">
+        <article class="news-item reporting-item" id="reporting-ed5e0e272a95" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Monitor" data-tags="AI Security" data-vendors="Google,Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T20:19:09.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -475,7 +476,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-9846387cf4d2" data-source="Dark Reading" data-host="darkreading.com" data-title="Threat Actor Generates 1M Personalized Fraud Emails in 3 Days" data-summary="Cybercriminals behind malicious email campaigns no longer have to compromise volume for credibility, or vice versa, thanks to AI." data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-11T19:21:08.000Z">
+        <article class="news-item reporting-item" id="reporting-9846387cf4d2" data-source="Dark Reading" data-host="darkreading.com" data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-11T19:21:08.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Dark Reading</span>
@@ -491,7 +492,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-a16d62911725" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Florida confirms DMV database breached via stolen police account" data-summary="The Florida Department of Highway Safety and Motor Vehicles (FLHSMV) has confirmed that its DAVID driver database suffered a data breach, saying the attackers gained access using credentials belonging to a police department employee…" data-severity="Critical" data-tags="Data Breach,Identity" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-11T19:00:29.000Z">
+        <article class="news-item reporting-item" id="reporting-a16d62911725" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Data Breach,Identity" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-11T19:00:29.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -507,7 +508,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-c299141b7513" data-source="Dark Reading" data-host="darkreading.com" data-title="CISA Calls for More Guidance, Less Spin, as Cyber Outages Escalate" data-summary="A new joint government advisory signals a regulatory shift, pressing organizations to adopt more transparent breach notification and incident response protocols." data-severity="Critical" data-tags="Data Breach" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-09-11T18:44:03.000Z">
+        <article class="news-item reporting-item" id="reporting-c299141b7513" data-source="Dark Reading" data-host="darkreading.com" data-severity="Critical" data-tags="Data Breach" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-09-11T18:44:03.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Dark Reading</span>
@@ -523,7 +524,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="general report">GRCInsight: governance watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-149efb9377d4" data-source="Dark Reading" data-host="darkreading.com" data-title="Why AI Is So Good at Scamming Humans" data-summary="Fred Heiding of Menlo Park Intelligence talks with the Dark Reading News Desk about his research on frontier models, and their ability to influence human behavior and create emotional dependency." data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-11T18:14:06.000Z">
+        <article class="news-item reporting-item" id="reporting-149efb9377d4" data-source="Dark Reading" data-host="darkreading.com" data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-11T18:14:06.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Dark Reading</span>
@@ -539,7 +540,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-82dfd2b2ae38" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Passkey-themed phishing attacks lead to Microsoft 365 data theft" data-summary="Microsoft says threat actors linked to ShinyHunters, Helix, and other extortion gangs are using passkey and single sign-on-themed social engineering attacks to compromise corporate Microsoft accounts and steal data from Microsoft 365 services…" data-severity="Critical" data-tags="Ransomware,Data Breach,Identity" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T17:26:50.000Z">
+        <article class="news-item reporting-item" id="reporting-82dfd2b2ae38" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Ransomware,Data Breach,Identity" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T17:26:50.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -555,7 +556,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-f232a487313b" data-source="Dark Reading" data-host="darkreading.com" data-title="AI Governance Can&#39;t Wait" data-summary="Adversaries can manipulate AI defensive reasoning to silently compromise target networks." data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-09-11T17:10:56.000Z">
+        <article class="news-item reporting-item" id="reporting-f232a487313b" data-source="Dark Reading" data-host="darkreading.com" data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-09-11T17:10:56.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Dark Reading</span>
@@ -571,7 +572,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="general report">GRCInsight: governance watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-a8b89596a45d" data-source="The Hacker News" data-host="thehackernews.com" data-title="GitLab CVSS 10 File-Read Flaw Draws In-the-Wild Probes After Disclosure" data-summary="GitLab has released patches to address multiple flaws, including a maximum-severity security vulnerability that has witnessed in-the-wild probes within hours of public disclosure. The vulnerability in question is CVE-2026-85706 (CVSS score: 10.0), a path traversal issue in the repository commits API that could allow an unauthenticated user to read arbitrary files from the GitLab server under…" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T16:30:18.000Z">
+        <article class="news-item reporting-item" id="reporting-a8b89596a45d" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T16:30:18.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -587,7 +588,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-a9e03aba59c7" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Artifactory flaws chained in attacks deploying backdoor malware" data-summary="Threat actors are exploiting critical and high-severity vulnerabilities in JFrog Artifactory to bypass authentication, gain administrative privileges, and deploy a Rust backdoor on vulnerable self-hosted servers…" data-severity="Elevated" data-tags="Vulnerability,Exploitation,Malware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T16:29:44.000Z">
+        <article class="news-item reporting-item" id="reporting-a9e03aba59c7" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Elevated" data-tags="Vulnerability,Exploitation,Malware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T16:29:44.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -603,7 +604,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-ec242e7e40e9" data-source="The Hacker News" data-host="thehackernews.com" data-title="Anthropic Says Seven China-Based AI Labs Ran Industrial-Scale Claude Distillation Attacks" data-summary="Anthropic on Thursday said it identified and disrupted industrial-scale illicit distillation attacks against Claude from seven labs based in China, including Alibaba, Moonshot, DeepSeek, Z.ai (aka Zhipu), and MiniMax. Knowledge distillation by itself is a legitimate training method. It refers to a machine learning technique where a large, powerful AI model assumes the role of a &quot;teacher&quot; to…" data-severity="Elevated" data-tags="AI Security" data-vendors="Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T16:15:29.000Z">
+        <article class="news-item reporting-item" id="reporting-ec242e7e40e9" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="AI Security" data-vendors="Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T16:15:29.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -619,7 +620,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-3c8d9734ba4d" data-source="Dark Reading" data-host="darkreading.com" data-title="Papercut AI Swarm Attack Heralds Changes for Cyber Kill Chain" data-summary="From creating lab environments for staging and testing agentic attacks to reconnaissance to lateral movement and exfiltration, the most innovative attackers are widely incorporating AI." data-severity="Elevated" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-11T15:48:27.000Z">
+        <article class="news-item reporting-item" id="reporting-3c8d9734ba4d" data-source="Dark Reading" data-host="darkreading.com" data-severity="Elevated" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-11T15:48:27.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">Dark Reading</span>
@@ -635,7 +636,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-0f8accb03f10" data-source="The Hacker News" data-host="thehackernews.com" data-title="Claude Used to Automate Exploitation and Data Theft Across Multiple Victims" data-summary="Anthropic has warned that cybercriminals and state-sponsored hackers alike are using its Claude models for cyber attacks, weapons design, propaganda, and mass surveillance between December 2025 and August 2026. The threat actors, which the artificial intelligence (AI) company has branded Generative Threat Groups (GTGs), span state-sponsored groups, financially motivated criminals, commercial…" data-severity="Critical" data-tags="Exploitation,Data Breach,AI Security" data-vendors="Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T14:29:47.000Z">
+        <article class="news-item reporting-item" id="reporting-0f8accb03f10" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Exploitation,Data Breach,AI Security" data-vendors="Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T14:29:47.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -651,7 +652,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-dae251a2004b" data-source="The Hacker News" data-host="thehackernews.com" data-title="Russian State-Sponsored Hackers Use Claude to Rebuild Malware After Detection" data-summary="Anthropic on Thursday revealed it disrupted a campaign mounted by a Russian state-sponsored threat actor that abused Claude for developing an AI-assisted workflow to get ahead of the detection curve. The operation has been attributed to a cyber espionage group it calls GTG-20006 (where &quot;GTG&quot; stands for Generative Threat Group), which aligns with broader reporting linking the cluster to Midnight…" data-severity="Elevated" data-tags="AI Security,Malware" data-vendors="Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T14:10:20.000Z">
+        <article class="news-item reporting-item" id="reporting-dae251a2004b" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="AI Security,Malware" data-vendors="Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T14:10:20.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -667,7 +668,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-4cfe00191671" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="How Threat Actors Are Turning Trusted AI Platforms Into an Attack Surface" data-summary="Threat actors are abusing trusted AI platforms to host malicious content, poison search results, and trick users into installing malware. Huntress examines campaigns targeting AI users through weaponized Claude Artifacts, shared AI conversations, sponsored search results, and ClickFix-style lures…" data-severity="Elevated" data-tags="AI Security,Malware" data-vendors="Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T14:01:11.000Z">
+        <article class="news-item reporting-item" id="reporting-4cfe00191671" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Elevated" data-tags="AI Security,Malware" data-vendors="Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T14:01:11.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -683,7 +684,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-336c262bc83e" data-source="The Hacker News" data-host="thehackernews.com" data-title="Your Critical Vulnerabilities Might Not Be Your Biggest Risk" data-summary="Security teams have become exceptionally talented at finding vulnerabilities. Now, it’s time to turn our attention to optimizing the process for determining which of those vulnerabilities actually create a path to compromise. A critical vulnerability may look alarming on a scanner report, but if it sits behind strong segmentation, identity controls, and other defenses that prevent an attacker…" data-severity="Critical" data-tags="Vulnerability,Identity" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T11:30:00.000Z">
+        <article class="news-item reporting-item" id="reporting-336c262bc83e" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Vulnerability,Identity" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T11:30:00.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -699,7 +700,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-3b1ca1686e68" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="GitLab urges users to patch max severity path traversal flaw" data-summary="GitLab urged users on Thursday to patch their servers immediately against a maximum-severity path traversal vulnerability tracked as CVE-2026-85706…" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T11:15:22.000Z">
+        <article class="news-item reporting-item" id="reporting-3b1ca1686e68" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T11:15:22.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -715,7 +716,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-726c616a6c1c" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Microsoft fixes Teams, Outlook launch failures on ARM Windows PCs" data-summary="Microsoft has fixed a bug that prevented Teams and Outlook from launching on ARM-based Windows devices after installing updates released since the August 2026 Patch Tuesday…" data-severity="Elevated" data-tags="Vulnerability" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T09:39:37.000Z">
+        <article class="news-item reporting-item" id="reporting-726c616a6c1c" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Elevated" data-tags="Vulnerability" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T09:39:37.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -731,7 +732,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-42df196f2b73" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Trezor: 347,000 users targeted in phishing attacks after Brevo breach" data-summary="Trezor has revealed that phishing attacks against its customers earlier this week targeted 347,000 email addresses and affected 2,500 users who clicked an embedded malicious link…" data-severity="Critical" data-tags="Data Breach,Identity" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-11T07:55:15.000Z">
+        <article class="news-item reporting-item" id="reporting-42df196f2b73" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Data Breach,Identity" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-11T07:55:15.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -747,7 +748,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-6d77d0f66755" data-source="The Hacker News" data-host="thehackernews.com" data-title="Attackers Chain JFrog Artifactory Flaws to Gain Admin Control and Plant Backdoors" data-summary="Attackers have chained two flaws in JFrog Artifactory, the repository that software build pipelines pull from, to take administrator control of self-hosted servers and plant backdoors, cloud security company Wiz said in a report. Wiz saw the attacks between August 15 and September 8. JFrog had fixed both flaws before then, so only servers that had not been updated were open to them." data-severity="Monitor" data-tags="Cloud" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-11T07:31:05.000Z">
+        <article class="news-item reporting-item" id="reporting-6d77d0f66755" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Monitor" data-tags="Cloud" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-09-11T07:31:05.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -769,7 +770,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-11c8b517d375" data-source="The Hacker News" data-host="thehackernews.com" data-title="China-Linked UNC3569 Exploited Sogou Input Method Flaw to Deploy GRAYRABBIT Backdoor" data-summary="A China-linked hacking group exploited a flaw in Sogou Input Method, one of the most widely used tools for typing Chinese characters on Windows, to install a backdoor on victims&#39; computers, security company Gen Digital said in research published Thursday. The attack started with a crafted link and ended with the attacker able to do anything the logged-in user could do. Tencent, which owns…" data-severity="Elevated" data-tags="Vulnerability,Exploitation,Malware" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T07:14:09.000Z">
+        <article class="news-item reporting-item" id="reporting-11c8b517d375" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="Vulnerability,Exploitation,Malware" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T07:14:09.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -785,7 +786,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-07c0f38a80ce" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="Conti ransomware gang member sentenced to 4 years in prison" data-summary="A Ukrainian national has been sentenced to four years in prison for his role in Conti ransomware attacks between 2021 and 2022…" data-severity="Critical" data-tags="Ransomware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-11T06:48:37.000Z">
+        <article class="news-item reporting-item" id="reporting-07c0f38a80ce" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Ransomware" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-09-11T06:48:37.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -801,7 +802,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-af3b87dfbf9c" data-source="The Hacker News" data-host="thehackernews.com" data-title="PaperCut Replaces Emergency Patches With Fixes for Two Actively Exploited Flaws" data-summary="PaperCut on Thursday released a new security maintenance release that replaces all previously published emergency patches that were pushed to address two security flaws that have come under active exploitation. The software development company said PaperCut NG/MF versions 26.0.5, 25.0.13 and 24.1.10 are now available for customers to download. &quot;These are Regular Maintenance Releases (MR) that…" data-severity="Critical" data-tags="Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T06:46:18.000Z">
+        <article class="news-item reporting-item" id="reporting-af3b87dfbf9c" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-09-11T06:46:18.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -817,7 +818,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-788925358fae" data-source="The Hacker News" data-host="thehackernews.com" data-title="Cisco FMC Flaws Exploited to Steal Credentials and Deploy Qilin Ransomware" data-summary="Cisco has revealed that three distinct threat clusters linked to ransomware and state-sponsored attacks have been exploiting two recently patched Secure Firewall Management Center (FMC) vulnerabilities. The attacks leverage CVE-2026-20079 (CVSS score: 10.0), an authentication bypass vulnerability in the web interface of FMC software that could allow an unauthenticated, remote attacker to bypass…" data-severity="Critical" data-tags="Ransomware,Vulnerability,Exploitation,Data Breach" data-vendors="Cisco" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T06:19:59.000Z">
+        <article class="news-item reporting-item" id="reporting-788925358fae" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Ransomware,Vulnerability,Exploitation,Data Breach" data-vendors="Cisco" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T06:19:59.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
@@ -833,7 +834,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/reports/2026-09-13.html#cve-2026-20079" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE reference: CVE-2026-20079">SentryInsight: incident watch · CVE reference: CVE-2026-20079</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-133227570f5c" data-source="Dark Reading" data-host="darkreading.com" data-title="Indonesia Hit by Android Banking App-Cloning Campaign" data-summary="The GoldFactory threat group exploits the Android Work Profile feature to deliver the Gigabud Trojan, while Mantax Otax spreads separately." data-severity="Elevated" data-tags="Malware" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T01:00:00.000Z">
+        <article class="news-item reporting-item" id="reporting-133227570f5c" data-source="Dark Reading" data-host="darkreading.com" data-severity="Elevated" data-tags="Malware" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-11T01:00:00.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">Dark Reading</span>
@@ -849,7 +850,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-b8fb164281cc" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-title="New Android malware encrypts files, steals data, and harasses victims" data-summary="A new Android malware strain called Mantax Otax combines ransomware and spyware capabilities to encrypt files, steal sensitive data, and spam and harass victims…" data-severity="Critical" data-tags="Ransomware,Malware" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-10T21:40:43.000Z">
+        <article class="news-item reporting-item" id="reporting-b8fb164281cc" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Ransomware,Malware" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-10T21:40:43.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
@@ -865,7 +866,7 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item reporting-item" id="reporting-432786c4f1ef" data-source="Dark Reading" data-host="darkreading.com" data-title="Voice Callers Exploit BYOD to Reach Microsoft 365, Corporate Data" data-summary="Threat actors are leveraging Microsoft&#39;s Graph API to identify lucrative targets, then passing their access to extortion groups like ShinyHunters." data-severity="Critical" data-tags="Ransomware,Exploitation" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-10T20:36:03.000Z">
+        <article class="news-item reporting-item" id="reporting-432786c4f1ef" data-source="Dark Reading" data-host="darkreading.com" data-severity="Critical" data-tags="Ransomware,Exploitation" data-vendors="Microsoft" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-09-10T20:36:03.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Dark Reading</span>
@@ -921,10 +922,72 @@
       const advancedFilters = q('#advancedFilters');
       const filterInsights = q('#filterInsights');
       const sourceFilterStatus = q('[data-source-filter-status]');
-      const operatorLanes = qa('.operator-lane');
-      const sourceCoverageButtons = qa('[data-source-filter]');
+      const operatorLanes = qa('.operator-lane').map(function(lane){
+        return {
+          el: lane,
+          cue: lane.getAttribute('data-lane-cue') || '',
+          countTarget: lane.querySelector('[data-lane-count]'),
+          linkTarget: lane.querySelector('[data-lane-link]'),
+          emptyTarget: lane.querySelector('[data-lane-empty]'),
+          destinationTarget: lane.querySelector('[data-lane-destination]'),
+          destinationLabel: lane.querySelector('[data-lane-destination-label]'),
+        };
+      });
+      const sourceCoverageButtons = qa('[data-source-filter]').map(function(button){
+        return {
+          el: button,
+          source: button.getAttribute('data-source-filter') || '',
+        };
+      });
       const stats = q('#stats');
-      const cards = qa('article.news-item');
+      const cards = qa('article.news-item').map(function(card){
+        const titleEl = card.querySelector('.news-title');
+        const titleLink = card.querySelector('.news-title a');
+        const previewEl = card.querySelector('.summary-preview-text');
+        const fullEl = card.querySelector('.summary-full');
+        let summaryText = '';
+        if (previewEl || fullEl) {
+          summaryText = ((previewEl ? previewEl.textContent : '') + ' ' + (fullEl ? fullEl.textContent : '')).trim();
+        } else {
+          const summaryEl = card.querySelector('.news-summary');
+          summaryText = summaryEl ? (summaryEl.textContent || '') : (card.getAttribute('data-summary') || '');
+        }
+        const titleText = titleEl ? (titleEl.textContent || '') : (card.getAttribute('data-title') || '');
+        const tagsList = (card.getAttribute('data-tags') || '').split(',').filter(Boolean);
+        const vendorsList = (card.getAttribute('data-vendors') || '').split(',').filter(Boolean);
+        const handoffList = (card.getAttribute('data-handoff-cues') || '').split(',').filter(Boolean);
+        const handoffsByCue = new Map();
+        Array.prototype.forEach.call(card.querySelectorAll('[data-handoff-cue]'), function(link){
+          const cue = link.getAttribute('data-handoff-cue');
+          if (cue && !handoffsByCue.has(cue)) {
+            handoffsByCue.set(cue, {
+              href: link.getAttribute('href') || '',
+              destinationLabel: link.getAttribute('data-destination-label') || '',
+            });
+          }
+        });
+        return {
+          el: card,
+          titleLower: titleText.toLowerCase(),
+          summaryLower: summaryText.toLowerCase(),
+          source: card.getAttribute('data-source') || '',
+          severity: card.getAttribute('data-severity') || '',
+          tagsList: tagsList,
+          tags: new Set(tagsList),
+          vendorsList: vendorsList,
+          vendors: new Set(vendorsList),
+          handoffList: handoffList,
+          handoffCues: new Set(handoffList),
+          ageBucket: card.getAttribute('data-age-bucket') || '',
+          publishedAt: card.getAttribute('data-published-at') || '',
+          ageLabelTarget: card.querySelector('[data-age-label]'),
+          ageDetailTarget: card.querySelector('[data-age-detail]'),
+          hasTitleLink: Boolean(titleLink),
+          titleLinkText: titleLink ? (titleLink.textContent || '') : '',
+          titleLinkHref: titleLink ? (titleLink.getAttribute('href') || '') : '',
+          handoffsByCue: handoffsByCue,
+        };
+      });
       const cadenceStatus = q('.issue-trail-cadence');
       const cadenceLabel = cadenceStatus && cadenceStatus.querySelector('[data-cadence-label]');
       const digestUpdatedTime = q('.issue-trail-updated');
@@ -1050,10 +1113,10 @@
         counts[value] = (counts[value] || 0) + 1;
       }
 
-      function collectListCounts(counts, rawValue){
-        (rawValue || '').split(',').filter(Boolean).forEach(function(value){
-          incrementCount(counts, value);
-        });
+      function collectListCounts(counts, values){
+        for (let idx = 0; idx < values.length; idx += 1) {
+          incrementCount(counts, values[idx]);
+        }
       }
 
       function appendInsightGroup(label, counts, limit){
@@ -1082,11 +1145,11 @@
         const topicCounts = {};
         const vendorCounts = {};
         const handoffCounts = {};
-        visibleCards.forEach(function(card){
-          incrementCount(severityCounts, card.getAttribute('data-severity'));
-          collectListCounts(topicCounts, card.getAttribute('data-tags'));
-          collectListCounts(vendorCounts, card.getAttribute('data-vendors'));
-          collectListCounts(handoffCounts, card.getAttribute('data-handoff-cues'));
+        visibleCards.forEach(function(record){
+          incrementCount(severityCounts, record.severity);
+          collectListCounts(topicCounts, record.tagsList);
+          collectListCounts(vendorCounts, record.vendorsList);
+          collectListCounts(handoffCounts, record.handoffList);
         });
         appendInsightGroup('Severity', severityCounts, 3);
         appendInsightGroup('Topic', topicCounts, 3);
@@ -1128,11 +1191,11 @@
       }
 
       function focusSourceShortcutRecoveryTarget(source){
-        const targetButton = sourceCoverageButtons.find(function(button){
-          return button.getAttribute('data-source-filter') === source;
+        const targetButton = sourceCoverageButtons.find(function(entry){
+          return entry.source === source;
         });
-        if (targetButton && typeof targetButton.focus === 'function') {
-          targetButton.focus();
+        if (targetButton && typeof targetButton.el.focus === 'function') {
+          targetButton.el.focus();
           return;
         }
         focusFilterRecoveryTarget();
@@ -1140,45 +1203,45 @@
 
       function updateOperatorLanes(visibleCards){
         operatorLanes.forEach(function(lane){
-          const cue = lane.getAttribute('data-lane-cue');
-          const countTarget = lane.querySelector('[data-lane-count]');
-          const linkTarget = lane.querySelector('[data-lane-link]');
-          const emptyTarget = lane.querySelector('[data-lane-empty]');
-          const destinationTarget = lane.querySelector('[data-lane-destination]');
-          const destinationLabel = lane.querySelector('[data-lane-destination-label]');
-          const matchingCards = visibleCards.filter(function(card){
-            return card.getAttribute('data-handoff-cues').split(',').filter(Boolean).includes(cue);
-          });
-          const itemLabel = matchingCards.length === 1 ? 'item' : 'items';
-          const latestLink = matchingCards[0] && matchingCards[0].querySelector('.news-title a');
-          if (countTarget) {
+          const cue = lane.cue;
+          let matchCount = 0;
+          let firstMatch = null;
+          for (let idx = 0; idx < visibleCards.length; idx += 1) {
+            const record = visibleCards[idx];
+            if (record.handoffCues.has(cue)) {
+              if (!firstMatch) firstMatch = record;
+              matchCount += 1;
+            }
+          }
+          const itemLabel = matchCount === 1 ? 'item' : 'items';
+          const hasLatestLink = Boolean(firstMatch && firstMatch.hasTitleLink);
+          if (lane.countTarget) {
             const strongCount = document.createElement('strong');
-            strongCount.textContent = matchingCards.length;
-            countTarget.textContent = '';
-            countTarget.appendChild(strongCount);
-            countTarget.appendChild(document.createTextNode(' ' + itemLabel));
+            strongCount.textContent = matchCount;
+            lane.countTarget.textContent = '';
+            lane.countTarget.appendChild(strongCount);
+            lane.countTarget.appendChild(document.createTextNode(' ' + itemLabel));
           }
-          if (linkTarget) {
-            linkTarget.hidden = !latestLink;
-            linkTarget.textContent = latestLink ? latestLink.textContent : '';
-            if (latestLink) {
-              linkTarget.setAttribute('href', latestLink.getAttribute('href'));
+          if (lane.linkTarget) {
+            lane.linkTarget.hidden = !hasLatestLink;
+            lane.linkTarget.textContent = hasLatestLink ? firstMatch.titleLinkText : '';
+            if (hasLatestLink) {
+              lane.linkTarget.setAttribute('href', firstMatch.titleLinkHref);
             } else {
-              linkTarget.removeAttribute('href');
+              lane.linkTarget.removeAttribute('href');
             }
           }
-          const handoff = matchingCards[0] && Array.from(matchingCards[0].querySelectorAll('[data-handoff-cue]'))
-            .find(function(link){ return link.getAttribute('data-handoff-cue') === cue; });
-          if (destinationTarget) {
+          const handoff = firstMatch ? firstMatch.handoffsByCue.get(cue) : null;
+          if (lane.destinationTarget) {
             if (handoff) {
-              destinationTarget.setAttribute('href', handoff.getAttribute('href'));
-              if (destinationLabel) destinationLabel.textContent = '· ' + handoff.getAttribute('data-destination-label');
+              lane.destinationTarget.setAttribute('href', handoff.href);
+              if (lane.destinationLabel) lane.destinationLabel.textContent = '· ' + handoff.destinationLabel;
             } else {
-              destinationTarget.removeAttribute('href');
-              if (destinationLabel) destinationLabel.textContent = '';
+              lane.destinationTarget.removeAttribute('href');
+              if (lane.destinationLabel) lane.destinationLabel.textContent = '';
             }
           }
-          if (emptyTarget) emptyTarget.hidden = Boolean(latestLink);
+          if (lane.emptyTarget) lane.emptyTarget.hidden = hasLatestLink;
         });
       }
 
@@ -1210,13 +1273,12 @@
       }
 
       function updateFreshness(){
-        cards.forEach(function(card){
-          const age = getAgeState(card.getAttribute('data-published-at'));
-          const labelTarget = card.querySelector('[data-age-label]');
-          const detailTarget = card.querySelector('[data-age-detail]');
-          card.setAttribute('data-age-bucket', age.label);
-          if (labelTarget) labelTarget.textContent = age.label;
-          if (detailTarget) detailTarget.textContent = age.detail;
+        cards.forEach(function(record){
+          const age = getAgeState(record.publishedAt);
+          record.ageBucket = age.label;
+          record.el.setAttribute('data-age-bucket', age.label);
+          if (record.ageLabelTarget) record.ageLabelTarget.textContent = age.label;
+          if (record.ageDetailTarget) record.ageDetailTarget.textContent = age.detail;
         });
       }
 
@@ -1230,19 +1292,19 @@
         const handoff = handoffFilter && handoffFilter.value || '';
         let visible = 0;
         const visibleCards = [];
-        cards.forEach(card => {
-          const matchesText = !term || (card.getAttribute('data-title').toLowerCase().includes(term) || card.getAttribute('data-summary').toLowerCase().includes(term));
-          const matchesSource = !src || card.getAttribute('data-source') === src;
-          const matchesSeverity = !severity || card.getAttribute('data-severity') === severity;
-          const matchesTag = !tag || card.getAttribute('data-tags').split(',').filter(Boolean).includes(tag);
-          const matchesVendor = !vendor || card.getAttribute('data-vendors').split(',').filter(Boolean).includes(vendor);
-          const matchesAge = !age || card.getAttribute('data-age-bucket') === age;
-          const matchesHandoff = !handoff || card.getAttribute('data-handoff-cues').split(',').filter(Boolean).includes(handoff);
+        cards.forEach(function(record){
+          const matchesText = !term || (record.titleLower.includes(term) || record.summaryLower.includes(term));
+          const matchesSource = !src || record.source === src;
+          const matchesSeverity = !severity || record.severity === severity;
+          const matchesTag = !tag || record.tags.has(tag);
+          const matchesVendor = !vendor || record.vendors.has(vendor);
+          const matchesAge = !age || record.ageBucket === age;
+          const matchesHandoff = !handoff || record.handoffCues.has(handoff);
           const show = matchesText && matchesSource && matchesSeverity && matchesTag && matchesVendor && matchesAge && matchesHandoff;
-          card.style.display = show ? '' : 'none';
+          record.el.style.display = show ? '' : 'none';
           if (show) {
             visible++;
-            visibleCards.push(card);
+            visibleCards.push(record);
           }
         });
         const total = 32;
@@ -1260,8 +1322,8 @@
         if (advancedFilters && hasAdvancedFilters) advancedFilters.open = true;
         if (filterStatusAnnouncement) filterStatusAnnouncement.textContent = getFilterStatusText(visible, total, safeStatusActionLabel, emptyFilteredStatusText);
         renderEmptyFilteredState(visible, src, hasComposedFilters);
-        sourceCoverageButtons.forEach(function(button){
-          button.setAttribute('aria-pressed', button.getAttribute('data-source-filter') === src ? 'true' : 'false');
+        sourceCoverageButtons.forEach(function(entry){
+          entry.el.setAttribute('aria-pressed', entry.source === src ? 'true' : 'false');
         });
         if (sourceFilterStatus) {
           const countLabel = hasComposedFilters ? (articleLabel === 'article' ? 'filtered article' : 'filtered articles') : articleLabel;
@@ -1276,10 +1338,10 @@
       [sourceFilter, severityFilter, tagFilter, vendorFilter, ageFilter, handoffFilter].forEach(function(filter){
         if (filter) filter.addEventListener('change', update);
       });
-      sourceCoverageButtons.forEach(function(button){
-        button.addEventListener('click', function(){
+      sourceCoverageButtons.forEach(function(entry){
+        entry.el.addEventListener('click', function(){
           if (!sourceFilter) return;
-          const source = button.getAttribute('data-source-filter') || '';
+          const source = entry.source;
           const nextSource = sourceFilter.value === source ? '' : source;
           sourceFilter.value = nextSource;
           const sourceFilterAction = nextSource ? 'Source filter: ' + getControlLabel(sourceFilter) + '.' : 'Source filter cleared.';
