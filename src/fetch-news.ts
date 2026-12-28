@@ -19,6 +19,7 @@ import {
   writeFileAtomicSync,
 } from "./effect-runtime";
 import { isVirtualEventPromotion, normalizeFeedText } from "./feed-content-policy";
+import { normalizeArticleUrl } from "./reporting-identity";
 import { generateHTML, type RenderableArticle } from "./render-news-html";
 import { assertNewsDataContract } from "./news-data-contract";
 import {
@@ -838,12 +839,33 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
   }
 
   // Keep full text for exclusions above. Only shorten the selected articles.
-  allNews.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const canonicalLinkKey = (link: string): string => {
+    try {
+      return normalizeArticleUrl(link);
+    } catch {
+      return link;
+    }
+  };
+  const compareAscii = (left: string, right: string): number =>
+    left < right ? -1 : left > right ? 1 : 0;
+
+  allNews.sort((a, b) => {
+    const timeDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
+    if (timeDiff !== 0) return timeDiff;
+    const urlDiff = compareAscii(canonicalLinkKey(a.link), canonicalLinkKey(b.link));
+    if (urlDiff !== 0) return urlDiff;
+    const sourceDiff = compareAscii(a.source, b.source);
+    if (sourceDiff !== 0) return sourceDiff;
+    const titleDiff = compareAscii(a.title, b.title);
+    if (titleDiff !== 0) return titleDiff;
+    return compareAscii(a.link, b.link);
+  });
 
   const seen = new Set<string>();
   const newsItems = allNews.filter(({ link }) => {
-    if (seen.has(link)) return false;
-    seen.add(link);
+    const key = canonicalLinkKey(link);
+    if (seen.has(key)) return false;
+    seen.add(key);
     return true;
   }).slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
   const selectedCounts = new Map<string, number>();

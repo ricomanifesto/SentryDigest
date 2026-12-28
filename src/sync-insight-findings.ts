@@ -8,8 +8,12 @@ import {
   Exit,
   FeedPolicyError,
   FeedTransportError,
+  classifyBodyReadError,
   createTransientRetrySchedule,
   extractErrorMessage,
+  linkAbortSignal,
+  parseRetryAfterMs,
+  readBoundedResponseText,
   writeFileAtomicSync,
 } from "./effect-runtime";
 import {
@@ -28,28 +32,6 @@ import {
 } from "./insight-sync-context";
 
 export type SyncFetchResponse = Pick<Response, "ok" | "status" | "body" | "headers">;
-
-async function readBoundedText(response: SyncFetchResponse, limit: number): Promise<string> {
-  if (!response.body) throw new Error("SentryInsight response is missing a body");
-  const reader = response.body.getReader();
-  const buffer = Buffer.alloc(limit);
-  let total = 0;
-  try {
-    if (Number(response.headers.get("content-length")) > limit) {
-      throw new Error("SentryInsight response exceeds byte limit");
-    }
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) return buffer.toString("utf8", 0, total);
-      if (value.byteLength > limit - total) throw new Error("SentryInsight response exceeds byte limit");
-      buffer.set(value, total);
-      total += value.byteLength;
-    }
-  } finally {
-    await reader.cancel().catch(() => {});
-    reader.releaseLock();
-  }
-}
 
 export type SyncFetchImpl = (
   input: string,
@@ -70,9 +52,12 @@ export interface SyncCurrentInsightFindingsOptions {
     warn: (...args: unknown[]) => void;
   };
   readonly timeoutMs?: number;
+  readonly totalTimeoutMs?: number;
+  readonly monotonicNow?: () => number;
   readonly retries?: number;
   readonly retryBaseDelayMs?: number;
   readonly retryMaxDelayMs?: number;
+  readonly maxRetryAfterMs?: number;
 }
 
 export interface SyncCurrentInsightFindingsResult {
@@ -87,22 +72,43 @@ const DEFAULT_RETRIES = 2;
 const DEFAULT_RETRY_BASE_DELAY_MS = 50;
 const DEFAULT_RETRY_MAX_DELAY_MS = 500;
 
-const fetchInsight = Effect.fn("syncInsightFindings.fetch")(
+function remainingBudgetMs(
+  deadlineMs: number,
+  perHopTimeoutMs: number,
+  monotonicNow: () => number,
+): number {
+  return Math.min(perHopTimeoutMs, Math.max(0, Math.ceil(deadlineMs - monotonicNow())));
+}
+
+const fetchInsightText = Effect.fn("syncInsightFindings.fetch")(
   function* (
     url: string,
     accept: string,
+    limit: number,
     fetchImpl: SyncFetchImpl,
     timeoutMs: number,
-  ): Effect.fn.Return<SyncFetchResponse, FeedTransportError> {
+    deadlineMs: number,
+    monotonicNow: () => number,
+  ): Effect.fn.Return<string, FeedPolicyError | FeedTransportError> {
+    const fetchBudgetMs = remainingBudgetMs(deadlineMs, timeoutMs, monotonicNow);
+    if (fetchBudgetMs <= 0) {
+      return yield* new FeedTransportError({
+        url,
+        message: "SentryInsight sync deadline exceeded",
+        status: null,
+        retryable: false,
+      });
+    }
+
     const response = yield* Effect.tryPromise({
-      try: () =>
+      try: (fiberSignal) =>
         fetchImpl(url, {
           headers: {
             accept,
             "cache-control": "no-cache",
           },
           redirect: "error",
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: linkAbortSignal(fiberSignal, fetchBudgetMs),
         }),
       catch: (error) =>
         new FeedTransportError({
@@ -112,12 +118,12 @@ const fetchInsight = Effect.fn("syncInsightFindings.fetch")(
           retryable: true,
         }),
     }).pipe(
-      Effect.timeout(Duration.millis(timeoutMs)),
+      Effect.timeout(Duration.millis(fetchBudgetMs)),
       Effect.catchTag("TimeoutError", () =>
         Effect.fail(
           new FeedTransportError({
             url,
-            message: `SentryInsight fetch timed out after ${timeoutMs}ms`,
+            message: `SentryInsight fetch timed out after ${fetchBudgetMs}ms`,
             status: null,
             retryable: true,
           }),
@@ -128,15 +134,51 @@ const fetchInsight = Effect.fn("syncInsightFindings.fetch")(
     if (!response.ok) {
       const status = typeof response.status === "number" ? response.status : 0;
       const retryable = status >= 500 || status === 429;
+      const retryAfterMs = retryable ? parseRetryAfterMs(response.headers?.get?.("retry-after")) : null;
       return yield* new FeedTransportError({
         url,
         message: `SentryInsight returned HTTP ${response.status}`,
         status: Number.isInteger(status) ? status : null,
         retryable,
+        retryAfterMs,
       });
     }
 
-    return response;
+    const bodyBudgetMs = remainingBudgetMs(deadlineMs, timeoutMs, monotonicNow);
+    if (bodyBudgetMs <= 0) {
+      if (response.body) {
+        yield* Effect.promise(() => response.body!.cancel().catch(() => {}));
+      }
+      return yield* new FeedTransportError({
+        url,
+        message: "SentryInsight sync deadline exceeded before body read",
+        status: null,
+        retryable: false,
+      });
+    }
+
+    return yield* Effect.tryPromise({
+      try: (fiberSignal) =>
+        readBoundedResponseText(
+          response,
+          limit,
+          "SentryInsight",
+          fiberSignal,
+        ),
+      catch: (error) => classifyBodyReadError(url, error),
+    }).pipe(
+      Effect.timeout(Duration.millis(bodyBudgetMs)),
+      Effect.catchTag("TimeoutError", () =>
+        Effect.fail(
+          new FeedTransportError({
+            url,
+            message: `SentryInsight body read timed out after ${bodyBudgetMs}ms`,
+            status: null,
+            retryable: true,
+          }),
+        ),
+      ),
+    );
   },
 );
 
@@ -161,19 +203,20 @@ const fetchCurrentManifestOnce = Effect.fn("syncInsightFindings.fetchOnce")(
   function* (
     fetchImpl: SyncFetchImpl,
     timeoutMs: number,
+    deadlineMs: number,
+    monotonicNow: () => number,
   ): Effect.fn.Return<CurrentInsightFindings, FeedPolicyError | FeedTransportError> {
-    const response = yield* fetchInsight(CURRENT_FINDINGS_URL, "application/json", fetchImpl, timeoutMs);
-    const payload = yield* Effect.tryPromise({
-      try: async () => JSON.parse(await readBoundedText(response, 1024 * 1024)) as unknown,
-      catch: (error) =>
-        new FeedPolicyError({
-          url: CURRENT_FINDINGS_URL,
-          message: extractErrorMessage(error),
-        }),
-    });
-
+    const manifestText = yield* fetchInsightText(
+      CURRENT_FINDINGS_URL,
+      "application/json",
+      1024 * 1024,
+      fetchImpl,
+      timeoutMs,
+      deadlineMs,
+      monotonicNow,
+    );
     const manifest = yield* Effect.try({
-      try: () => assertCurrentInsightFindings(payload),
+      try: () => assertCurrentInsightFindings(JSON.parse(manifestText) as unknown),
       catch: (error) =>
         new FeedPolicyError({
           url: CURRENT_FINDINGS_URL,
@@ -184,9 +227,17 @@ const fetchCurrentManifestOnce = Effect.fn("syncInsightFindings.fetchOnce")(
     if (!url) {
       return yield* new FeedPolicyError({ url: CURRENT_FINDINGS_URL, message: "Invalid Insight edition timestamp" });
     }
-    const edition = yield* fetchInsight(url, "text/html", fetchImpl, timeoutMs);
-    yield* Effect.tryPromise({
-      try: async () => verifyEdition(await readBoundedText(edition, 8 * 1024 * 1024), manifest),
+    const editionHtml = yield* fetchInsightText(
+      url,
+      "text/html",
+      8 * 1024 * 1024,
+      fetchImpl,
+      timeoutMs,
+      deadlineMs,
+      monotonicNow,
+    );
+    yield* Effect.try({
+      try: () => verifyEdition(editionHtml, manifest),
       catch: (error) => new FeedPolicyError({ url, message: extractErrorMessage(error) }),
     });
     return manifest;
@@ -228,6 +279,10 @@ export const syncCurrentInsightFindingsEffect = Effect.fn("syncCurrentInsightFin
     const retries = options.retries ?? DEFAULT_RETRIES;
     const retryBaseDelayMs = options.retryBaseDelayMs ?? DEFAULT_RETRY_BASE_DELAY_MS;
     const retryMaxDelayMs = options.retryMaxDelayMs ?? DEFAULT_RETRY_MAX_DELAY_MS;
+    const monotonicNow = options.monotonicNow ?? (() => performance.now());
+    const totalTimeoutMs =
+      options.totalTimeoutMs ?? Math.max(timeoutMs * 2, timeoutMs * 2 * (retries + 1) + retries * retryMaxDelayMs);
+    const deadlineMs = monotonicNow() + totalTimeoutMs;
 
     const persistContext = (
       mode: InsightSyncMode,
@@ -244,13 +299,21 @@ export const syncCurrentInsightFindingsEffect = Effect.fn("syncCurrentInsightFin
         }),
       );
 
-    const fetchWithRetry = fetchCurrentManifestOnce(fetchImpl, timeoutMs).pipe(
+    const fetchWithRetry = fetchCurrentManifestOnce(
+      fetchImpl,
+      timeoutMs,
+      deadlineMs,
+      monotonicNow,
+    ).pipe(
       retries > 0
         ? Effect.retry(
             createTransientRetrySchedule({
               maxRetries: retries,
               baseDelayMs: retryBaseDelayMs,
               maxDelayMs: retryMaxDelayMs,
+              maxRetryAfterMs: options.maxRetryAfterMs,
+              deadlineMs,
+              monotonicNow,
             }),
           )
         : (effect) => effect,

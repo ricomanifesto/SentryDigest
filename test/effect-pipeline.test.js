@@ -407,3 +407,189 @@ test('only compiled TypeScript entries are marked as generated JavaScript', asyn
   assert.match(attributes, /^\/\*\.js linguist-generated=true$/m);
   assert.equal(classifyTrackedPath('scripts/.gitattributes'), 'exclude');
 });
+
+test('syncCurrentInsightFindings enforces a shared monotonic deadline across hops and retries', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-deadline-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const manifest = {
+    schema_version: 1,
+    report_date: '2026-08-13',
+    generated_at: '2026-08-13T21:54:18Z',
+    report_url: 'https://ricomanifesto.github.io/SentryInsight/',
+    finding_count: 14,
+    complete_cve_count: 2,
+    cve_ids: ['CVE-2026-59310', 'CVE-2026-71362'],
+  };
+
+  let fakeMonotonicMs = 1000;
+  let calls = 0;
+  const result = await syncCurrentInsightFindings({
+    outputPath: path.join(root, 'sentryinsight-findings.json'),
+    contextPath: path.join(root, 'sentryinsight-context.json'),
+    now: new Date('2026-08-13T23:00:00Z'),
+    timeoutMs: 500,
+    totalTimeoutMs: 500,
+    retries: 2,
+    retryBaseDelayMs: 5,
+    retryMaxDelayMs: 10,
+    monotonicNow: () => fakeMonotonicMs,
+    logger: { log() {}, warn() {} },
+    fetchImpl: async (url) => {
+      calls += 1;
+      if (url.endsWith('.json')) {
+        // Consume the entire 500ms budget during hop 1 so hop 2 and retries must fail fast.
+        fakeMonotonicMs += 520;
+        return Response.json(manifest);
+      }
+      return new Response(edition(manifest));
+    },
+  });
+
+  assert.equal(calls, 1, 'hop 2 and retries must not start once the shared monotonic deadline is exhausted');
+  assert.equal(result.changed, false);
+  assert.equal(result.context.mode, 'unavailable');
+});
+
+test('parent Effect fiber interruption aborts in-flight sync fetch and telemetry HTTP sockets immediately', async (t) => {
+  const { Effect, Fiber } = require('../scripts/effect-runtime');
+  const { syncCurrentInsightFindingsEffect } = require('../scripts/sync-insight-findings');
+  const { fetchLiveExploitationTelemetryEffect } = require('../scripts/exploitation-telemetry');
+
+  // 1. Insight sync fiber interruption propagates AbortSignal to fetchImpl.
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-interrupt-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  let capturedSignal = null;
+  let fetchCalls = 0;
+
+  const syncFiber = Effect.runFork(
+    syncCurrentInsightFindingsEffect({
+      outputPath: path.join(root, 'sentryinsight-findings.json'),
+      contextPath: path.join(root, 'sentryinsight-context.json'),
+      now: new Date('2026-08-13T23:00:00Z'),
+      timeoutMs: 10_000,
+      retries: 2,
+      logger: { log() {}, warn() {} },
+      fetchImpl: (_url, init) => {
+        fetchCalls += 1;
+        capturedSignal = init?.signal || null;
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+        });
+      },
+    }),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  await Effect.runPromise(Fiber.interrupt(syncFiber));
+  assert.equal(fetchCalls, 1);
+  assert.ok(capturedSignal, 'fetchImpl must receive an AbortSignal');
+  assert.equal(capturedSignal.aborted, true, 'interrupting Effect fiber must abort fetch signal');
+
+  // 2. Telemetry fiber interruption destroys in-flight HTTP sockets without orphaned retries.
+  const requests = mockHttpSequence(t, [{ wait: true }, { wait: true }, { wait: true }]);
+  const telemetryFiber = Effect.runFork(
+    fetchLiveExploitationTelemetryEffect(['CVE-2026-11111'], {
+      timeoutMs: 10_000,
+      cisaBudgetMs: 10_000,
+      enisaBudgetMs: 10_000,
+      epssBudgetMs: 10_000,
+    }),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.ok(requests.length >= 1, 'expected at least one in-flight telemetry HTTP request');
+  await Effect.runPromise(Fiber.interrupt(telemetryFiber));
+  for (const record of requests) {
+    assert.equal(record.req.destroyed, true, 'interrupting telemetry fiber must destroy active sockets');
+  }
+});
+
+test('Retry-After parser handles delta-seconds and HTTP-date and fails fast when Retry-After exceeds budget', async (t) => {
+  const { parseRetryAfterMs } = require('../scripts/effect-runtime');
+  const { fetchPublicJson } = require('../scripts/exploitation-telemetry');
+
+  assert.equal(parseRetryAfterMs('3', 1000), 3000);
+  assert.equal(parseRetryAfterMs('Wed, 21 Oct 2026 07:28:05 GMT', Date.parse('Wed, 21 Oct 2026 07:28:00 GMT')), 5000);
+  assert.equal(parseRetryAfterMs('invalid-header', 1000), null);
+
+  // 429 with Retry-After: 60 exceeding maxRetryAfterMs: 200 fails fast on attempt 1.
+  const fastFailReqs = mockHttpSequence(t, [
+    { status: 429, headers: { 'retry-after': '60' }, body: '{}' },
+    { status: 200, body: '{"ok":true}' },
+  ]);
+  await assert.rejects(
+    fetchPublicJson('https://api.example.org/rate-limited', {
+      retries: 2,
+      retryBaseDelayMs: 5,
+      retryMaxDelayMs: 10,
+      maxRetryAfterMs: 200,
+      retryJitter: false,
+    }),
+    /status 429/,
+  );
+  assert.equal(fastFailReqs.length, 1, 'Retry-After exceeding cap must fail fast without retrying');
+
+  // 429 with Retry-After: 0 within cap retries and succeeds.
+  const retryOkReqs = mockHttpSequence(t, [
+    { status: 429, headers: { 'retry-after': '0' }, body: '{}' },
+    { status: 200, body: '{"ok":true}' },
+  ]);
+  const okPayload = await fetchPublicJson('https://api.example.org/rate-limited-ok', {
+    retries: 2,
+    retryBaseDelayMs: 5,
+    retryMaxDelayMs: 20,
+    maxRetryAfterMs: 200,
+  });
+  assert.deepEqual(okPayload, { ok: true });
+  assert.equal(retryOkReqs.length, 2);
+});
+
+test('syncCurrentInsightFindings retries stalled streaming body reads when budget permits and skips backoff exceeding remaining deadline', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-insight-body-retry-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  let calls = 0;
+  const retryResult = await syncCurrentInsightFindings({
+    outputPath: path.join(root, 'sentryinsight-findings.json'),
+    contextPath: path.join(root, 'sentryinsight-context.json'),
+    now: new Date('2026-08-13T23:00:00Z'),
+    timeoutMs: 30,
+    totalTimeoutMs: 500,
+    retries: 2,
+    retryBaseDelayMs: 5,
+    retryMaxDelayMs: 10,
+    logger: { log() {}, warn() {} },
+    fetchImpl: async () => {
+      calls += 1;
+      return new Response(new ReadableStream({
+        pull() {
+          return new Promise(() => {});
+        },
+      }), { status: 200 });
+    },
+  });
+
+  assert.equal(calls, 3, 'stalled Insight body read must retry as a transport timeout');
+  assert.equal(retryResult.changed, false);
+  assert.equal(retryResult.context.mode, 'unavailable');
+
+  // When planned exponential backoff exceeds remaining deadline budget (even with null retryAfterMs), fail fast without sleeping past budget.
+  let fakeNowMs = 0;
+  let cappedCalls = 0;
+  await syncCurrentInsightFindings({
+    outputPath: path.join(root, 'capped-findings.json'),
+    contextPath: path.join(root, 'capped-context.json'),
+    now: new Date('2026-08-13T23:00:00Z'),
+    timeoutMs: 50,
+    totalTimeoutMs: 60,
+    retries: 2,
+    retryBaseDelayMs: 500,
+    retryMaxDelayMs: 500,
+    monotonicNow: () => fakeNowMs,
+    logger: { log() {}, warn() {} },
+    fetchImpl: async () => {
+      cappedCalls += 1;
+      fakeNowMs += 20;
+      return new Response('{}', { status: 503 });
+    },
+  });
+  assert.equal(cappedCalls, 1, 'retry schedule must not sleep past remaining monotonic deadline when backoff exceeds budget');
+});

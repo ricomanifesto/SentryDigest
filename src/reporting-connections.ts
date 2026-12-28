@@ -103,6 +103,8 @@ export interface BuildReportingConnectionsOptions {
   readonly siteOrigin?: string;
   readonly excludeCurrentUrls?: boolean;
   readonly maxConnectionsPerItem?: number;
+  readonly onExtractAnchors?: () => void;
+  readonly onEvaluatePair?: () => void;
 }
 
 export interface ValidateReportingConnectionsOptions {
@@ -524,24 +526,91 @@ function extractTitleAnchorKeys(title: string | undefined): Set<string> {
   return keys;
 }
 
-export function evaluateConnectionPair(
-  source: ConnectionCandidateItem,
-  target: ConnectionCandidateItem,
+interface PreparedConnectionItem {
+  readonly item: ConnectionCandidateItem;
+  readonly url: string;
+  readonly day: string | null;
+  readonly cves: ReadonlyArray<string>;
+  readonly cveSet: ReadonlySet<string>;
+  readonly anchors: ReadonlyMap<string, string>;
+  referencedUrls: ReadonlySet<string> | null;
+  titleKeys: ReadonlySet<string> | null;
+  corroborationTokens: ReadonlySet<string> | null;
+}
+
+function prepareConnectionItem(
+  item: ConnectionCandidateItem,
+  onExtractAnchors?: () => void,
+): PreparedConnectionItem {
+  const url = normalizeArticleUrl(item.url ?? item.link);
+  const cves = extractCves(item);
+  onExtractAnchors?.();
+  return {
+    item,
+    url,
+    day: resolveItemUtcDay(item),
+    cves,
+    cveSet: new Set(cves),
+    anchors: extractDistinctiveAnchors(item.title, item.summary),
+    referencedUrls: null,
+    titleKeys: null,
+    corroborationTokens: null,
+  };
+}
+
+function getPreparedReferencedUrls(prepared: PreparedConnectionItem): ReadonlySet<string> {
+  if (prepared.referencedUrls === null) {
+    prepared.referencedUrls = extractNormalizedReferencedUrls(prepared.item);
+  }
+  return prepared.referencedUrls;
+}
+
+function getPreparedTitleKeys(prepared: PreparedConnectionItem): ReadonlySet<string> {
+  if (prepared.titleKeys === null) {
+    prepared.titleKeys = extractTitleAnchorKeys(prepared.item.title);
+  }
+  return prepared.titleKeys;
+}
+
+function getPreparedCorroborationTokens(prepared: PreparedConnectionItem): ReadonlySet<string> {
+  if (prepared.corroborationTokens === null) {
+    prepared.corroborationTokens = extractCorroborationTokens(
+      prepared.item.title,
+      prepared.item.summary,
+    );
+  }
+  return prepared.corroborationTokens;
+}
+
+function isBoundedAnchorKey(key: string, corpusStats: CorpusAnchorStats | null): boolean {
+  if (!corpusStats) return true;
+  const docCount = corpusStats.anchor_doc_counts[key] ?? 0;
+  if (docCount > MAX_ANCHOR_DOC_COUNT) return false;
+  if (
+    corpusStats.corpus_size >= MIN_CORPUS_SIZE_FOR_RATIO
+    && docCount / corpusStats.corpus_size > MAX_ANCHOR_DOC_RATIO
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function evaluatePreparedConnectionPair(
+  source: PreparedConnectionItem,
+  target: PreparedConnectionItem,
   corpusStats: CorpusAnchorStats | null = null,
+  onEvaluatePair?: () => void,
 ): ConnectionPairEvaluation {
-  const sourceUrl = normalizeArticleUrl(source.url ?? source.link);
-  const targetUrl = normalizeArticleUrl(target.url ?? target.link);
-  if (sourceUrl === targetUrl) {
+  onEvaluatePair?.();
+  if (source.url === target.url) {
     return { connected: false, reason: "same_source" };
   }
 
-  const sourceDay = resolveItemUtcDay(source);
-  const targetDay = resolveItemUtcDay(target);
-  if (!sourceDay || !targetDay) {
+  if (!source.day || !target.day) {
     return { connected: false, reason: "not_strictly_earlier" };
   }
 
-  const daysApart = calendarDaysBetween(sourceDay, targetDay);
+  const daysApart = calendarDaysBetween(source.day, target.day);
   if (daysApart < REPORTING_CONNECTIONS_MIN_DAYS_APART) {
     return { connected: false, reason: "not_strictly_earlier" };
   }
@@ -550,9 +619,7 @@ export function evaluateConnectionPair(
   }
 
   // Tier 1: exact shared CVE identifier
-  const sourceCves = extractCves(source);
-  const targetCves = new Set(extractCves(target));
-  const sharedCves = sourceCves.filter((cve) => targetCves.has(cve));
+  const sharedCves = source.cves.filter((cve) => target.cveSet.has(cve));
   if (sharedCves.length > 0) {
     return {
       connected: true,
@@ -565,45 +632,35 @@ export function evaluateConnectionPair(
   }
 
   // Tier 2: deterministic normalized URL citation
-  const referencedUrls = extractNormalizedReferencedUrls(source);
-  if (referencedUrls.has(targetUrl)) {
+  if (getPreparedReferencedUrls(source).has(target.url)) {
     return {
       connected: true,
       basis: "cites_prior_source",
       epistemic_label: EPISTEMIC_LABELS.cites_prior_source,
       days_apart: daysApart,
-      shared_terms: [targetUrl],
+      shared_terms: [target.url],
       corroborating_terms: [],
     };
   }
 
   // Tier 3: bounded distinctive-anchor + corroboration thread inference
-  const sourceAnchors = extractDistinctiveAnchors(source.title, source.summary);
-  const targetAnchors = extractDistinctiveAnchors(target.title, target.summary);
-  const rawSharedKeys = Array.from(sourceAnchors.keys()).filter((key) => targetAnchors.has(key));
+  const rawSharedKeys: string[] = [];
+  for (const key of source.anchors.keys()) {
+    if (target.anchors.has(key)) {
+      rawSharedKeys.push(key);
+    }
+  }
   if (rawSharedKeys.length === 0) {
     return { connected: false, reason: "no_distinctive_anchor" };
   }
 
-  const boundedKeys = rawSharedKeys.filter((key) => {
-    if (!corpusStats) return true;
-    const docCount = corpusStats.anchor_doc_counts[key] ?? 0;
-    if (docCount > MAX_ANCHOR_DOC_COUNT) return false;
-    if (
-      corpusStats.corpus_size >= MIN_CORPUS_SIZE_FOR_RATIO
-      && docCount / corpusStats.corpus_size > MAX_ANCHOR_DOC_RATIO
-    ) {
-      return false;
-    }
-    return true;
-  });
-
+  const boundedKeys = rawSharedKeys.filter((key) => isBoundedAnchorKey(key, corpusStats));
   if (boundedKeys.length === 0) {
     return { connected: false, reason: "anchor_exceeds_frequency_bound" };
   }
 
-  const sourceTitleKeys = extractTitleAnchorKeys(source.title);
-  const targetTitleKeys = extractTitleAnchorKeys(target.title);
+  const sourceTitleKeys = getPreparedTitleKeys(source);
+  const targetTitleKeys = getPreparedTitleKeys(target);
   const titleBothKeys = boundedKeys.filter(
     (key) => sourceTitleKeys.has(key) && targetTitleKeys.has(key),
   );
@@ -611,13 +668,13 @@ export function evaluateConnectionPair(
     (key) => sourceTitleKeys.has(key) || targetTitleKeys.has(key),
   );
 
-  const sourceCorr = extractCorroborationTokens(source.title, source.summary);
-  const targetCorr = extractCorroborationTokens(target.title, target.summary);
+  const sourceCorr = getPreparedCorroborationTokens(source);
+  const targetCorr = getPreparedCorroborationTokens(target);
   const anchorExclusions = new Set<string>();
   for (const key of boundedKeys) {
     anchorExclusions.add(key);
-    const sDisplay = sourceAnchors.get(key);
-    const tDisplay = targetAnchors.get(key);
+    const sDisplay = source.anchors.get(key);
+    const tDisplay = target.anchors.get(key);
     if (sDisplay) anchorExclusions.add(stemCorroborationToken(sDisplay.toLowerCase()));
     if (tDisplay) anchorExclusions.add(stemCorroborationToken(tDisplay.toLowerCase()));
   }
@@ -639,7 +696,7 @@ export function evaluateConnectionPair(
   const sharedTerms = Array.from(
     new Set(
       boundedKeys.map((key) =>
-        preferAnchorDisplay(sourceAnchors.get(key), targetAnchors.get(key) || key),
+        preferAnchorDisplay(source.anchors.get(key), target.anchors.get(key) || key),
       ),
     ),
   ).sort(compareAscii);
@@ -652,6 +709,18 @@ export function evaluateConnectionPair(
     shared_terms: sharedTerms,
     corroborating_terms: sharedCorroborating,
   };
+}
+
+export function evaluateConnectionPair(
+  source: ConnectionCandidateItem,
+  target: ConnectionCandidateItem,
+  corpusStats: CorpusAnchorStats | null = null,
+): ConnectionPairEvaluation {
+  return evaluatePreparedConnectionPair(
+    prepareConnectionItem(source),
+    prepareConnectionItem(target),
+    corpusStats,
+  );
 }
 
 export function loadPriorArchiveItems(
@@ -729,18 +798,34 @@ export function loadPriorArchiveItems(
   };
 }
 
-function buildCorpusAnchorStats(priorItems: ReadonlyArray<PriorArchiveItem>): CorpusAnchorStats {
+function buildCorpusAnchorStatsFromPrepared(
+  priorProfiles: ReadonlyArray<PreparedConnectionItem>,
+): CorpusAnchorStats {
   const counts: Record<string, number> = {};
-  for (const item of priorItems) {
-    const anchors = extractDistinctiveAnchors(item.title, item.summary);
-    for (const key of anchors.keys()) {
+  for (const profile of priorProfiles) {
+    for (const key of profile.anchors.keys()) {
       counts[key] = (counts[key] || 0) + 1;
     }
   }
   return {
-    corpus_size: priorItems.length,
+    corpus_size: priorProfiles.length,
     anchor_doc_counts: counts,
   };
+}
+
+function appendIndexEntry(index: Map<string, number[]>, key: string, value: number): void {
+  const bucket = index.get(key);
+  if (bucket) {
+    bucket.push(value);
+  } else {
+    index.set(key, [value]);
+  }
+}
+
+function compareGlobalConnections(left: ReportingConnection, right: ReportingConnection): number {
+  const sourceDiff = compareAscii(left.source_reporting_fragment, right.source_reporting_fragment);
+  if (sourceDiff !== 0) return sourceDiff;
+  return compareConnectionsForItem(left, right);
 }
 
 function compareConnectionsForItem(left: ReportingConnection, right: ReportingConnection): number {
@@ -802,7 +887,30 @@ export function buildReportingConnections(
     }
   }
 
-  const corpusStats = buildCorpusAnchorStats(loaded.priorItems);
+  const priorProfiles = loaded.priorItems.map((prior) =>
+    prepareConnectionItem(prior, options.onExtractAnchors),
+  );
+  const corpusStats = buildCorpusAnchorStatsFromPrepared(priorProfiles);
+
+  const priorByCve = new Map<string, number[]>();
+  const priorByUrl = new Map<string, number[]>();
+  const priorByBoundedAnchor = new Map<string, number[]>();
+  for (let idx = 0; idx < priorProfiles.length; idx += 1) {
+    const profile = priorProfiles[idx];
+    if (excludeCurrentUrls && currentUrlSet.has(profile.url)) {
+      continue;
+    }
+    appendIndexEntry(priorByUrl, profile.url, idx);
+    for (const cve of profile.cves) {
+      appendIndexEntry(priorByCve, cve, idx);
+    }
+    for (const key of profile.anchors.keys()) {
+      if (isBoundedAnchorKey(key, corpusStats)) {
+        appendIndexEntry(priorByBoundedAnchor, key, idx);
+      }
+    }
+  }
+
   const allConnections: ReportingConnection[] = [];
 
   for (const item of newsItems) {
@@ -828,13 +936,36 @@ export function buildReportingConnections(
       title: sourceTitle,
       summary: Predicate.isString(item.summary) ? item.summary.trim() : "",
     };
+    const sourceProfile = prepareConnectionItem(sourceCandidate, options.onExtractAnchors);
+
+    const candidateIndices = new Set<number>();
+    for (const cve of sourceProfile.cves) {
+      for (const idx of priorByCve.get(cve) || []) {
+        candidateIndices.add(idx);
+      }
+    }
+    for (const refUrl of getPreparedReferencedUrls(sourceProfile)) {
+      for (const idx of priorByUrl.get(refUrl) || []) {
+        candidateIndices.add(idx);
+      }
+    }
+    for (const key of sourceProfile.anchors.keys()) {
+      for (const idx of priorByBoundedAnchor.get(key) || []) {
+        candidateIndices.add(idx);
+      }
+    }
 
     const itemMatches: ReportingConnection[] = [];
-    for (const prior of loaded.priorItems) {
+    for (const idx of candidateIndices) {
+      const prior = loaded.priorItems[idx];
       if (prior.url === sourceUrl) continue;
-      if (excludeCurrentUrls && currentUrlSet.has(prior.url)) continue;
 
-      const evaluation = evaluateConnectionPair(sourceCandidate, prior, corpusStats);
+      const evaluation = evaluatePreparedConnectionPair(
+        sourceProfile,
+        priorProfiles[idx],
+        corpusStats,
+        options.onEvaluatePair,
+      );
       if (!evaluation.connected) continue;
 
       itemMatches.push({
@@ -861,6 +992,8 @@ export function buildReportingConnections(
     itemMatches.sort(compareConnectionsForItem);
     allConnections.push(...itemMatches.slice(0, maxConnectionsPerItem));
   }
+
+  allConnections.sort(compareGlobalConnections);
 
   return {
     schema_version: REPORTING_CONNECTIONS_SCHEMA_VERSION,

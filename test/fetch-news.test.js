@@ -984,15 +984,15 @@ test('generateHTML renders visible result context wiring', () => {
   assert.match(html, /<div id="filterInsights" class="filter-insights" role="status" aria-live="polite" aria-atomic="true" hidden><\/div>/);
   assert.match(html, /const filterInsights = q\('#filterInsights'\)/);
   assert.match(html, /function incrementCount\(counts, value\)/);
-  assert.match(html, /function collectListCounts\(counts, rawValue\)/);
+  assert.match(html, /function collectListCounts\(counts, values\)/);
   assert.match(html, /function appendInsightGroup\(label, counts, limit\)/);
   assert.match(html, /function renderFilterInsights\(visibleCards, hasAnyFilter\)/);
   assert.match(html, /filterInsights\.hidden = visibleCards\.length === 0 \|\| !hasAnyFilter/);
   assert.match(html, /const visibleCards = \[\]/);
-  assert.match(html, /if \(show\) \{\s+visible\+\+;\s+visibleCards\.push\(card\);/);
-  assert.match(html, /collectListCounts\(topicCounts, card\.getAttribute\('data-tags'\)\)/);
-  assert.match(html, /collectListCounts\(vendorCounts, card\.getAttribute\('data-vendors'\)\)/);
-  assert.match(html, /collectListCounts\(handoffCounts, card\.getAttribute\('data-handoff-cues'\)\)/);
+  assert.match(html, /if \(show\) \{\s+visible\+\+;\s+visibleCards\.push\(record\);/);
+  assert.match(html, /collectListCounts\(topicCounts, record\.tagsList\)/);
+  assert.match(html, /collectListCounts\(vendorCounts, record\.vendorsList\)/);
+  assert.match(html, /collectListCounts\(handoffCounts, record\.handoffList\)/);
   assert.match(html, /renderFilterInsights\(visibleCards, hasAnyFilter\)/);
 });
 
@@ -1273,4 +1273,98 @@ test('fetchNewsSnapshot retains prior non-promotion articles for a single failed
     }),
     /Failed to fetch all 2 enabled RSS sources/,
   );
+});
+
+test('generateHTML omits duplicated data-title and data-summary attributes on cards', () => {
+  const longSummary = `${'Security teams are reviewing affected gateway appliances across production networks. '.repeat(250)}UniqueTailToken`;
+  const html = generateHTML([
+    {
+      title: 'Gateway firmware security advisory',
+      link: 'https://example.com/gateway-advisory',
+      date: new Date('2026-06-17T18:00:00.000Z'),
+      source: 'Example Security',
+      summary: longSummary,
+    },
+  ], { generatedAt: new Date('2026-06-17T18:00:00.000Z') });
+
+  assert.doesNotMatch(html, /\bdata-title=/);
+  assert.doesNotMatch(html, /\bdata-summary=/);
+  // Rendered card HTML must not serialize the summary twice (would exceed 2.0x summary length).
+  const articleMatch = html.match(/<article\b[\s\S]*?<\/article>/);
+  assert.ok(articleMatch);
+  assert.ok(
+    articleMatch[0].length < longSummary.length * 1.35,
+    `expected compact article markup < ${Math.round(longSummary.length * 1.35)}B, got ${articleMatch[0].length}B`,
+  );
+  assert.ok(articleMatch[0].includes('UniqueTailToken'));
+});
+
+test('fetchNewsSnapshot is invariant to source arrival-order permutations under equal timestamps and canonical URL collisions', async () => {
+  const createRng = (seed) => {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const shuffle = (arr, rng) => {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rng() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+
+  const { normalizeArticleUrl } = require('../scripts/reporting-identity');
+  const tiedDate = new Date('2026-08-13T12:00:00.000Z');
+  const feedBySource = new Map([
+    ['Alpha Feed', [
+      { title: 'Shared advisory', link: 'https://example.com/advisory#alpha', date: tiedDate, source: 'Alpha Feed', summary: 'Alpha text.' },
+      { title: 'Tie item B', link: 'https://example.com/tie-b', date: tiedDate, source: 'Alpha Feed', summary: 'Tie B.' },
+    ]],
+    ['Beta Feed', [
+      { title: 'Shared advisory', link: 'https://EXAMPLE.COM:443/advisory#beta', date: tiedDate, source: 'Beta Feed', summary: 'Beta text.' },
+      { title: 'Tie item A', link: 'https://example.com/tie-a', date: tiedDate, source: 'Beta Feed', summary: 'Tie A.' },
+    ]],
+    ['Gamma Feed', [
+      { title: 'Tie item C', link: 'https://example.com/tie-c', date: tiedDate, source: 'Gamma Feed', summary: 'Tie C.' },
+      { title: 'Newer lead', link: 'https://example.com/newest', date: new Date('2026-08-13T13:00:00.000Z'), source: 'Gamma Feed', summary: 'Newest.' },
+    ]],
+  ]);
+  const baseSources = Array.from(feedBySource.keys()).map((name, idx) => ({
+    name,
+    url: `https://feeds.example.com/source-${idx}.xml`,
+    enabled: true,
+    lastContributedAt: null,
+  }));
+
+  const runForSources = async (sources) => {
+    const snapshot = await fetchNewsSnapshot({
+      sourceConfig: {
+        config: { sources, settings: { maxNewsItems: 4 } },
+        configPath: '/tmp/news-sources.json',
+        enabledRssSources: sources,
+        maxNewsItems: 4,
+      },
+      fetchFeed: async (source) => feedBySource.get(source.name),
+      logger: { error() {} },
+    });
+    return snapshot.newsItems;
+  };
+
+  const baseline = await runForSources(baseSources);
+  // Canonical URL collision deduplicated to 1 entry, total capped at maxNewsItems = 4.
+  assert.equal(baseline.length, 4);
+  const canonicalUrls = baseline.map((item) => normalizeArticleUrl(item.link));
+  assert.equal(new Set(canonicalUrls).size, 4);
+
+  const baselineJson = JSON.stringify(baseline);
+  const rng = createRng(987654321);
+  for (let trial = 0; trial < 24; trial += 1) {
+    const permuted = await runForSources(shuffle(baseSources, rng));
+    assert.equal(JSON.stringify(permuted), baselineJson, `permutation ${trial} produced different newsItems`);
+  }
 });

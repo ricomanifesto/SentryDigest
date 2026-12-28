@@ -646,3 +646,110 @@ test('static artifact classifier includes grcinsight-context.json and optional g
   assert.equal(classifyTrackedPath('grcinsight-context.json'), 'include');
   assert.equal(classifyTrackedPath('grcinsight-findings.json'), 'include');
 });
+
+test('sync enforces redirect: error, cancels oversized streaming GRC responses before EOF, and retains last-known-good snapshot', async (t) => {
+  const root = makeTempDir(t, 'sentrydigest-grc-bounded-');
+  const outputPath = path.join(root, 'grcinsight-findings.json');
+  const contextPath = path.join(root, 'grcinsight-context.json');
+  fs.writeFileSync(outputPath, `${JSON.stringify(MANIFEST, null, 2)}\n`);
+
+  const chunkBytes = 64 * 1024;
+  const totalChunks = 32; // 2 MiB total without Content-Length
+  let pulledChunks = 0;
+  let capturedInit = null;
+
+  const result = await syncCurrentGrcFindings({
+    outputPath,
+    contextPath,
+    now: new Date('2026-12-05T14:00:00Z'),
+    retries: 0,
+    logger: { log() {}, warn() {} },
+    fetchImpl: async (_url, init) => {
+      capturedInit = init;
+      const body = new ReadableStream({
+        pull(controller) {
+          if (pulledChunks >= totalChunks) {
+            controller.close();
+            return;
+          }
+          pulledChunks += 1;
+          controller.enqueue(new Uint8Array(chunkBytes));
+        },
+      }, { highWaterMark: 0 });
+      return new Response(body, { status: 200 });
+    },
+  });
+
+  assert.equal(capturedInit?.redirect, 'error');
+  assert.equal(result.changed, false);
+  assert.equal(result.retained, true);
+  assert.equal(loadGrcSyncContext(contextPath).mode, 'retained');
+  assert.deepEqual(JSON.parse(fs.readFileSync(outputPath, 'utf8')), MANIFEST);
+  const maxExpectedPulls = Math.ceil((1024 * 1024) / chunkBytes) + 1;
+  assert.ok(
+    pulledChunks <= maxExpectedPulls,
+    `expected streaming backpressure to stop at <= ${maxExpectedPulls} chunks, pulled ${pulledChunks}`,
+  );
+});
+
+test('sync times out stalled streaming GRC body reads within the configured timeout budget', async (t) => {
+  const root = makeTempDir(t, 'sentrydigest-grc-body-timeout-');
+  const outputPath = path.join(root, 'grcinsight-findings.json');
+  const contextPath = path.join(root, 'grcinsight-context.json');
+  let cancelled = false;
+
+  const result = await syncCurrentGrcFindings({
+    outputPath,
+    contextPath,
+    now: new Date('2026-12-05T14:00:00Z'),
+    timeoutMs: 40,
+    totalTimeoutMs: 40,
+    retries: 0,
+    logger: { log() {}, warn() {} },
+    fetchImpl: async () => new Response(new ReadableStream({
+      pull() {
+        return new Promise(() => {});
+      },
+      cancel() {
+        cancelled = true;
+      },
+    }), { status: 200 }),
+  });
+
+  assert.equal(result.changed, false);
+  assert.equal(result.retained, false);
+  assert.equal(loadGrcSyncContext(contextPath).mode, 'unavailable');
+  assert.equal(cancelled, true);
+});
+
+test('sync retries stalled streaming GRC body reads up to retries when total budget permits', async (t) => {
+  const root = makeTempDir(t, 'sentrydigest-grc-body-retry-');
+  const outputPath = path.join(root, 'grcinsight-findings.json');
+  const contextPath = path.join(root, 'grcinsight-context.json');
+  let calls = 0;
+
+  const result = await syncCurrentGrcFindings({
+    outputPath,
+    contextPath,
+    now: new Date('2026-12-05T14:00:00Z'),
+    timeoutMs: 30,
+    totalTimeoutMs: 500,
+    retries: 2,
+    retryBaseDelayMs: 5,
+    retryMaxDelayMs: 10,
+    logger: { log() {}, warn() {} },
+    fetchImpl: async () => {
+      calls += 1;
+      return new Response(new ReadableStream({
+        pull() {
+          return new Promise(() => {});
+        },
+      }), { status: 200 });
+    },
+  });
+
+  assert.equal(calls, 3, 'stalled body read must be treated as retryable transport timeout');
+  assert.equal(result.changed, false);
+  assert.equal(result.retained, false);
+  assert.equal(loadGrcSyncContext(contextPath).mode, 'unavailable');
+});

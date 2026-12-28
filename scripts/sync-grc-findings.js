@@ -43,6 +43,10 @@ var DEFAULT_TIMEOUT_MS = 1e4;
 var DEFAULT_RETRIES = 2;
 var DEFAULT_RETRY_BASE_DELAY_MS = 50;
 var DEFAULT_RETRY_MAX_DELAY_MS = 500;
+var MAX_GRC_MANIFEST_BYTES = 1024 * 1024;
+function remainingBudgetMs(deadlineMs, perHopTimeoutMs, monotonicNow) {
+  return Math.min(perHopTimeoutMs, Math.max(0, Math.ceil(deadlineMs - monotonicNow())));
+}
 function compareIsoTimestamps(left, right) {
   const leftMs = Date.parse(left);
   const rightMs = Date.parse(right);
@@ -54,14 +58,24 @@ function compareIsoTimestamps(left, right) {
   return leftFrac.localeCompare(rightFrac);
 }
 var fetchCurrentGrcManifestOnce = import_effect_runtime.Effect.fn("syncGrcFindings.fetchOnce")(
-  function* (fetchImpl, timeoutMs) {
+  function* (fetchImpl, timeoutMs, deadlineMs, monotonicNow) {
+    const fetchBudgetMs = remainingBudgetMs(deadlineMs, timeoutMs, monotonicNow);
+    if (fetchBudgetMs <= 0) {
+      return yield* new import_effect_runtime.FeedTransportError({
+        url: import_current_grc_findings.CURRENT_GRC_FINDINGS_URL,
+        message: "GRCInsight sync deadline exceeded",
+        status: null,
+        retryable: false
+      });
+    }
     const response = yield* import_effect_runtime.Effect.tryPromise({
-      try: () => fetchImpl(import_current_grc_findings.CURRENT_GRC_FINDINGS_URL, {
+      try: (fiberSignal) => fetchImpl(import_current_grc_findings.CURRENT_GRC_FINDINGS_URL, {
         headers: {
           accept: "application/json",
           "cache-control": "no-cache"
         },
-        signal: AbortSignal.timeout(timeoutMs)
+        redirect: "error",
+        signal: (0, import_effect_runtime.linkAbortSignal)(fiberSignal, fetchBudgetMs)
       }),
       catch: (error) => new import_effect_runtime.FeedTransportError({
         url: import_current_grc_findings.CURRENT_GRC_FINDINGS_URL,
@@ -70,13 +84,13 @@ var fetchCurrentGrcManifestOnce = import_effect_runtime.Effect.fn("syncGrcFindin
         retryable: true
       })
     }).pipe(
-      import_effect_runtime.Effect.timeout(import_effect_runtime.Duration.millis(timeoutMs)),
+      import_effect_runtime.Effect.timeout(import_effect_runtime.Duration.millis(fetchBudgetMs)),
       import_effect_runtime.Effect.catchTag(
         "TimeoutError",
         () => import_effect_runtime.Effect.fail(
           new import_effect_runtime.FeedTransportError({
             url: import_current_grc_findings.CURRENT_GRC_FINDINGS_URL,
-            message: `GRCInsight fetch timed out after ${timeoutMs}ms`,
+            message: `GRCInsight fetch timed out after ${fetchBudgetMs}ms`,
             status: null,
             retryable: true
           })
@@ -86,20 +100,60 @@ var fetchCurrentGrcManifestOnce = import_effect_runtime.Effect.fn("syncGrcFindin
     if (!response.ok) {
       const status = typeof response.status === "number" ? response.status : 0;
       const retryable = status >= 500 || status === 429;
+      const retryAfterMs = retryable ? (0, import_effect_runtime.parseRetryAfterMs)(response.headers?.get?.("retry-after")) : null;
       return yield* new import_effect_runtime.FeedTransportError({
         url: import_current_grc_findings.CURRENT_GRC_FINDINGS_URL,
         message: `GRCInsight returned HTTP ${response.status}`,
         status: Number.isInteger(status) ? status : null,
-        retryable
+        retryable,
+        retryAfterMs
+      });
+    }
+    const bodyBudgetMs = remainingBudgetMs(deadlineMs, timeoutMs, monotonicNow);
+    if (bodyBudgetMs <= 0) {
+      if (response.body) {
+        yield* import_effect_runtime.Effect.promise(() => response.body.cancel().catch(() => {
+        }));
+      }
+      return yield* new import_effect_runtime.FeedTransportError({
+        url: import_current_grc_findings.CURRENT_GRC_FINDINGS_URL,
+        message: "GRCInsight sync deadline exceeded before body read",
+        status: null,
+        retryable: false
       });
     }
     const payload = yield* import_effect_runtime.Effect.tryPromise({
-      try: () => response.json(),
-      catch: (error) => new import_effect_runtime.FeedPolicyError({
-        url: import_current_grc_findings.CURRENT_GRC_FINDINGS_URL,
-        message: (0, import_effect_runtime.extractErrorMessage)(error)
-      })
-    });
+      try: async (fiberSignal) => {
+        if (response.body === void 0 && typeof response.json === "function") {
+          const contentLength = response.headers?.get?.("content-length");
+          if (contentLength !== null && contentLength !== void 0 && Number(contentLength) > MAX_GRC_MANIFEST_BYTES) {
+            throw new Error("GRCInsight response exceeds byte limit");
+          }
+          return response.json();
+        }
+        const text = await (0, import_effect_runtime.readBoundedResponseText)(
+          response,
+          MAX_GRC_MANIFEST_BYTES,
+          "GRCInsight",
+          fiberSignal
+        );
+        return JSON.parse(text);
+      },
+      catch: (error) => (0, import_effect_runtime.classifyBodyReadError)(import_current_grc_findings.CURRENT_GRC_FINDINGS_URL, error)
+    }).pipe(
+      import_effect_runtime.Effect.timeout(import_effect_runtime.Duration.millis(bodyBudgetMs)),
+      import_effect_runtime.Effect.catchTag(
+        "TimeoutError",
+        () => import_effect_runtime.Effect.fail(
+          new import_effect_runtime.FeedTransportError({
+            url: import_current_grc_findings.CURRENT_GRC_FINDINGS_URL,
+            message: `GRCInsight body read timed out after ${bodyBudgetMs}ms`,
+            status: null,
+            retryable: true
+          })
+        )
+      )
+    );
     return yield* import_effect_runtime.Effect.try({
       try: () => (0, import_current_grc_findings.assertCurrentGrcFindings)(payload),
       catch: (error) => new import_effect_runtime.FeedPolicyError({
@@ -130,16 +184,27 @@ var syncCurrentGrcFindingsEffect = import_effect_runtime.Effect.fn("syncCurrentG
     const retries = options.retries ?? DEFAULT_RETRIES;
     const retryBaseDelayMs = options.retryBaseDelayMs ?? DEFAULT_RETRY_BASE_DELAY_MS;
     const retryMaxDelayMs = options.retryMaxDelayMs ?? DEFAULT_RETRY_MAX_DELAY_MS;
+    const monotonicNow = options.monotonicNow ?? (() => performance.now());
+    const totalTimeoutMs = options.totalTimeoutMs ?? Math.max(timeoutMs, timeoutMs * (retries + 1) + retries * retryMaxDelayMs);
+    const deadlineMs = monotonicNow() + totalTimeoutMs;
     const persistContext = (mode2, manifest = null) => (0, import_grc_sync_context.writeGrcSyncContext)(
       contextPath,
       (0, import_grc_sync_context.createGrcSyncContext)({ mode: mode2, checkedAt: now, manifest })
     );
-    const fetchWithRetry = fetchCurrentGrcManifestOnce(fetchImpl, timeoutMs).pipe(
+    const fetchWithRetry = fetchCurrentGrcManifestOnce(
+      fetchImpl,
+      timeoutMs,
+      deadlineMs,
+      monotonicNow
+    ).pipe(
       retries > 0 ? import_effect_runtime.Effect.retry(
         (0, import_effect_runtime.createTransientRetrySchedule)({
           maxRetries: retries,
           baseDelayMs: retryBaseDelayMs,
-          maxDelayMs: retryMaxDelayMs
+          maxDelayMs: retryMaxDelayMs,
+          maxRetryAfterMs: options.maxRetryAfterMs,
+          deadlineMs,
+          monotonicNow
         })
       ) : (effect) => effect
     );

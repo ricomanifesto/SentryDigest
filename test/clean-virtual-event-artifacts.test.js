@@ -78,6 +78,7 @@ test('offline cleanup removes whole records, preserves evidence and refresh time
     if (/sentryinsight|grcinsight|sitemap/.test(file)) assert.deepEqual(fs.readFileSync(path.join(root, file)), contents);
   }
   const config = read('config/news-sources.json');
+  assert.ok(config.sources.length > 0);
   assert.ok(config.sources.every((source) => source.lastContributedAt !== '2027-01-01T12:00:00.000Z'));
   assert.deepEqual(validateArtifacts(root).failures, []);
   const after = snapshot(root);

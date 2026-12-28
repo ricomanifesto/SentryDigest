@@ -60,6 +60,7 @@ var import_rss_parser = __toESM(require("rss-parser"));
 var import_sax = require("sax");
 var import_effect_runtime = require("./effect-runtime");
 var import_feed_content_policy = require("./feed-content-policy");
+var import_reporting_identity = require("./reporting-identity");
 var import_render_news_html = require("./render-news-html");
 var import_news_data_contract = require("./news-data-contract");
 var import_source_config_contract = require("./source-config-contract");
@@ -644,11 +645,30 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
       new Error("No publishable news remains after feed content exclusions; retaining existing artifacts")
     );
   }
-  allNews.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const canonicalLinkKey = (link) => {
+    try {
+      return (0, import_reporting_identity.normalizeArticleUrl)(link);
+    } catch {
+      return link;
+    }
+  };
+  const compareAscii = (left, right) => left < right ? -1 : left > right ? 1 : 0;
+  allNews.sort((a, b) => {
+    const timeDiff = new Date(b.date).getTime() - new Date(a.date).getTime();
+    if (timeDiff !== 0) return timeDiff;
+    const urlDiff = compareAscii(canonicalLinkKey(a.link), canonicalLinkKey(b.link));
+    if (urlDiff !== 0) return urlDiff;
+    const sourceDiff = compareAscii(a.source, b.source);
+    if (sourceDiff !== 0) return sourceDiff;
+    const titleDiff = compareAscii(a.title, b.title);
+    if (titleDiff !== 0) return titleDiff;
+    return compareAscii(a.link, b.link);
+  });
   const seen = /* @__PURE__ */ new Set();
   const newsItems = allNews.filter(({ link }) => {
-    if (seen.has(link)) return false;
-    seen.add(link);
+    const key = canonicalLinkKey(link);
+    if (seen.has(key)) return false;
+    seen.add(key);
     return true;
   }).slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
   const selectedCounts = /* @__PURE__ */ new Map();

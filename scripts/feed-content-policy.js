@@ -36,9 +36,15 @@ __export(feed_content_policy_exports, {
 });
 module.exports = __toCommonJS(feed_content_policy_exports);
 var cheerio = __toESM(require("cheerio"));
-function normalizeFeedText(value) {
+function normalizeFeedText(value, maxPasses = 3) {
   let normalized = String(value ?? "");
-  for (let pass = 0; pass < 3; pass += 1) {
+  if (!normalized.includes("<") && !normalized.includes("&") && !normalized.includes("\0")) {
+    return normalized.replace(/\s+/g, " ").trim();
+  }
+  for (let pass = 0; pass < maxPasses; pass += 1) {
+    if (!normalized.includes("<") && !normalized.includes("&") && !normalized.includes("\0")) {
+      break;
+    }
     const document = cheerio.load(normalized, null, false);
     document("style, script, noscript, template").remove();
     document("br").replaceWith(" ");
@@ -51,7 +57,14 @@ function normalizeFeedText(value) {
   return normalized.replace(/\s+/g, " ").trim();
 }
 function hasVirtualEventMarker(value) {
-  const visibleText = normalizeFeedText(value).replace(/\\([\\[\]])/g, "$1");
+  const raw = String(value ?? "");
+  if (raw.length < 15) {
+    return false;
+  }
+  if ((!raw.includes("[") || !raw.includes("]")) && !raw.includes("&")) {
+    return false;
+  }
+  const visibleText = normalizeFeedText(raw).replace(/\\([\\[\]])/g, "$1");
   return /\[\s*virtual\s+event\s*\]/i.test(visibleText);
 }
 function isVirtualEventPromotion(article) {

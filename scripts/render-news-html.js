@@ -461,8 +461,6 @@ function renderArticleCardForView(article, index, generatedAt, options, issueDat
   const safeSourceAttr = escapeAttribute(article.source);
   const safeHostAttr = escapeAttribute(hostname);
   const safeTitle = escapeHtml(article.title);
-  const safeTitleAttr = escapeAttribute(article.title);
-  const safeSummaryAttr = escapeAttribute(article.summary);
   const safeLink = escapeAttribute(articleLink);
   const safeSeverity = escapeHtml(facets.severity);
   const safeSeverityAttr = escapeAttribute(facets.severity);
@@ -508,7 +506,7 @@ function renderArticleCardForView(article, index, generatedAt, options, issueDat
   const renderedTitle = articleLink === "#" ? `<span>${safeTitle}</span>` : `<a href="${safeLink}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`;
   const permalink = `<a class="item-permalink" href="#${stableFragment}" aria-label="Permalink to this reporting item">Permalink</a>`;
   return `
-        <article class="news-item${options.retained ? " reporting-item" : ""}" id="${stableFragment}" data-source="${safeSourceAttr}" data-host="${safeHostAttr}" data-title="${safeTitleAttr}" data-summary="${safeSummaryAttr}" data-severity="${safeSeverityAttr}" data-tags="${safeTagsAttr}" data-vendors="${safeVendorsAttr}" data-source-signal="${safeSourceSignalAttr}" data-handoff-cues="${safeHandoffCuesAttr}" data-age-bucket="${safeAgeBucketAttr}" data-published-at="${dateIso}">
+        <article class="news-item${options.retained ? " reporting-item" : ""}" id="${stableFragment}" data-source="${safeSourceAttr}" data-host="${safeHostAttr}" data-severity="${safeSeverityAttr}" data-tags="${safeTagsAttr}" data-vendors="${safeVendorsAttr}" data-source-signal="${safeSourceSignalAttr}" data-handoff-cues="${safeHandoffCuesAttr}" data-age-bucket="${safeAgeBucketAttr}" data-published-at="${dateIso}">
           <div class="chips">
             <span class="severity severity-${safeSeverityClass}">${safeSeverity}</span>
             <span class="chip source-chip">${safeSource}</span>${sourceSignalChip}
@@ -758,7 +756,7 @@ function generateHTML(newsItems, options = {}) {
     .exploitation-signals-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; max-width: 100%; min-height: 32px; padding: 6px 0; width: fit-content; }
     .exploitation-signals-summary:hover { color: var(--accent); }
     .exploitation-signals-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .exploitation-signals-count { color: var(--muted); font-weight: 500; margin-left: 6px; }
+    .exploitation-signals-count { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 500; margin-left: 6px; }
     .exploitation-signals-count strong { color: var(--accent); }
     .exploitation-signals-body { background: var(--card); border: 1px solid var(--card-border); border-left: 4px solid #991b1b; border-radius: 8px; margin-top: 8px; min-width: 0; overflow-wrap: anywhere; padding: 10px 12px; }
     [data-theme="dark"] .exploitation-signals-body { border-left-color: #f87171; }
@@ -773,7 +771,7 @@ function generateHTML(newsItems, options = {}) {
     [data-theme="dark"] .exploitation-tier-going-wild { background: rgba(239,68,68,0.18); color: #fecaca; }
     [data-theme="dark"] .exploitation-tier-confirmed-exploited { background: rgba(245,158,11,0.18); color: #fde68a; }
     .exploitation-signal-pills { display: flex; flex-wrap: wrap; gap: 4px; }
-    .exploitation-signal-pill { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); padding: 1px 8px; }
+    .exploitation-signal-pill { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); font-variant-numeric: tabular-nums; padding: 1px 8px; }
     .exploitation-signal-jumps, .exploitation-signal-leads { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-small); }
     .exploitation-signal-jumps-label { color: var(--muted); font-weight: 600; }
     .exploitation-signal-jump { color: var(--accent); font-weight: 600; text-decoration: none; }
@@ -799,14 +797,14 @@ function generateHTML(newsItems, options = {}) {
     .archive-search input { min-width: 0; width: 100%; }
     .archive-source-select { flex: 0 1 240px; max-width: 100%; min-width: 0; }
     .archive-reset-btn { flex: 0 0 auto; }
-    .archive-filter-status { color: var(--muted); font-size: var(--text-small); margin: 0; }
+    .archive-filter-status { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; margin: 0; }
     .archive-issues { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 0; }
     .archive-issues li.archive-issue-item { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; padding: 14px 16px; }
     .archive-issues li.archive-issue-item[hidden] { display: none; }
     .archive-issue-header { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; }
     .archive-issue-link { color: var(--accent); font-size: var(--text-title); font-weight: 700; text-decoration: none; }
     .archive-issue-link:hover, .archive-issue-link:focus-visible { text-decoration: underline; }
-    .archive-issues .archive-issue-count { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); font-weight: 600; padding: 2px 10px; white-space: nowrap; }
+    .archive-issues .archive-issue-count { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); font-variant-numeric: tabular-nums; font-weight: 600; padding: 2px 10px; white-space: nowrap; }
     .archive-issue-headline { color: var(--fg); font-size: var(--text-small); line-height: 1.45; margin: 0; overflow-wrap: anywhere; }
     .archive-issue-meta { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; min-width: 0; }
     .archive-issue-sources { color: var(--muted); font-size: var(--text-small); line-height: 1.4; overflow-wrap: anywhere; }
@@ -904,6 +902,7 @@ function generateHTML(newsItems, options = {}) {
     .btn:hover { border-color: var(--accent); }
     .select:focus-visible, .btn:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
     .stats { color: var(--muted); font-size: var(--text-small); margin-top: 8px; }
+    .stats, .issue-stat, .issue-trail-updated, .source-count, .source-health-summary, .source-filter-status, .feed-link-count, .operator-lane-count, .age-chip, .news-meta time { font-variant-numeric: tabular-nums; }
     .stats[hidden] { display: none; }
     .issue-strip { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 10px; }
     .issue-label { color: var(--fg); font-size: var(--text-small); font-weight: 700; }
@@ -1061,7 +1060,7 @@ function generateHTML(newsItems, options = {}) {
   <header class="site-header">
     <div class="container masthead">
       <div class="brand">
-        <img src="./assets/icon.svg" alt="SentryDigest" />
+        <img src="./assets/icon.svg" alt="SentryDigest" width="28" height="28" />
         <div>
           <h1 class="title">${archiveIndex ? "Previous issues" : "SentryDigest"}</h1>
           <div class="subtitle">${escapeHtml(subtitle)}</div>
@@ -1069,7 +1068,7 @@ function generateHTML(newsItems, options = {}) {
       </div>
       <div class="controls">
         ${archiveIndex ? "" : `<div class="search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="7.5" stroke="currentColor" stroke-width="2"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="7.5" stroke="currentColor" stroke-width="2"/></svg>
           <input id="search" type="text" placeholder="Search title or summary..." aria-label="Search" />
         </div>
         <select id="sourceFilter" class="select" aria-label="Filter by source">

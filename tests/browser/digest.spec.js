@@ -559,3 +559,137 @@ test('card footer hierarchy holds when the newest card has no summary', async ({
   ).toBeLessThanOrEqual(1);
   expect(runtimeFailures).toEqual([]);
 });
+
+test('rendered template applies tabular-nums, icon dimensions, decorative SVG hygiene, and zero-churn pre-indexed filtering', async ({ page }) => {
+  const { renderArchiveIndex } = require('../../scripts/digest-archive');
+  const { buildExploitationSignals } = require('../../scripts/exploitation-signals');
+  const runtimeFailures = observeRuntimeFailures(page);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
+  const longRemainder = 'Detailed technical follow-up noting HiddenTailSearchToken across enterprise deployments and mitigation verification steps for responders.';
+  const fixtureArticles = [
+    {
+      title: 'Ransomware advisory CVE-2026-59310 actively exploited in the wild',
+      link: 'https://publisher.example/ransomware-59310',
+      date: '2026-10-19T11:30:00.000Z',
+      source: 'Unit 42',
+      summary: `Security teams are tracking active exploitation of CVE-2026-59310 across internet-facing edge gateways and enterprise appliances today. ${longRemainder}`,
+    },
+    {
+      title: 'Second publisher confirms CVE-2026-59310 exploitation',
+      link: 'https://publisher.example/ransomware-59310-second',
+      date: '2026-10-19T11:00:00.000Z',
+      source: 'Bleeping Computer',
+      summary: 'Active exploitation reported for CVE-2026-59310 with public proof-of-concept.',
+    },
+    {
+      title: 'Routine identity governance policy update',
+      link: 'https://publisher.example/governance-update',
+      date: '2026-10-19T10:00:00.000Z',
+      source: 'Example Policy',
+      summary: 'Organizations review compliance documentation.',
+    },
+  ];
+  const generatedAt = new Date('2026-10-19T12:00:00.000Z');
+  const signals = buildExploitationSignals({
+    newsItems: fixtureArticles,
+    generatedAt,
+  });
+  const html = generateHTML(fixtureArticles, {
+    generatedAt,
+    exploitationSignals: signals,
+    retainedIssueDates: ['2026-10-18', '2026-10-19'],
+  });
+
+  await page.route('http://127.0.0.1:4173/precision-fixture', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: html,
+  }));
+  await page.goto('http://127.0.0.1:4173/precision-fixture');
+
+  // Explicit icon dimensions, decorative search SVG hygiene, and no redundant card data-title/data-summary.
+  await expect(page.locator('.brand img')).toHaveAttribute('width', '28');
+  await expect(page.locator('.brand img')).toHaveAttribute('height', '28');
+  await expect(page.locator('.search svg')).toHaveAttribute('aria-hidden', 'true');
+  const redundantAttrs = await page.locator('article.news-item[data-title], article.news-item[data-summary]').count();
+  expect(redundantAttrs).toBe(0);
+
+  // Computed font-variant-numeric: tabular-nums on numeric counters, age chips, and signal pills.
+  const tabularChecks = await page.evaluate(() => {
+    const selectors = ['#stats', '.operator-lane-count', '.age-chip', '.exploitation-signal-pill'];
+    return selectors.map((sel) => {
+      const el = document.querySelector(sel);
+      return { sel, found: Boolean(el), value: el ? getComputedStyle(el).fontVariantNumeric : null };
+    });
+  });
+  for (const check of tabularChecks) {
+    expect(check.found, `expected selector ${check.sel}`).toBe(true);
+    expect(check.value, `expected tabular-nums on ${check.sel}`).toContain('tabular-nums');
+  }
+
+  // Install post-init DOM churn counters and exercise search across title and collapsed summary remainder.
+  await page.evaluate(() => {
+    window.__filterAttrReads = 0;
+    window.__laneQueries = 0;
+    const watchedAttrs = new Set([
+      'data-title', 'data-summary', 'data-source', 'data-severity',
+      'data-tags', 'data-vendors', 'data-handoff-cues', 'data-age-bucket', 'data-lane-cue',
+    ]);
+    const origGetAttr = Element.prototype.getAttribute;
+    Element.prototype.getAttribute = function (name) {
+      if (watchedAttrs.has(name)) window.__filterAttrReads += 1;
+      return origGetAttr.call(this, name);
+    };
+    const origQs = Element.prototype.querySelector;
+    Element.prototype.querySelector = function (sel) {
+      if (sel.includes('data-lane-') || sel.includes('.news-title')) window.__laneQueries += 1;
+      return origQs.call(this, sel);
+    };
+    const origQsa = Element.prototype.querySelectorAll;
+    Element.prototype.querySelectorAll = function (sel) {
+      if (sel.includes('data-handoff-cue')) window.__laneQueries += 1;
+      return origQsa.call(this, sel);
+    };
+  });
+
+  const searchBox = page.locator('#search');
+  for (const query of ['r', 'ra', 'ran', 'HiddenTailSearchToken']) {
+    await searchBox.fill(query);
+    await page.waitForTimeout(160);
+  }
+  await expect(page.locator('article.news-item:visible')).toHaveCount(1);
+  const churn = await page.evaluate(() => ({
+    attrReads: window.__filterAttrReads,
+    laneQueries: window.__laneQueries,
+  }));
+  expect(churn.attrReads).toBe(0);
+  expect(churn.laneQueries).toBe(0);
+
+  // Archive index zero-churn filtering & icon/tabular-nums check.
+  const archiveHtml = renderArchiveIndex([
+    { issue_date: '2026-10-18', article_count: 10, sources: ['Unit 42'], cves: ['CVE-2026-59310'], headlines: ['NetScaler zero-day update'] },
+    { issue_date: '2026-10-19', article_count: 12, sources: ['Bleeping Computer'], cves: [], headlines: ['Governance briefing'] },
+  ]);
+  await page.route('http://127.0.0.1:4173/archive-precision-fixture', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: archiveHtml,
+  }));
+  await page.goto('http://127.0.0.1:4173/archive-precision-fixture');
+  await expect(page.locator('.brand img')).toHaveAttribute('width', '28');
+  await expect(page.locator('.brand img')).toHaveAttribute('height', '28');
+  const archiveStatusFont = await page.locator('#archiveFilterStatus').evaluate((el) => getComputedStyle(el).fontVariantNumeric);
+  expect(archiveStatusFont).toContain('tabular-nums');
+
+  await page.evaluate(() => {
+    window.__archiveAttrReads = 0;
+    const origGetAttr = Element.prototype.getAttribute;
+    Element.prototype.getAttribute = function (name) {
+      if (name === 'data-search' || name === 'data-sources') window.__archiveAttrReads += 1;
+      return origGetAttr.call(this, name);
+    };
+  });
+  await page.locator('#archiveSearch').fill('netscaler');
+  await expect(page.locator('#archiveIssues > li:visible')).toHaveCount(1);
+  expect(await page.evaluate(() => window.__archiveAttrReads)).toBe(0);
+  expect(runtimeFailures).toEqual([]);
+});

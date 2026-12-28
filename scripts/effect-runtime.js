@@ -33,6 +33,7 @@ __export(effect_runtime_exports, {
   AtomicFileSystem: () => AtomicFileSystem,
   AtomicWriteError: () => AtomicWriteError,
   Cause: () => Cause_exports,
+  Clock: () => Clock_exports,
   Context: () => Context_exports,
   ContractValidationError: () => ContractValidationError,
   Duration: () => Duration_exports,
@@ -40,15 +41,20 @@ __export(effect_runtime_exports, {
   Exit: () => Exit_exports,
   FeedPolicyError: () => FeedPolicyError,
   FeedTransportError: () => FeedTransportError,
+  Fiber: () => Fiber_exports,
   Layer: () => Layer_exports,
   Predicate: () => Predicate_exports,
   Result: () => Result_exports,
   Schedule: () => Schedule_exports,
   Schema: () => Schema_exports,
+  classifyBodyReadError: () => classifyBodyReadError,
   createTransientRetrySchedule: () => createTransientRetrySchedule,
   extractErrorMessage: () => extractErrorMessage,
   fsyncDirectory: () => fsyncDirectory,
   isPlainObject: () => isPlainObject,
+  linkAbortSignal: () => linkAbortSignal,
+  parseRetryAfterMs: () => parseRetryAfterMs,
+  readBoundedResponseText: () => readBoundedResponseText,
   withTempStageSync: () => withTempStageSync,
   writeDurableSync: () => writeDurableSync,
   writeFileAtomicEffect: () => writeFileAtomicEffect,
@@ -4207,6 +4213,42 @@ var fiberJoin = (self) => {
     return sync(self.addObserver(resume));
   }, impl);
 };
+var fiberJoinAll = (self) => suspend(() => {
+  const fibers = Array.from(self);
+  if (fibers.length === 0) return succeed3(empty2());
+  return callbackNoSignal((resume) => {
+    const out = new Array(fibers.length);
+    const observers = empty2();
+    const removeObservers = () => {
+      for (let i = 0; i < observers.length; i++) {
+        fibers[i].removeObserver(observers[i]);
+      }
+    };
+    let done3 = 0;
+    let failed = false;
+    for (let i = 0; i < fibers.length; i++) {
+      if (failed) break;
+      const observer = (exit3) => {
+        done3++;
+        if (exit3._tag === "Failure") {
+          failed = true;
+          removeObservers();
+          return resume(exit3);
+        }
+        out[i] = exit3.value;
+        if (done3 === fibers.length) {
+          resume(succeed3(out));
+        }
+      };
+      observers.push(observer);
+      fibers[i].addObserver(observer);
+    }
+    return sync(() => {
+      failed = true;
+      removeObservers();
+    });
+  }, fibers);
+});
 var fiberInterrupt = (self) => withFiber((fiber3) => fiberInterruptAs(self, fiber3.id));
 var fiberInterruptAs = /* @__PURE__ */ dual((args2) => hasProperty(args2[0], FiberTypeId), (self, fiberId3, annotations2) => withFiber((parent) => {
   let ann = fiberStackAnnotations(parent);
@@ -4223,6 +4265,15 @@ var fiberInterruptAll = (fibers) => withFiber((parent) => {
   }
   return asVoid(fiberAwaitAll(fiberArr));
 });
+var fiberInterruptAllAs = /* @__PURE__ */ dual(2, (fibers, fiberId3) => withFiber((parent) => {
+  const annotations2 = fiberStackAnnotations(parent);
+  const fiberArr = empty2();
+  for (const fiber3 of fibers) {
+    fiber3.interruptUnsafe(fiberId3, annotations2);
+    fiberArr.push(fiber3);
+  }
+  return asVoid(fiberAwaitAll(fiberArr));
+}));
 var succeed3 = exitSucceed;
 var failCause = exitFailCause;
 var fail3 = exitFail;
@@ -5265,7 +5316,7 @@ var makeCachedUnsafe = (self, ttlMillis) => {
   let expiresAt = 0;
   let exit3;
   let current;
-  const join = (fiber3, run3) => {
+  const join2 = (fiber3, run3) => {
     run3.awaiters++;
     onExitUnsafe(fiber3, () => {
       if (--run3.awaiters > 0 || run3.done) return;
@@ -5276,7 +5327,7 @@ var makeCachedUnsafe = (self, ttlMillis) => {
   };
   return [withFiber((fiber3) => {
     if (current !== void 0) {
-      return fiber3 === current.fiber ? fiberJoin(current.fiber) : join(fiber3, current);
+      return fiber3 === current.fiber ? fiberJoin(current.fiber) : join2(fiber3, current);
     }
     if (exit3 !== void 0 && (expiresAt === Infinity || fiber3.getRef(ClockRef).currentTimeMillisUnsafe() < expiresAt)) {
       return exit3;
@@ -5289,7 +5340,7 @@ var makeCachedUnsafe = (self, ttlMillis) => {
       done: false
     };
     current = run3;
-    const joined = join(fiber3, run3);
+    const joined = join2(fiber3, run3);
     run3.fiber.evaluate(onExitPrimitive(self, (exit_) => {
       run3.done = true;
       if (current !== run3) return;
@@ -5769,6 +5820,18 @@ var runFiber = (context3, effect2, options) => {
   return fiber3;
 };
 var runForkWith = (context3) => (effect2, options) => runFiber(options?.scheduler ? addUnsafe(context3, SchedulerKey, options.scheduler) : context3, effect2, options);
+var fiberRunIn = /* @__PURE__ */ dual(2, (self, scope3) => {
+  if (self._exit) {
+    return self;
+  } else if (scope3.state._tag === "Closed") {
+    self.interruptUnsafe(self.id);
+    return self;
+  }
+  scopeRemoveFinalizerUnsafe(scope3, self);
+  scopeAddFinalizerUnsafe(scope3, self, fiberScopeFinalizer(self));
+  self.addObserver(() => scopeRemoveFinalizerUnsafe(scope3, self));
+  return self;
+});
 var runFork = (effect2, options) => runFiber(options?.scheduler ? makeUnsafe(/* @__PURE__ */ new Map([[SchedulerKey, options.scheduler]])) : empty(), effect2, options);
 var runCallbackWith = (context3) => {
   const runFork3 = runForkWith(context3);
@@ -6177,6 +6240,8 @@ var wallTimeNanos = /* @__PURE__ */ (function() {
 var clockWith = (f) => withFiber((fiber3) => f(fiber3.getRef(ClockRef)));
 var sleep = (duration2) => clockWith((clock) => clock.sleep(fromInputUnsafe(duration2)));
 var currentTimeMillis = /* @__PURE__ */ clockWith((clock) => clock.currentTimeMillis);
+var currentTimeNanos = /* @__PURE__ */ clockWith((clock) => clock.currentTimeNanos);
+var monotonicTimeNanos = /* @__PURE__ */ clockWith((clock) => clock.monotonicTimeNanos);
 var TimeoutErrorTypeId = "~effect/Cause/TimeoutError";
 var isTimeoutError = (u) => hasProperty(u, TimeoutErrorTypeId);
 var TimeoutError = class extends (/* @__PURE__ */ TaggedError("TimeoutError")) {
@@ -6543,7 +6608,7 @@ __export(Effect_exports, {
   catchReasons: () => catchReasons2,
   catchTag: () => catchTag3,
   catchTags: () => catchTags2,
-  clockWith: () => clockWith2,
+  clockWith: () => clockWith3,
   context: () => context2,
   contextWith: () => contextWith2,
   currentParentSpan: () => currentParentSpan2,
@@ -7166,6 +7231,21 @@ __export(Schedule_exports, {
   while: () => while_,
   windowed: () => windowed
 });
+
+// node_modules/effect/dist/Clock.js
+var Clock_exports = {};
+__export(Clock_exports, {
+  Clock: () => Clock,
+  clockWith: () => clockWith2,
+  currentTimeMillis: () => currentTimeMillis2,
+  currentTimeNanos: () => currentTimeNanos2,
+  monotonicTimeNanos: () => monotonicTimeNanos2
+});
+var Clock = ClockRef;
+var clockWith2 = clockWith;
+var currentTimeMillis2 = currentTimeMillis;
+var currentTimeNanos2 = currentTimeNanos;
+var monotonicTimeNanos2 = monotonicTimeNanos;
 
 // node_modules/effect/dist/internal/dateTime.js
 var TypeId8 = "~effect/DateTime";
@@ -9402,7 +9482,7 @@ var runSyncExit2 = runSyncExit;
 var runSyncExitWith2 = runSyncExitWith;
 var fnUntraced2 = fnUntraced;
 var fn2 = fn;
-var clockWith2 = clockWith;
+var clockWith3 = clockWith;
 var logWithLevel2 = logWithLevel;
 var log = /* @__PURE__ */ logWithLevel();
 var logFatal = /* @__PURE__ */ logWithLevel("Fatal");
@@ -9454,7 +9534,7 @@ var trackDefects = /* @__PURE__ */ dual((args2) => isEffect2(args2[0]), (self, m
   const input = f === void 0 ? defect : f(defect);
   return update(metric, input);
 }));
-var trackDuration = /* @__PURE__ */ dual((args2) => isEffect2(args2[0]), (self, metric, f) => clockWith2((clock) => {
+var trackDuration = /* @__PURE__ */ dual((args2) => isEffect2(args2[0]), (self, metric, f) => clockWith3((clock) => {
   const startTime = clock.monotonicTimeNanosUnsafe();
   return onExit2(self, () => {
     const endTime = clock.monotonicTimeNanosUnsafe();
@@ -9611,6 +9691,33 @@ var mapBothEager2 = mapBothEager;
 var flatMapEager2 = flatMapEager;
 var catchEager2 = catchEager;
 var fnUntracedEager2 = fnUntracedEager;
+
+// node_modules/effect/dist/Fiber.js
+var Fiber_exports = {};
+__export(Fiber_exports, {
+  await: () => await_,
+  awaitAll: () => awaitAll,
+  getCurrent: () => getCurrent,
+  interrupt: () => interrupt5,
+  interruptAll: () => interruptAll,
+  interruptAllAs: () => interruptAllAs,
+  interruptAs: () => interruptAs,
+  isFiber: () => isFiber,
+  join: () => join,
+  joinAll: () => joinAll,
+  runIn: () => runIn
+});
+var await_ = fiberAwait;
+var awaitAll = fiberAwaitAll;
+var join = fiberJoin;
+var joinAll = fiberJoinAll;
+var interrupt5 = fiberInterrupt;
+var interruptAs = fiberInterruptAs;
+var interruptAll = fiberInterruptAll;
+var interruptAllAs = fiberInterruptAllAs;
+var isFiber = (u) => hasProperty2(u, FiberTypeId);
+var getCurrent = getCurrentFiber;
+var runIn = fiberRunIn;
 
 // node_modules/effect/dist/crypto/WebCrypto.js
 var WebCrypto = /* @__PURE__ */ Reference("effect/crypto/WebCrypto", {
@@ -25896,22 +26003,140 @@ var FeedTransportError = class extends Schema_exports.TaggedError()(
     url: Schema_exports.String,
     message: Schema_exports.String,
     status: Schema_exports.NullOr(Schema_exports.Int),
-    retryable: Schema_exports.Boolean
+    retryable: Schema_exports.Boolean,
+    retryAfterMs: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Int))
   }
 ) {
 };
+function parseRetryAfterMs(headerValue, nowMs = Date.now()) {
+  const raw = Array.isArray(headerValue) ? headerValue[0] : headerValue;
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (/^\d+$/.test(trimmed)) {
+    const seconds2 = Number(trimmed);
+    if (!Number.isFinite(seconds2) || seconds2 < 0) {
+      return null;
+    }
+    return Math.min(Number.MAX_SAFE_INTEGER, Math.trunc(seconds2 * 1e3));
+  }
+  const parsedDateMs = Date.parse(trimmed);
+  if (!Number.isFinite(parsedDateMs)) {
+    return null;
+  }
+  return Math.max(0, Math.round(parsedDateMs - nowMs));
+}
 function createTransientRetrySchedule(options = {}) {
   const maxRetries = options.maxRetries ?? 2;
   const baseDelayMs = options.baseDelayMs ?? 150;
   const maxDelayMs = options.maxDelayMs ?? 2e3;
-  return Schedule_exports.min([
+  const maxRetryAfterMs = options.maxRetryAfterMs ?? Math.max(maxDelayMs, 5e3);
+  const jitter = options.jitter ?? true;
+  const deadlineMs = options.deadlineMs;
+  const monotonicNow = options.monotonicNow ?? (() => performance.now());
+  const baseSchedule = Schedule_exports.min([
     Schedule_exports.exponential(Duration_exports.millis(baseDelayMs)),
     Schedule_exports.spaced(Duration_exports.millis(maxDelayMs))
-  ]).pipe(
-    Schedule_exports.upTo({ times: maxRetries }),
+  ]);
+  const jitteredSchedule = jitter ? baseSchedule.pipe(Schedule_exports.jittered) : baseSchedule;
+  return jitteredSchedule.pipe(
     Schedule_exports.setInputType(),
-    Schedule_exports.while(({ input }) => input._tag === "FeedTransportError" && input.retryable)
+    Schedule_exports.modifyDelay(({ input, duration: duration2 }) => {
+      const retryAfterMs = input._tag === "FeedTransportError" ? input.retryAfterMs : null;
+      const baseMs = Duration_exports.toMillis(duration2);
+      const effectiveMs = typeof retryAfterMs === "number" && Number.isFinite(retryAfterMs) && retryAfterMs >= 0 ? Math.max(baseMs, retryAfterMs) : baseMs;
+      return Effect_exports.succeed(Duration_exports.millis(effectiveMs));
+    }),
+    Schedule_exports.upTo({ times: maxRetries }),
+    Schedule_exports.while(({ input, duration: duration2 }) => {
+      if (input._tag !== "FeedTransportError" || !input.retryable) {
+        return false;
+      }
+      const retryAfterMs = input.retryAfterMs ?? null;
+      if (typeof retryAfterMs === "number" && retryAfterMs > maxRetryAfterMs) {
+        return false;
+      }
+      if (deadlineMs !== void 0) {
+        const remainingMs = deadlineMs - monotonicNow();
+        if (remainingMs <= 0 || Duration_exports.toMillis(duration2) >= remainingMs) {
+          return false;
+        }
+      }
+      return true;
+    })
   );
+}
+function classifyBodyReadError(url, error) {
+  const errorName = typeof error === "object" && error !== null && "name" in error && typeof error.name === "string" ? error.name : "";
+  if (errorName === "TimeoutError" || errorName === "AbortError") {
+    return new FeedTransportError({
+      url,
+      message: extractErrorMessage(error),
+      status: null,
+      retryable: true
+    });
+  }
+  return new FeedPolicyError({
+    url,
+    message: extractErrorMessage(error)
+  });
+}
+function linkAbortSignal(parentSignal, timeoutMs) {
+  return AbortSignal.any([parentSignal, AbortSignal.timeout(Math.max(1, Math.ceil(timeoutMs)))]);
+}
+async function readBoundedResponseText(response, limit, label, signal) {
+  const rawContentLength = response.headers?.get?.("content-length");
+  if (rawContentLength !== null && rawContentLength !== void 0 && Number(rawContentLength) > limit) {
+    if (response.body) {
+      await response.body.cancel().catch(() => {
+      });
+    }
+    throw new Error(`${label} response exceeds byte limit`);
+  }
+  if (!response.body) {
+    throw new Error(`${label} response is missing a body`);
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  const onAbort = () => {
+    void reader.cancel().catch(() => {
+    });
+  };
+  if (signal) {
+    if (signal.aborted) {
+      await reader.cancel().catch(() => {
+      });
+      reader.releaseLock();
+      throw signal.reason instanceof Error ? signal.reason : new Error(`${label} response read aborted`);
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+  }
+  try {
+    for (; ; ) {
+      const { done: done3, value: value3 } = await reader.read();
+      if (signal?.aborted) {
+        throw signal.reason instanceof Error ? signal.reason : new Error(`${label} response read aborted`);
+      }
+      if (done3) {
+        return Buffer.concat(chunks, total).toString("utf8");
+      }
+      if (value3.byteLength > limit - total) {
+        throw new Error(`${label} response exceeds byte limit`);
+      }
+      chunks.push(value3);
+      total += value3.byteLength;
+    }
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+    await reader.cancel().catch(() => {
+    });
+    reader.releaseLock();
+  }
 }
 var NATIVE_WRITE_FILE_SYNC = import_node_fs.default.writeFileSync;
 function fsyncDirectory(directory) {
@@ -26047,6 +26272,7 @@ function extractErrorMessage(error) {
   AtomicFileSystem,
   AtomicWriteError,
   Cause,
+  Clock,
   Context,
   ContractValidationError,
   Duration,
@@ -26054,15 +26280,20 @@ function extractErrorMessage(error) {
   Exit,
   FeedPolicyError,
   FeedTransportError,
+  Fiber,
   Layer,
   Predicate,
   Result,
   Schedule,
   Schema,
+  classifyBodyReadError,
   createTransientRetrySchedule,
   extractErrorMessage,
   fsyncDirectory,
   isPlainObject,
+  linkAbortSignal,
+  parseRetryAfterMs,
+  readBoundedResponseText,
   withTempStageSync,
   writeDurableSync,
   writeFileAtomicEffect,

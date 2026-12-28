@@ -3,10 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   Cause,
+  Clock,
   Context,
   Duration,
   Effect,
   Exit,
+  Fiber,
   Layer,
   Predicate,
   Result,
@@ -16,10 +18,12 @@ import {
 
 export {
   Cause,
+  Clock,
   Context,
   Duration,
   Effect,
   Exit,
+  Fiber,
   Layer,
   Predicate,
   Result,
@@ -59,28 +63,171 @@ export class FeedTransportError extends Schema.TaggedError<FeedTransportError>()
     message: Schema.String,
     status: Schema.NullOr(Schema.Int),
     retryable: Schema.Boolean,
+    retryAfterMs: Schema.optional(Schema.NullOr(Schema.Int)),
   },
 ) {}
+
+export function parseRetryAfterMs(headerValue: unknown, nowMs: number = Date.now()): number | null {
+  const raw = Array.isArray(headerValue) ? headerValue[0] : headerValue;
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number(trimmed);
+    if (!Number.isFinite(seconds) || seconds < 0) {
+      return null;
+    }
+    return Math.min(Number.MAX_SAFE_INTEGER, Math.trunc(seconds * 1000));
+  }
+  const parsedDateMs = Date.parse(trimmed);
+  if (!Number.isFinite(parsedDateMs)) {
+    return null;
+  }
+  return Math.max(0, Math.round(parsedDateMs - nowMs));
+}
 
 export interface RetryScheduleOptions {
   readonly maxRetries?: number;
   readonly baseDelayMs?: number;
   readonly maxDelayMs?: number;
+  readonly maxRetryAfterMs?: number;
+  readonly jitter?: boolean;
+  readonly deadlineMs?: number;
+  readonly monotonicNow?: () => number;
 }
 
 export function createTransientRetrySchedule(options: RetryScheduleOptions = {}) {
   const maxRetries = options.maxRetries ?? 2;
   const baseDelayMs = options.baseDelayMs ?? 150;
   const maxDelayMs = options.maxDelayMs ?? 2000;
+  const maxRetryAfterMs = options.maxRetryAfterMs ?? Math.max(maxDelayMs, 5000);
+  const jitter = options.jitter ?? true;
+  const deadlineMs = options.deadlineMs;
+  const monotonicNow = options.monotonicNow ?? (() => performance.now());
 
-  return Schedule.min([
+  const baseSchedule = Schedule.min([
     Schedule.exponential(Duration.millis(baseDelayMs)),
     Schedule.spaced(Duration.millis(maxDelayMs)),
-  ]).pipe(
-    Schedule.upTo({ times: maxRetries }),
+  ]);
+
+  const jitteredSchedule = jitter ? baseSchedule.pipe(Schedule.jittered) : baseSchedule;
+
+  return jitteredSchedule.pipe(
     Schedule.setInputType<FeedPolicyError | FeedTransportError>(),
-    Schedule.while(({ input }) => input._tag === "FeedTransportError" && input.retryable),
+    Schedule.modifyDelay(({ input, duration }) => {
+      const retryAfterMs = input._tag === "FeedTransportError" ? input.retryAfterMs : null;
+      const baseMs = Duration.toMillis(duration);
+      const effectiveMs =
+        typeof retryAfterMs === "number" && Number.isFinite(retryAfterMs) && retryAfterMs >= 0
+          ? Math.max(baseMs, retryAfterMs)
+          : baseMs;
+      return Effect.succeed(Duration.millis(effectiveMs));
+    }),
+    Schedule.upTo({ times: maxRetries }),
+    Schedule.while(({ input, duration }) => {
+      if (input._tag !== "FeedTransportError" || !input.retryable) {
+        return false;
+      }
+      const retryAfterMs = input.retryAfterMs ?? null;
+      if (typeof retryAfterMs === "number" && retryAfterMs > maxRetryAfterMs) {
+        return false;
+      }
+      if (deadlineMs !== undefined) {
+        const remainingMs = deadlineMs - monotonicNow();
+        if (remainingMs <= 0 || Duration.toMillis(duration) >= remainingMs) {
+          return false;
+        }
+      }
+      return true;
+    }),
   );
+}
+
+export function classifyBodyReadError(
+  url: string,
+  error: unknown,
+): FeedPolicyError | FeedTransportError {
+  const errorName =
+    typeof error === "object" && error !== null && "name" in error && typeof error.name === "string"
+      ? error.name
+      : "";
+  if (errorName === "TimeoutError" || errorName === "AbortError") {
+    return new FeedTransportError({
+      url,
+      message: extractErrorMessage(error),
+      status: null,
+      retryable: true,
+    });
+  }
+  return new FeedPolicyError({
+    url,
+    message: extractErrorMessage(error),
+  });
+}
+
+export interface BoundedReadableResponse {
+  readonly body?: ReadableStream<Uint8Array> | null;
+  readonly headers?: { get(name: string): string | null | undefined } | null;
+}
+
+export function linkAbortSignal(parentSignal: AbortSignal, timeoutMs: number): AbortSignal {
+  return AbortSignal.any([parentSignal, AbortSignal.timeout(Math.max(1, Math.ceil(timeoutMs)))]);
+}
+
+export async function readBoundedResponseText(
+  response: BoundedReadableResponse,
+  limit: number,
+  label: string,
+  signal?: AbortSignal,
+): Promise<string> {
+  const rawContentLength = response.headers?.get?.("content-length");
+  if (rawContentLength !== null && rawContentLength !== undefined && Number(rawContentLength) > limit) {
+    if (response.body) {
+      await response.body.cancel().catch(() => {});
+    }
+    throw new Error(`${label} response exceeds byte limit`);
+  }
+  if (!response.body) {
+    throw new Error(`${label} response is missing a body`);
+  }
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  const onAbort = (): void => {
+    void reader.cancel().catch(() => {});
+  };
+  if (signal) {
+    if (signal.aborted) {
+      await reader.cancel().catch(() => {});
+      reader.releaseLock();
+      throw signal.reason instanceof Error ? signal.reason : new Error(`${label} response read aborted`);
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+  }
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (signal?.aborted) {
+        throw signal.reason instanceof Error ? signal.reason : new Error(`${label} response read aborted`);
+      }
+      if (done) {
+        return Buffer.concat(chunks, total).toString("utf8");
+      }
+      if (value.byteLength > limit - total) {
+        throw new Error(`${label} response exceeds byte limit`);
+      }
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } finally {
+    signal?.removeEventListener("abort", onAbort);
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }
 
 const NATIVE_WRITE_FILE_SYNC = fs.writeFileSync;

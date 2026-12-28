@@ -581,3 +581,203 @@ test('validateArtifacts validates connections-30d.json and rejects drift on a co
   assert.equal(badWindow.valid, false);
   assert.match(badWindow.failures.join('\n'), /window_days/);
 });
+
+function createMulberry32(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleWithRng(items, rng) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+test('buildReportingConnections prepares items linearly and evaluates indexed candidates with brute-force equivalence', () => {
+  const {
+    buildReportingConnections,
+    evaluateConnectionPair,
+    extractDistinctiveAnchors,
+  } = require('../scripts/reporting-connections');
+
+  const currentItems = [];
+  for (let i = 0; i < 20; i += 1) {
+    currentItems.push({
+      title: `Current item ${i} covering UniqueCurrent${i} appliance telemetry`,
+      link: `https://example.com/current/story-${i}`,
+      date: '2026-12-20T12:00:00.000Z',
+      source: 'Example Current',
+      summary: `Routine summary for current item ${i} with no overlap.`,
+    });
+  }
+  // 1. Exact CVE match
+  currentItems[0] = {
+    title: 'Follow-up patch guidance for CVE-2026-99101 in gateway appliances',
+    link: 'https://example.com/current/cve-followup',
+    date: '2026-12-20T12:00:00.000Z',
+    source: 'Example Current',
+    summary: 'Administrators are applying mitigations for CVE-2026-99101.',
+  };
+  // 2. Cited prior URL match
+  currentItems[1] = {
+    title: 'Additional telemetry confirms earlier router investigation',
+    link: 'https://example.com/current/url-citation',
+    date: '2026-12-20T12:00:00.000Z',
+    source: 'Example Current',
+    summary: 'Follows initial report at https://example.org/prior/cited-origin for affected devices.',
+  };
+  // 3. Bounded distinctive-anchor thread match
+  currentItems[2] = {
+    title: 'QuasarMesh releases emergency router firmware after breach response',
+    link: 'https://example.com/current/anchor-thread',
+    date: '2026-12-20T12:00:00.000Z',
+    source: 'Example Current',
+    summary: 'QuasarMesh confirmed firmware backdoors and reverse shells on edge routers.',
+  };
+  // 4. Over-frequency anchor item (must abstain via corpus frequency bound)
+  currentItems[3] = {
+    title: 'MegaCorp publishes monthly patch summary for enterprise routers',
+    link: 'https://example.com/current/high-freq',
+    date: '2026-12-20T12:00:00.000Z',
+    source: 'Example Current',
+    summary: 'MegaCorp routers and firmware received routine updates.',
+  };
+
+  const priorItems = [];
+  for (let i = 0; i < 80; i += 1) {
+    const url = `https://example.org/prior/story-${i}`;
+    // Put MegaCorp into 25 prior items (> MAX_ANCHOR_DOC_COUNT and ratio)
+    const highFreq = i >= 10 && i < 35;
+    priorItems.push({
+      url,
+      reporting_fragment: `#${articleFragment(url)}`,
+      issue_date: '2026-12-10',
+      published_at: '2026-12-10T10:00:00.000Z',
+      title: highFreq
+        ? `MegaCorp enterprise router firmware bulletin ${i}`
+        : `Prior bulletin ${i} for DistinctPrior${i} appliance`,
+      summary: highFreq
+        ? 'MegaCorp published enterprise router firmware patches.'
+        : `Prior coverage summary ${i} with unrelated details.`,
+      source_name: 'Example Prior',
+      cves: [],
+    });
+  }
+  priorItems[0] = {
+    url: 'https://example.org/prior/cve-origin',
+    reporting_fragment: `#${articleFragment('https://example.org/prior/cve-origin')}`,
+    issue_date: '2026-12-11',
+    published_at: '2026-12-11T10:00:00.000Z',
+    title: 'Initial advisory for CVE-2026-99101 in gateway appliances',
+    summary: 'Active exploitation observed for CVE-2026-99101.',
+    source_name: 'Example Prior',
+    cves: ['CVE-2026-99101'],
+  };
+  priorItems[1] = {
+    url: 'https://example.org/prior/cited-origin',
+    reporting_fragment: `#${articleFragment('https://example.org/prior/cited-origin')}`,
+    issue_date: '2026-12-12',
+    published_at: '2026-12-12T10:00:00.000Z',
+    title: 'Early router investigation notes',
+    summary: 'Unrelated headline terms only.',
+    source_name: 'Example Prior',
+    cves: [],
+  };
+  priorItems[2] = {
+    url: 'https://example.org/prior/anchor-origin',
+    reporting_fragment: `#${articleFragment('https://example.org/prior/anchor-origin')}`,
+    issue_date: '2026-12-13',
+    published_at: '2026-12-13T10:00:00.000Z',
+    title: 'Hackers exploit QuasarMesh router firmware to deploy backdoors',
+    summary: 'QuasarMesh routers targeted with reverse shells and firmware backdoors.',
+    source_name: 'Example Prior',
+    cves: [],
+  };
+
+  let anchorExtractCalls = 0;
+  let pairEvalCalls = 0;
+  const indexed = buildReportingConnections({
+    newsItems: currentItems,
+    priorItems,
+    archiveDatesScanned: ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'],
+    generatedAt: '2026-12-20T18:00:00.000Z',
+    onExtractAnchors: () => { anchorExtractCalls += 1; },
+    onEvaluatePair: () => { pairEvalCalls += 1; },
+  });
+
+  // Compute reference brute-force connections directly via evaluateConnectionPair.
+  const counts = {};
+  for (const prior of priorItems) {
+    for (const key of extractDistinctiveAnchors(prior.title, prior.summary).keys()) {
+      counts[key] = (counts[key] || 0) + 1;
+    }
+  }
+  const corpusStats = { corpus_size: priorItems.length, anchor_doc_counts: counts };
+  const bruteForce = [];
+  for (const source of currentItems) {
+    const sourceUrl = normalizeArticleUrl(source.link);
+    const sourceFrag = `#${articleFragment(sourceUrl)}`;
+    for (const prior of priorItems) {
+      const ev = evaluateConnectionPair(
+        { ...source, url: sourceUrl, issue_date: '2026-12-20', published_at: source.date },
+        prior,
+        corpusStats,
+      );
+      if (ev.connected) {
+        bruteForce.push({
+          source_url: sourceUrl,
+          source_reporting_fragment: sourceFrag,
+          target_url: prior.url,
+          basis: ev.basis,
+          days_apart: ev.days_apart,
+          shared_terms: ev.shared_terms,
+        });
+      }
+    }
+  }
+  bruteForce.sort((a, b) =>
+    a.source_reporting_fragment < b.source_reporting_fragment ? -1
+      : a.source_reporting_fragment > b.source_reporting_fragment ? 1 : 0,
+  );
+
+  assert.equal(indexed.connections.length, 3);
+  assert.deepEqual(
+    indexed.connections.map((c) => ({
+      source_url: c.source_url,
+      source_reporting_fragment: c.source_reporting_fragment,
+      target_url: c.target_url,
+      basis: c.basis,
+      days_apart: c.days_apart,
+      shared_terms: c.shared_terms,
+    })),
+    bruteForce,
+  );
+  // Strictly linear anchor extraction: N + M = 100 (not 2 * N * M = 3200).
+  assert.ok(
+    anchorExtractCalls <= currentItems.length + priorItems.length,
+    `expected anchorExtractCalls <= ${currentItems.length + priorItems.length}, got ${anchorExtractCalls}`,
+  );
+  // Strictly indexed candidate evaluation (not N * M = 1600).
+  assert.ok(pairEvalCalls <= 10, `expected pairEvalCalls <= 10, got ${pairEvalCalls}`);
+
+  // Metamorphic permutation invariance across 24 seeded shuffles of newsItems and priorItems.
+  const baselineJson = JSON.stringify(indexed);
+  const rng = createMulberry32(20261227);
+  for (let trial = 0; trial < 24; trial += 1) {
+    const permuted = buildReportingConnections({
+      newsItems: shuffleWithRng(currentItems, rng),
+      priorItems: shuffleWithRng(priorItems, rng),
+      archiveDatesScanned: ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'],
+      generatedAt: '2026-12-20T18:00:00.000Z',
+    });
+    assert.equal(JSON.stringify(permuted), baselineJson, `permutation trial ${trial} drifted`);
+  }
+});
