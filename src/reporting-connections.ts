@@ -290,7 +290,8 @@ function extractNormalizedReferencedUrls(item: ConnectionCandidateItem): Set<str
   const urls = new Set<string>();
   const addCandidate = (raw: unknown): void => {
     if (!Predicate.isString(raw)) return;
-    const trimmed = raw.trim().replace(/[.,;:!?]+$/, "");
+    // Start only where a run of punctuation starts, so each run is read once.
+    const trimmed = raw.trim().replace(/(?<![.,;:!?])[.,;:!?]+$/, "");
     if (!trimmed) return;
     try {
       urls.add(normalizeArticleUrl(trimmed));
@@ -407,8 +408,9 @@ function preferAnchorDisplay(existing: string | undefined, candidate: string): s
   const candidateHasDot = candidate.includes(".");
   if (candidateHasDot && !existingHasDot) return candidate;
   if (existingHasDot && !candidateHasDot) return existing;
-  const existingHasMixed = /[a-z][A-Z]/.test(existing) || /[A-Z].*[a-z]/.test(existing);
-  const candidateHasMixed = /[a-z][A-Z]/.test(candidate) || /[A-Z].*[a-z]/.test(candidate);
+  // Tokens never contain line breaks. Stopping at the next capital reads each part once.
+  const existingHasMixed = /[a-z][A-Z]/.test(existing) || /[A-Z][^A-Z]*[a-z]/.test(existing);
+  const candidateHasMixed = /[a-z][A-Z]/.test(candidate) || /[A-Z][^A-Z]*[a-z]/.test(candidate);
   if (candidateHasMixed && !existingHasMixed) return candidate;
   return existing;
 }

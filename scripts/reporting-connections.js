@@ -1378,7 +1378,7 @@ function extractNormalizedReferencedUrls(item) {
   const urls = /* @__PURE__ */ new Set();
   const addCandidate = (raw) => {
     if (!import_effect_runtime.Predicate.isString(raw)) return;
-    const trimmed = raw.trim().replace(/[.,;:!?]+$/, "");
+    const trimmed = raw.trim().replace(/(?<![.,;:!?])[.,;:!?]+$/, "");
     if (!trimmed) return;
     try {
       urls.add((0, import_reporting_identity.normalizeArticleUrl)(trimmed));
@@ -1482,8 +1482,8 @@ function preferAnchorDisplay(existing, candidate) {
   const candidateHasDot = candidate.includes(".");
   if (candidateHasDot && !existingHasDot) return candidate;
   if (existingHasDot && !candidateHasDot) return existing;
-  const existingHasMixed = /[a-z][A-Z]/.test(existing) || /[A-Z].*[a-z]/.test(existing);
-  const candidateHasMixed = /[a-z][A-Z]/.test(candidate) || /[A-Z].*[a-z]/.test(candidate);
+  const existingHasMixed = /[a-z][A-Z]/.test(existing) || /[A-Z][^A-Z]*[a-z]/.test(existing);
+  const candidateHasMixed = /[a-z][A-Z]/.test(candidate) || /[A-Z][^A-Z]*[a-z]/.test(candidate);
   if (candidateHasMixed && !existingHasMixed) return candidate;
   return existing;
 }
