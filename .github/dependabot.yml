@@ -5,6 +5,14 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 1
+    # Updates that need a change made by hand. Security updates are not held.
+    ignore:
+      # sax 2 is a rewrite of the parser that checks incoming feed XML; test it on its own.
+      - dependency-name: 'sax'
+        update-types: ['version-update:semver-major']
+      # The bundles in scripts/ and publication/ include Effect and have to be rebuilt with it.
+      - dependency-name: 'effect'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
     groups:
       npm-dependencies:
         applies-to: version-updates
