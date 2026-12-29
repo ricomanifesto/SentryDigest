@@ -30,6 +30,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/validate-digest-archives.ts
 var validate_digest_archives_exports = {};
 __export(validate_digest_archives_exports, {
+  VALIDATOR_DIGEST_FILES: () => VALIDATOR_DIGEST_FILES,
   validateDigestArchives: () => validateDigestArchives
 });
 module.exports = __toCommonJS(validate_digest_archives_exports);
@@ -55,17 +56,30 @@ var VALIDATOR_DIGEST_FILES = [
   "scripts/artifact-inspection.js",
   "scripts/validate-digest-archives.js",
   "scripts/validate-dashboard.js",
+  "scripts/news-data-contract.js",
   "scripts/article-facets.js",
   "scripts/render-reader-script.js",
   "scripts/render-news-html.js",
   "scripts/feed-content-policy.js",
   "scripts/generated-artifact-contracts.js",
   "scripts/reporting-identity.js",
+  "scripts/reporting-connections.js",
   "scripts/insight-sync-context.js",
   "scripts/public-site.js",
+  "scripts/source-health.js",
+  "scripts/source-config-contract.js",
   "scripts/current-insight-findings.js",
+  "scripts/current-grc-findings.js",
+  "scripts/exploitation-signals.js",
+  "scripts/exploitation-signal-model.js",
+  "scripts/exploitation-telemetry.js",
+  "scripts/validate-exploitation-signals.js",
+  "scripts/effect-runtime.js",
   "publication/site.json",
-  "publication/kit/config.js"
+  "publication/kit/config.js",
+  "publication/kit/_runtime.js",
+  "scripts/install-selector-compat.mjs",
+  "package-lock.json"
 ];
 function resolveCacheDir() {
   const configured = process.env.SENTRYDIGEST_CACHE_DIR?.trim();
@@ -327,5 +341,6 @@ function validateDigestArchives(repoRoot, sitemapXml, failures, options = {}) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  VALIDATOR_DIGEST_FILES,
   validateDigestArchives
 });
