@@ -250,3 +250,34 @@ test('deriveArticleFacets recognizes Anthropic, DeepMind, NVIDIA, and Hugging Fa
   assert.deepEqual(huggingFace.vendors, ['Hugging Face']);
   assert.equal(huggingFace.sourceSignal, 'Vendor advisory');
 });
+
+test('deriveArticleFacets reuses a result only while the fields it reads are unchanged', () => {
+  const item = article();
+  const first = deriveArticleFacets(item);
+  assert.equal(first.severity, 'Monitor');
+  assert.equal(deriveArticleFacets(item), first, 'an unchanged article is not classified twice');
+
+  const changes = {
+    title: 'Ransomware crew hits Okta customers',
+    summary: 'A zero-day flaw is exploited in the wild.',
+    source: 'Unit 42 Research',
+    link: 'https://www.microsoft.com/security/update',
+  };
+  for (const [field, value] of Object.entries(changes)) {
+    const changed = article();
+    const before = deriveArticleFacets(changed);
+    changed[field] = value;
+    const after = deriveArticleFacets(changed);
+    assert.notDeepEqual(after, before, field);
+    assert.deepEqual(after, deriveArticleFacets(article({ [field]: value })), field);
+  }
+
+  Object.assign(item, changes);
+  assert.deepEqual(deriveArticleFacets(item), deriveArticleFacets(article(changes)));
+});
+
+test('deriveArticleFacets still classifies a malformed record that is not an object', () => {
+  assert.deepEqual(deriveArticleFacets('not an article'), {
+    severity: 'Monitor', tags: [], vendors: [], sourceSignal: 'General source',
+  });
+});
