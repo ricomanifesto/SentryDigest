@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
 const { randomBytes } = require('node:crypto');
 const { once } = require('node:events');
 const fs = require('node:fs');
@@ -31,7 +32,7 @@ const LIMIT = FEED_FETCH_LIMITS.maxBytes;
 // Serve feeds from a loopback server over real sockets. Only the destination is
 // redirected: the client socket reports a public peer, as a real feed would.
 async function serveFeeds(t, handler) {
-  const seen = { requests: [], decoders: [], connections: new Set() };
+  const seen = { requests: [], decoders: [], sockets: [], connections: new Set() };
   const server = http.createServer((request, response) => {
     seen.requests.push(request);
     handler(request, response, seen.requests.length);
@@ -52,6 +53,7 @@ async function serveFeeds(t, handler) {
   agent.createConnection = () => {
     const socket = net.connect(server.address().port, '127.0.0.1');
     Object.defineProperty(socket, 'remoteAddress', { value: '93.184.215.14' });
+    seen.sockets.push(socket);
     return socket;
   };
   const request = http.request;
@@ -70,6 +72,12 @@ async function serveFeeds(t, handler) {
       return decoder;
     });
   }
+  seen.port = server.address().port;
+  // The client lets go as soon as a fetch settles, without waiting for the server.
+  seen.assertClientReleased = () => {
+    assert.ok(seen.sockets.every(socket => socket.destroyed), 'sockets are destroyed');
+    assert.ok(seen.decoders.every(({ decoder }) => decoder.destroyed), 'decoders are destroyed');
+  };
   // Every connection and decoder must be released, whatever the outcome was.
   seen.assertReleased = async () => {
     const deadline = Date.now() + 2000;
@@ -254,6 +262,138 @@ test('the body limit also applies to the compressed bytes', async (t) => {
   });
   await assert.rejects(fetchFeedXml(`${URL_BASE}/declared`, { maxBytes }), /body exceeds/);
   await assert.rejects(fetchFeedXml(`${URL_BASE}/chunked`, { maxBytes }), /body exceeds/);
+  await seen.assertReleased();
+});
+
+// Extra bytes that follow a complete compressed feed, in its last chunk or later.
+const TRAILING = {
+  'gzip/padding': [COMPRESS.gzip(XML), Buffer.alloc(8)],
+  'gzip/text': [COMPRESS.gzip(XML), Buffer.from('extra')],
+  'br/padding': [COMPRESS.br(XML), Buffer.alloc(8)],
+  'br/text': [COMPRESS.br(XML), Buffer.from('extra')],
+};
+
+// Send the extra bytes and then, unless the response should end, keep sending.
+function sendTrailing(request, response) {
+  const [, encoding, kind, timing, ending] = request.url.split('/');
+  const [body, extra] = TRAILING[`${encoding}/${kind}`];
+  const finish = () => {
+    if (ending === 'ends') {
+      response.end();
+      return;
+    }
+    const timer = setInterval(() => response.write(Buffer.alloc(16 * 1024)), 5);
+    response.on('close', () => clearInterval(timer));
+  };
+  response.writeHead(200, { 'Content-Encoding': encoding });
+  if (timing === 'together') {
+    response.write(Buffer.concat([body, extra]));
+    finish();
+  } else {
+    response.write(body);
+    setTimeout(() => { response.write(extra); finish(); }, 20);
+  }
+}
+
+test('data after a compressed feed is refused and the connection is closed at once', async (t) => {
+  const seen = await serveFeeds(t, sendTrailing);
+  for (const name of Object.keys(TRAILING)) {
+    for (const timing of ['together', 'later']) {
+      for (const ending of ['ends', 'stays-open']) {
+        const label = `${name}/${timing}/${ending}`;
+        await assert.rejects(fetchFeedXml(`${URL_BASE}/${label}`), /could not be decoded/, label);
+        seen.assertClientReleased();
+        const received = seen.sockets.at(-1).bytesRead;
+        await new Promise(resolve => setTimeout(resolve, 25));
+        assert.equal(seen.sockets.at(-1).bytesRead, received, `${label} reads nothing more`);
+      }
+    }
+  }
+  await seen.assertReleased();
+});
+
+test('a gzip feed made of several members is read in full', async (t) => {
+  const middle = XML.length >> 1;
+  const members = [XML.slice(0, middle), XML.slice(middle)].map(COMPRESS.gzip);
+  const seen = await serveFeeds(t, (request, response) => {
+    response.writeHead(200, { 'Content-Encoding': 'gzip' });
+    if (request.url === '/together') return response.end(Buffer.concat(members));
+    response.write(members[0]);
+    setTimeout(() => response.end(members[1]), 20);
+  });
+  assert.equal(await fetchFeedXml(`${URL_BASE}/together`), XML);
+  assert.equal(await fetchFeedXml(`${URL_BASE}/apart`), XML);
+  await seen.assertReleased();
+});
+
+test('every outcome releases the connection as soon as the fetch settles', async (t) => {
+  const outcomes = {
+    '/plain': [200, {}, XML],
+    '/gzip': [200, { 'Content-Encoding': 'gzip' }, COMPRESS.gzip(XML)],
+    '/br': [200, { 'Content-Encoding': 'br' }, COMPRESS.br(XML)],
+    '/redirect': [302, { Location: '/plain' }, 'moved', 'open'],
+    '/loop': [302, { Location: '/loop' }, 'moved', 'open'],
+    '/private': [302, { Location: 'http://127.0.0.1/' }, 'moved', 'open'],
+    '/missing': [404, {}, 'missing', 'open'],
+    '/declared': [200, { 'Content-Length': LIMIT + 1 }, 'x', 'open'],
+    '/large': [200, {}, Buffer.alloc(LIMIT + 1), 'open'],
+    '/refused': [200, { 'Content-Encoding': 'zstd' }, XML, 'open'],
+    '/damaged': [200, { 'Content-Encoding': 'gzip' }, XML, 'open'],
+    '/charset': [200, { 'Content-Type': 'text/xml; charset=unknown' }, XML],
+    '/stalled': [200, {}, XML, 'open'],
+    '/stalled-gzip': [200, { 'Content-Encoding': 'gzip' }, COMPRESS.gzip(XML), 'open'],
+    '/stalled-br': [200, { 'Content-Encoding': 'br' }, COMPRESS.br(XML), 'open'],
+  };
+  const succeeds = new Set(['/plain', '/gzip', '/br', '/redirect']);
+  const seen = await serveFeeds(t, (request, response) => {
+    const [status, headers, body, open] = outcomes[request.url];
+    response.writeHead(status, headers);
+    response.write(body);
+    if (!open) response.end();
+  });
+  for (const path of Object.keys(outcomes)) {
+    const fetched = fetchFeedXml(URL_BASE + path, path.startsWith('/stalled') ? { timeoutMs: 100 } : {});
+    if (succeeds.has(path)) assert.equal(await fetched, XML, path);
+    else await assert.rejects(fetched, path.startsWith('/stalled') ? /timed out/ : /Feed|encoding/, path);
+    // Node closes the socket of a complete response itself, just after its end.
+    const socket = seen.sockets.at(-1);
+    if (!outcomes[path][3] || path === '/redirect') {
+      if (!socket.destroyed) await once(socket, 'close');
+    }
+    seen.assertClientReleased();
+  }
+  await seen.assertReleased();
+});
+
+test('a process that fetches such a feed exits by itself', async (t) => {
+  const seen = await serveFeeds(t, sendTrailing);
+  const script = `
+    const http = require('node:http');
+    const net = require('node:net');
+    const agent = new http.Agent();
+    agent.createConnection = () => {
+      const socket = net.connect(${seen.port}, '127.0.0.1');
+      Object.defineProperty(socket, 'remoteAddress', { value: '93.184.215.14' });
+      return socket;
+    };
+    const request = http.request;
+    http.request = (url, options, callback) => request(url, { ...options, agent }, callback);
+    const { fetchFeedXml } = require(${JSON.stringify(require.resolve('../scripts/fetch-news'))});
+    fetchFeedXml(process.argv[1]).then(() => console.log('read'), error => console.log(error.message));
+  `;
+  await Promise.all(['gzip/padding', 'br/text'].map(async (name) => {
+    // The fetch deadline is 10 seconds, so a prompt exit cannot come from it.
+    const child = spawn(process.execPath, ['-e', script, `${URL_BASE}/${name}/together/stays-open`], {
+      stdio: ['ignore', 'pipe', 'inherit'],
+      timeout: 8000,
+      killSignal: 'SIGKILL',
+    });
+    let output = '';
+    child.stdout.on('data', (chunk) => { output += chunk; });
+    const [code, signal] = await once(child, 'close');
+    assert.deepEqual([code, signal], [0, null], `${name} exits by itself`);
+    assert.match(output, /could not be decoded: unexpected data/, name);
+  }));
   await seen.assertReleased();
 });
 

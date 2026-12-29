@@ -296,7 +296,7 @@ var fetchFeedXmlEffect = import_effect_runtime.Effect.fn("fetchFeedXml")(functio
     const succeedWith = (xml) => {
       if (settled) return;
       settled = true;
-      clearTimeout(deadline);
+      cleanup();
       resume(import_effect_runtime.Effect.succeed(xml));
     };
     const deadline = setTimeout(() => {
@@ -434,16 +434,25 @@ var fetchFeedXmlEffect = import_effect_runtime.Effect.fn("fetchFeedXml")(functio
             limitBytes(response);
             let body = response;
             if (createDecoder) {
-              activeDecoder = createDecoder();
-              activeDecoder.on("error", (error) => {
+              const decoder = createDecoder();
+              activeDecoder = decoder;
+              const failDecoding = (reason) => {
                 failWith(
                   new import_effect_runtime.FeedPolicyError({
                     url: url.toString(),
-                    message: `Feed body could not be decoded: ${(0, import_effect_runtime.extractErrorMessage)(error)}`
+                    message: `Feed body could not be decoded: ${reason}`
                   })
                 );
+              };
+              let bytesReceived = 0;
+              response.on("data", (chunk) => {
+                bytesReceived += chunk.length;
               });
-              body = response.pipe(activeDecoder);
+              decoder.on("error", (error) => failDecoding((0, import_effect_runtime.extractErrorMessage)(error)));
+              decoder.on("end", () => {
+                if (decoder.bytesWritten !== bytesReceived) failDecoding("unexpected data after the feed");
+              });
+              body = response.pipe(decoder);
               limitBytes(body);
             }
             const chunks = [];
@@ -451,6 +460,7 @@ var fetchFeedXmlEffect = import_effect_runtime.Effect.fn("fetchFeedXml")(functio
               if (!settled) chunks.push(chunk);
             });
             body.on("end", () => {
+              if (settled) return;
               try {
                 const contentType = response.headers["content-type"];
                 const charset = (import_effect_runtime.Predicate.isString(contentType) ? contentType.match(/charset\s*=\s*["']?([^\s;"']+)/i)?.[1] : void 0) || "utf-8";
