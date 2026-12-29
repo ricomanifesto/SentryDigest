@@ -52,6 +52,7 @@ __export(effect_runtime_exports, {
   extractErrorMessage: () => extractErrorMessage,
   fsyncDirectory: () => fsyncDirectory,
   isPlainObject: () => isPlainObject,
+  keepKeys: () => keepKeys,
   linkAbortSignal: () => linkAbortSignal,
   parseRetryAfterMs: () => parseRetryAfterMs,
   readBoundedResponseText: () => readBoundedResponseText,
@@ -26258,6 +26259,9 @@ function withTempStageSync(parentDir, prefix, use) {
 function isPlainObject(value3) {
   return Predicate_exports.isObject(value3) && !Array.isArray(value3);
 }
+function keepKeys(value3, keys3) {
+  return isPlainObject(value3) ? Object.fromEntries(Object.entries(value3).filter(([key5]) => keys3.includes(key5))) : value3;
+}
 function extractErrorMessage(error) {
   if (error instanceof Error) {
     return error.message;
@@ -26291,6 +26295,7 @@ function extractErrorMessage(error) {
   extractErrorMessage,
   fsyncDirectory,
   isPlainObject,
+  keepKeys,
   linkAbortSignal,
   parseRetryAfterMs,
   readBoundedResponseText,

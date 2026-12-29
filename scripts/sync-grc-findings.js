@@ -155,7 +155,7 @@ var fetchCurrentGrcManifestOnce = import_effect_runtime.Effect.fn("syncGrcFindin
       )
     );
     return yield* import_effect_runtime.Effect.try({
-      try: () => (0, import_current_grc_findings.assertCurrentGrcFindings)(payload),
+      try: () => (0, import_current_grc_findings.readPublishedGrcFindings)(payload),
       catch: (error) => new import_effect_runtime.FeedPolicyError({
         url: import_current_grc_findings.CURRENT_GRC_FINDINGS_URL,
         message: (0, import_effect_runtime.extractErrorMessage)(error)

@@ -7,6 +7,7 @@ const test = require('node:test');
 const {
   assertCurrentInsightFindings,
   getCurrentInsightCves,
+  readPublishedInsightFindings,
 } = require('../scripts/current-insight-findings');
 const edition = require('./insight-edition-fixture');
 const { syncCurrentInsightFindings } = require('../scripts/sync-insight-findings');
@@ -115,6 +116,32 @@ test('sync atomically replaces a valid current snapshot', async () => {
   assert.deepEqual(JSON.parse(fs.readFileSync(outputPath, 'utf8')), MANIFEST);
   assert.equal(fs.existsSync(`${outputPath}.tmp`), false);
   assert.equal(loadInsightSyncContext(path.join(root, 'sentryinsight-context.json')).mode, 'current');
+});
+
+test('sync ignores fields the publisher adds and still refuses a missing one', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-insight-added-field-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const outputPath = path.join(root, 'sentryinsight-findings.json');
+  const sync = published => syncCurrentInsightFindings({
+    outputPath,
+    now: new Date('2026-08-13T23:00:00Z'),
+    retries: 0,
+    fetchImpl: async url => url.endsWith('.html')
+      ? new Response(edition(MANIFEST))
+      : Response.json(published),
+    logger: { log() {}, warn() {} },
+  });
+  const { finding_count: _omitted, ...incomplete } = MANIFEST;
+
+  assert.throws(
+    () => readPublishedInsightFindings({ ...incomplete, markdown_sha256: 'a'.repeat(64) }),
+    /unexpected shape/,
+  );
+  assert.equal((await sync({ ...incomplete, markdown_sha256: 'a'.repeat(64) })).manifest, null);
+  assert.equal(fs.existsSync(outputPath), false);
+
+  assert.equal((await sync({ ...MANIFEST, markdown_sha256: 'a'.repeat(64) })).context.mode, 'current');
+  assert.equal(fs.readFileSync(outputPath, 'utf8'), `${JSON.stringify(MANIFEST, null, 2)}\n`);
 });
 
 test('sync never replaces a newer current-finding snapshot with older state', async () => {

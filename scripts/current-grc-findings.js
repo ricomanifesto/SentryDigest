@@ -36,7 +36,8 @@ __export(current_grc_findings_exports, {
   GRC_REPORT_URLS: () => GRC_REPORT_URLS,
   assertCurrentGrcFindings: () => assertCurrentGrcFindings,
   getCurrentGrcFragments: () => getCurrentGrcFragments,
-  loadCurrentGrcFindings: () => loadCurrentGrcFindings
+  loadCurrentGrcFindings: () => loadCurrentGrcFindings,
+  readPublishedGrcFindings: () => readPublishedGrcFindings
 });
 module.exports = __toCommonJS(current_grc_findings_exports);
 var import_node_fs = __toESM(require("node:fs"));
@@ -145,6 +146,9 @@ function assertCurrentGrcFindings(value) {
   }
   return value;
 }
+function readPublishedGrcFindings(value) {
+  return assertCurrentGrcFindings((0, import_effect_runtime.keepKeys)(value, EXPECTED_KEYS));
+}
 function getCurrentGrcFragments(value, generatedAt = /* @__PURE__ */ new Date()) {
   const manifest = assertCurrentGrcFindings(value);
   const generatedDate = new Date(generatedAt);
@@ -177,5 +181,6 @@ function loadCurrentGrcFindings(filePath) {
   GRC_REPORT_URLS,
   assertCurrentGrcFindings,
   getCurrentGrcFragments,
-  loadCurrentGrcFindings
+  loadCurrentGrcFindings,
+  readPublishedGrcFindings
 });

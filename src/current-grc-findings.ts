@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { Predicate, Result, Schema, isPlainObject } from "./effect-runtime";
+import { Predicate, Result, Schema, isPlainObject, keepKeys } from "./effect-runtime";
 import { acceptedOrigins, emittedOrigin } from "./public-site";
 
 const CURRENT_GRC_FINDINGS_SCHEMA_VERSION = 1;
@@ -120,6 +120,12 @@ export function assertCurrentGrcFindings(value: unknown): CurrentGrcFindings {
   }
 
   return value as unknown as CurrentGrcFindings;
+}
+
+// GRCInsight can add a field without changing the schema version. Keep only the
+// fields used here, so an added one cannot stop every later refresh.
+export function readPublishedGrcFindings(value: unknown): CurrentGrcFindings {
+  return assertCurrentGrcFindings(keepKeys(value, EXPECTED_KEYS));
 }
 
 export function getCurrentGrcFragments(

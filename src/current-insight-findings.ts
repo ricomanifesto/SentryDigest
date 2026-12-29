@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { Predicate, Result, Schema, isPlainObject } from "./effect-runtime";
+import { Predicate, Result, Schema, isPlainObject, keepKeys } from "./effect-runtime";
 import { acceptedOrigins, emittedOrigin } from "./public-site";
 
 const CURRENT_FINDINGS_SCHEMA_VERSION = 1;
@@ -106,6 +106,12 @@ export function assertCurrentInsightFindings(value: unknown): CurrentInsightFind
   }
 
   return value as unknown as CurrentInsightFindings;
+}
+
+// SentryInsight can add a field without changing the schema version. Keep only the
+// fields used here, so an added one cannot stop every later refresh.
+export function readPublishedInsightFindings(value: unknown): CurrentInsightFindings {
+  return assertCurrentInsightFindings(keepKeys(value, EXPECTED_KEYS));
 }
 
 export function getCurrentInsightCves(

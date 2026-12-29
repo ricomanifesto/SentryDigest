@@ -123,6 +123,24 @@ test('current GRC findings reject malformed shapes, controls, URLs, and reportin
   );
 });
 
+test('GRC sync ignores fields the publisher adds and still refuses a missing one', async t => {
+  const outputPath = path.join(makeTempDir(t, 'sentrydigest-grc-added-field-'), 'grcinsight-findings.json');
+  const sync = published => syncCurrentGrcFindings({
+    outputPath,
+    now: new Date('2026-12-05T14:00:00Z'),
+    retries: 0,
+    fetchImpl: async () => Response.json(published),
+    logger: { log() {}, warn() {} },
+  });
+  const { finding_count: _omitted, ...incomplete } = MANIFEST;
+
+  assert.equal((await sync({ ...incomplete, markdown_sha256: 'a'.repeat(64) })).manifest, null);
+  assert.equal(fs.existsSync(outputPath), false);
+
+  assert.equal((await sync({ ...MANIFEST, markdown_sha256: 'a'.repeat(64) })).context.mode, 'current');
+  assert.equal(fs.readFileSync(outputPath, 'utf8'), `${JSON.stringify(MANIFEST, null, 2)}\n`);
+});
+
 test('current GRC findings enforce report age and clock skew limits', () => {
   // Exact 2-day age boundary is still current.
   assert.ok(getCurrentGrcFragments(MANIFEST, new Date('2026-12-07T23:59:59Z')) instanceof Set);

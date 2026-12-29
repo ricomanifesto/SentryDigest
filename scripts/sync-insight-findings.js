@@ -162,7 +162,7 @@ var fetchCurrentManifestOnce = import_effect_runtime.Effect.fn("syncInsightFindi
       monotonicNow
     );
     const manifest = yield* import_effect_runtime.Effect.try({
-      try: () => (0, import_current_insight_findings.assertCurrentInsightFindings)(JSON.parse(manifestText)),
+      try: () => (0, import_current_insight_findings.readPublishedInsightFindings)(JSON.parse(manifestText)),
       catch: (error) => new import_effect_runtime.FeedPolicyError({
         url: import_current_insight_findings.CURRENT_FINDINGS_URL,
         message: (0, import_effect_runtime.extractErrorMessage)(error)
