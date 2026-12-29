@@ -266,6 +266,13 @@ export function validateDigestArchives(
       if ($("article.reporting-item").length !== manifest.articles.length) {
         fail(issueFailures, `archive/${issueDate}/index.html article count must match index.json`);
       }
+      const articlesById = new Map<string, ReturnType<typeof $>[number][]>();
+      $("article[id]").each((_, element) => {
+        const id = $(element).attr("id")!;
+        const matches = articlesById.get(id);
+        if (matches) matches.push(element);
+        else articlesById.set(id, [element]);
+      });
       const seenIds = new Set<string>();
       manifest.articles.forEach((article: unknown, index: number) => {
         const label = `archive/${issueDate} article ${index + 1}`;
@@ -280,7 +287,7 @@ export function validateDigestArchives(
             fail(issueFailures, `${label} must use a unique URL-derived reporting ID`);
           }
           seenIds.add(expectedId);
-          const card = $(`article#${expectedId}`);
+          const card = $(articlesById.get(expectedId) ?? []);
           if (card.length !== 1) {
             fail(issueFailures, `${label} is missing its rendered stable fragment`);
             return;

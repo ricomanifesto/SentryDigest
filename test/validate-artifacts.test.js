@@ -1995,6 +1995,16 @@ test('validateArtifacts caches passing archive issues outside repoRoot and catch
   assert.match(driftedHtml.failures.join('\n'), /missing its rendered stable fragment/);
   fs.writeFileSync(issueHtmlPath, originalHtml);
 
+  // 1b. A second card with the same reporting ID is caught
+  fs.writeFileSync(issueHtmlPath, originalHtml.replace(
+    /<article[^>]*id="reporting-[\s\S]*?<\/article>/,
+    (card) => card + card,
+  ));
+  const repeatedCard = validateArtifacts(repoRoot);
+  assert.equal(repeatedCard.valid, false);
+  assert.match(repeatedCard.failures.join('\n'), /missing its rendered stable fragment/);
+  fs.writeFileSync(issueHtmlPath, originalHtml);
+
   // 2. Unsafe href mutation caught immediately
   fs.writeFileSync(issueHtmlPath, originalHtml.replace('href="https://example.com/historical-report"', 'href="javascript:alert(1)"'));
   const unsafeHref = validateArtifacts(repoRoot);

@@ -257,6 +257,13 @@ function validateDigestArchives(repoRoot, sitemapXml, failures, options = {}) {
       if ($("article.reporting-item").length !== manifest.articles.length) {
         (0, import_artifact_inspection.fail)(issueFailures, `archive/${issueDate}/index.html article count must match index.json`);
       }
+      const articlesById = /* @__PURE__ */ new Map();
+      $("article[id]").each((_, element) => {
+        const id = $(element).attr("id");
+        const matches = articlesById.get(id);
+        if (matches) matches.push(element);
+        else articlesById.set(id, [element]);
+      });
       const seenIds = /* @__PURE__ */ new Set();
       manifest.articles.forEach((article, index) => {
         const label = `archive/${issueDate} article ${index + 1}`;
@@ -271,7 +278,7 @@ function validateDigestArchives(repoRoot, sitemapXml, failures, options = {}) {
             (0, import_artifact_inspection.fail)(issueFailures, `${label} must use a unique URL-derived reporting ID`);
           }
           seenIds.add(expectedId);
-          const card = $(`article#${expectedId}`);
+          const card = $(articlesById.get(expectedId) ?? []);
           if (card.length !== 1) {
             (0, import_artifact_inspection.fail)(issueFailures, `${label} is missing its rendered stable fragment`);
             return;
