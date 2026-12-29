@@ -78,20 +78,31 @@ const ARCHIVE_RENDER_CACHE_FILENAME = "digest-archive-v1.json";
 const MAX_RENDER_CACHE_ENTRIES = 512;
 const ARCHIVE_CVE_PATTERN = /\bCVE-\d{4}-\d{4,}\b/gi;
 const TOOL_ROOT = path.resolve(__dirname, "..");
-const RENDERER_DIGEST_FILES = [
+// Every local file that can change a cached page or its summary. A missing entry lets
+// a cached page survive a change to that file.
+export const RENDERER_DIGEST_FILES = [
   "scripts/digest-archive.js",
   "scripts/render-news-html.js",
   "scripts/render-reader-script.js",
+  "scripts/article-facets.js",
   "scripts/generated-artifact-contracts.js",
   "scripts/public-site.js",
   "scripts/source-health.js",
+  "scripts/source-config-contract.js",
   "scripts/reporting-identity.js",
   "scripts/reporting-connections.js",
   "scripts/current-insight-findings.js",
+  "scripts/current-grc-findings.js",
+  "scripts/exploitation-signals.js",
+  "scripts/exploitation-signal-model.js",
+  "scripts/exploitation-telemetry.js",
+  "scripts/validate-exploitation-signals.js",
   "scripts/feed-content-policy.js",
   "scripts/insight-sync-context.js",
+  "scripts/effect-runtime.js",
   "publication/site.json",
   "publication/kit/config.js",
+  "publication/kit/_runtime.js",
 ] as const;
 
 interface ArchiveRenderCacheEntry {

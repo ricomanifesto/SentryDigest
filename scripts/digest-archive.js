@@ -31,6 +31,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var digest_archive_exports = {};
 __export(digest_archive_exports, {
   PUBLIC_ROOT: () => PUBLIC_ROOT,
+  RENDERER_DIGEST_FILES: () => RENDERER_DIGEST_FILES,
   articleFragment: () => import_reporting_identity.articleFragment,
   canonicalArchiveArticle: () => canonicalArchiveArticle,
   listDigestIssueDates: () => listDigestIssueDates,
@@ -72,16 +73,25 @@ var RENDERER_DIGEST_FILES = [
   "scripts/digest-archive.js",
   "scripts/render-news-html.js",
   "scripts/render-reader-script.js",
+  "scripts/article-facets.js",
   "scripts/generated-artifact-contracts.js",
   "scripts/public-site.js",
   "scripts/source-health.js",
+  "scripts/source-config-contract.js",
   "scripts/reporting-identity.js",
   "scripts/reporting-connections.js",
   "scripts/current-insight-findings.js",
+  "scripts/current-grc-findings.js",
+  "scripts/exploitation-signals.js",
+  "scripts/exploitation-signal-model.js",
+  "scripts/exploitation-telemetry.js",
+  "scripts/validate-exploitation-signals.js",
   "scripts/feed-content-policy.js",
   "scripts/insight-sync-context.js",
+  "scripts/effect-runtime.js",
   "publication/site.json",
-  "publication/kit/config.js"
+  "publication/kit/config.js",
+  "publication/kit/_runtime.js"
 ];
 function isStringArray(value) {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -516,6 +526,7 @@ if (require.main === module) {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   PUBLIC_ROOT,
+  RENDERER_DIGEST_FILES,
   articleFragment,
   canonicalArchiveArticle,
   listDigestIssueDates,
