@@ -3,6 +3,7 @@ import path from "node:path";
 import dns from "node:dns";
 import http from "node:http";
 import https from "node:https";
+import zlib from "node:zlib";
 import Parser from "rss-parser";
 import { parser as xmlParser } from "sax";
 import {
@@ -87,6 +88,13 @@ export const FEED_FETCH_LIMITS = Object.freeze({
   maxItems: 500,
   maxFieldLength: 128 * 1024,
 });
+
+// The request asks for an uncompressed feed, but some servers compress anyway.
+const FEED_DECODERS = new Map([
+  ["gzip", () => zlib.createGunzip()],
+  ["x-gzip", () => zlib.createGunzip()],
+  ["br", () => zlib.createBrotliDecompress()],
+]);
 
 export const DEFAULT_FETCH_CONCURRENCY = 6;
 
@@ -374,11 +382,13 @@ export const fetchFeedXmlEffect = Effect.fn("fetchFeedXml")(function* (
   return yield* Effect.callback<string, FeedPolicyError | FeedTransportError>((resume) => {
     let activeRequest: http.ClientRequest | undefined;
     let activeResponse: http.IncomingMessage | undefined;
+    let activeDecoder: zlib.Gunzip | zlib.BrotliDecompress | undefined;
     let settled = false;
 
     const cleanup = () => {
       clearTimeout(deadline);
       activeResponse?.destroy();
+      activeDecoder?.destroy();
       activeRequest?.destroy();
     };
 
@@ -502,10 +512,9 @@ export const fetchFeedXmlEffect = Effect.fn("fetchFeedXml")(function* (
               return;
             }
 
-            if (
-              response.headers["content-encoding"]
-              && response.headers["content-encoding"] !== "identity"
-            ) {
+            const encoding = response.headers["content-encoding"]?.toLowerCase() || "identity";
+            const createDecoder = FEED_DECODERS.get(encoding);
+            if (encoding !== "identity" && !createDecoder) {
               failWith(
                 new FeedPolicyError({
                   url: url.toString(),
@@ -525,25 +534,44 @@ export const fetchFeedXmlEffect = Effect.fn("fetchFeedXml")(function* (
               return;
             }
 
-            const chunks: Buffer[] = [];
-            let bytes = 0;
-            response.on("data", (chunk: Buffer | string) => {
-              if (settled) return;
-              const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-              bytes += buffer.length;
-              if (bytes > maxBytes) {
+            // The limit covers the bytes received and, when decoding, the bytes produced.
+            const limitBytes = (stream: NodeJS.ReadableStream) => {
+              let bytes = 0;
+              stream.on("data", (chunk: Buffer) => {
+                bytes += chunk.length;
+                if (bytes > maxBytes) {
+                  failWith(
+                    new FeedPolicyError({
+                      url: url.toString(),
+                      message: `Feed body exceeds ${maxBytes} bytes`,
+                    }),
+                  );
+                }
+              });
+            };
+
+            limitBytes(response);
+            let body: NodeJS.ReadableStream = response;
+            if (createDecoder) {
+              activeDecoder = createDecoder();
+              activeDecoder.on("error", (error) => {
                 failWith(
                   new FeedPolicyError({
                     url: url.toString(),
-                    message: `Feed body exceeds ${maxBytes} bytes`,
+                    message: `Feed body could not be decoded: ${extractErrorMessage(error)}`,
                   }),
                 );
-              } else {
-                chunks.push(buffer);
-              }
+              });
+              body = response.pipe(activeDecoder);
+              limitBytes(body);
+            }
+
+            const chunks: Buffer[] = [];
+            body.on("data", (chunk: Buffer) => {
+              if (!settled) chunks.push(chunk);
             });
 
-            response.on("end", () => {
+            body.on("end", () => {
               try {
                 const contentType = response.headers["content-type"];
                 const charset =
