@@ -41,6 +41,7 @@ __export(render_news_html_exports, {
 module.exports = __toCommonJS(render_news_html_exports);
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
 var import_exploitation_signals = require("./exploitation-signals");
+var import_exploitation_signal_model = require("./exploitation-signal-model");
 var import_reporting_connections = require("./reporting-connections");
 var import_source_health = require("./source-health");
 var import_reporting_identity = require("./reporting-identity");
@@ -363,8 +364,9 @@ function formatSignalAttestedPills(signal) {
   if (signal.enisa_euvd.exploited) {
     pills.push("ENISA EUVD Exploited");
   }
-  if (signal.epss.percentile !== null) {
-    pills.push(`EPSS ${(signal.epss.percentile * 100).toFixed(1)}%`);
+  const epssLabel = (0, import_exploitation_signal_model.formatEpssLabel)(signal.epss);
+  if (epssLabel) {
+    pills.push(epssLabel);
   }
   if (signal.enisa_euvd.cvss_base_score !== null) {
     pills.push(

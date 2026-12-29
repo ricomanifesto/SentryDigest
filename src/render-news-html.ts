@@ -15,6 +15,7 @@ import {
   type ExploitationSignalRecord,
   type ExploitationSignalsV1,
 } from "./exploitation-signals";
+import { formatEpssLabel } from "./exploitation-signal-model";
 import type {
   CveDiscoveryLeadRecord,
   CveDiscoveryLeadsV1,
@@ -505,8 +506,9 @@ function formatSignalAttestedPills(signal: ExploitationSignalRecord): string[] {
   if (signal.enisa_euvd.exploited) {
     pills.push("ENISA EUVD Exploited");
   }
-  if (signal.epss.percentile !== null) {
-    pills.push(`EPSS ${(signal.epss.percentile * 100).toFixed(1)}%`);
+  const epssLabel = formatEpssLabel(signal.epss);
+  if (epssLabel) {
+    pills.push(epssLabel);
   }
   if (signal.enisa_euvd.cvss_base_score !== null) {
     pills.push(
