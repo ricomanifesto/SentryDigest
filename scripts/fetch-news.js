@@ -56,6 +56,7 @@ var import_node_path = __toESM(require("node:path"));
 var import_node_dns = __toESM(require("node:dns"));
 var import_node_http = __toESM(require("node:http"));
 var import_node_https = __toESM(require("node:https"));
+var import_node_zlib = __toESM(require("node:zlib"));
 var import_rss_parser = __toESM(require("rss-parser"));
 var import_sax = require("sax");
 var import_effect_runtime = require("./effect-runtime");
@@ -88,6 +89,11 @@ var FEED_FETCH_LIMITS = Object.freeze({
   maxItems: 500,
   maxFieldLength: 128 * 1024
 });
+var FEED_DECODERS = /* @__PURE__ */ new Map([
+  ["gzip", () => import_node_zlib.default.createGunzip()],
+  ["x-gzip", () => import_node_zlib.default.createGunzip()],
+  ["br", () => import_node_zlib.default.createBrotliDecompress()]
+]);
 var DEFAULT_FETCH_CONCURRENCY = 6;
 function createDefaultSourceConfig(now = /* @__PURE__ */ new Date()) {
   return {
@@ -273,10 +279,12 @@ var fetchFeedXmlEffect = import_effect_runtime.Effect.fn("fetchFeedXml")(functio
   return yield* import_effect_runtime.Effect.callback((resume) => {
     let activeRequest;
     let activeResponse;
+    let activeDecoder;
     let settled = false;
     const cleanup = () => {
       clearTimeout(deadline);
       activeResponse?.destroy();
+      activeDecoder?.destroy();
       activeRequest?.destroy();
     };
     const failWith = (error) => {
@@ -388,7 +396,9 @@ var fetchFeedXmlEffect = import_effect_runtime.Effect.fn("fetchFeedXml")(functio
               );
               return;
             }
-            if (response.headers["content-encoding"] && response.headers["content-encoding"] !== "identity") {
+            const encoding = response.headers["content-encoding"]?.toLowerCase() || "identity";
+            const createDecoder = FEED_DECODERS.get(encoding);
+            if (encoding !== "identity" && !createDecoder) {
               failWith(
                 new import_effect_runtime.FeedPolicyError({
                   url: url.toString(),
@@ -406,24 +416,40 @@ var fetchFeedXmlEffect = import_effect_runtime.Effect.fn("fetchFeedXml")(functio
               );
               return;
             }
-            const chunks = [];
-            let bytes = 0;
-            response.on("data", (chunk) => {
-              if (settled) return;
-              const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-              bytes += buffer.length;
-              if (bytes > maxBytes) {
+            const limitBytes = (stream) => {
+              let bytes = 0;
+              stream.on("data", (chunk) => {
+                bytes += chunk.length;
+                if (bytes > maxBytes) {
+                  failWith(
+                    new import_effect_runtime.FeedPolicyError({
+                      url: url.toString(),
+                      message: `Feed body exceeds ${maxBytes} bytes`
+                    })
+                  );
+                }
+              });
+            };
+            limitBytes(response);
+            let body = response;
+            if (createDecoder) {
+              activeDecoder = createDecoder();
+              activeDecoder.on("error", (error) => {
                 failWith(
                   new import_effect_runtime.FeedPolicyError({
                     url: url.toString(),
-                    message: `Feed body exceeds ${maxBytes} bytes`
+                    message: `Feed body could not be decoded: ${(0, import_effect_runtime.extractErrorMessage)(error)}`
                   })
                 );
-              } else {
-                chunks.push(buffer);
-              }
+              });
+              body = response.pipe(activeDecoder);
+              limitBytes(body);
+            }
+            const chunks = [];
+            body.on("data", (chunk) => {
+              if (!settled) chunks.push(chunk);
             });
-            response.on("end", () => {
+            body.on("end", () => {
               try {
                 const contentType = response.headers["content-type"];
                 const charset = (import_effect_runtime.Predicate.isString(contentType) ? contentType.match(/charset\s*=\s*["']?([^\s;"']+)/i)?.[1] : void 0) || "utf-8";
