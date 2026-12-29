@@ -14,7 +14,7 @@ const ACTION_PINS = {
   'actions/create-github-app-token': 'acaece7d8da19e4b5d04e168913c70a76932682e',
   'actions/checkout': '3d3c42e5aac5ba805825da76410c181273ba90b1',
   'actions/download-artifact': '9000827ccba6bdab643e8b6fd33ac0654aef8333',
-  'actions/setup-node': '249970729cb0ef3589644e2896645e5dc5ba9c38',
+  'actions/setup-node': '8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
   'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9',
   'peter-evans/repository-dispatch': '28959ce8df70de7be546dd1250a005dd32156697',
 };
