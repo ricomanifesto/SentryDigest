@@ -25,7 +25,10 @@ const UNIT_COVERAGE_DOWNLOAD = {
   uses: `actions/download-artifact@${ACTION_PINS['actions/download-artifact']}`,
   with: { pattern: 'unit-coverage-*', path: '.cache/coverage/tmp', 'merge-multiple': true },
 };
-const FULL_CHECK = 'npm run check:source && npm run validate && c8 npm run test:unit && npm run test:site';
+const FULL_CHECK = 'npm run check:source && npm run validate && npm run test:coverage && npm run test:site';
+// The unit test groups. The full check runs them in turn, and CI side by side.
+const UNIT_PARTS = ['publication', 'artifacts', 'other'];
+const UNIT_PART_COMMAND = 'npm run test:unit:${{ matrix.part }}';
 const packageJson = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const packageScripts = () => packageJson().scripts;
 const commands = (job) => job.steps.map(step => step.run).filter(Boolean);
@@ -140,7 +143,7 @@ test('change validation runs every repository check and blocks high or critical 
   assert.deepEqual(workflow.on.push.branches, ['main']);
   const steps = Object.values(workflow.jobs).flatMap(job => job.steps);
   for (const command of [
-    'npm run check:source', 'npm run test:unit:part', 'npm run test:site', 'npm run coverage:check',
+    'npm run check:source', UNIT_PART_COMMAND, 'npm run test:site', 'npm run coverage:check',
     'npm audit --audit-level=high',
   ]) {
     assert.equal(steps.filter(step => step.run === command).length, 1, command);
@@ -153,13 +156,15 @@ test('the parallel jobs together run everything in the full check', () => {
   const scripts = packageScripts();
   assert.equal(scripts.check, FULL_CHECK);
   assert.equal(commands(jobs.source).filter(command => command === 'npm run check:source').length, 1);
-  assert.deepEqual(commands(jobs.unit), ['npm ci --no-audit', 'npm run validate', 'npm run test:unit:part']);
+  assert.deepEqual(commands(jobs.unit), [
+    'npm ci --no-audit', 'npm run validate', 'npm run coverage:clear', UNIT_PART_COMMAND,
+  ]);
+  assert.deepEqual(jobs.unit.strategy.matrix, { part: UNIT_PARTS });
   assert.equal(commands(jobs.site).at(-1), 'npm run test:site');
   // Each part keeps its raw coverage, and the limits apply to all parts together.
-  assert.equal(
-    scripts['test:unit:part'],
-    `NODE_V8_COVERAGE=.cache/coverage/tmp ${scripts['test:unit'].replace('test/*.test.js', '"$UNIT_FILES"')}`,
-  );
+  assert.equal(scripts['test:coverage'], [
+    'coverage:clear', ...UNIT_PARTS.map(part => `test:unit:${part}`), 'coverage:check',
+  ].map(name => `npm run ${name}`).join(' && '));
   assert.equal(scripts['coverage:check'], 'c8 report');
   const { all, 'check-coverage': enforced, lines, functions, branches } = packageJson().c8;
   assert.deepEqual({ all, enforced, lines, functions, branches }, {
@@ -175,14 +180,8 @@ test('the parallel jobs together run everything in the full check', () => {
 });
 
 test('the unit test parts run every test file exactly once', (t) => {
-  const { unit } = parse(readWorkflow('validate.yml')).jobs;
-  assert.deepEqual(Object.keys(unit.strategy.matrix), ['include']);
-  const parts = unit.strategy.matrix.include;
-  assert.equal(new Set(parts.map(({ part }) => part)).size, parts.length, 'parts need separate artifact names');
-  const step = unit.steps.find(({ run }) => run === 'npm run test:unit:part');
-  assert.deepEqual(step.env, { UNIT_FILES: '${{ matrix.files }}' });
-
-  // Run the real command on empty tests that have the real file names.
+  const scripts = packageScripts();
+  // Run the real commands on empty tests that have the real file names.
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-unit-parts-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const log = path.join(directory, 'ran');
@@ -191,18 +190,23 @@ test('the unit test parts run every test file exactly once', (t) => {
   for (const name of files) {
     fs.writeFileSync(path.join(directory, 'test', name), `require('node:fs').appendFileSync(process.env.RAN, '${name}\\n');`);
   }
-  const run = (pattern) => {
-    const { NODE_TEST_CONTEXT, ...env } = process.env;
-    return spawnSync('bash', ['-c', packageScripts()['test:unit:part']], {
-      cwd: directory, encoding: 'utf8', env: { ...env, RAN: log, UNIT_FILES: pattern },
+  const { NODE_TEST_CONTEXT, NODE_V8_COVERAGE, ...env } = process.env;
+  const run = (name) => {
+    const result = spawnSync('bash', ['-c', scripts[name]], {
+      cwd: directory, encoding: 'utf8', env: { ...env, RAN: log },
     });
+    assert.equal(result.status, 0, `${name}: ${result.stderr}`);
   };
-  for (const { files: pattern } of parts) {
-    const result = run(pattern);
-    assert.equal(result.status, 0, result.stderr);
+  const coverage = path.join(directory, UNIT_COVERAGE_DOWNLOAD.with.path);
+  for (const part of UNIT_PARTS) {
+    const before = fs.existsSync(coverage) ? fs.readdirSync(coverage).length : 0;
+    run(`test:unit:${part}`);
+    assert.ok(fs.readdirSync(coverage).length > before, `${part} adds its coverage`);
   }
   assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n').sort(), files);
-  assert.notEqual(run('').status, 0, 'a part must name its files');
+  // Coverage left by an earlier run must not count towards the limits.
+  run('coverage:clear');
+  assert.equal(fs.existsSync(coverage), false);
 });
 
 test('repository checks pass only when every part succeeded', () => {
