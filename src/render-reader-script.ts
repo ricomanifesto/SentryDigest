@@ -1,6 +1,8 @@
 import { ISSUE_TRAIL_CONTRACT, SOURCE_COVERAGE_CONTRACT } from "./generated-artifact-contracts";
 import { INVALID_FEED_DATE_FALLBACK_TIME } from "./article-facets";
 
+const THEME_STORAGE_KEY = "sentrydigest:theme";
+
 interface ReaderScriptOptions {
   readonly archiveIndex: boolean;
   readonly retained: boolean;
@@ -120,15 +122,18 @@ function renderArchiveIndexScript(): string {
       updateArchiveFilter('');`;
 }
 
+// Belongs in the head. At the end of the body, a slow page shows in light colors until it has all arrived.
+export function renderThemeScript(): string {
+  return `<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('${THEME_STORAGE_KEY}') === 'dark' ? 'dark' : 'light');</script>`;
+}
+
 export function renderReaderScript({
   archiveIndex, retained, generatedAt, totalItems, sourceCount,
 }: ReaderScriptOptions): string {
   const themeBootstrap = `  <script>
     (function(){
       const root = document.documentElement;
-      const themeKey = 'sentrydigest:theme';
-      const saved = localStorage.getItem(themeKey);
-      root.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+      const themeKey = '${THEME_STORAGE_KEY}';
       const btn = document.getElementById('themeToggle');
       btn && btn.addEventListener('click', function(){
         const dark = root.getAttribute('data-theme') === 'dark';

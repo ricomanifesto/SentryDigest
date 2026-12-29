@@ -27,6 +27,25 @@ async function readerFixtures(context) {
   });
 }
 
+test('the saved theme needs only the start of the page', async ({ context, page }) => {
+  const articlesWithIds = articles.map(article => ({ ...article, id: articleFragment(article.link) }));
+  const pages = {
+    digest: generateHTML(articles, { generatedAt }),
+    archive: renderArchiveIndex(dates.map(issue_date => ({ issue_date, article_count: 3 }))),
+    issue: renderArchivePage({ schema_version: 1, issue_date: dates[1], generated_at: generatedAt.toISOString(), articles: articlesWithIds }, dates),
+  };
+  await context.addInitScript(() => localStorage.setItem('sentrydigest:theme', 'dark'));
+  for (const [name, html] of Object.entries(pages)) {
+    // Serve the header, but none of the stories or issues.
+    const [start, ...rest] = html.split('<main');
+    expect(rest, name).toHaveLength(1);
+    await context.route(`http://127.0.0.1:4173/partial-${name}`, route => route.fulfill({ contentType: 'text/html', body: start }));
+    await page.goto(`/partial-${name}`);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('html'), name).toHaveAttribute('data-theme', 'dark');
+  }
+});
+
 for (const width of [1440, 390]) {
   test(`theme and reader interactions survive archive navigation at ${width}px`, async ({ context, page }) => {
     const errors = [];

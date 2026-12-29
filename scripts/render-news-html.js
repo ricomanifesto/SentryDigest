@@ -846,6 +846,7 @@ function generateHTML(newsItems, options = {}) {
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="manifest" href="./site.webmanifest">
   <meta name="theme-color" content="#11151b">
+  ${(0, import_render_reader_script.renderThemeScript)()}
   <style>
     :root {
       --bg: #f7f8fa;

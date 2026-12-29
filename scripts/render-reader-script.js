@@ -20,11 +20,13 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/render-reader-script.ts
 var render_reader_script_exports = {};
 __export(render_reader_script_exports, {
-  renderReaderScript: () => renderReaderScript
+  renderReaderScript: () => renderReaderScript,
+  renderThemeScript: () => renderThemeScript
 });
 module.exports = __toCommonJS(render_reader_script_exports);
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
 var import_article_facets = require("./article-facets");
+var THEME_STORAGE_KEY = "sentrydigest:theme";
 function renderArchiveIndexScript() {
   return `      const searchInput = document.getElementById('archiveSearch');
       const sourceSelect = document.getElementById('archiveSourceFilter');
@@ -135,6 +137,9 @@ function renderArchiveIndexScript() {
       hydrateArchiveQuery();
       updateArchiveFilter('');`;
 }
+function renderThemeScript() {
+  return `<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('${THEME_STORAGE_KEY}') === 'dark' ? 'dark' : 'light');</script>`;
+}
 function renderReaderScript({
   archiveIndex,
   retained,
@@ -145,9 +150,7 @@ function renderReaderScript({
   const themeBootstrap = `  <script>
     (function(){
       const root = document.documentElement;
-      const themeKey = 'sentrydigest:theme';
-      const saved = localStorage.getItem(themeKey);
-      root.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+      const themeKey = '${THEME_STORAGE_KEY}';
       const btn = document.getElementById('themeToggle');
       btn && btn.addEventListener('click', function(){
         const dark = root.getAttribute('data-theme') === 'dark';
@@ -652,5 +655,6 @@ ${renderArchiveIndexScript()}
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  renderReaderScript
+  renderReaderScript,
+  renderThemeScript
 });

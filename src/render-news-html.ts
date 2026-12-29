@@ -50,7 +50,7 @@ import {
   collectHandoffCueLegend,
   collectOperatorLanes,
 } from "./article-facets";
-import { renderReaderScript } from "./render-reader-script";
+import { renderReaderScript, renderThemeScript } from "./render-reader-script";
 
 export {
   type RenderableArticle,
@@ -1092,6 +1092,7 @@ export function generateHTML(
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="manifest" href="./site.webmanifest">
   <meta name="theme-color" content="#11151b">
+  ${renderThemeScript()}
   <style>
     :root {
       --bg: #f7f8fa;
