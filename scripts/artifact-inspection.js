@@ -34,6 +34,7 @@ __export(artifact_inspection_exports, {
   decodeHtmlEntities: () => decodeHtmlEntities,
   extractArticleHrefs: () => extractArticleHrefs,
   fail: () => fail,
+  loadPage: () => loadPage,
   normalizeGeneratedArticleLink: () => normalizeGeneratedArticleLink,
   parseArtifactCount: () => parseArtifactCount,
   readJson: () => readJson,
@@ -47,6 +48,13 @@ var import_node_fs = __toESM(require("node:fs"));
 var import_node_path = __toESM(require("node:path"));
 var cheerio = __toESM(require("cheerio"));
 var import_feed_content_policy = require("./feed-content-policy");
+var lastPage = null;
+function loadPage(html) {
+  if (lastPage?.html !== html) {
+    lastPage = { html, $: cheerio.load(html) };
+  }
+  return lastPage.$;
+}
 function fail(failures, message) {
   failures.push(message);
 }
@@ -150,6 +158,7 @@ function validateArticleHrefSafety($, label, failures) {
   decodeHtmlEntities,
   extractArticleHrefs,
   fail,
+  loadPage,
   normalizeGeneratedArticleLink,
   parseArtifactCount,
   readJson,

@@ -48,6 +48,7 @@ import {
 } from "./cve-discovery-leads";
 import {
   fail,
+  loadPage,
   readText,
   validateRssPromotionExclusions,
   readJson,
@@ -170,7 +171,7 @@ function assertFeedItemMetadataMatchesNewsData(
 }
 
 function getGeneratedMetadataTimestamps(indexHtml: string, failures: string[] = []): string[] {
-  const $ = cheerio.load(indexHtml);
+  const $ = loadPage(indexHtml);
   const selectors: ReadonlyArray<readonly [string, string]> = [
     ["issue strip", FEED_METADATA_CONTRACT.issueStripTimeSelector],
     ["issue trail", FEED_METADATA_CONTRACT.issueTrailTimeSelector],
@@ -282,7 +283,7 @@ function validateSiteMetadata(
   failures: string[],
 ): void {
   if (indexHtml) {
-    const $ = cheerio.load(indexHtml);
+    const $ = loadPage(indexHtml);
     const exactValues: ReadonlyArray<readonly [string, string | undefined, string]> = [
       ["index.html title", $("title").first().text().trim(), SITE_METADATA_CONTRACT.title],
       ["index.html description", $('meta[name="description"]').attr("content"), SITE_METADATA_CONTRACT.description],
@@ -900,7 +901,7 @@ export function validateArtifacts(
     validateOperatorLaneContract(indexHtml, newsData, failures, currentInsightCves, currentGrcFragments);
     validateSourceCoverageContract(indexHtml, newsData, enabledSources, failures);
 
-    const $ = cheerio.load(indexHtml);
+    const $ = loadPage(indexHtml);
     const articleCount = $("article.news-item").length;
     if (newsData.length > 0 && articleCount !== newsData.length) {
       fail(failures, `index.html renders ${articleCount} article cards, expected ${newsData.length}`);

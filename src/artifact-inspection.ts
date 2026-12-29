@@ -7,6 +7,18 @@ export type CheerioApi = ReturnType<typeof cheerio.load>;
 export type CheerioSelection = ReturnType<CheerioApi>;
 export type CheerioElement = CheerioSelection extends cheerio.Cheerio<infer E> ? E : never;
 
+let lastPage: { readonly html: string; readonly $: CheerioApi } | null = null;
+
+// Many checks read the same page, and parsing it is most of their cost. Keep the
+// last parsed page so they share it. Callers must not change the document; clone
+// a selection before editing it.
+export function loadPage(html: string): CheerioApi {
+  if (lastPage?.html !== html) {
+    lastPage = { html, $: cheerio.load(html) };
+  }
+  return lastPage.$;
+}
+
 export function fail(failures: string[], message: string): void {
   failures.push(message);
 }

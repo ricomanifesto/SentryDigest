@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { loadPage } = require('../scripts/artifact-inspection');
 const { writeDigestArchive } = require('../scripts/digest-archive');
 const { articleFragment } = require('../scripts/reporting-identity');
 
@@ -2036,4 +2037,41 @@ test('validateArtifacts rejects missing Security & GRC Notes footer link', (t) =
 
   assert.equal(result.valid, false);
   assert.match(result.failures.join('\n'), /index\.html footer must link Security & GRC Notes/);
+});
+
+test('loadPage shares one parsed page per HTML text and replaces it when the text changes', () => {
+  const first = loadPage('<p id="a">One</p>');
+  assert.equal(loadPage('<p id="a">One</p>'), first);
+
+  const second = loadPage('<p id="a">Two</p>');
+  assert.notEqual(second, first);
+  assert.equal(second('#a').text(), 'Two');
+  assert.equal(loadPage('<p id="a">One</p>')('#a').text(), 'One');
+});
+
+test('validateArtifacts leaves the shared parsed page unchanged', (t) => {
+  const lastUpdated = '2026-06-17T18:30:00.000Z';
+  const newsData = [{
+    title: 'Vendor confirms CVE-2026-1234 is exploited in the wild',
+    link: 'https://example.com/newer',
+    date: '2026-06-17T18:00:00.000Z',
+    source: 'Example Security',
+    summary: 'Newest story.',
+  }];
+  const indexHtml = generateHTML(newsData, {
+    generatedAt: new Date(lastUpdated),
+    sourceNames: ['Example Security'],
+    currentInsightCves: ['CVE-2026-1234'],
+  });
+  const repoRoot = createFixture({ feedInfoLastUpdated: lastUpdated, newsData, indexHtml });
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const writtenHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+  const page = loadPage(writtenHtml);
+  const before = page.html();
+  assert.ok(page('[data-lane-destination-label]').length > 0, 'the page must include a lane heading that a check edits as a clone');
+
+  validateArtifacts(repoRoot);
+
+  assert.equal(loadPage(writtenHtml), page, 'validation must reuse the shared page');
+  assert.equal(page.html(), before, 'validation must not change the shared page');
 });

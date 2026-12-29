@@ -57,7 +57,7 @@ var import_reporting_connections = require("./reporting-connections");
 var import_exploitation_signals = require("./exploitation-signals");
 var import_artifact_inspection = require("./artifact-inspection");
 function validateIssueTrailContract(indexHtml, failures, issueDates = [], generatedAt = null) {
-  const $ = cheerio.load(indexHtml);
+  const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
   const trail = $(import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.navSelector);
   const sourceCoverageAnchor = $(`#${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.sourceCoverageAnchorId}`);
   const feedLink = trail.find(`a[href="${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.feedHref}"]`);
@@ -81,7 +81,7 @@ function isDashboardRssLink($, element) {
   return /\b(rss|feed)\b/i.test($(element).text());
 }
 function validateDashboardRssLinkContract(indexHtml, failures) {
-  const $ = cheerio.load(indexHtml);
+  const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
   import_generated_artifact_contracts.DASHBOARD_RSS_LINK_CONTRACT.linkSelectors.forEach((selector) => {
     let rssLinkCount = 0;
     $(selector).each((_, element) => {
@@ -110,7 +110,7 @@ function validateDashboardRssLinkContract(indexHtml, failures) {
   });
 }
 function validateFilterInsightsContract(indexHtml, failures) {
-  const $ = cheerio.load(indexHtml);
+  const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
   const filterInsights = $("#filterInsights").first();
   if (filterInsights.length === 0) {
     (0, import_artifact_inspection.fail)(failures, "index.html must render the filter insights region");
@@ -174,7 +174,7 @@ function validateDigestLegendContract(indexHtml, newsData, failures) {
   if (expectedEntries.sourceSignals.size === 0 && expectedEntries.handoffCues.size === 0) {
     return;
   }
-  const $ = cheerio.load(indexHtml);
+  const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
   const legend = $(import_generated_artifact_contracts.DIGEST_LEGEND_CONTRACT.selector).first();
   if (legend.length === 0) {
     (0, import_artifact_inspection.fail)(failures, "index.html must render the digest legend contract");
@@ -201,7 +201,7 @@ function validateOperatorLaneContract(indexHtml, newsData, failures, currentInsi
   );
   const expectedLanes = (0, import_render_news_html.collectOperatorLanes)(validArticles, currentInsightCves, currentGrcFragments);
   const shouldRenderLanes = expectedLanes.length > 0;
-  const $ = cheerio.load(indexHtml);
+  const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
   const section = $(import_generated_artifact_contracts.OPERATOR_LANE_CONTRACT.sectionSelector).first();
   if (!shouldRenderLanes) {
     if (section.length > 0) {
@@ -259,7 +259,7 @@ function validateOperatorLaneContract(indexHtml, newsData, failures, currentInsi
   });
 }
 function validateSourceCoverageContract(indexHtml, newsData, enabledSources, failures) {
-  const $ = cheerio.load(indexHtml);
+  const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
   const section = $(import_generated_artifact_contracts.SOURCE_COVERAGE_CONTRACT.sectionSelector);
   if (section.length === 0) {
     (0, import_artifact_inspection.fail)(failures, "index.html must render the source coverage contract");
@@ -408,7 +408,7 @@ var FEED_TRUNCATION_PATTERN = /\[(?:\.{3}|…)]/;
 function validateReaderExperience(indexHtml, newsData = [], failures = [], options = {}) {
   const effectiveGrcFragments = options.grcSyncContext?.mode === "unavailable" || options.grcSyncContext?.mode === "stale" ? null : options.currentGrcFragments ?? null;
   if (indexHtml) {
-    (0, import_artifact_inspection.validateHtmlPromotionExclusions)(cheerio.load(indexHtml), "index.html", failures);
+    (0, import_artifact_inspection.validateHtmlPromotionExclusions)((0, import_artifact_inspection.loadPage)(indexHtml), "index.html", failures);
   }
   newsData.forEach((article, index) => {
     if (!(0, import_effect_runtime.isPlainObject)(article)) {
@@ -432,7 +432,7 @@ function validateReaderExperience(indexHtml, newsData = [], failures = [], optio
   if (!indexHtml) {
     return failures;
   }
-  const $ = cheerio.load(indexHtml);
+  const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
   if ($('a[href="#"]').length > 0) {
     (0, import_artifact_inspection.fail)(failures, "index.html contains a hash-only link control");
   }
@@ -551,7 +551,7 @@ function validateReaderExperience(indexHtml, newsData = [], failures = [], optio
   return failures;
 }
 function validateRollingPermalinks(indexHtml, newsData, failures) {
-  const $ = cheerio.load(indexHtml);
+  const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
   const cards = $("article.news-item");
   cards.each((index, element) => {
     const article = newsData[index];
@@ -577,7 +577,7 @@ function validateRollingPermalinks(indexHtml, newsData, failures) {
 function validateRenderedPriorCoverage(indexHtml, indexMd, connectionsSnapshot, failures) {
   const byFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
   if (indexHtml) {
-    const $ = cheerio.load(indexHtml);
+    const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
     $("article.news-item").each((_, element) => {
       const card = $(element);
       const fragment = card.attr("id") || "";
@@ -631,7 +631,7 @@ function validateRenderedExploitationSignals(indexHtml, indexMd, signalsSnapshot
   const activeSignals = (0, import_exploitation_signals.getActiveExploitationSignals)(signalsSnapshot);
   const currentIssuePrefix = `${import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl}archive/${signalsSnapshot.issue_date}/`;
   if (indexHtml) {
-    const $ = cheerio.load(indexHtml);
+    const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
     const section = $(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.sectionSelector);
     if (activeSignals.length === 0) {
       if (section.length > 0) {
@@ -736,7 +736,7 @@ function validateRenderedDiscoveryLeads(indexHtml, indexMd, signalsSnapshot, lea
   const activeSignals = (0, import_exploitation_signals.getActiveExploitationSignals)(signalsSnapshot);
   const leadsByCve = new Map(leadsSnapshot.cve_leads.map((group) => [group.cve_id, group.leads]));
   if (indexHtml && activeSignals.length > 0) {
-    const $ = cheerio.load(indexHtml);
+    const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
     const section = $(import_generated_artifact_contracts.EXPLOITATION_SIGNALS_CONTRACT.sectionSelector);
     if (section.length === 1) {
       activeSignals.forEach((signal) => {

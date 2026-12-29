@@ -119,7 +119,7 @@ function assertFeedItemMetadataMatchesNewsData(feedItems, newsData, failures) {
   });
 }
 function getGeneratedMetadataTimestamps(indexHtml, failures = []) {
-  const $ = cheerio.load(indexHtml);
+  const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
   const selectors = [
     ["issue strip", import_generated_artifact_contracts.FEED_METADATA_CONTRACT.issueStripTimeSelector],
     ["issue trail", import_generated_artifact_contracts.FEED_METADATA_CONTRACT.issueTrailTimeSelector]
@@ -196,7 +196,7 @@ function validateFeedIdentityCrossArtifactContract(feedInfo, channelIdentity, fa
 }
 function validateSiteMetadata(indexHtml, sitemapXml, failures) {
   if (indexHtml) {
-    const $ = cheerio.load(indexHtml);
+    const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
     const exactValues = [
       ["index.html title", $("title").first().text().trim(), import_generated_artifact_contracts.SITE_METADATA_CONTRACT.title],
       ["index.html description", $('meta[name="description"]').attr("content"), import_generated_artifact_contracts.SITE_METADATA_CONTRACT.description],
@@ -682,7 +682,7 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
     (0, import_validate_dashboard.validateDigestLegendContract)(indexHtml, newsData, failures);
     (0, import_validate_dashboard.validateOperatorLaneContract)(indexHtml, newsData, failures, currentInsightCves, currentGrcFragments);
     (0, import_validate_dashboard.validateSourceCoverageContract)(indexHtml, newsData, enabledSources, failures);
-    const $ = cheerio.load(indexHtml);
+    const $ = (0, import_artifact_inspection.loadPage)(indexHtml);
     const articleCount = $("article.news-item").length;
     if (newsData.length > 0 && articleCount !== newsData.length) {
       (0, import_artifact_inspection.fail)(failures, `index.html renders ${articleCount} article cards, expected ${newsData.length}`);

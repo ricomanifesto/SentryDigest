@@ -39,6 +39,7 @@ import {
   type CheerioElement,
   fail,
   validateHtmlPromotionExclusions,
+  loadPage,
   parseArtifactCount,
   normalizeGeneratedArticleLink,
 } from "./artifact-inspection";
@@ -49,7 +50,7 @@ export function validateIssueTrailContract(
   issueDates: ReadonlyArray<string> = [],
   generatedAt: unknown = null,
 ): void {
-  const $ = cheerio.load(indexHtml);
+  const $ = loadPage(indexHtml);
   const trail = $(ISSUE_TRAIL_CONTRACT.navSelector);
   const sourceCoverageAnchor = $(`#${ISSUE_TRAIL_CONTRACT.sourceCoverageAnchorId}`);
   const feedLink = trail.find(`a[href="${ISSUE_TRAIL_CONTRACT.feedHref}"]`);
@@ -98,7 +99,7 @@ function isDashboardRssLink($: CheerioApi, element: CheerioElement): boolean {
 }
 
 export function validateDashboardRssLinkContract(indexHtml: string, failures: string[]): void {
-  const $ = cheerio.load(indexHtml);
+  const $ = loadPage(indexHtml);
 
   DASHBOARD_RSS_LINK_CONTRACT.linkSelectors.forEach((selector) => {
     let rssLinkCount = 0;
@@ -133,7 +134,7 @@ export function validateDashboardRssLinkContract(indexHtml: string, failures: st
 }
 
 export function validateFilterInsightsContract(indexHtml: string, failures: string[]): void {
-  const $ = cheerio.load(indexHtml);
+  const $ = loadPage(indexHtml);
   const filterInsights = $("#filterInsights").first();
 
   if (filterInsights.length === 0) {
@@ -228,7 +229,7 @@ export function validateDigestLegendContract(
     return;
   }
 
-  const $ = cheerio.load(indexHtml);
+  const $ = loadPage(indexHtml);
   const legend = $(DIGEST_LEGEND_CONTRACT.selector).first();
   if (legend.length === 0) {
     fail(failures, "index.html must render the digest legend contract");
@@ -264,7 +265,7 @@ export function validateOperatorLaneContract(
   );
   const expectedLanes = collectOperatorLanes(validArticles, currentInsightCves, currentGrcFragments);
   const shouldRenderLanes = expectedLanes.length > 0;
-  const $ = cheerio.load(indexHtml);
+  const $ = loadPage(indexHtml);
   const section = $(OPERATOR_LANE_CONTRACT.sectionSelector).first();
 
   if (!shouldRenderLanes) {
@@ -348,7 +349,7 @@ export function validateSourceCoverageContract(
   enabledSources: ReadonlyArray<EnabledRssSource>,
   failures: string[],
 ): void {
-  const $ = cheerio.load(indexHtml);
+  const $ = loadPage(indexHtml);
   const section = $(SOURCE_COVERAGE_CONTRACT.sectionSelector);
   if (section.length === 0) {
     fail(failures, "index.html must render the source coverage contract");
@@ -546,7 +547,7 @@ export function validateReaderExperience(
       ? null
       : (options.currentGrcFragments ?? null);
   if (indexHtml) {
-    validateHtmlPromotionExclusions(cheerio.load(indexHtml), "index.html", failures);
+    validateHtmlPromotionExclusions(loadPage(indexHtml), "index.html", failures);
   }
   newsData.forEach((article, index) => {
     if (!isPlainObject(article)) {
@@ -573,7 +574,7 @@ export function validateReaderExperience(
     return failures;
   }
 
-  const $ = cheerio.load(indexHtml);
+  const $ = loadPage(indexHtml);
   if ($('a[href="#"]').length > 0) {
     fail(failures, "index.html contains a hash-only link control");
   }
@@ -719,7 +720,7 @@ export function validateRollingPermalinks(
   newsData: ReadonlyArray<unknown>,
   failures: string[],
 ): void {
-  const $ = cheerio.load(indexHtml);
+  const $ = loadPage(indexHtml);
   const cards = $("article.news-item");
   cards.each((index, element) => {
     const article = newsData[index];
@@ -758,7 +759,7 @@ export function validateRenderedPriorCoverage(
   const byFragment = groupConnectionsBySourceFragment(connectionsSnapshot);
 
   if (indexHtml) {
-    const $ = cheerio.load(indexHtml);
+    const $ = loadPage(indexHtml);
     $("article.news-item").each((_, element) => {
       const card = $(element);
       const fragment = card.attr("id") || "";
@@ -820,7 +821,7 @@ export function validateRenderedExploitationSignals(
   const currentIssuePrefix = `${SITE_METADATA_CONTRACT.publicSiteUrl}archive/${signalsSnapshot.issue_date}/`;
 
   if (indexHtml) {
-    const $ = cheerio.load(indexHtml);
+    const $ = loadPage(indexHtml);
     const section = $(EXPLOITATION_SIGNALS_CONTRACT.sectionSelector);
     if (activeSignals.length === 0) {
       if (section.length > 0) {
@@ -941,7 +942,7 @@ export function validateRenderedDiscoveryLeads(
   const leadsByCve = new Map(leadsSnapshot.cve_leads.map((group) => [group.cve_id, group.leads]));
 
   if (indexHtml && activeSignals.length > 0) {
-    const $ = cheerio.load(indexHtml);
+    const $ = loadPage(indexHtml);
     const section = $(EXPLOITATION_SIGNALS_CONTRACT.sectionSelector);
     if (section.length === 1) {
       activeSignals.forEach((signal) => {
