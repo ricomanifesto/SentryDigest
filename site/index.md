@@ -7,7 +7,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-29
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-29/
-- Last Updated: 2026-12-29T00:24:39.307Z
+- Last Updated: 2026-12-29T03:12:30.224Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -65,8 +65,8 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ## Cross-Report Context
 
-- SentryInsight: mode `retained`, report date `2026-12-27`, generated `2026-12-27T20:23:46Z`, checked `2026-12-29T00:24:07.644Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-28`, generated `2026-12-28T21:17:55.745239Z`, checked `2026-12-29T00:24:08.189Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `retained`, report date `2026-12-27`, generated `2026-12-27T20:23:46Z`, checked `2026-12-29T03:12:24.348Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-28`, generated `2026-12-28T21:17:55.745239Z`, checked `2026-12-29T03:12:24.923Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
