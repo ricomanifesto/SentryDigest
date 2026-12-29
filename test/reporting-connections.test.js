@@ -239,6 +239,42 @@ test('dotted brand tokenization preserves GL.iNet and G.SKILL while ignoring pur
   assert.equal(versionOnly.get('wireshark'), 'Wireshark');
 });
 
+test('anchor display prefers mixed case over all capitals wherever the lowercase letters fall', () => {
+  const { extractDistinctiveAnchors } = require('../scripts/reporting-connections');
+  const display = (first, second, key) =>
+    extractDistinctiveAnchors(`Researchers link ${first} and ${second} to earlier reports`, '').get(key);
+
+  assert.equal(display('OKTA', 'Okta', 'okta'), 'Okta');
+  assert.equal(display('Okta', 'OKTA', 'okta'), 'Okta');
+  assert.equal(display('ACME-VPN', 'ACME-vpn', 'acme-vpn'), 'ACME-vpn');
+  assert.equal(display('ACME-VPN9', 'ACMe-VPN9', 'acme-vpn9'), 'ACMe-VPN9');
+  assert.equal(display('AB-12_34x', 'AB-12_34X', 'ab-12_34x'), 'AB-12_34x');
+  assert.equal(display('acme-VPN9', 'ACME-VPN9', 'acme-vpn9'), 'acme-VPN9');
+  assert.equal(display('acme-vpn9', 'Acme-vpn9', 'acme-vpn9'), 'Acme-vpn9');
+
+  const capitals = 'AB'.repeat(200);
+  assert.equal(display(capitals, `${capitals.slice(0, -1)}b`, capitals.toLowerCase()), `${capitals.slice(0, -1)}b`);
+});
+
+test('cited URLs match without their closing punctuation and keep punctuation inside them', () => {
+  const { evaluateConnectionPair } = require('../scripts/reporting-connections');
+  const evaluate = (cited, targetUrl) =>
+    evaluateConnectionPair(
+      { url: 'https://example.com/follow-up', title: `Earlier notes at ${cited} explained`, issue_date: '2026-12-20' },
+      { url: targetUrl, title: 'Prior notes', issue_date: '2026-12-10' },
+    );
+  const target = 'https://example.org/prior/story';
+
+  for (const ending of ['', '.', ',', ';', ':', '!', '?', '?!', '...', '.,;:!?', '.'.repeat(400)]) {
+    assert.equal(evaluate(`${target}${ending}`, target).basis, 'cites_prior_source', JSON.stringify(ending));
+  }
+
+  const inner = 'https://example.org/prior/a..b,,c?d=1!!2';
+  assert.equal(evaluate(`${inner}?!`, inner).basis, 'cites_prior_source');
+  assert.equal(evaluate(`${target}...more`, target).connected, false);
+  assert.equal(evaluate(`${target}...more`, `${target}...more`).basis, 'cites_prior_source');
+});
+
 test('buildReportingConnections scans strictly earlier 30d archives, deduplicates to earliest archive date, and caps per item', (t) => {
   const { buildReportingConnections, validateReportingConnections } = require('../scripts/reporting-connections');
   const root = makeTempDir(t, 'connections-archive-');
