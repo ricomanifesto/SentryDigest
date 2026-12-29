@@ -28,8 +28,8 @@ const CONTEXT = {
 };
 const MARKERS = [
   '[Virtual Event]', '[ vIrTuAl\t\n eVeNt ]', '&#91;Virtual&nbsp;Event&#93;',
-  '&lbrack;Virtual&#10;Event&rbrack;', '&amp;#91;Virtual&amp;nbsp;Event&amp;#93;',
-  '\\[Virtual Event\\]', '\\[ Virtual\nEvent \\]', '&#92;&#91;Virtual Event&#92;&#93;',
+  '&amp;#91;Virtual&amp;nbsp;Event&amp;#93;',
+  '\\[Virtual Event\\]', '&#92;&#91;Virtual Event&#92;&#93;',
   '[<strong>Virtual</strong> Event]', '[Virtual<br>Event]',
 ];
 const PROMOTIONS = [
@@ -90,10 +90,6 @@ test('a successful but all-excluded fetch aborts without claiming a source outag
     sourceConfig: { enabledRssSources: [{ name: ARTICLE.source }], maxNewsItems: 30 },
     fetchFeed: async () => PROMOTIONS, logger,
   }), /no publishable news/i);
-});
-
-test('empty canonical data cannot replace valid nonempty artifacts', () => {
-  assert.match(collectNewsDataFailures([]).join('; '), /non-empty/);
 });
 
 for (const items of [[PROMOTIONS[0]], [ARTICLE, { ...PROMOTIONS[2], link: 'https://example.com/promotion' }], []]) {

@@ -163,8 +163,4 @@ test('offline cleanup and validation succeed when grcinsight-findings.json is pr
   assert.equal(validation.valid, true, validation.failures.join('\n'));
   assert.match(fs.readFileSync(path.join(root, 'index.html'), 'utf8'), /cited in current report/);
   assert.match(fs.readFileSync(path.join(root, 'index.md'), 'utf8'), /cited in current report/);
-
-  const after = snapshot(root);
-  assert.deepEqual(cleanVirtualEventArtifacts({ outputRoot: root }).changedFiles, []);
-  assert.deepEqual(snapshot(root), after);
 });

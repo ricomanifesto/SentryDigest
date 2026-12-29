@@ -41,6 +41,7 @@ __export(render_news_html_exports, {
 module.exports = __toCommonJS(render_news_html_exports);
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
 var import_exploitation_signals = require("./exploitation-signals");
+var import_exploitation_signal_model = require("./exploitation-signal-model");
 var import_reporting_connections = require("./reporting-connections");
 var import_source_health = require("./source-health");
 var import_reporting_identity = require("./reporting-identity");
@@ -297,16 +298,16 @@ function getSummaryPreview(summary) {
   const parts = getSummaryParts(summary);
   return parts ? `${parts.preview}...` : summary;
 }
+var articleDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "UTC"
+});
 function formatArticleDate(value) {
-  const formatted = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "UTC"
-  }).format(new Date(value));
-  return `${formatted} UTC`;
+  return `${articleDateFormat.format(new Date(value))} UTC`;
 }
 function renderSummary(summary, index, options = {}) {
   if (!summary) {
@@ -363,8 +364,9 @@ function formatSignalAttestedPills(signal) {
   if (signal.enisa_euvd.exploited) {
     pills.push("ENISA EUVD Exploited");
   }
-  if (signal.epss.percentile !== null) {
-    pills.push(`EPSS ${(signal.epss.percentile * 100).toFixed(1)}%`);
+  const epssLabel = (0, import_exploitation_signal_model.formatEpssLabel)(signal.epss);
+  if (epssLabel) {
+    pills.push(epssLabel);
   }
   if (signal.enisa_euvd.cvss_base_score !== null) {
     pills.push(
@@ -527,31 +529,29 @@ function renderEmptyState() {
         </div>
       `;
 }
+var issueDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC"
+});
+var shortDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC"
+});
 function formatIssueDate(date) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC"
-  }).format(new Date(date));
+  return issueDateFormat.format(new Date(date));
 }
 function formatUtcTime(date) {
   const value = new Date(date);
   const hours = String(value.getUTCHours()).padStart(2, "0");
   const minutes = String(value.getUTCMinutes()).padStart(2, "0");
-  const issueDay = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC"
-  }).format(value);
+  const issueDay = shortDateFormat.format(value);
   return `${hours}:${minutes} UTC · ${issueDay}`;
 }
 function formatIssueShortDate(issueDate) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC"
-  }).format(/* @__PURE__ */ new Date(`${issueDate}T00:00:00.000Z`));
+  return shortDateFormat.format(/* @__PURE__ */ new Date(`${issueDate}T00:00:00.000Z`));
 }
 function renderIssueStrip(totalItems, sourceCount, generatedAt, retained = false) {
   const issueDate = new Date(generatedAt);

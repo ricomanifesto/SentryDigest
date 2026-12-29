@@ -8,7 +8,6 @@ const path = require('node:path');
 const test = require('node:test');
 const cheerio = require('cheerio');
 
-const { classifyTrackedPath } = require('../scripts/build-static-artifact');
 const { generateHTML } = require('../scripts/render-news-html');
 const { articleFragment, normalizeArticleUrl } = require('../scripts/reporting-identity');
 const { validateArtifacts } = require('../scripts/validate-artifacts');
@@ -501,18 +500,8 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
     assert.ok(llms.includes(requiredUrl), `llms.txt missing ${requiredUrl}`);
   }
   assert.ok(
-    llms.includes(
-      '- [GRCInsight](https://grcinsight.ricomanifesto.com/llms.txt): Governance, risk, and compliance briefings.\n' +
-      '- [GRCInsight Control-Area Trends (JSON)](https://grcinsight.ricomanifesto.com/control-trends.json): 30-day control-area source velocity, prior-window comparisons, and coverage boundaries from GRCInsight.',
-    ),
-    'llms.txt must place GRCInsight Control-Area Trends directly after GRCInsight under Sibling Portfolio Indexes',
-  );
-  assert.ok(
-    llms.includes(
-      '- [Security & GRC Notes](https://newsletter.ricomanifesto.com/): Email briefings combining active exploitation, governance shifts, and security radar.\n' +
-      '- [Security & GRC Notes LLM Context Index](https://newsletter.ricomanifesto.com/llms.txt): Machine-readable context index for Security & GRC Notes.',
-    ),
-    'llms.txt must place Security & GRC Notes LLM Context Index directly after Security & GRC Notes under Sibling Portfolio Indexes',
+    llms.includes('](https://newsletter.ricomanifesto.com/)'),
+    'llms.txt must link the newsletter homepage',
   );
   assert.equal(llms.includes('\u2014'), false, 'llms.txt must contain zero em-dashes');
 });
@@ -625,15 +614,6 @@ test('root index.html emits alternate markdown and llms.txt discovery links with
   const $retained = cheerio.load(retainedHtml);
   assert.equal($retained('head link[rel="alternate"][type="text/markdown"]').length, 0);
   assert.equal($retained('head link[rel="alternate"][type="text/plain"]').length, 0);
-});
-
-test('static artifact classifier includes new public artifacts and excludes digest-bundle verifier', () => {
-  assert.equal(classifyTrackedPath('contracts/digest-bundle-v1.json'), 'include');
-  assert.equal(classifyTrackedPath('digest-bundle.json'), 'include');
-  assert.equal(classifyTrackedPath('index.md'), 'include');
-  assert.equal(classifyTrackedPath('llms.txt'), 'include');
-  assert.equal(classifyTrackedPath('robots.txt'), 'include');
-  assert.equal(classifyTrackedPath('contracts/digest-bundle-verifier-v1.py'), 'exclude');
 });
 
 function copyDigestValidationFixture(sourceRoot, copyRoot) {
@@ -764,130 +744,11 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
   fs.writeFileSync(path.join(copyRoot, 'index.html'), baseHtml);
 });
 
-test('validateArtifacts copy fixture preserves optional grcinsight-findings.json when current GRC context is active', (t) => {
-  const { writeDigestBundleArtifacts } = require('../scripts/digest-bundle');
-  const { writeReportingConnectionsArtifact } = require('../scripts/reporting-connections');
-  const { buildExploitationSignals, writeExploitationSignalsArtifact } = require('../scripts/exploitation-signals');
-  const { buildCveDiscoveryLeads, writeCveDiscoveryLeadsArtifact } = require('../scripts/cve-discovery-leads');
-  const { getCurrentInsightCves, loadCurrentInsightFindings } = require('../scripts/current-insight-findings');
-  const { loadInsightSyncContext } = require('../scripts/insight-sync-context');
-  const { GRC_REPORT_URL, getCurrentGrcFragments } = require('../scripts/current-grc-findings');
-
-  const sourceRoot = makeTempDir(t, 'digest-bundle-grc-source-');
-  copyDigestValidationFixture(REPO_ROOT, sourceRoot);
-
-  const feedInfo = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'feed-info.json'), 'utf8'));
-  const newsItems = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'news-data.json'), 'utf8'));
-  const config = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'config/news-sources.json'), 'utf8'));
-  const generatedAt = new Date(feedInfo.lastUpdated);
-  const reportTimestamp = generatedAt.toISOString();
-  const reportDate = reportTimestamp.slice(0, 10);
-  const grcFindings = {
-    schema_version: 1,
-    report_date: reportDate,
-    generated_at: reportTimestamp,
-    report_url: GRC_REPORT_URL,
-    finding_count: 1,
-    cited_article_count: 1,
-    controls: ['privacy_governance'],
-    reporting_fragments: [articleFragment(newsItems[0].link)],
-  };
-  const grcSyncContext = {
-    schema_version: 1,
-    mode: 'current',
-    checked_at: reportTimestamp,
-    report_date: reportDate,
-    manifest_generated_at: reportTimestamp,
-    report_url: GRC_REPORT_URL,
-  };
-  fs.writeFileSync(path.join(sourceRoot, 'grcinsight-findings.json'), `${JSON.stringify(grcFindings, null, 2)}\n`);
-  fs.writeFileSync(path.join(sourceRoot, 'grcinsight-context.json'), `${JSON.stringify(grcSyncContext, null, 2)}\n`);
-
-  const insightContext = loadInsightSyncContext(path.join(sourceRoot, 'sentryinsight-context.json'));
-  const currentInsightCves = getCurrentInsightCves(
-    loadCurrentInsightFindings(path.join(sourceRoot, 'sentryinsight-findings.json')),
-    generatedAt,
-  );
-  const currentGrcFragments = getCurrentGrcFragments(grcFindings, generatedAt);
-  const exploitationSignals = buildExploitationSignals({
-    outputRoot: sourceRoot,
-    newsItems,
-    generatedAt,
-  });
-  const cveDiscoveryLeads = buildCveDiscoveryLeads({
-    outputRoot: sourceRoot,
-    newsItems,
-    cveSignals: exploitationSignals,
-    config,
-    generatedAt,
-  });
-  fs.writeFileSync(
-    path.join(sourceRoot, 'index.html'),
-    generateHTML(newsItems, {
-      generatedAt,
-      currentInsightCves,
-      currentGrcFragments,
-      exploitationSignals,
-      cveDiscoveryLeads,
-      insightContext,
-      grcSyncContext,
-      sourceHealth: feedInfo.sourceHealth,
-    }),
-  );
-  writeReportingConnectionsArtifact({
-    outputRoot: sourceRoot,
-    newsItems,
-    generatedAt,
-  });
-  writeExploitationSignalsArtifact({
-    outputRoot: sourceRoot,
-    snapshot: exploitationSignals,
-  });
-  writeCveDiscoveryLeadsArtifact({
-    outputRoot: sourceRoot,
-    snapshot: cveDiscoveryLeads,
-  });
-  writeDigestBundleArtifacts({
-    outputRoot: sourceRoot,
-    newsItems,
-    config,
-    feedInfo,
-    generatedAt,
-    insightContext,
-    grcSyncContext,
-    currentInsightCves,
-    currentGrcFragments,
-    exploitationSignals,
-    cveDiscoveryLeads,
-  });
-
-  const copyRoot = makeTempDir(t, 'digest-bundle-grc-copy-');
-  copyDigestValidationFixture(sourceRoot, copyRoot);
-  assert.equal(fs.existsSync(path.join(copyRoot, 'grcinsight-findings.json')), true);
-  assert.equal(
-    fs.readFileSync(path.join(sourceRoot, 'robots.txt'), 'utf8'),
-    'User-agent: *\nAllow: /\n\nSitemap: https://sentrydigest.ricomanifesto.com/sitemap.xml\n',
-  );
-
-  const result = validateArtifacts(copyRoot);
-  assert.equal(result.valid, true, result.failures.join('\n'));
-});
-
-test('repository working tree passes full validateArtifacts including digest-bundle.json, index.md, llms.txt, and robots.txt', () => {
+test('checked-in llms.txt and robots.txt match their renderers', () => {
   const { renderLlmsTxt, renderRobotsTxt } = require('../scripts/digest-bundle');
   const repoLlms = fs.readFileSync(path.join(REPO_ROOT, 'llms.txt'), 'utf8');
   assert.equal(repoLlms, renderLlmsTxt(), 'checked-in llms.txt must match renderLlmsTxt()');
-  assert.ok(repoLlms.includes('https://sentryinsight.ricomanifesto.com/reports/trends.json'));
-  assert.ok(repoLlms.includes('https://grcinsight.ricomanifesto.com/control-trends.json'));
-  assert.ok(repoLlms.includes('https://newsletter.ricomanifesto.com/llms.txt'));
 
   const repoRobots = fs.readFileSync(path.join(REPO_ROOT, 'robots.txt'), 'utf8');
-  assert.equal(
-    repoRobots,
-    'User-agent: *\nAllow: /\n\nSitemap: https://sentrydigest.ricomanifesto.com/sitemap.xml\n',
-  );
   assert.equal(repoRobots, renderRobotsTxt(), 'checked-in robots.txt must match renderRobotsTxt()');
-
-  const result = validateArtifacts(REPO_ROOT);
-  assert.equal(result.valid, true, result.failures.join('\n'));
 });

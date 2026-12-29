@@ -43,3 +43,8 @@ declare module "sax" {
   }
   export function parser(strict: boolean): XmlParser;
 }
+
+declare module "rss-parser/lib/utils" {
+  const utils: { stripHtml(text: string): string };
+  export default utils;
+}

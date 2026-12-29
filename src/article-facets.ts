@@ -18,8 +18,8 @@ export interface RenderableArticle {
 
 export interface ArticleFacets {
   readonly severity: "Critical" | "Elevated" | "Monitor";
-  readonly tags: string[];
-  readonly vendors: string[];
+  readonly tags: ReadonlyArray<string>;
+  readonly vendors: ReadonlyArray<string>;
   readonly sourceSignal: string;
 }
 
@@ -80,6 +80,11 @@ export function safeArticleLink(value: unknown): string {
 const AI_SECURITY_TOPIC_PATTERN =
   /\b(ai|llms?|large language models?|machine learning|prompt[\s-]injection|indirect[\s-]injection|jailbreak(?:s|ing)?|jailbroken|agentic|ai agents?|coding agents?|agent skills?|mcps?|model context protocol|tool poisoning|model weights?|model distillation|model extraction|abliterated|frontier cyber(?:security)?|cyber[\s-]?defense models?|neural networks?|guardrails?)\b/i;
 
+// Zero to three words, each followed by spaces or hyphens. Two words need a
+// space between them. A dash that stands alone counts only in first position.
+const UP_TO_THREE_WORDS =
+  "(?:[\\w-]+(?:\\s[\\s-]*\\w[\\w-]*){0,2}(?:\\s[\\s-]*|(?<=[\\w-]-)))?";
+
 const AI_ELEVATED_THREAT_PATTERN = new RegExp(
   [
     "\\bactive[\\s-]+compromise\\b",
@@ -89,14 +94,14 @@ const AI_ELEVATED_THREAT_PATTERN = new RegExp(
     "\\b(?:prompt|indirect)[\\s-]+injection\\b.{0,80}\\b(?:execut(?:e|es|ed|ing|ion)|rce|exfiltrat(?:e|es|ed|ing|ion)|hijack(?:s|ed|ing)?|steal(?:s|ing)?|stolen|bypass(?:es|ed|ing)?|arbitrary\\s+(?:code|commands?)|shell\\s+commands?)\\b",
     "\\b(?:code|command)[\\s-]+execution\\b.{0,60}\\b(?:prompt|indirect)[\\s-]+injection\\b",
     "\\b(?:sandbox|isolation|container|build(?:[\\s-]+environment)?)[\\s-]+escape\\b",
-    "\\bescap(?:e|ed|es|ing)\\s+(?:[\\w-]+[\\s-]+){0,3}(?:sandbox|isolation|container|build[\\s-]+environment)\\b",
+    `\\bescap(?:e|ed|es|ing)\\s+${UP_TO_THREE_WORDS}(?:sandbox|isolation|container|build[\\s-]+environment)\\b`,
     "\\babliterated\\b",
     "\\b(?:ai[\\s-]+(?:powered|driven|assisted)|agentic)[\\s-]+(?:cyber[\\s-]?)?attacks?\\b",
     "\\b(?:malicious|poisoned|backdoored|trojanized|rogue)[\\s-]+(?:ai[\\s-]+)?(?:agent[\\s-]+)?(?:skills?|plugins?|extensions?|tools?|mcps?|mcp[\\s-]+servers?)\\b",
     "\\btool[\\s-]+poisoning\\b",
     "\\bmcp[\\s-]+(?:attack|attacks|abuse|compromise|hijack|hijacking|exploit|exploits|injection|poisoning)\\b",
     "\\b(?:model|api|llm|ai)[\\s-]+(?:key|keys|token|tokens|credential|credentials|secret|secrets)[\\s-]+(?:theft|steal(?:ing|er)?|stolen|leak(?:ed|s)?|exfiltration|harvesting)\\b",
-    "\\b(?:steal(?:s|ing)?|stolen|harvest(?:s|ing)?|exfiltrat(?:e|es|ed|ing|ion)|theft\\s+of)\\s+(?:[\\w-]+[\\s-]+){0,3}(?:model|api|llm|ai)[\\s-]+(?:keys?|tokens?|credentials?|secrets?|weights?)\\b",
+    `\\b(?:steal(?:s|ing)?|stolen|harvest(?:s|ing)?|exfiltrat(?:e|es|ed|ing|ion)|theft\\s+of)\\s+${UP_TO_THREE_WORDS}(?:model|api|llm|ai)[\\s-]+(?:keys?|tokens?|credentials?|secrets?|weights?)\\b`,
     "\\b(?:unauthorized|illicit|abusive|mass)[\\s-]+(?:model[\\s-]+)?(?:distillation|extraction)\\b",
     "\\bmodel[\\s-]+(?:distillation|extraction)[\\s-]+(?:abuse|attack|attacks|campaign|incident|theft)\\b",
     "\\binfostealer\\b",
@@ -204,7 +209,44 @@ function deriveSeverity(text: string, tags: ReadonlyArray<string>): "Critical" |
   return "Monitor";
 }
 
+interface CachedFacets {
+  readonly title: unknown;
+  readonly summary: unknown;
+  readonly source: unknown;
+  readonly link: unknown;
+  readonly facets: ArticleFacets;
+}
+
+const facetCache = new WeakMap<object, CachedFacets>();
+
+// One page render asks for the same article's facets several times. Reuse the
+// result while every field it depends on is unchanged.
 export function deriveArticleFacets(article: RenderableArticle): ArticleFacets {
+  const cached = facetCache.get(article);
+  if (
+    cached
+    && cached.title === article.title
+    && cached.summary === article.summary
+    && cached.source === article.source
+    && cached.link === article.link
+  ) {
+    return cached.facets;
+  }
+  const facets = computeArticleFacets(article);
+  // Validators also pass malformed records, and only objects can be weak keys.
+  if (Predicate.isObject(article)) {
+    facetCache.set(article, {
+      title: article.title,
+      summary: article.summary,
+      source: article.source,
+      link: article.link,
+      facets,
+    });
+  }
+  return facets;
+}
+
+function computeArticleFacets(article: RenderableArticle): ArticleFacets {
   const safeLink = safeArticleLink(article.link);
   const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
   const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;

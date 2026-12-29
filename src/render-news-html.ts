@@ -15,6 +15,7 @@ import {
   type ExploitationSignalRecord,
   type ExploitationSignalsV1,
 } from "./exploitation-signals";
+import { formatEpssLabel } from "./exploitation-signal-model";
 import type {
   CveDiscoveryLeadRecord,
   CveDiscoveryLeadsV1,
@@ -422,16 +423,17 @@ export function getSummaryPreview(summary: string): string {
   return parts ? `${parts.preview}...` : summary;
 }
 
+const articleDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "UTC",
+});
+
 export function formatArticleDate(value: Date | string | number): string {
-  const formatted = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "UTC",
-  }).format(new Date(value));
-  return `${formatted} UTC`;
+  return `${articleDateFormat.format(new Date(value))} UTC`;
 }
 
 function renderSummary(
@@ -504,8 +506,9 @@ function formatSignalAttestedPills(signal: ExploitationSignalRecord): string[] {
   if (signal.enisa_euvd.exploited) {
     pills.push("ENISA EUVD Exploited");
   }
-  if (signal.epss.percentile !== null) {
-    pills.push(`EPSS ${(signal.epss.percentile * 100).toFixed(1)}%`);
+  const epssLabel = formatEpssLabel(signal.epss);
+  if (epssLabel) {
+    pills.push(epssLabel);
   }
   if (signal.enisa_euvd.cvss_base_score !== null) {
     pills.push(
@@ -720,33 +723,33 @@ function renderEmptyState(): string {
       `;
 }
 
+const issueDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const shortDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
 function formatIssueDate(date: Date | string | number): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(date));
+  return issueDateFormat.format(new Date(date));
 }
 
 function formatUtcTime(date: Date | string | number): string {
   const value = new Date(date);
   const hours = String(value.getUTCHours()).padStart(2, "0");
   const minutes = String(value.getUTCMinutes()).padStart(2, "0");
-  const issueDay = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(value);
+  const issueDay = shortDateFormat.format(value);
   return `${hours}:${minutes} UTC · ${issueDay}`;
 }
 
 function formatIssueShortDate(issueDate: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${issueDate}T00:00:00.000Z`));
+  return shortDateFormat.format(new Date(`${issueDate}T00:00:00.000Z`));
 }
 
 function renderIssueStrip(

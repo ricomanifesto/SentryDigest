@@ -73,6 +73,7 @@ var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
 var import_reporting_connections = require("./reporting-connections");
 var import_exploitation_signals = require("./exploitation-signals");
+var import_exploitation_signal_model = require("./exploitation-signal-model");
 var import_cve_discovery_leads = require("./cve-discovery-leads");
 var DIGEST_BUNDLE_SCHEMA_VERSION = 1;
 var SENTRYSEARCH_URL = "https://sentrysearch.ricomanifesto.com/";
@@ -521,8 +522,9 @@ function formatMarkdownSignalAttestations(signal) {
   if (signal.enisa_euvd.exploited) {
     details.push("ENISA EUVD Exploited");
   }
-  if (signal.epss.percentile !== null) {
-    details.push(`EPSS ${(signal.epss.percentile * 100).toFixed(1)}%`);
+  const epssLabel = (0, import_exploitation_signal_model.formatEpssLabel)(signal.epss);
+  if (epssLabel) {
+    details.push(epssLabel);
   }
   if (signal.enisa_euvd.cvss_base_score !== null) {
     details.push(

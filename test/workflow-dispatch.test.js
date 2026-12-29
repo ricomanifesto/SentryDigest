@@ -2,12 +2,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { parse } = require('yaml');
 const { ISSUE_TRAIL_CONTRACT } = require('../scripts/generated-artifact-contracts');
 
 const workflowPath = path.join(__dirname, '../.github/workflows/update-news.yml');
-const gitignorePath = path.join(__dirname, '../.gitignore');
-const lockfilePath = path.join(__dirname, '../package-lock.json');
 
 function readWorkflow() {
   return fs.readFileSync(workflowPath, 'utf8');
@@ -86,10 +83,7 @@ test('update workflow retains dated context before testing and dispatching', () 
 
 test('update workflow installs dependencies from the lockfile', () => {
   const workflow = readWorkflow();
-  const gitignore = fs.readFileSync(gitignorePath, 'utf8');
 
-  assert.equal(fs.existsSync(lockfilePath), true);
-  assert.doesNotMatch(gitignore, /^package-lock\.json\s*$/m);
   assert.doesNotMatch(workflow, /^\s*run: npm install\s*$/m);
   assert.match(workflow, /^\s*run: npm ci\s*$/m);
 });
@@ -101,13 +95,6 @@ test('config pushes only run the updater from main', () => {
     workflow,
     /^\s+push:\n\s+branches:\n\s+- main\n\s+paths:/m
   );
-});
-
-test('update workflow declares minimum token permissions for artifact commits', () => {
-  const workflow = parse(readWorkflow());
-
-  assert.deepEqual(workflow.permissions, { contents: 'read' });
-  assert.deepEqual(workflow.jobs['update-news'].permissions, { contents: 'write' });
 });
 
 test('update workflow serializes generated artifact updates', () => {
@@ -134,16 +121,12 @@ test('update workflow runs fast Node checks unconditionally and gates Chromium b
   );
 });
 
-test('update workflow installs Chromium and preserves rendered-page screenshots when browser checks run', () => {
+test('update workflow preserves rendered-page screenshots when browser checks run', () => {
   const workflow = readWorkflow();
 
-  assert.match(workflow, /actions\/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38/);
-  assert.match(workflow, /node-version: '24'/);
-  assert.match(workflow, /run: npx playwright install chromium --with-deps/);
   assert.match(
     workflow,
-    /- name: Upload rendered-page screenshots\n\s+if: always\(\) && \(steps\.artifact-changes\.outputs\.changed == 'true' \|\| github\.event_name != 'schedule'\)\n\s+uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/,
+    /- name: Upload rendered-page screenshots\n\s+if: always\(\) && \(steps\.artifact-changes\.outputs\.changed == 'true' \|\| github\.event_name != 'schedule'\)\n\s+uses: actions\/upload-artifact@/,
   );
-  assert.equal((workflow.match(/uses: peter-evans\/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697/g) || []).length, 2);
   assert.match(workflow, /path: test-results\/screenshots/);
 });

@@ -76,6 +76,8 @@ See the [architecture](ARCHITECTURE.md) for the data flow and [design decisions]
 
 GitHub Actions runs every three hours, after source-configuration changes on `main`, or by manual trigger. Every run rebuilds and runs fast Node unit, syntax, and artifact checks; Chromium installation and Playwright browser checks run whenever tracked digest artifacts change or on push/manual runs. When the output changes, the workflow commits the generated files and tells SentryInsight and GRCInsight that a new digest is ready.
 
+The publish job runs `npm test` on the exact commit before it goes live. After a successful update, the Validate workflow repeats only the dependency audit and `npm run check:source`. Pushes, pull requests and failed updates still run the full check.
+
 The cross-repository article-link rules live in [`contracts/README.md`](contracts/README.md).
 
 ## Validation

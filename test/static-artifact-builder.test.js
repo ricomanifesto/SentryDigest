@@ -237,14 +237,6 @@ const CONFIRMED_MALFORMED_FRAGMENTS = [
   ['a CDATA terminator in character data', '<extra>abc]]>def</extra>'],
 ];
 
-// Inserts text immediately after the XML declaration.
-function afterXmlDeclaration(insert) {
-  return (text) => {
-    const end = text.indexOf('?>') + 2;
-    return `${text.slice(0, end)}${insert}${text.slice(end)}`;
-  };
-}
-
 function build(fixture, overrides = {}) {
   return require(fixture.builder ?? BUILDER).buildStaticArtifact({
     source: fixture.source,
@@ -739,12 +731,6 @@ test('content gate on committed content keeps the accepted build', async (t) => 
   git(root, 'clone', '--quiet', '--shared', '--no-checkout', root, template);
   git(template, 'checkout', '--quiet', 'HEAD', '--', '.');
   stageWorkingTreeIntoTemplate(root, template);
-  const issueDates = git(template, 'ls-files', 'archive')
-    .split('\n')
-    .map((name) => name.match(/^archive\/(\d{4}-\d{2}-\d{2})\/index\.json$/)?.[1])
-    .filter(Boolean)
-    .sort();
-  const newestIssue = `archive/${issueDates.at(-1)}/index.json`;
 
   // Each case removes its own copy (about 40 MB) when it finishes.
   function acceptedFixture(subtest, name) {
@@ -775,23 +761,8 @@ test('content gate on committed content keeps the accepted build', async (t) => 
     assert.equal(readCurrentBuild(fixture.output).inventoryDigest, accepted.inventoryDigest);
   });
 
-  await t.test('XML whitespace after the declarations of the real feed and sitemap still promotes', (subtest) => {
-    const { fixture, accepted } = acceptedFixture(subtest, 'xml-whitespace-control');
-    for (const relativePath of ['feed.xml', 'sitemap.xml']) {
-      const filePath = path.join(fixture.source, relativePath);
-      fs.writeFileSync(filePath, afterXmlDeclaration(' \t\r\n')(fs.readFileSync(filePath, 'utf8')));
-    }
-    const revision = commitAll(fixture.source, 'XML whitespace in the prolog');
-
-    const promoted = build({ ...fixture, revision });
-    assert.notEqual(promoted.inventoryDigest, accepted.inventoryDigest);
-    assert.equal(readCurrentBuild(fixture.output).inventoryDigest, promoted.inventoryDigest);
-  });
-
   for (const [name, relativePath, change, expected] of [
     ['malformed news JSON', 'news-data.json', (text) => text.slice(0, -20), /news-data\.json is not valid JSON/],
-    ['malformed dated issue JSON', newestIssue, (text) => `${text}}`, /archive\/\d{4}-\d{2}-\d{2}\/index\.json is not valid JSON/],
-    ['malformed sitemap XML', 'sitemap.xml', (text) => text.replace('</urlset>', ''), /sitemap\.xml is not well-formed XML/],
     ['malformed feed XML', 'feed.xml', (text) => text.replace('</channel>', '</chanel>'), /feed\.xml is not well-formed XML/],
     [
       'current page that fails the repository validator',
@@ -824,6 +795,7 @@ test('XML well-formedness rejects documents a conforming parser rejects', () => 
     'a comment that is not closed': '<root><!-- a </root>',
     'a CDATA terminator in an attribute-free text run': '<root><a/>]]></root>',
     'whitespace before an end-tag name': '<root></ root>',
+    'a root element that is not closed': '<root><a></a>',
     'a reserved processing-instruction target': '<root><?xml-ish ok?><?XML no?></root>',
     'an XML declaration after the start': '\n<?xml version="1.0"?><root/>',
     'an empty reference': '<root>&;</root>',

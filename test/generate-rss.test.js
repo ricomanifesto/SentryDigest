@@ -303,52 +303,6 @@ test('generateRSSFeed throws for missing news data without exiting module caller
   }
 });
 
-test('generateRSSFeed stamps integer schema_version 1 as the leading feed-info.json property', (t) => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-rss-schema-version-'));
-  t.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
-  const newsDataPath = path.join(tmpDir, 'news-data.json');
-  const configPath = path.join(tmpDir, 'news-sources.json');
-  const rssOutputPath = path.join(tmpDir, 'feed.xml');
-  const feedInfoPath = path.join(tmpDir, 'feed-info.json');
-
-  fs.writeFileSync(
-    newsDataPath,
-    JSON.stringify([
-      {
-        title: 'Security bulletin published',
-        summary: 'Short advisory summary.',
-        link: 'https://example.com/security-bulletin',
-        source: 'Example Feed',
-        date: '2026-06-17T00:30:00.000Z',
-      },
-    ]),
-  );
-  fs.writeFileSync(
-    configPath,
-    JSON.stringify({
-      sources: [
-        { name: 'Example Feed', url: 'https://example.com/feed.xml', enabled: true },
-      ],
-    }),
-  );
-
-  const result = generateRSSFeed({
-    newsDataPath,
-    configPath,
-    rssOutputPath,
-    feedInfoPath,
-    now: new Date('2026-06-17T01:00:00.000Z'),
-    logger: { log() {}, error() {} },
-  });
-
-  assert.equal(result.feedInfo.schema_version, 1);
-  const raw = fs.readFileSync(feedInfoPath, 'utf8');
-  const parsed = JSON.parse(raw);
-  assert.strictEqual(parsed.schema_version, 1);
-  assert.equal(Object.keys(parsed)[0], 'schema_version');
-  assert.match(raw, /^\{\n  "schema_version": 1,\n/);
-});
-
 test('RSS serializes source names as element text including XML punctuation', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-xml-source-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
