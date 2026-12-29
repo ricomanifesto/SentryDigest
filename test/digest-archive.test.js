@@ -1,10 +1,12 @@
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
 const {
+  RENDERER_DIGEST_FILES,
   articleFragment,
   refreshArchivePresentation,
   writeDigestArchive,
@@ -268,6 +270,27 @@ test('incremental archive presentation skips unchanged writes, reacts to mutatio
   // Corrupt cache file degrades silently and still produces valid output.
   fs.writeFileSync(path.join(cacheDir, 'digest-archive-v1.json'), '{not-valid-json');
   assert.doesNotThrow(() => refreshArchivePresentation(root));
+});
+
+test('archive render cache key covers every local module behind a cached page', () => {
+  const repoRoot = path.resolve(__dirname, '..');
+  // digest-archive also writes other artifacts. These modules never reach a cached page or its summary.
+  const unrelatedModules = [
+    'scripts/cve-discovery-leads.js',
+    'scripts/digest-bundle.js',
+    'scripts/grc-sync-context.js',
+  ];
+  // A fresh process loads only digest-archive, so modules used elsewhere in this file do not count.
+  const output = execFileSync(
+    process.execPath,
+    ['-e', "require('./scripts/digest-archive'); console.log(JSON.stringify(Object.keys(require.cache)))"],
+    { cwd: repoRoot, encoding: 'utf8' },
+  );
+  const loaded = JSON.parse(output)
+    .map((filePath) => path.relative(repoRoot, filePath).split(path.sep).join('/'))
+    .filter((filePath) => !filePath.split('/').includes('node_modules'));
+
+  assert.deepEqual(loaded.sort(), [...RENDERER_DIGEST_FILES, ...unrelatedModules].sort());
 });
 
 test('dated digest archive sitemap includes archive index once between homepage and sorted dated issues', (t) => {
