@@ -2,29 +2,27 @@ const assert = require('node:assert/strict');
 const childProcess = require('node:child_process');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 
-const BUILDER = path.join(__dirname, '..', 'scripts', 'build-static-artifact.js');
 const {
   DEPLOY_CONFIG,
   assertWellFormedXml,
   classifyTrackedPath,
   readCurrentBuild,
 } = require('../scripts/build-static-artifact');
-
-const GIT_ENV = {
-  ...process.env,
-  GIT_CONFIG_GLOBAL: os.devNull,
-  GIT_CONFIG_NOSYSTEM: '1',
-  GIT_AUTHOR_NAME: 'Fixture',
-  GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
-  GIT_COMMITTER_NAME: 'Fixture',
-  GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
-  GIT_AUTHOR_DATE: '2026-01-02T00:00:00Z',
-  GIT_COMMITTER_DATE: '2026-01-02T00:00:00Z',
-};
+const {
+  BUILDER,
+  GIT_ENV,
+  build,
+  commitAll,
+  git,
+  listFiles,
+  makeTempDir,
+  snapshot,
+  stageWorkingTreeIntoTemplate,
+  writeFile,
+} = require('./static-artifact-fixture');
 
 const PUBLIC_FILES = {
   'index.html': '<!doctype html><title>SentryDigest</title><article id="reporting-0123456789ab"></article>\n',
@@ -78,92 +76,11 @@ const PRIVATE_OR_SOURCE_FILES = {
   'package.json': '{"name":"fixture"}\n',
   'package-lock.json': '{}\n',
   'playwright.config.js': 'module.exports = {};\n',
-  // Local fake of the repository validator; real content runs the real one below.
+  // Local fake of the repository validator; static-artifact-content-gate.test.js runs the real one.
   'scripts/validate-artifacts.js': 'exports.validateArtifacts = () => ({ valid: true, failures: [] });\n',
   'test/example.test.js': '// test\n',
   'tests/browser/example.spec.js': '// spec\n',
 };
-
-function git(cwd, ...args) {
-  return childProcess.execFileSync('git', args, { cwd, env: GIT_ENV, encoding: 'utf8' }).trim();
-}
-
-function gitRaw(cwd, ...args) {
-  return childProcess.execFileSync('git', args, { cwd, env: GIT_ENV, encoding: 'utf8' });
-}
-
-function stageWorkingTreeIntoTemplate(sourceRoot, templateDir) {
-  const diffTokens = gitRaw(sourceRoot, 'diff', '--name-status', '-z', 'HEAD').split('\0');
-  let staged = false;
-  for (let i = 0; i < diffTokens.length; ) {
-    const status = diffTokens[i++];
-    if (!status) break;
-    if (status.startsWith('R') || status.startsWith('C')) {
-      const oldPath = diffTokens[i++];
-      const newPath = diffTokens[i++];
-      if (status.startsWith('R') && oldPath) {
-        fs.rmSync(path.join(templateDir, oldPath), { force: true });
-        staged = true;
-      }
-      if (newPath) {
-        const sourcePath = path.join(sourceRoot, newPath);
-        if (fs.existsSync(sourcePath) && fs.lstatSync(sourcePath).isFile()) {
-          writeFile(templateDir, newPath, fs.readFileSync(sourcePath));
-          staged = true;
-        }
-      }
-      continue;
-    }
-    const relativePath = diffTokens[i++];
-    if (!relativePath) break;
-    if (status === 'D') {
-      fs.rmSync(path.join(templateDir, relativePath), { force: true });
-      staged = true;
-      continue;
-    }
-    const sourcePath = path.join(sourceRoot, relativePath);
-    if (fs.existsSync(sourcePath) && fs.lstatSync(sourcePath).isFile()) {
-      writeFile(templateDir, relativePath, fs.readFileSync(sourcePath));
-      staged = true;
-    }
-  }
-
-  const untrackedPaths = gitRaw(sourceRoot, 'ls-files', '--others', '--exclude-standard', '-z')
-    .split('\0')
-    .filter(Boolean);
-  for (const relativePath of untrackedPaths) {
-    if (classifyTrackedPath(relativePath) !== 'include') {
-      continue;
-    }
-    const sourcePath = path.join(sourceRoot, relativePath);
-    if (fs.existsSync(sourcePath) && fs.lstatSync(sourcePath).isFile()) {
-      writeFile(templateDir, relativePath, fs.readFileSync(sourcePath));
-      staged = true;
-    }
-  }
-
-  if (staged && git(templateDir, 'status', '--porcelain')) {
-    commitAll(templateDir, 'stage uncommitted working tree state for disposable content gate');
-  }
-}
-
-function writeFile(root, relativePath, contents) {
-  const filePath = path.join(root, relativePath);
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, contents);
-}
-
-function makeTempDir(t, prefix) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  return dir;
-}
-
-function commitAll(source, message) {
-  git(source, 'add', '--all');
-  git(source, 'commit', '--quiet', '--no-gpg-sign', '-m', message);
-  return git(source, 'rev-parse', 'HEAD');
-}
 
 // Install a separate, trusted copy of the production builder. Test fixtures
 // supply known validator bytes directly, never by deriving trust from --source.
@@ -208,26 +125,6 @@ function createSource(t) {
   };
 }
 
-function listFiles(root) {
-  const files = [];
-  const visit = (directory) => {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const entryPath = path.join(directory, entry.name);
-      if (entry.isDirectory()) visit(entryPath);
-      else files.push(path.relative(root, entryPath).split(path.sep).join('/'));
-    }
-  };
-  if (fs.existsSync(root)) visit(root);
-  return files.sort();
-}
-
-function snapshot(root) {
-  return Object.fromEntries(listFiles(root).map((relativePath) => [
-    relativePath,
-    crypto.createHash('sha256').update(fs.readFileSync(path.join(root, relativePath))).digest('hex'),
-  ]));
-}
-
 // Independently confirmed to pass the earlier checker and the repository
 // validator inside the real sitemap.
 const CONFIRMED_MALFORMED_FRAGMENTS = [
@@ -236,24 +133,6 @@ const CONFIRMED_MALFORMED_FRAGMENTS = [
   ['a double hyphen inside a comment', '<!-- a--b -->'],
   ['a CDATA terminator in character data', '<extra>abc]]>def</extra>'],
 ];
-
-// Inserts text immediately after the XML declaration.
-function afterXmlDeclaration(insert) {
-  return (text) => {
-    const end = text.indexOf('?>') + 2;
-    return `${text.slice(0, end)}${insert}${text.slice(end)}`;
-  };
-}
-
-function build(fixture, overrides = {}) {
-  return require(fixture.builder ?? BUILDER).buildStaticArtifact({
-    source: fixture.source,
-    revision: fixture.revision,
-    output: fixture.output,
-    receipts: fixture.receipts,
-    ...overrides,
-  });
-}
 
 test('publishes exactly the allowlisted files tracked at the pinned revision', (t) => {
   const fixture = createSource(t);
@@ -729,86 +608,6 @@ test('every validator dependency must be a regular file inside the trusted insta
   fs.symlinkSync(other, path.dirname(trusted), 'dir');
   refused();
   assert.equal(fs.existsSync(path.join(fixture.output, 'current.json')), false);
-});
-
-// Real committed content and the real repository validator, from a disposable clone.
-test('content gate on committed content keeps the accepted build', async (t) => {
-  const root = path.join(__dirname, '..');
-  const workspace = makeTempDir(t, 'digest-content-');
-  const template = path.join(workspace, 'template');
-  git(root, 'clone', '--quiet', '--shared', '--no-checkout', root, template);
-  git(template, 'checkout', '--quiet', 'HEAD', '--', '.');
-  stageWorkingTreeIntoTemplate(root, template);
-  const issueDates = git(template, 'ls-files', 'archive')
-    .split('\n')
-    .map((name) => name.match(/^archive\/(\d{4}-\d{2}-\d{2})\/index\.json$/)?.[1])
-    .filter(Boolean)
-    .sort();
-  const newestIssue = `archive/${issueDates.at(-1)}/index.json`;
-
-  // Each case removes its own copy (about 40 MB) when it finishes.
-  function acceptedFixture(subtest, name) {
-    subtest.after(() => fs.rmSync(path.join(workspace, name), { recursive: true, force: true }));
-    const source = path.join(workspace, name, 'source');
-    fs.cpSync(template, source, { recursive: true, verbatimSymlinks: true });
-    const fixture = {
-      workspace: path.join(workspace, name),
-      source,
-      revision: git(source, 'rev-parse', 'HEAD'),
-      output: path.join(workspace, name, 'store'),
-      receipts: path.join(workspace, name, 'receipts'),
-    };
-    const accepted = build(fixture);
-    return { fixture, accepted, before: snapshot(fixture.output) };
-  }
-
-  function commitChange(fixture, relativePath, change) {
-    const filePath = path.join(fixture.source, relativePath);
-    fs.writeFileSync(filePath, change(fs.readFileSync(filePath, 'utf8')));
-    return commitAll(fixture.source, `change ${relativePath}`);
-  }
-
-  await t.test('the committed content passes the real validator before promotion', (subtest) => {
-    const { fixture, accepted } = acceptedFixture(subtest, 'accepted');
-    const receipt = JSON.parse(fs.readFileSync(accepted.receiptPath, 'utf8'));
-    assert.ok(receipt.commands.some((command) => command.argv.join(' ').includes('validate-artifacts.js')));
-    assert.equal(readCurrentBuild(fixture.output).inventoryDigest, accepted.inventoryDigest);
-  });
-
-  await t.test('XML whitespace after the declarations of the real feed and sitemap still promotes', (subtest) => {
-    const { fixture, accepted } = acceptedFixture(subtest, 'xml-whitespace-control');
-    for (const relativePath of ['feed.xml', 'sitemap.xml']) {
-      const filePath = path.join(fixture.source, relativePath);
-      fs.writeFileSync(filePath, afterXmlDeclaration(' \t\r\n')(fs.readFileSync(filePath, 'utf8')));
-    }
-    const revision = commitAll(fixture.source, 'XML whitespace in the prolog');
-
-    const promoted = build({ ...fixture, revision });
-    assert.notEqual(promoted.inventoryDigest, accepted.inventoryDigest);
-    assert.equal(readCurrentBuild(fixture.output).inventoryDigest, promoted.inventoryDigest);
-  });
-
-  for (const [name, relativePath, change, expected] of [
-    ['malformed news JSON', 'news-data.json', (text) => text.slice(0, -20), /news-data\.json is not valid JSON/],
-    ['malformed dated issue JSON', newestIssue, (text) => `${text}}`, /archive\/\d{4}-\d{2}-\d{2}\/index\.json is not valid JSON/],
-    ['malformed sitemap XML', 'sitemap.xml', (text) => text.replace('</urlset>', ''), /sitemap\.xml is not well-formed XML/],
-    ['malformed feed XML', 'feed.xml', (text) => text.replace('</channel>', '</chanel>'), /feed\.xml is not well-formed XML/],
-    [
-      'current page that fails the repository validator',
-      'index.html',
-      (text) => text.replace('id="reporting-', 'id="broken-'),
-      /failed scripts\/validate-artifacts\.js.*must expose stable id/s,
-    ],
-  ]) {
-    await t.test(`${name} fails and keeps the accepted build`, (subtest) => {
-      const { fixture, accepted, before } = acceptedFixture(subtest, name.replaceAll(' ', '-'));
-      const revision = commitChange(fixture, relativePath, change);
-
-      assert.throws(() => build({ ...fixture, revision }), expected);
-      assert.deepEqual(snapshot(fixture.output), before);
-      assert.equal(readCurrentBuild(fixture.output).inventoryDigest, accepted.inventoryDigest);
-    });
-  }
 });
 
 test('XML well-formedness rejects documents a conforming parser rejects', () => {
