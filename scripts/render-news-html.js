@@ -297,16 +297,16 @@ function getSummaryPreview(summary) {
   const parts = getSummaryParts(summary);
   return parts ? `${parts.preview}...` : summary;
 }
+var articleDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "UTC"
+});
 function formatArticleDate(value) {
-  const formatted = new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "UTC"
-  }).format(new Date(value));
-  return `${formatted} UTC`;
+  return `${articleDateFormat.format(new Date(value))} UTC`;
 }
 function renderSummary(summary, index, options = {}) {
   if (!summary) {
@@ -527,31 +527,29 @@ function renderEmptyState() {
         </div>
       `;
 }
+var issueDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC"
+});
+var shortDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC"
+});
 function formatIssueDate(date) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC"
-  }).format(new Date(date));
+  return issueDateFormat.format(new Date(date));
 }
 function formatUtcTime(date) {
   const value = new Date(date);
   const hours = String(value.getUTCHours()).padStart(2, "0");
   const minutes = String(value.getUTCMinutes()).padStart(2, "0");
-  const issueDay = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC"
-  }).format(value);
+  const issueDay = shortDateFormat.format(value);
   return `${hours}:${minutes} UTC · ${issueDay}`;
 }
 function formatIssueShortDate(issueDate) {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC"
-  }).format(/* @__PURE__ */ new Date(`${issueDate}T00:00:00.000Z`));
+  return shortDateFormat.format(/* @__PURE__ */ new Date(`${issueDate}T00:00:00.000Z`));
 }
 function renderIssueStrip(totalItems, sourceCount, generatedAt, retained = false) {
   const issueDate = new Date(generatedAt);

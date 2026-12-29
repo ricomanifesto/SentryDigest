@@ -18,8 +18,8 @@ export interface RenderableArticle {
 
 export interface ArticleFacets {
   readonly severity: "Critical" | "Elevated" | "Monitor";
-  readonly tags: string[];
-  readonly vendors: string[];
+  readonly tags: ReadonlyArray<string>;
+  readonly vendors: ReadonlyArray<string>;
   readonly sourceSignal: string;
 }
 
@@ -209,7 +209,44 @@ function deriveSeverity(text: string, tags: ReadonlyArray<string>): "Critical" |
   return "Monitor";
 }
 
+interface CachedFacets {
+  readonly title: unknown;
+  readonly summary: unknown;
+  readonly source: unknown;
+  readonly link: unknown;
+  readonly facets: ArticleFacets;
+}
+
+const facetCache = new WeakMap<object, CachedFacets>();
+
+// One page render asks for the same article's facets several times. Reuse the
+// result while every field it depends on is unchanged.
 export function deriveArticleFacets(article: RenderableArticle): ArticleFacets {
+  const cached = facetCache.get(article);
+  if (
+    cached
+    && cached.title === article.title
+    && cached.summary === article.summary
+    && cached.source === article.source
+    && cached.link === article.link
+  ) {
+    return cached.facets;
+  }
+  const facets = computeArticleFacets(article);
+  // Validators also pass malformed records, and only objects can be weak keys.
+  if (Predicate.isObject(article)) {
+    facetCache.set(article, {
+      title: article.title,
+      summary: article.summary,
+      source: article.source,
+      link: article.link,
+      facets,
+    });
+  }
+  return facets;
+}
+
+function computeArticleFacets(article: RenderableArticle): ArticleFacets {
   const safeLink = safeArticleLink(article.link);
   const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
   const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;

@@ -158,7 +158,25 @@ function deriveSeverity(text, tags) {
   }
   return "Monitor";
 }
+var facetCache = /* @__PURE__ */ new WeakMap();
 function deriveArticleFacets(article) {
+  const cached = facetCache.get(article);
+  if (cached && cached.title === article.title && cached.summary === article.summary && cached.source === article.source && cached.link === article.link) {
+    return cached.facets;
+  }
+  const facets = computeArticleFacets(article);
+  if (import_effect_runtime.Predicate.isObject(article)) {
+    facetCache.set(article, {
+      title: article.title,
+      summary: article.summary,
+      source: article.source,
+      link: article.link,
+      facets
+    });
+  }
+  return facets;
+}
+function computeArticleFacets(article) {
   const safeLink = safeArticleLink(article.link);
   const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
   const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
