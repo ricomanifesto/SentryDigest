@@ -193,6 +193,17 @@ test('the static builder excludes the publication tooling from the payload', () 
   }
 });
 
+test('the unit suite runs every publication kit test file in its own process', () => {
+  const kitTests = fs.readdirSync(path.join(ROOT, 'publication/test')).filter((name) => name.endsWith('.test.js')).sort();
+  assert.ok(kitTests.length > 0);
+  const wrappers = fs.readdirSync(__dirname).filter((name) => /^publication-kit-.*\.test\.js$/.test(name)).sort();
+  assert.deepEqual(wrappers, kitTests.map((name) => `publication-kit-${name}`));
+  for (const name of kitTests) {
+    const required = [...read(`test/publication-kit-${name}`).matchAll(/^require\('(\.\.\/publication\/test\/[^']+)'\);$/gm)];
+    assert.deepEqual(required.map((match) => match[1]), [`../publication/test/${name.replace(/\.js$/, '')}`], name);
+  }
+});
+
 test('the publisher workflow is serialized, explicit and keeps its job token read-only', () => {
   const workflow = read('.github/workflows/publish-production.yml');
   assert.match(workflow, /^on:\n {2}workflow_call:/m);
