@@ -20,6 +20,7 @@ import {
   assertCurrentInsightFindings,
   CURRENT_FINDINGS_URL,
   insightEditionUrl,
+  readPublishedInsightFindings,
   getCurrentInsightCves,
   type CurrentInsightFindings,
 } from "./current-insight-findings";
@@ -216,7 +217,7 @@ const fetchCurrentManifestOnce = Effect.fn("syncInsightFindings.fetchOnce")(
       monotonicNow,
     );
     const manifest = yield* Effect.try({
-      try: () => assertCurrentInsightFindings(JSON.parse(manifestText) as unknown),
+      try: () => readPublishedInsightFindings(JSON.parse(manifestText) as unknown),
       catch: (error) =>
         new FeedPolicyError({
           url: CURRENT_FINDINGS_URL,

@@ -39,7 +39,8 @@ __export(current_insight_findings_exports, {
   getCurrentInsightCves: () => getCurrentInsightCves,
   insightEditionHref: () => insightEditionHref,
   insightEditionUrl: () => insightEditionUrl,
-  loadCurrentInsightFindings: () => loadCurrentInsightFindings
+  loadCurrentInsightFindings: () => loadCurrentInsightFindings,
+  readPublishedInsightFindings: () => readPublishedInsightFindings
 });
 module.exports = __toCommonJS(current_insight_findings_exports);
 var import_node_fs = __toESM(require("node:fs"));
@@ -135,6 +136,9 @@ function assertCurrentInsightFindings(value) {
   }
   return value;
 }
+function readPublishedInsightFindings(value) {
+  return assertCurrentInsightFindings((0, import_effect_runtime.keepKeys)(value, EXPECTED_KEYS));
+}
 function getCurrentInsightCves(value, generatedAt = /* @__PURE__ */ new Date()) {
   const manifest = assertCurrentInsightFindings(value);
   const generatedDate = new Date(generatedAt);
@@ -191,5 +195,6 @@ function insightEditionHref(destination, editions) {
   getCurrentInsightCves,
   insightEditionHref,
   insightEditionUrl,
-  loadCurrentInsightFindings
+  loadCurrentInsightFindings,
+  readPublishedInsightFindings
 });

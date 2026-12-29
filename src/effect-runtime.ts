@@ -388,6 +388,13 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
   return Predicate.isObject(value) && !Array.isArray(value);
 }
 
+/** Drops the keys of an object that are not listed, keeping its key order. */
+export function keepKeys(value: unknown, keys: readonly string[]): unknown {
+  return isPlainObject(value)
+    ? Object.fromEntries(Object.entries(value).filter(([key]) => keys.includes(key)))
+    : value;
+}
+
 export function extractErrorMessage(error: unknown): string {
   if (error instanceof Error) {
     return error.message;

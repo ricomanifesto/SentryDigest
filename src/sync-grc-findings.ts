@@ -19,6 +19,7 @@ import {
   assertCurrentGrcFindings,
   CURRENT_GRC_FINDINGS_URL,
   getCurrentGrcFragments,
+  readPublishedGrcFindings,
   type CurrentGrcFindings,
 } from "./current-grc-findings";
 import {
@@ -202,7 +203,7 @@ const fetchCurrentGrcManifestOnce = Effect.fn("syncGrcFindings.fetchOnce")(
     );
 
     return yield* Effect.try({
-      try: () => assertCurrentGrcFindings(payload),
+      try: () => readPublishedGrcFindings(payload),
       catch: (error) =>
         new FeedPolicyError({
           url: CURRENT_GRC_FINDINGS_URL,
