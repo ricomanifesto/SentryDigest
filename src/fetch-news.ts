@@ -515,10 +515,12 @@ export const fetchFeedXmlEffect = Effect.fn("fetchFeedXml")(function* (
             const encoding = response.headers["content-encoding"]?.toLowerCase() || "identity";
             const createDecoder = FEED_DECODERS.get(encoding);
             if (encoding !== "identity" && !createDecoder) {
+              // The server chooses this value, so only plain characters reach the log.
+              const shown = encoding.replace(/[^a-z0-9,. _-]+/g, "?").slice(0, 40);
               failWith(
                 new FeedPolicyError({
                   url: url.toString(),
-                  message: "Feed returned unsupported content encoding",
+                  message: `Feed returned unsupported content encoding "${shown}"`,
                 }),
               );
               return;

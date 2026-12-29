@@ -1,8 +1,11 @@
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
 const { once } = require('node:events');
+const fs = require('node:fs');
 const http = require('node:http');
 const net = require('node:net');
+const os = require('node:os');
+const path = require('node:path');
 const test = require('node:test');
 const zlib = require('node:zlib');
 
@@ -13,6 +16,7 @@ const {
   fetchFeedXmlEffect,
   fetchNewsSnapshot,
   fetchRSSFeed,
+  writeGeneratedNewsArtifacts,
 } = require('../scripts/fetch-news');
 
 const URL_BASE = 'http://feeds.example.com';
@@ -51,7 +55,11 @@ async function serveFeeds(t, handler) {
     return socket;
   };
   const request = http.request;
-  t.mock.method(http, 'request', (url, options, callback) => request(url, { ...options, agent }, callback));
+  t.mock.method(http, 'request', (url, options, callback) => request(url, { ...options, agent }, (response) => {
+    // Some header values cannot be sent by Node's server, so tests can set them here.
+    if (seen.encoding !== undefined) response.headers['content-encoding'] = seen.encoding;
+    callback(response);
+  }));
   for (const name of ['createGunzip', 'createBrotliDecompress']) {
     const create = zlib[name];
     t.mock.method(zlib, name, (...args) => {
@@ -124,6 +132,58 @@ test('other and combined encodings are still refused', async (t) => {
   }
   assert.equal(seen.requests.length, encodings.length);
   assert.equal(seen.decoders.length, 0);
+  await seen.assertReleased();
+});
+
+test('a refused encoding is named in the log as short plain text', async (t) => {
+  const cases = [
+    ['Deflate', 'deflate'],
+    ['gzip, br', 'gzip, br'],
+    ['x'.repeat(5000), 'x'.repeat(40)],
+    ['zstd\r\n::error::Example\n##[warning]Example', 'zstd?error?example?warning?example'],
+    ['\u001b[31m%0A\u0085\u2028"$(id)`', '?31m?0a?id?'],
+  ];
+  const seen = await serveFeeds(t, (request, response) => reply(response, undefined, XML));
+  for (const [encoding, shown] of cases) {
+    seen.encoding = encoding;
+    await assert.rejects(fetchFeedXml(URL_BASE), { message: `Feed returned unsupported content encoding "${shown}"` });
+  }
+  await seen.assertReleased();
+});
+
+test('a refused encoding is logged once and stays out of the published files', async (t) => {
+  const seen = await serveFeeds(t, (request, response) =>
+    reply(response, request.url === '/refused' ? 'marker-encoding' : undefined, XML));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sentrydigest-encoding-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const sources = ['refused', 'plain'].map(name => ({ name, url: `${URL_BASE}/${name}`, enabled: true, lastContributedAt: null }));
+  const sourceConfig = { config: { sources, settings: { maxNewsItems: 10 } }, enabledRssSources: sources, maxNewsItems: 10 };
+  const now = new Date('2026-11-23T13:00:00Z');
+  const errors = [];
+  const snapshot = await fetchNewsSnapshot({
+    sourceConfig,
+    now,
+    logger: { error: (...args) => errors.push(args.join(' ')), log() {} },
+  });
+  assert.deepEqual(errors, ['Error fetching from refused: Feed returned unsupported content encoding "marker-encoding"']);
+
+  writeGeneratedNewsArtifacts({
+    newsItems: snapshot.newsItems,
+    sourceContributions: snapshot.sourceContributions,
+    sourceConfig,
+    now,
+    indexHtmlPath: path.join(root, 'index.html'),
+    newsDataPath: path.join(root, 'news-data.json'),
+    configPath: path.join(root, 'config/news-sources.json'),
+    logger: { log() {} },
+  });
+  const files = fs.readdirSync(root, { recursive: true }).map(name => path.join(root, name)).filter(file => fs.statSync(file).isFile());
+  for (const name of ['index.html', 'news-data.json', 'digest-bundle.json', 'index.md', 'news-sources.json']) {
+    assert.ok(files.some(file => path.basename(file) === name), name);
+  }
+  for (const file of files) {
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /marker-encoding|unsupported content encoding/, file);
+  }
   await seen.assertReleased();
 });
 

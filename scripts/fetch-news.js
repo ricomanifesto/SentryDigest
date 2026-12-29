@@ -399,10 +399,11 @@ var fetchFeedXmlEffect = import_effect_runtime.Effect.fn("fetchFeedXml")(functio
             const encoding = response.headers["content-encoding"]?.toLowerCase() || "identity";
             const createDecoder = FEED_DECODERS.get(encoding);
             if (encoding !== "identity" && !createDecoder) {
+              const shown = encoding.replace(/[^a-z0-9,. _-]+/g, "?").slice(0, 40);
               failWith(
                 new import_effect_runtime.FeedPolicyError({
                   url: url.toString(),
-                  message: "Feed returned unsupported content encoding"
+                  message: `Feed returned unsupported content encoding "${shown}"`
                 })
               );
               return;
