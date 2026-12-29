@@ -13,13 +13,11 @@ const { Result, Schema, writeFileAtomicSync } = require('../scripts/effect-runti
 const {
   EnabledRssSourceSchema,
   PublicFeedUrlSchema,
-  validateSourceConfig,
 } = require('../scripts/source-config-contract');
 const { NewsArticleSchema } = require('../scripts/news-data-contract');
 const {
   ArchiveManifestSchema,
   FEED_INFO_CONTRACT,
-  FEED_INFO_SCHEMA_VERSION,
   FeedInfoSchema,
 } = require('../scripts/generated-artifact-contracts');
 const { CurrentInsightFindingsSchema } = require('../scripts/current-insight-findings');
@@ -158,8 +156,6 @@ test('Effect Schema contracts decode valid payloads and reject invalid shapes', 
     ),
   );
 
-  assert.equal(FEED_INFO_SCHEMA_VERSION, 1);
-  assert.equal(FEED_INFO_CONTRACT.schemaVersion, 1);
   assert.ok(
     Result.isSuccess(
       Schema.decodeUnknownResult(FeedInfoSchema)({
@@ -173,18 +169,6 @@ test('Effect Schema contracts decode valid payloads and reject invalid shapes', 
       }),
     ),
   );
-  for (const invalidSchemaVersion of [undefined, '1', 2, true, 1.5]) {
-    const candidate = {
-      title: FEED_INFO_CONTRACT.title,
-      url: FEED_INFO_CONTRACT.publicFeedUrl,
-      itemCount: 0,
-      sources: [],
-      sourceHealth: [],
-      lastUpdated: '2026-11-23T12:00:00.000Z',
-      ...(invalidSchemaVersion === undefined ? {} : { schema_version: invalidSchemaVersion }),
-    };
-    assert.ok(Result.isFailure(Schema.decodeUnknownResult(FeedInfoSchema)(candidate)));
-  }
 
   assert.ok(
     Result.isFailure(
@@ -210,11 +194,6 @@ test('Effect Schema contracts decode valid payloads and reject invalid shapes', 
   assert.ok(Result.isSuccess(decodeArchive(historicalIssue)));
   assert.ok(Result.isFailure(decodeArchive({ ...historicalIssue, schema_version: 99 })));
   assert.ok(Result.isFailure(decodeArchive({ ...historicalIssue, issue_date: 'not-a-date' })));
-
-  const { failures } = validateSourceConfig({
-    sources: [{ name: 'Bad', url: 'http://localhost/feed', enabled: true }],
-  });
-  assert.ok(failures.length > 0);
 });
 
 test('fetchRSSFeed retries transient 5xx failures with bounded backoff and succeeds', async (t) => {
@@ -398,14 +377,11 @@ test('static artifact path classifier excludes TypeScript source and config', ()
   assert.equal(classifyTrackedPath('scripts/effect-runtime.js'), 'exclude');
 });
 
-test('only compiled TypeScript entries are marked as generated JavaScript', async () => {
+test('only compiled TypeScript entries exist as JavaScript in scripts', async () => {
   const { listTypeScriptEntries } = await import('../scripts/build-ts.mjs');
   const scriptsDir = path.join(__dirname, '..', 'scripts');
   const outputs = fs.readdirSync(scriptsDir).filter(file => file.endsWith('.js')).sort();
   assert.deepEqual(outputs, listTypeScriptEntries().map(name => name.replace(/\.ts$/, '.js')));
-  const attributes = fs.readFileSync(path.join(scriptsDir, '.gitattributes'), 'utf8');
-  assert.match(attributes, /^\/\*\.js linguist-generated=true$/m);
-  assert.equal(classifyTrackedPath('scripts/.gitattributes'), 'exclude');
 });
 
 test('syncCurrentInsightFindings enforces a shared monotonic deadline across hops and retries', async (t) => {

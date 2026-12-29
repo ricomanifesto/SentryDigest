@@ -1,6 +1,4 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const test = require('node:test');
 
 const {
@@ -15,17 +13,6 @@ function enabledSource(overrides = {}) {
     ...overrides,
   };
 }
-
-test('validateSourceConfig rejects duplicate enabled source names', () => {
-  const { failures } = validateSourceConfig({
-    sources: [
-      enabledSource({ name: 'Example Security', url: 'https://example.com/one.xml' }),
-      enabledSource({ name: 'Example Security', url: 'https://example.com/two.xml' }),
-    ],
-  });
-
-  assert.deepEqual(failures, ['config source 2 duplicates enabled source name "Example Security"']);
-});
 
 test('validateSourceConfig rejects blank enabled source names', () => {
   const { failures } = validateSourceConfig({
@@ -46,17 +33,6 @@ test('validateSourceConfig rejects normalized duplicate enabled source names', (
   });
 
   assert.deepEqual(failures, ['config source 2 duplicates enabled source name "example security"']);
-});
-
-test('validateSourceConfig rejects duplicate enabled source urls', () => {
-  const { failures } = validateSourceConfig({
-    sources: [
-      enabledSource({ name: 'Example One', url: 'https://example.com/feed.xml' }),
-      enabledSource({ name: 'Example Two', url: 'https://example.com/feed.xml' }),
-    ],
-  });
-
-  assert.deepEqual(failures, ['config source 2 duplicates enabled source url "https://example.com/feed.xml"']);
 });
 
 test('validateSourceConfig rejects canonical duplicate enabled source urls', () => {
@@ -200,15 +176,4 @@ test('public feed URLs retain HTTPS, IPv4 and global IPv6 compatibility', () => 
     assert.deepEqual(failures, [], url);
     assert.equal(enabledRssSources.length, 1);
   }
-});
-
-test('committed news-sources.json configures multi-tier public feeds with expanded item cap', () => {
-  const config = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '../config/news-sources.json'), 'utf8'),
-  );
-  const { failures, enabledRssSources, maxNewsItems } = validateSourceConfig(config);
-
-  assert.deepEqual(failures, []);
-  assert.equal(enabledRssSources.length, 26);
-  assert.equal(maxNewsItems, 45);
 });

@@ -57,7 +57,7 @@ Each entry in `config/news-sources.json` has this shape:
 
 `settings.maxNewsItems` sets the dashboard limit. The fetch job maintains `lastContributedAt`; leave it `null` when adding a source. A source is marked stale after 30 days without a new item.
 
-Feed URLs must use HTTP or HTTPS on the default port and target public hosts. The fetcher rejects credentials and validates DNS answers used by each connection and every redirect destination. Each feed has a 10-second per-request fetch deadline, bounded exponential retries for transient transport failures, at most five redirects, and a 5 MiB response-body limit. A feed that exceeds a limit fails independently, so successful sources can still refresh the digest.
+Feed URLs must use HTTP or HTTPS on the default port and target public hosts. The fetcher rejects credentials and validates DNS answers used by each connection and every redirect destination. Each feed has a 10-second per-request fetch deadline, bounded exponential retries for transient transport failures, at most five redirects, and a 5 MiB response-body limit. A feed that exceeds a limit fails independently, so successful sources can still refresh the digest. A feed with more than 500 usable items contributes its newest 500.
 
 New digests check the full summary for excluded content, then limit each selected summary to 4,096 UTF-16 code units, including a trailing ellipsis when shortened. Follow the source link for the full advisory. Downstream analysis can miss CVEs or other signals mentioned only in the omitted text.
 
@@ -75,6 +75,8 @@ See the [architecture](ARCHITECTURE.md) for the data flow and [design decisions]
 ## Automation
 
 GitHub Actions runs every three hours, after source-configuration changes on `main`, or by manual trigger. Every run rebuilds and runs fast Node unit, syntax, and artifact checks; Chromium installation and Playwright browser checks run whenever tracked digest artifacts change or on push/manual runs. When the output changes, the workflow commits the generated files and tells SentryInsight and GRCInsight that a new digest is ready.
+
+The publish job runs `npm test` on the exact commit before it goes live. After a successful update, the Validate workflow repeats only the dependency audit and `npm run check:source`. Pushes, pull requests and failed updates still run the full check.
 
 The cross-repository article-link rules live in [`contracts/README.md`](contracts/README.md).
 

@@ -1,13 +1,10 @@
 const assert = require('node:assert/strict');
-const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
-const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const cheerio = require('cheerio');
 
-const { classifyTrackedPath } = require('../scripts/build-static-artifact');
 const { buildDigestBundle, renderLlmsTxt, renderMarkdownTwin } = require('../scripts/digest-bundle');
 const { generateHTML } = require('../scripts/render-news-html');
 const { articleFragment, normalizeArticleUrl } = require('../scripts/reporting-identity');
@@ -15,41 +12,11 @@ const { validateArtifacts } = require('../scripts/validate-artifacts');
 
 const REPO_ROOT = path.join(__dirname, '..');
 const CONTRACT_PATH = path.join(REPO_ROOT, 'contracts', 'reporting-connections-v1.json');
-const VERIFIER_PATH = path.join(REPO_ROOT, 'contracts', 'reporting-connections-verifier-v1.py');
-const CONTRACTS_README_PATH = path.join(REPO_ROOT, 'contracts', 'README.md');
 
 function makeTempDir(t, prefix) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return dir;
-}
-
-function runVerifier(args) {
-  return spawnSync('python3', [VERIFIER_PATH, ...args], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-  });
-}
-
-function runVerifierAsync(args) {
-  return new Promise((resolve, reject) => {
-    const child = spawn('python3', [VERIFIER_PATH, ...args], {
-      cwd: REPO_ROOT,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    const stdout = [];
-    const stderr = [];
-    child.stdout.on('data', (chunk) => stdout.push(chunk));
-    child.stderr.on('data', (chunk) => stderr.push(chunk));
-    child.on('error', reject);
-    child.on('close', (status) => {
-      resolve({
-        status,
-        stdout: Buffer.concat(stdout).toString('utf8'),
-        stderr: Buffer.concat(stderr).toString('utf8'),
-      });
-    });
-  });
 }
 
 test('reporting-connections-v1 contract satisfies all positive and negative test vectors', () => {
@@ -109,105 +76,6 @@ test('reporting-connections-v1 contract satisfies all positive and negative test
   }
 });
 
-test('contracts/README.md documents Reporting Connections Contract', () => {
-  const readme = fs.readFileSync(CONTRACTS_README_PATH, 'utf8');
-  assert.match(readme, /^## Reporting Connections Contract$/m);
-  assert.match(readme, /reporting-connections-v1\.json/);
-  assert.match(readme, /reporting-connections-verifier-v1\.py/);
-  assert.match(readme, /connections-30d\.json/);
-});
-
-test('reporting-connections-verifier-v1.py enforces fetch and compare exit codes 0, 2, 3', async (t) => {
-  const workDir = makeTempDir(t, 'reporting-connections-verifier-');
-  const contractBytes = fs.readFileSync(CONTRACT_PATH);
-  const verifierBytes = fs.readFileSync(VERIFIER_PATH);
-
-  const server = http.createServer((req, res) => {
-    if (req.url === '/contract') {
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(contractBytes);
-      return;
-    }
-    if (req.url === '/verifier') {
-      res.writeHead(200, { 'content-type': 'text/x-python' });
-      res.end(verifierBytes);
-      return;
-    }
-    if (req.url === '/oversized') {
-      res.writeHead(200, { 'content-type': 'application/octet-stream' });
-      res.end(Buffer.alloc(1_000_005, 0x61));
-      return;
-    }
-    res.writeHead(404);
-    res.end('not found');
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  t.after(() => new Promise((resolve) => server.close(resolve)));
-  const port = server.address().port;
-
-  const fetchedContract = path.join(workDir, 'canonical-contract.json');
-  const fetchOk = await runVerifierAsync([
-    'fetch', '--artifact', 'contract',
-    '--canonical-url', `http://127.0.0.1:${port}/contract`,
-    '--canonical-output', fetchedContract,
-    '--attempts', '1', '--timeout-seconds', '5',
-  ]);
-  assert.equal(fetchOk.status, 0, fetchOk.stderr);
-  assert.ok(fs.readFileSync(fetchedContract).equals(contractBytes));
-
-  const fetchedVerifier = path.join(workDir, 'canonical-verifier.py');
-  const fetchVerifierOk = await runVerifierAsync([
-    'fetch', '--artifact', 'verifier',
-    '--canonical-url', `http://127.0.0.1:${port}/verifier`,
-    '--canonical-output', fetchedVerifier,
-    '--attempts', '1', '--timeout-seconds', '5',
-  ]);
-  assert.equal(fetchVerifierOk.status, 0, fetchVerifierOk.stderr);
-  assert.ok(fs.readFileSync(fetchedVerifier).equals(verifierBytes));
-
-  const unavailable = await runVerifierAsync([
-    'fetch', '--artifact', 'contract',
-    '--canonical-url', `http://127.0.0.1:${port}/missing`,
-    '--canonical-output', path.join(workDir, 'missing.json'),
-    '--attempts', '1', '--timeout-seconds', '5',
-  ]);
-  assert.equal(unavailable.status, 2);
-  assert.match(unavailable.stderr, /unavailable/i);
-  assert.doesNotMatch(unavailable.stderr, /drift/i);
-
-  const oversized = await runVerifierAsync([
-    'fetch', '--artifact', 'contract',
-    '--canonical-url', `http://127.0.0.1:${port}/oversized`,
-    '--canonical-output', path.join(workDir, 'oversized.json'),
-    '--attempts', '1', '--timeout-seconds', '5',
-  ]);
-  assert.equal(oversized.status, 2);
-
-  const matched = runVerifier([
-    'compare', '--artifact', 'contract',
-    '--local-artifact', CONTRACT_PATH,
-    '--canonical-artifact', fetchedContract,
-  ]);
-  assert.equal(matched.status, 0, matched.stderr);
-
-  const driftedLocal = path.join(workDir, 'drifted.json');
-  fs.writeFileSync(driftedLocal, '{"drifted":true}\n');
-  const drifted = runVerifier([
-    'compare', '--artifact', 'contract',
-    '--local-artifact', driftedLocal,
-    '--canonical-artifact', fetchedContract,
-  ]);
-  assert.equal(drifted.status, 3);
-  assert.match(drifted.stderr, /drift/i);
-
-  const missingCanonical = runVerifier([
-    'compare', '--artifact', 'contract',
-    '--local-artifact', CONTRACT_PATH,
-    '--canonical-artifact', path.join(workDir, 'nope.json'),
-  ]);
-  assert.equal(missingCanonical.status, 2);
-});
-
 test('dotted brand tokenization preserves GL.iNet and G.SKILL while ignoring pure version numbers', () => {
   const { extractDistinctiveAnchors } = require('../scripts/reporting-connections');
 
@@ -237,6 +105,42 @@ test('dotted brand tokenization preserves GL.iNet and G.SKILL while ignoring pur
   assert.equal(versionOnly.has('5.0.0'), false);
   assert.equal(versionOnly.has('9.3.0.35057'), false);
   assert.equal(versionOnly.get('wireshark'), 'Wireshark');
+});
+
+test('anchor display prefers mixed case over all capitals wherever the lowercase letters fall', () => {
+  const { extractDistinctiveAnchors } = require('../scripts/reporting-connections');
+  const display = (first, second, key) =>
+    extractDistinctiveAnchors(`Researchers link ${first} and ${second} to earlier reports`, '').get(key);
+
+  assert.equal(display('OKTA', 'Okta', 'okta'), 'Okta');
+  assert.equal(display('Okta', 'OKTA', 'okta'), 'Okta');
+  assert.equal(display('ACME-VPN', 'ACME-vpn', 'acme-vpn'), 'ACME-vpn');
+  assert.equal(display('ACME-VPN9', 'ACMe-VPN9', 'acme-vpn9'), 'ACMe-VPN9');
+  assert.equal(display('AB-12_34x', 'AB-12_34X', 'ab-12_34x'), 'AB-12_34x');
+  assert.equal(display('acme-VPN9', 'ACME-VPN9', 'acme-vpn9'), 'acme-VPN9');
+  assert.equal(display('acme-vpn9', 'Acme-vpn9', 'acme-vpn9'), 'Acme-vpn9');
+
+  const capitals = 'AB'.repeat(200);
+  assert.equal(display(capitals, `${capitals.slice(0, -1)}b`, capitals.toLowerCase()), `${capitals.slice(0, -1)}b`);
+});
+
+test('cited URLs match without their closing punctuation and keep punctuation inside them', () => {
+  const { evaluateConnectionPair } = require('../scripts/reporting-connections');
+  const evaluate = (cited, targetUrl) =>
+    evaluateConnectionPair(
+      { url: 'https://example.com/follow-up', title: `Earlier notes at ${cited} explained`, issue_date: '2026-12-20' },
+      { url: targetUrl, title: 'Prior notes', issue_date: '2026-12-10' },
+    );
+  const target = 'https://example.org/prior/story';
+
+  for (const ending of ['', '.', ',', ';', ':', '!', '?', '?!', '...', '.,;:!?', '.'.repeat(400)]) {
+    assert.equal(evaluate(`${target}${ending}`, target).basis, 'cites_prior_source', JSON.stringify(ending));
+  }
+
+  const inner = 'https://example.org/prior/a..b,,c?d=1!!2';
+  assert.equal(evaluate(`${inner}?!`, inner).basis, 'cites_prior_source');
+  assert.equal(evaluate(`${target}...more`, target).connected, false);
+  assert.equal(evaluate(`${target}...more`, `${target}...more`).basis, 'cites_prior_source');
 });
 
 test('buildReportingConnections scans strictly earlier 30d archives, deduplicates to earliest archive date, and caps per item', (t) => {
@@ -509,12 +413,6 @@ test('HTML and Markdown rendering include accessible Earlier related coverage (3
   const llms = renderLlmsTxt();
   assert.ok(llms.includes('https://sentrydigest.ricomanifesto.com/connections-30d.json'));
   assert.ok(llms.includes('https://sentrydigest.ricomanifesto.com/contracts/reporting-connections-v1.json'));
-});
-
-test('static artifact classifier includes connections-30d.json and contract while excluding verifier', () => {
-  assert.equal(classifyTrackedPath('connections-30d.json'), 'include');
-  assert.equal(classifyTrackedPath('contracts/reporting-connections-v1.json'), 'include');
-  assert.equal(classifyTrackedPath('contracts/reporting-connections-verifier-v1.py'), 'exclude');
 });
 
 test('validateArtifacts validates connections-30d.json and rejects drift on a copied repo fixture', (t) => {

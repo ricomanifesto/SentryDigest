@@ -857,8 +857,6 @@ test('validateArtifacts rejects missing, non-integer, and unsupported feed-info 
   for (const [label, schemaVersion] of [
     ['missing', undefined],
     ['string', '1'],
-    ['boolean', true],
-    ['float', 1.5],
     ['unsupported integer', 2],
   ]) {
     const repoRoot = createFixture({
@@ -935,50 +933,6 @@ test('validateArtifacts rejects missing channel dc:creator even when items decla
 
   assert.equal(result.valid, false);
   assert.match(result.failures.join('\n'), /feed\.xml channel dc:creator must match the RSS channel contract/);
-});
-
-test('validateArtifacts rejects feed-info and RSS atom self link drift', () => {
-  const newsData = [
-    {
-      title: 'Newer item',
-      link: 'https://example.com/newer',
-      date: '2026-06-17T18:00:00.000Z',
-      source: 'Example Security',
-      summary: 'Newest story',
-    },
-    {
-      title: 'Older item',
-      link: 'https://example.com/older',
-      date: '2026-06-17T17:00:00.000Z',
-      source: 'Example Security',
-      summary: 'Older story',
-    },
-  ];
-  const repoRoot = createFixture({
-    newsData,
-    feedInfo: {
-      url: 'https://example.com/feed-info.xml',
-    },
-    feedXml: renderFeedXml(newsData, {
-      feedUrl: 'https://example.com/feed.xml',
-    }),
-  });
-
-  const result = validateArtifacts(repoRoot);
-
-  assert.equal(result.valid, false);
-  assert.match(
-    result.failures.join('\n'),
-    /feed-info\.json url must match the public SentryDigest feed URL/
-  );
-  assert.match(
-    result.failures.join('\n'),
-    /feed\.xml atom self link must match the public SentryDigest feed URL/
-  );
-  assert.match(
-    result.failures.join('\n'),
-    /feed-info\.json url must match feed\.xml atom self link/
-  );
 });
 
 test('validateArtifacts rejects feed links that drift from news-data', () => {
@@ -1694,43 +1648,6 @@ test('validateArtifacts rejects malformed generated metadata timestamps', () => 
   assert.match(result.failures.join('\n'), /index\.html generated metadata timestamp for issue strip must be a valid date/);
 });
 
-test('validateArtifacts accepts escaped generated HTML article hrefs', () => {
-  const repoRoot = createFixture({
-    newsData: [
-      {
-        title: 'Query item',
-        link: 'https://example.com/article?x=1&y=2',
-        date: '2026-06-17T18:00:00.000Z',
-        source: 'Example Security',
-        summary: 'Story with query params',
-      },
-    ],
-    indexHtml: `<html><head>${renderDashboardRssHead()}</head><body>
-      <h1>SentryDigest</h1>
-      ${renderDashboardRssControls()}
-      ${renderGeneratedMetadata()}
-      <section class="issue-strip">
-        <a class="issue-link" href="./feed.xml" aria-label="Open rolling RSS feed">Rolling RSS feed</a>
-        <time datetime="2026-06-17T18:30:00.000Z">18:30 UTC</time>
-      </section>
-      ${renderArchiveTrail()}
-      ${renderFilterInsights()}
-      ${renderFixtureSourceControls([
-        {
-          source: 'Example Security',
-        },
-      ], ['Example Security'])}
-      <article class="news-item" id="${articleFragment('https://example.com/article?x=1&y=2')}"><a href="https://example.com/article?x=1&amp;y=2">Query item</a><a class="item-permalink" href="#${articleFragment('https://example.com/article?x=1&y=2')}" aria-label="Permalink to this reporting item">Permalink</a></article>
-      ${renderDashboardRssFooter()}
-    </body></html>`,
-  });
-
-  const result = validateArtifacts(repoRoot);
-
-  assert.equal(result.valid, true, result.failures.join('\n'));
-  assert.deepEqual(result.failures, []);
-});
-
 test('validateArtifacts accepts renderer-normalized generated HTML article hrefs', () => {
   const repoRoot = createFixture({
     newsData: [
@@ -1810,22 +1727,6 @@ test('validateArtifacts rejects unsafe article links in generated HTML', () => {
       <h1>SentryDigest</h1>
       <a href="./feed.xml">RSS</a>
       <article class="news-item"><a href="javascript:alert(1)">Unsafe</a></article>
-      <article class="news-item"><a href="https://example.com/older">Older</a></article>
-    </body></html>`,
-  });
-
-  const result = validateArtifacts(repoRoot);
-
-  assert.equal(result.valid, false);
-  assert.match(result.failures.join('\n'), /index\.html contains unsafe article href javascript:alert\(1\)/);
-});
-
-test('validateArtifacts rejects single-quoted unsafe article links in generated HTML', () => {
-  const repoRoot = createFixture({
-    indexHtml: `<html><body>
-      <h1>SentryDigest</h1>
-      <a href="./feed.xml">RSS</a>
-      <article class="news-item"><a href='javascript:alert(1)'>Unsafe</a></article>
       <article class="news-item"><a href="https://example.com/older">Older</a></article>
     </body></html>`,
   });

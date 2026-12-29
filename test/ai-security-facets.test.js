@@ -250,3 +250,62 @@ test('deriveArticleFacets recognizes Anthropic, DeepMind, NVIDIA, and Hugging Fa
   assert.deepEqual(huggingFace.vendors, ['Hugging Face']);
   assert.equal(huggingFace.sourceSignal, 'Vendor advisory');
 });
+
+test('deriveArticleFacets reuses a result only while the fields it reads are unchanged', () => {
+  const item = article();
+  const first = deriveArticleFacets(item);
+  assert.equal(first.severity, 'Monitor');
+  assert.equal(deriveArticleFacets(item), first, 'an unchanged article is not classified twice');
+
+  const changes = {
+    title: 'Ransomware crew hits Okta customers',
+    summary: 'A zero-day flaw is exploited in the wild.',
+    source: 'Unit 42 Research',
+    link: 'https://www.microsoft.com/security/update',
+  };
+  for (const [field, value] of Object.entries(changes)) {
+    const changed = article();
+    const before = deriveArticleFacets(changed);
+    changed[field] = value;
+    const after = deriveArticleFacets(changed);
+    assert.notDeepEqual(after, before, field);
+    assert.deepEqual(after, deriveArticleFacets(article({ [field]: value })), field);
+  }
+
+  Object.assign(item, changes);
+  assert.deepEqual(deriveArticleFacets(item), deriveArticleFacets(article(changes)));
+});
+
+test('deriveArticleFacets still classifies a malformed record that is not an object', () => {
+  assert.deepEqual(deriveArticleFacets('not an article'), {
+    severity: 'Monitor', tags: [], vendors: [], sourceSignal: 'General source',
+  });
+});
+
+test('deriveArticleFacets allows up to three words between an action and its target', () => {
+  const cases = [
+    ['Agent escapes sandbox', 'Elevated'],
+    ['Agent escapes the sandbox', 'Elevated'],
+    ['Agent escapes the shared CI sandbox', 'Elevated'],
+    ['Agent escapes one of the shared sandboxes', 'Monitor'],
+    ['Agent escapes one of the shared sandbox hosts', 'Monitor'],
+    ['Agent escapes the multi-tenant build environment', 'Elevated'],
+    ['Agent escapes the state-of-the-art, hardened sandbox', 'Monitor'],
+    ['Agent escapes the state-of-the-art hardened sandbox', 'Elevated'],
+    ['Agent escapes the micro-VM-sandbox', 'Elevated'],
+    ['Agent escapes -- the shared sandbox', 'Elevated'],
+    ['Agent escapes - the shared CI sandbox', 'Monitor'],
+    ['Agent escapes the - shared - CI - sandbox', 'Elevated'],
+    ['Agent escapes the\nshared\n  CI -\n sandbox', 'Elevated'],
+    ['Agent escapes -sandbox', 'Monitor'],
+    ['Agent escapes --sandbox', 'Elevated'],
+    ['Extension steals LLM tokens', 'Elevated'],
+    ['Extension steals long-lived cloud-hosted LLM-tokens', 'Elevated'],
+    ['Extension steals many of the hosted model weights', 'Monitor'],
+    ['Theft of a customer - owned API key in an AI lab', 'Elevated'],
+  ];
+  for (const [title, severity] of cases) {
+    const facets = deriveArticleFacets(article({ title, summary: 'An AI agent update.' }));
+    assert.equal(facets.severity, severity, title);
+  }
+});

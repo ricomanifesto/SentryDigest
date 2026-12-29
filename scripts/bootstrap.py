@@ -16,6 +16,11 @@ def main() -> None:
         action="store_true",
         help="install Chromium system dependencies too",
     )
+    parser.add_argument(
+        "--skip-browser",
+        action="store_true",
+        help="skip Chromium when only the source checks will run",
+    )
     args = parser.parse_args()
     if sys.version_info < (3, 11):
         parser.error("Python 3.11 or later is required")
@@ -39,6 +44,8 @@ def main() -> None:
         check=True,
     )
     subprocess.run(["npm", "ci", "--no-audit"], cwd=ROOT, check=True)
+    if args.skip_browser:
+        return
     install = ["node_modules/.bin/playwright", "install"]
     if args.with_deps:
         install.append("--with-deps")

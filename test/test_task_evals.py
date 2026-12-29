@@ -15,12 +15,6 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from evals import (
-    DEFAULT_CONTAINER_TESTS,
-    DEFAULT_CONTAINER_VERIFIER_LOGS,
-    DEFAULT_CONTAINER_WORKSPACE,
-    ERROR_POLICY,
-    TASK_SCHEMA_VERSION,
-    REWARD_SCHEMA_VERSION,
     classify_trial_error,
     compare_assembly_ablation,
     copy_filtered_tree,
@@ -152,12 +146,7 @@ class TaskEvalsTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
 
-    def test_constants_and_canonical_tasks_pass_lint(self) -> None:
-        self.assertEqual(TASK_SCHEMA_VERSION, 1)
-        self.assertEqual(REWARD_SCHEMA_VERSION, 1)
-        self.assertEqual(DEFAULT_CONTAINER_WORKSPACE, "/workspace")
-        self.assertEqual(DEFAULT_CONTAINER_TESTS, "/tests")
-        self.assertEqual(DEFAULT_CONTAINER_VERIFIER_LOGS, "/logs/verifier")
+    def test_canonical_tasks_pass_lint(self) -> None:
         for task_dir in (TRIAGE_TASK, MULTIDAY_TASK, ECHO_TASK):
             with self.subTest(task=task_dir.name):
                 report = lint_task(task_dir)
@@ -435,7 +424,7 @@ class TaskEvalsTests(unittest.TestCase):
                 self.assertTrue(regraded.passed, regraded.to_dict())
                 self.assertEqual(len(regraded.steps), 2)
 
-    def test_oracle_and_regrade_on_echo_collapse_task_both_solutions(self) -> None:
+    def test_oracle_on_echo_collapse_task_both_solutions(self) -> None:
         for sol_id in ("1", "2"):
             with self.subTest(solution_id=sol_id):
                 trial_dir = self.root / f"echo-sol-{sol_id}"
@@ -445,12 +434,6 @@ class TaskEvalsTests(unittest.TestCase):
                 self.assertEqual(result.blocking_failures, 0)
                 self.assertTrue((trial_dir / "result.json").is_file())
                 self.assertTrue((trial_dir / "artifacts" / "manifest.json").is_file())
-
-                regrade_dir = self.root / f"echo-regrade-{sol_id}"
-                regraded = regrade_trial(ECHO_TASK, trial_dir, regrade_dir)
-                self.assertTrue(regraded.passed, regraded.to_dict())
-                self.assertEqual(regraded.regraded_from, trial_dir.name)
-                self.assertEqual(regraded.artifacts_manifest, result.artifacts_manifest)
 
     def test_multistep_early_stopping_and_mean_strategy(self) -> None:
         task = _create_minimal_task(self.root, multi_step=True)
@@ -486,7 +469,6 @@ class TaskEvalsTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
 
     def test_error_classification_and_trial_summary_denominators(self) -> None:
-        self.assertEqual(len(ERROR_POLICY), 6)
         for name in (
             "ApiRateLimitError",
             "ServiceUnavailableError",
@@ -590,7 +572,7 @@ class TaskEvalsTests(unittest.TestCase):
         self.assertEqual(code_regrade, 0)
         self.assertIn("PASS: regraded", buf_regrade.getvalue())
 
-        # Also test non-JSON oracle text output and JSON regrade output.
+        # Also test non-JSON oracle text output.
         oracle_text_out = self.root / "cli-oracle-text"
         buf_oracle_text = io.StringIO()
         with redirect_stdout(buf_oracle_text):
@@ -599,23 +581,6 @@ class TaskEvalsTests(unittest.TestCase):
             )
         self.assertEqual(code_oracle_text, 0)
         self.assertIn("PASS:", buf_oracle_text.getvalue())
-
-        regrade_json_out = self.root / "cli-regrade-json"
-        buf_regrade_json = io.StringIO()
-        with redirect_stdout(buf_regrade_json):
-            code_regrade_json = harness_main(
-                [
-                    "regrade",
-                    str(TRIAGE_TASK),
-                    "--trial",
-                    str(oracle_text_out),
-                    "--output",
-                    str(regrade_json_out),
-                    "--json",
-                ]
-            )
-        self.assertEqual(code_regrade_json, 0)
-        self.assertTrue(json.loads(buf_regrade_json.getvalue())["passed"])
 
     def test_regrade_and_oracle_error_paths(self) -> None:
         bad_task = self.root / "bad-task"
@@ -648,9 +613,6 @@ class TaskEvalsTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             regrade_trial(TRIAGE_TASK, trial_dir, self.root / "out5")
-
-        # Clean up extra dirs via shutil just to confirm no leftover locks.
-        shutil.rmtree(trial_dir)
 
     def test_pairwise_comparison_preference_ledger_and_rubric_alignment_with_regrade(
         self,

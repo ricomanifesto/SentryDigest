@@ -19,6 +19,7 @@ import {
   writeFileAtomicSync,
 } from "./effect-runtime";
 import { isVirtualEventPromotion, normalizeFeedText } from "./feed-content-policy";
+import "./feed-item-text";
 import { normalizeArticleUrl } from "./reporting-identity";
 import { generateHTML, type RenderableArticle } from "./render-news-html";
 import { assertNewsDataContract } from "./news-data-contract";
@@ -242,6 +243,21 @@ export function normalizeArticleDate(article: {
   return INVALID_FEED_DATE_FALLBACK;
 }
 
+function trimTrailingEllipses(text: string): string {
+  let end = text.length;
+  while (end > 0) {
+    if (text[end - 1] === "…") end -= 1;
+    else if (text.endsWith("...", end)) end -= 3;
+    else break;
+  }
+  return text.slice(0, end).trimEnd();
+}
+
+// The lookbehind starts one match per run of punctuation, not one per character.
+function trimTrailingPunctuation(text: string): string {
+  return text.replace(/(?<![.,;:!?])[.,;:!?]+\s*$/, "").trim();
+}
+
 export function normalizeSummary(value: unknown): string {
   const normalized = normalizeFeedText(value);
   const truncationMarker = /\[(?:\.{3}|…)]/g;
@@ -250,15 +266,12 @@ export function normalizeSummary(value: unknown): string {
 
   let summary = normalized.replace(truncationMarker, " ").replace(/\s+/g, " ").trim();
   if (hadTruncationMarker) {
-    summary = summary
-      .replace(/\s*(?:\.{3}|…)+\s*$/g, "")
-      .replace(/[.,;:!?]+\s*$/g, "")
-      .trim();
+    summary = trimTrailingPunctuation(trimTrailingEllipses(summary));
     return summary ? `${summary}…` : "";
   }
 
   if (summary.length > 160 && !/[.!?…](?:["'’”)\]}]*)$/.test(summary)) {
-    return `${summary.replace(/[.,;:!?]+$/g, "").trim()}…`;
+    return `${trimTrailingPunctuation(summary)}…`;
   }
 
   return summary;
@@ -615,15 +628,11 @@ export async function fetchFeedXml(
 function checkFeedStructure(xml: string): void {
   let depth = 0;
   let elements = 0;
-  let items = 0;
   const parser = xmlParser(true);
   parser.ondoctype = () => { throw new Error("Feed document types are not supported"); };
-  parser.onopentag = ({ name }) => {
+  parser.onopentag = () => {
     if (++depth > FEED_FETCH_LIMITS.maxDepth || ++elements > FEED_FETCH_LIMITS.maxElements) {
       throw new Error("Feed XML structure exceeds limit");
-    }
-    if (/(?:^|:)(?:item|entry)$/i.test(name) && ++items > FEED_FETCH_LIMITS.maxItems) {
-      throw new Error("Feed item limit exceeded");
     }
   };
   parser.onclosetag = () => { depth -= 1; };
@@ -669,14 +678,32 @@ export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
       }),
   });
 
-  return (feed.items || []).flatMap((article): FetchedNewsArticle[] => {
+  const candidates = (feed.items || []).flatMap((article) => {
     const raw = article as unknown as Record<string, unknown>;
     if (!article || !isPublicArticleLink(article.link) || !article.title ||
         [article.title, article.link, article.contentSnippet, article.content, raw["content:encoded"], raw.description]
           .some(field => field != null && (typeof field !== "string" || field.length > FEED_FETCH_LIMITS.maxFieldLength))) {
       return [];
     }
-    const title = normalizeFeedText(article.title);
+    const date = normalizeArticleDate({
+      pubDate: article.pubDate,
+      isoDate: article.isoDate,
+      date: raw.date,
+    });
+    return [{ article, raw, title: article.title, link: article.link, date }];
+  });
+
+  // Some feeds list a publisher's whole history, in any order. Keep the newest
+  // entries before parsing their HTML. Undated entries go last and ties keep
+  // feed order.
+  const newest = candidates.length > FEED_FETCH_LIMITS.maxItems
+    ? candidates
+        .sort((a, b) => b.date.getTime() - a.date.getTime())
+        .slice(0, FEED_FETCH_LIMITS.maxItems)
+    : candidates;
+
+  return newest.flatMap(({ article, raw, title: rawTitle, link, date }): FetchedNewsArticle[] => {
+    const title = normalizeFeedText(rawTitle);
     if (!title) return [];
     const outboundLinks = extractOutboundLinksFromHtml([
       raw["content:encoded"],
@@ -685,12 +712,8 @@ export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
     ]);
     return [{
       title,
-      link: article.link,
-      date: normalizeArticleDate({
-        pubDate: article.pubDate,
-        isoDate: article.isoDate,
-        date: raw.date,
-      }),
+      link,
+      date,
       source: source.name,
       summary: normalizeSummary(
         article.contentSnippet || article.content || raw.description || "",
