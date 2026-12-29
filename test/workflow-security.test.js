@@ -17,6 +17,70 @@ const ACTION_PINS = {
   'peter-evans/repository-dispatch': '28959ce8df70de7be546dd1250a005dd32156697',
 };
 
+// The one permitted use of event data in validation: a fixed status value that
+// skips work the publish gate already did. Commit and branch data stay banned.
+const GATED_UPDATE_SKIP = "github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'";
+const VALIDATE_CONDITIONS = {
+  publication: GATED_UPDATE_SKIP,
+  audit: undefined,
+  source: "github.event_name == 'workflow_run'",
+  check: GATED_UPDATE_SKIP,
+};
+
+// Covers bracket, whole-object and mixed-case forms, which Actions also accepts.
+const UNTRUSTED_DATA = /github\.event(?!_name\b)|github\.head_ref|github\s*\[|\(\s*github\s*\)|GITHUB_EVENT_PATH|\bsecrets\b|download-artifact/i;
+
+function assertTrustedValidateWorkflow({ jobs, ...shared }) {
+  assert.doesNotMatch(JSON.stringify(shared), UNTRUSTED_DATA, 'workflow-level settings');
+  assert.deepEqual(Object.keys(jobs).sort(), Object.keys(VALIDATE_CONDITIONS).sort());
+  for (const [name, job] of Object.entries(jobs)) {
+    const { if: condition, ...rest } = job;
+    assert.equal(condition, VALIDATE_CONDITIONS[name], name);
+    assert.doesNotMatch(JSON.stringify(rest), UNTRUSTED_DATA, name);
+    // A dependency on a skipped job would skip this one too.
+    assert.equal(job.needs, undefined, name);
+    assert.equal(job['continue-on-error'], undefined, name);
+    for (const step of job.steps) {
+      assert.equal(step.if, undefined, name);
+      assert.ok(!step['continue-on-error'], name);
+    }
+  }
+}
+
+// Validation may be skipped only because this gate cannot pass without running.
+function assertGateAlwaysRuns(caller, published) {
+  const { publish } = published.jobs;
+  assert.equal(caller.jobs.publish.with.invocation, 'publish');
+  assert.equal(caller.jobs.publish.if, caller.jobs['update-news'].if);
+  for (const job of [caller.jobs['update-news'], caller.jobs.publish, publish]) {
+    assert.equal(job['continue-on-error'], undefined);
+  }
+  // A default shell could hide a failed command in every step.
+  for (const level of [published, publish]) assert.equal(level.defaults, undefined);
+  // Compare whole steps, so a changed command, shell or failure setting is caught.
+  const condition = "inputs.invocation == 'publish'";
+  for (const expected of [
+    {
+      name: 'Verify publication kit parity',
+      if: condition,
+      run: 'node publication/build.mjs --check\n'
+        + 'python3 contracts/portfolio-primitives-verifier-v4.py verify-publication-kit --repo-root .\n',
+    },
+    { name: 'Run repository gate', if: condition, run: 'npm test' },
+  ]) {
+    assert.deepEqual(publish.steps.filter((step) => step.name === expected.name), [expected]);
+  }
+}
+
+function assertEachRejected(load, check, mutations) {
+  check(load());
+  for (const [name, mutate] of Object.entries(mutations)) {
+    const changed = load();
+    mutate(changed);
+    assert.throws(() => check(changed), assert.AssertionError, name);
+  }
+}
+
 function provenanceShell() {
   const step = publisher().match(/      - name: Verify source provenance\n([\s\S]*?)(?=\n      - name:|$)/);
   assert.ok(step, 'publisher must verify provenance before selecting a source');
@@ -73,8 +137,79 @@ test('news completion checks main with read-only permissions and default checkou
     const checkouts = job.steps.filter(step => step.uses?.startsWith('actions/checkout@'));
     assert.equal(checkouts.length, 1, name);
     assert.deepEqual(checkouts[0].with, { 'persist-credentials': false }, name);
-    assert.doesNotMatch(JSON.stringify(job), /github\.event\.|github\.head_ref|secrets\.|download-artifact/);
   }
+  assertTrustedValidateWorkflow(workflow);
+});
+
+test('validation rejects any other job condition or use of event data', () => {
+  const setJob = (name, key, value) => ({ jobs }) => { jobs[name][key] = value; };
+  const eventEnv = (value) => (workflow) => { workflow.env = { VALUE: value }; };
+  assertEachRejected(() => parse(readWorkflow('validate.yml')), assertTrustedValidateWorkflow, {
+    'the exception on another job': setJob('source', 'if', GATED_UPDATE_SKIP),
+    'the exception on the audit': setJob('audit', 'if', GATED_UPDATE_SKIP),
+    'a longer condition': setJob('check', 'if', `${GATED_UPDATE_SKIP} || github.event.workflow_run.head_branch == 'x'`),
+    'another event field': setJob('check', 'if', GATED_UPDATE_SKIP.replace('conclusion', 'head_branch')),
+    'the exception inside a step': ({ jobs }) => { jobs.check.steps[0].if = GATED_UPDATE_SKIP; },
+    'event data in a command': ({ jobs }) => {
+      jobs.publication.steps.push({ run: 'echo ${{ github.event.workflow_run.conclusion }}' });
+    },
+    'a missing condition': ({ jobs }) => { delete jobs.check.if; },
+    'an audit condition': setJob('audit', 'if', "github.event_name != 'workflow_run'"),
+    'an unlisted job': ({ jobs }) => { jobs.extra = { if: 'false', steps: [] }; },
+    'a skipped source step': ({ jobs }) => { jobs.source.steps[3].if = 'false'; },
+    'an ignored job failure': setJob('source', 'continue-on-error', true),
+    'an ignored step failure': ({ jobs }) => { jobs.source.steps[3]['continue-on-error'] = true; },
+    'a dependency on a skipped job': setJob('check', 'needs', 'source'),
+    'event data in workflow env': eventEnv('${{ github.event.workflow_run.head_branch }}'),
+    'event data in brackets': eventEnv("${{ github['event'].workflow_run.head_branch }}"),
+    'the whole event': eventEnv('${{ toJSON(github.event) }}'),
+    'the whole context': eventEnv('${{ toJSON(github) }}'),
+    'event data in other letter case': eventEnv('${{ GitHub.Event.workflow_run.head_branch }}'),
+    'the event file in a command': ({ jobs }) => { jobs.source.steps.push({ run: 'cat "$GITHUB_EVENT_PATH"' }); },
+    'all secrets': setJob('check', 'env', { VALUE: '${{ toJSON(secrets) }}' }),
+    'event data in job env': setJob('check', 'env', { VALUE: '${{ github.event.workflow_run.head_branch }}' }),
+  });
+});
+
+test('the publish gate cannot be skipped or ignored by a successful update', () => {
+  const step = (name, change) => ({ published }) => {
+    change(published.jobs.publish.steps.find((candidate) => candidate.name === name));
+  };
+  const gate = (change) => step('Run repository gate', change);
+  const load = () => ({ caller: parse(readWorkflow('update-news.yml')), published: parse(publisher()) });
+  assertEachRejected(load, ({ caller, published }) => assertGateAlwaysRuns(caller, published), {
+    'an ignored test result': gate((value) => { value.run = 'npm test || true'; }),
+    'a shorter test command': gate((value) => { value.run = 'npm run test:unit'; }),
+    'an ignored gate step': gate((value) => { value['continue-on-error'] = true; }),
+    'a different shell': gate((value) => { value.shell = 'bash {0} || true'; }),
+    'a narrower gate condition': gate((value) => { value.if += " && github.event_name != 'schedule'"; }),
+    'an ignored parity result': step('Verify publication kit parity', (value) => {
+      value.run = value.run.replace('--check\n', '--check || true\n');
+    }),
+    'a missing gate': ({ published: { jobs: { publish } } }) => {
+      publish.steps = publish.steps.filter(({ name }) => name !== 'Run repository gate');
+    },
+    'a workflow default shell': ({ published }) => { published.defaults = { run: { shell: 'bash {0} || true' } }; },
+    'a job default shell': ({ published }) => {
+      published.jobs.publish.defaults = { run: { shell: 'bash {0} || true' } };
+    },
+    'an ignored publisher job': ({ published }) => { published.jobs.publish['continue-on-error'] = true; },
+    'an ignored caller job': ({ caller }) => { caller.jobs.publish['continue-on-error'] = true; },
+    'an ignored update job': ({ caller }) => { caller.jobs['update-news']['continue-on-error'] = true; },
+    'another invocation': ({ caller }) => { caller.jobs.publish.with.invocation = 'resume'; },
+  });
+});
+
+test('only a successful update skips the jobs that its publish gate already ran', () => {
+  const workflow = parse(readWorkflow('validate.yml'));
+  // Everything else in the full check still runs after every update.
+  const { scripts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  assert.match(scripts.check, /^npm run check:source && (?:npm run validate && )?c8 npm run test:unit && npm run test:site$/);
+  assert.equal(scripts.test, 'npm run test:unit && npm run test:site');
+  const source = workflow.jobs.source.steps.map((step) => step.run).filter(Boolean);
+  assert.deepEqual(source.slice(1), ['npm run check:source', 'node --test publication/test/verification-budget.test.js']);
+  // A mostly skipped digest run must not replace a pending push run.
+  assert.equal(workflow.concurrency.group, '${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}');
 });
 
 test('Dependabot groups weekly npm and Actions version updates', () => {
