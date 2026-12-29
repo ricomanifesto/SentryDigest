@@ -145,7 +145,7 @@ jobs:
 
       - name: Install Chromium for rendered-page tests
         if: inputs.invocation == 'publish'
-        run: npx playwright install chromium --with-deps
+        run: npx playwright install chromium --with-deps --only-shell
 
       - name: Verify publication kit parity
         if: inputs.invocation == 'publish'

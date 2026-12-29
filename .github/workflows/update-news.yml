@@ -103,7 +103,7 @@ jobs:
 
       - name: Install Chromium for rendered-page tests
         if: steps.artifact-changes.outputs.changed == 'true' || github.event_name != 'schedule'
-        run: npx playwright install chromium --with-deps
+        run: npx playwright install chromium --with-deps --only-shell
 
       - name: Run rendered-page browser tests
         if: steps.artifact-changes.outputs.changed == 'true' || github.event_name != 'schedule'
