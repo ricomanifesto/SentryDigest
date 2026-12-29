@@ -59,11 +59,11 @@ jobs:
           package-manager-cache: false
       - run: npm audit --audit-level=high
 
-  # The publish gate leaves most of these out. They read no generated files, but
-  # they still cover a source commit whose own push run was skipped or cut short.
+  # The publish gate leaves most of these out, so they also run after a successful
+  # update. They read no generated files, but they still cover a source commit
+  # whose own push run was skipped or cut short.
   source:
-    name: Source checks after a digest update
-    if: github.event_name == 'workflow_run'
+    name: Source checks
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -80,11 +80,22 @@ jobs:
       - name: Run the kit test file outside the unit suite
         run: node --test publication/test/verification-budget.test.js
 
-  check:
-    name: Repository checks
+  unit:
+    name: Unit tests (${{ matrix.part }})
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each slow group gets its own runner. `other` takes every remaining file.
+        include:
+          - part: publication
+            files: test/publication-*.test.js
+          - part: artifacts
+            files: test/{digest,static}-*.test.js
+          - part: other
+            files: test/!(publication-*|digest-*|static-*).test.js
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,6 +104,61 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Install repository tools and Chromium
-        run: scripts/bootstrap.py --with-deps
-      - run: npm run check
+      - run: npm ci --no-audit
+      # As in `npm run check`, so the tests can reuse the cached results.
+      - run: npm run validate
+      - run: npm run test:unit:part
+        env:
+          UNIT_FILES: ${{ matrix.files }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-coverage-${{ matrix.part }}
+          path: .cache/coverage/tmp
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  site:
+    name: Site checks
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:site
+
+  # `source`, `unit` and `site` share out `npm run check`. This job fails unless
+  # all of them passed, then applies the coverage limits to the unit parts together.
+  check:
+    name: Repository checks
+    needs: [source, unit, site]
+    if: always() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every part to succeed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "$RESULTS" = 'success success success'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: unit-coverage-*
+          path: .cache/coverage/tmp
+          merge-multiple: true
+      - run: npm run coverage:check

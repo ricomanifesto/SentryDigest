@@ -13,6 +13,8 @@
     "syntax": "node scripts/check-js-syntax.js",
     "validate": "node scripts/validate-artifacts.js",
     "test:unit": "node --test test/*.test.js",
+    "test:unit:part": "NODE_V8_COVERAGE=.cache/coverage/tmp node --test \"$UNIT_FILES\"",
+    "coverage:check": "c8 report",
     "test:browser": "playwright test",
     "test:site": "npm run syntax && npm run validate && npm run test:browser",
     "test": "npm run test:unit && npm run test:site",

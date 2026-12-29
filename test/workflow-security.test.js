@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { isDeepStrictEqual } = require('node:util');
 const { parse } = require('yaml');
 
 const ROOT = path.join(__dirname, '..');
@@ -12,10 +13,22 @@ const publisher = () => readWorkflow('publish-production.yml');
 const ACTION_PINS = {
   'actions/create-github-app-token': 'acaece7d8da19e4b5d04e168913c70a76932682e',
   'actions/checkout': '3d3c42e5aac5ba805825da76410c181273ba90b1',
+  'actions/download-artifact': '9000827ccba6bdab643e8b6fd33ac0654aef8333',
   'actions/setup-node': '249970729cb0ef3589644e2896645e5dc5ba9c38',
   'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9',
   'peter-evans/repository-dispatch': '28959ce8df70de7be546dd1250a005dd32156697',
 };
+// Jobs that share out `npm run check`.
+const CHECK_PARTS = ['source', 'unit', 'site'];
+// Without a token or run id, this can only read artifacts from its own run.
+const UNIT_COVERAGE_DOWNLOAD = {
+  uses: `actions/download-artifact@${ACTION_PINS['actions/download-artifact']}`,
+  with: { pattern: 'unit-coverage-*', path: '.cache/coverage/tmp', 'merge-multiple': true },
+};
+const FULL_CHECK = 'npm run check:source && npm run validate && c8 npm run test:unit && npm run test:site';
+const packageJson = () => JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+const packageScripts = () => packageJson().scripts;
+const commands = (job) => job.steps.map(step => step.run).filter(Boolean);
 
 // The one permitted use of event data in validation: a fixed status value that
 // skips work the publish gate already did. Commit and branch data stay banned.
@@ -23,25 +36,37 @@ const GATED_UPDATE_SKIP = "github.event_name != 'workflow_run' || github.event.w
 const VALIDATE_CONDITIONS = {
   publication: GATED_UPDATE_SKIP,
   audit: undefined,
-  source: "github.event_name == 'workflow_run'",
-  check: GATED_UPDATE_SKIP,
+  source: undefined,
+  unit: GATED_UPDATE_SKIP,
+  site: GATED_UPDATE_SKIP,
+  // Without always(), a failed part would skip this job instead of failing it.
+  check: `always() && (${GATED_UPDATE_SKIP})`,
 };
 
 // Covers bracket, whole-object and mixed-case forms, which Actions also accepts.
 const UNTRUSTED_DATA = /github\.event(?!_name\b)|github\.head_ref|github\s*\[|\(\s*github\s*\)|GITHUB_EVENT_PATH|\bsecrets\b|download-artifact/i;
 
 function assertTrustedValidateWorkflow({ jobs, ...shared }) {
+  // A default shell could hide a failed command in every step.
+  assert.equal(shared.defaults, undefined);
   assert.doesNotMatch(JSON.stringify(shared), UNTRUSTED_DATA, 'workflow-level settings');
   assert.deepEqual(Object.keys(jobs).sort(), Object.keys(VALIDATE_CONDITIONS).sort());
   for (const [name, job] of Object.entries(jobs)) {
     const { if: condition, ...rest } = job;
     assert.equal(condition, VALIDATE_CONDITIONS[name], name);
+    if (name === 'check') {
+      const isDownload = (step) => isDeepStrictEqual(step, UNIT_COVERAGE_DOWNLOAD);
+      assert.equal(job.steps.filter(isDownload).length, 1, name);
+      rest.steps = job.steps.filter((step) => !isDownload(step));
+    }
     assert.doesNotMatch(JSON.stringify(rest), UNTRUSTED_DATA, name);
     // A dependency on a skipped job would skip this one too.
-    assert.equal(job.needs, undefined, name);
+    assert.deepEqual(job.needs, name === 'check' ? CHECK_PARTS : undefined, name);
+    assert.equal(job.defaults, undefined, name);
     assert.equal(job['continue-on-error'], undefined, name);
     for (const step of job.steps) {
       assert.equal(step.if, undefined, name);
+      assert.equal(step.shell, undefined, name);
       assert.ok(!step['continue-on-error'], name);
     }
   }
@@ -109,16 +134,94 @@ test('workflows default to read-only, bound runner time and restrict write acces
   }
 });
 
-test('change validation runs the repository check and blocks high or critical npm advisories', () => {
+test('change validation runs every repository check and blocks high or critical npm advisories', () => {
   const workflow = parse(readWorkflow('validate.yml'));
   assert.ok(Object.hasOwn(workflow.on, 'pull_request'));
   assert.deepEqual(workflow.on.push.branches, ['main']);
   const steps = Object.values(workflow.jobs).flatMap(job => job.steps);
-  for (const command of ['npm run check', 'npm audit --audit-level=high']) {
-    const matching = steps.filter(step => step.run === command);
-    assert.equal(matching.length, 1, command);
-    assert.equal(matching[0].if, undefined, command);
-    assert.ok(!matching[0]['continue-on-error'], command);
+  for (const command of [
+    'npm run check:source', 'npm run test:unit:part', 'npm run test:site', 'npm run coverage:check',
+    'npm audit --audit-level=high',
+  ]) {
+    assert.equal(steps.filter(step => step.run === command).length, 1, command);
+  }
+  assertTrustedValidateWorkflow(workflow);
+});
+
+test('the parallel jobs together run everything in the full check', () => {
+  const { jobs } = parse(readWorkflow('validate.yml'));
+  const scripts = packageScripts();
+  assert.equal(scripts.check, FULL_CHECK);
+  assert.equal(commands(jobs.source).filter(command => command === 'npm run check:source').length, 1);
+  assert.deepEqual(commands(jobs.unit), ['npm ci --no-audit', 'npm run validate', 'npm run test:unit:part']);
+  assert.equal(commands(jobs.site).at(-1), 'npm run test:site');
+  // Each part keeps its raw coverage, and the limits apply to all parts together.
+  assert.equal(
+    scripts['test:unit:part'],
+    `NODE_V8_COVERAGE=.cache/coverage/tmp ${scripts['test:unit'].replace('test/*.test.js', '"$UNIT_FILES"')}`,
+  );
+  assert.equal(scripts['coverage:check'], 'c8 report');
+  const { all, 'check-coverage': enforced, lines, functions, branches } = packageJson().c8;
+  assert.deepEqual({ all, enforced, lines, functions, branches }, {
+    all: true, enforced: true, lines: 80, functions: 75, branches: 72,
+  });
+  const upload = jobs.unit.steps.at(-1);
+  assert.equal(upload.uses, `actions/upload-artifact@${ACTION_PINS['actions/upload-artifact']}`);
+  assert.equal(upload.with.name, 'unit-coverage-${{ matrix.part }}');
+  assert.equal(upload.with.path, UNIT_COVERAGE_DOWNLOAD.with.path);
+  assert.equal(upload.with['if-no-files-found'], 'error');
+  assert.deepEqual(jobs.check.steps.at(-2), UNIT_COVERAGE_DOWNLOAD);
+  assert.equal(jobs.check.steps.at(-1).run, 'npm run coverage:check');
+});
+
+test('the unit test parts run every test file exactly once', (t) => {
+  const { unit } = parse(readWorkflow('validate.yml')).jobs;
+  assert.deepEqual(Object.keys(unit.strategy.matrix), ['include']);
+  const parts = unit.strategy.matrix.include;
+  assert.equal(new Set(parts.map(({ part }) => part)).size, parts.length, 'parts need separate artifact names');
+  const step = unit.steps.find(({ run }) => run === 'npm run test:unit:part');
+  assert.deepEqual(step.env, { UNIT_FILES: '${{ matrix.files }}' });
+
+  // Run the real command on empty tests that have the real file names.
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-unit-parts-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const log = path.join(directory, 'ran');
+  const files = fs.readdirSync(__dirname).filter(name => name.endsWith('.test.js')).sort();
+  fs.mkdirSync(path.join(directory, 'test'));
+  for (const name of files) {
+    fs.writeFileSync(path.join(directory, 'test', name), `require('node:fs').appendFileSync(process.env.RAN, '${name}\\n');`);
+  }
+  const run = (pattern) => {
+    const { NODE_TEST_CONTEXT, ...env } = process.env;
+    return spawnSync('bash', ['-c', packageScripts()['test:unit:part']], {
+      cwd: directory, encoding: 'utf8', env: { ...env, RAN: log, UNIT_FILES: pattern },
+    });
+  };
+  for (const { files: pattern } of parts) {
+    const result = run(pattern);
+    assert.equal(result.status, 0, result.stderr);
+  }
+  assert.deepEqual(fs.readFileSync(log, 'utf8').trim().split('\n').sort(), files);
+  assert.notEqual(run('').status, 0, 'a part must name its files');
+});
+
+test('repository checks pass only when every part succeeded', () => {
+  const { check } = parse(readWorkflow('validate.yml')).jobs;
+  assert.equal(check.name, 'Repository checks');
+  assert.deepEqual(check.needs, CHECK_PARTS);
+  assert.equal(check.if, VALIDATE_CONDITIONS.check);
+  const [guard] = check.steps;
+  assert.deepEqual(guard.env, { RESULTS: "${{ join(needs.*.result, ' ') }}" });
+  const status = (results) => spawnSync('bash', ['-e', '-c', guard.run], {
+    env: { PATH: process.env.PATH, RESULTS: results.join(' ') },
+  }).status;
+  const passed = CHECK_PARTS.map(() => 'success');
+  assert.equal(status(passed), 0);
+  assert.notEqual(status([]), 0);
+  for (const index of CHECK_PARTS.keys()) {
+    for (const result of ['failure', 'cancelled', 'skipped', '']) {
+      assert.notEqual(status(passed.with(index, result)), 0, `${CHECK_PARTS[index]}: ${result}`);
+    }
   }
 });
 
@@ -159,7 +262,14 @@ test('validation rejects any other job condition or use of event data', () => {
     'a skipped source step': ({ jobs }) => { jobs.source.steps[3].if = 'false'; },
     'an ignored job failure': setJob('source', 'continue-on-error', true),
     'an ignored step failure': ({ jobs }) => { jobs.source.steps[3]['continue-on-error'] = true; },
-    'a dependency on a skipped job': setJob('check', 'needs', 'source'),
+    'a dependency on a skipped job': setJob('source', 'needs', 'unit'),
+    'an unchecked part': setJob('check', 'needs', ['source', 'unit']),
+    'a final job that a failed part would skip': setJob('check', 'if', GATED_UPDATE_SKIP),
+    'coverage from another run': ({ jobs }) => { jobs.check.steps.at(-2).with['run-id'] = '1'; },
+    'an artifact in another job': ({ jobs }) => { jobs.site.steps.push(UNIT_COVERAGE_DOWNLOAD); },
+    'a workflow default shell': (workflow) => { workflow.defaults = { run: { shell: 'bash {0} || true' } }; },
+    'a job default shell': setJob('check', 'defaults', { run: { shell: 'bash {0} || true' } }),
+    'a step shell that hides failures': ({ jobs }) => { jobs.check.steps[0].shell = 'bash {0} || true'; },
     'event data in workflow env': eventEnv('${{ github.event.workflow_run.head_branch }}'),
     'event data in brackets': eventEnv("${{ github['event'].workflow_run.head_branch }}"),
     'the whole event': eventEnv('${{ toJSON(github.event) }}'),
@@ -203,8 +313,8 @@ test('the publish gate cannot be skipped or ignored by a successful update', () 
 test('only a successful update skips the jobs that its publish gate already ran', () => {
   const workflow = parse(readWorkflow('validate.yml'));
   // Everything else in the full check still runs after every update.
-  const { scripts } = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.match(scripts.check, /^npm run check:source && (?:npm run validate && )?c8 npm run test:unit && npm run test:site$/);
+  const scripts = packageScripts();
+  assert.equal(scripts.check, FULL_CHECK);
   assert.equal(scripts.test, 'npm run test:unit && npm run test:site');
   const source = workflow.jobs.source.steps.map((step) => step.run).filter(Boolean);
   assert.deepEqual(source.slice(1), ['npm run check:source', 'node --test publication/test/verification-budget.test.js']);
@@ -212,9 +322,9 @@ test('only a successful update skips the jobs that its publish gate already ran'
   assert.equal(workflow.concurrency.group, '${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}');
 });
 
-test('privileged workflow actions use the reviewed immutable upstream commits', () => {
-  for (const file of ['publish-production.yml', 'update-news.yml']) {
-    const uses = [...readWorkflow(file).matchAll(/^\s+uses: ([^\s#]+)/gm)].map((match) => match[1]);
+test('workflow actions use the reviewed immutable upstream commits', () => {
+  for (const file of ['publish-production.yml', 'update-news.yml', 'validate.yml']) {
+    const uses = [...readWorkflow(file).matchAll(/^\s+(?:- )?uses: ([^\s#]+)/gm)].map((match) => match[1]);
     assert.ok(uses.length > 0);
     for (const action of uses.filter((value) => !value.startsWith('./'))) {
       const [name, revision] = action.split('@');

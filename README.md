@@ -30,7 +30,7 @@ scripts/bootstrap.py
 npm run check
 ```
 
-Setup installs the Python checks into `.venv` from the hash-pinned `scripts/requirements.txt`, runs `npm ci` and installs Chromium. The Linux CI runner uses `scripts/bootstrap.py --with-deps` to install Chromium's system packages too. The check uses `.venv` directly.
+Setup installs the Python checks into `.venv` from the hash-pinned `scripts/requirements.txt`, runs `npm ci` and installs Chromium. On Linux, `scripts/bootstrap.py --with-deps` installs Chromium's system packages too. The check uses `.venv` directly.
 
 The checks use the committed digest. To refresh it from live sources, run the following commands in order.
 
@@ -91,6 +91,8 @@ TypeScript and mypy check types. ESLint and Ruff check code quality. Vulture fla
 Run `npm run format` to format hand-written Node tools (`scripts/*.mjs`) with Prettier and local Python tools and tests with Ruff. The formatter leaves generated JavaScript and the shared, byte-verified Python scripts in `contracts/` alone.
 
 The check looks for duplicate code and verifies compiled scripts against their TypeScript sources. It enforces unit test coverage for JavaScript and a 90% coverage floor including branches for the Python verifiers. It also runs JavaScript syntax checks, generated-file validation and Chromium tests at desktop and mobile sizes. It checks counts, dates, URLs, source health, archive links, downstream handoffs, ordering, and common reader-facing regressions.
+
+GitHub Actions runs the same checks in parallel jobs: source checks, unit tests in three groups, and site checks. `Repository checks` passes only when all of them pass and the combined unit test coverage meets the limits.
 
 For a shorter run, `npm test` runs the unit tests and site checks against the existing scripts. After editing `src/`, run `npm run build` to refresh those scripts before testing.
 
