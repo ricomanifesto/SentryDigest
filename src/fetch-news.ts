@@ -615,15 +615,11 @@ export async function fetchFeedXml(
 function checkFeedStructure(xml: string): void {
   let depth = 0;
   let elements = 0;
-  let items = 0;
   const parser = xmlParser(true);
   parser.ondoctype = () => { throw new Error("Feed document types are not supported"); };
-  parser.onopentag = ({ name }) => {
+  parser.onopentag = () => {
     if (++depth > FEED_FETCH_LIMITS.maxDepth || ++elements > FEED_FETCH_LIMITS.maxElements) {
       throw new Error("Feed XML structure exceeds limit");
-    }
-    if (/(?:^|:)(?:item|entry)$/i.test(name) && ++items > FEED_FETCH_LIMITS.maxItems) {
-      throw new Error("Feed item limit exceeded");
     }
   };
   parser.onclosetag = () => { depth -= 1; };
@@ -669,14 +665,32 @@ export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
       }),
   });
 
-  return (feed.items || []).flatMap((article): FetchedNewsArticle[] => {
+  const candidates = (feed.items || []).flatMap((article) => {
     const raw = article as unknown as Record<string, unknown>;
     if (!article || !isPublicArticleLink(article.link) || !article.title ||
         [article.title, article.link, article.contentSnippet, article.content, raw["content:encoded"], raw.description]
           .some(field => field != null && (typeof field !== "string" || field.length > FEED_FETCH_LIMITS.maxFieldLength))) {
       return [];
     }
-    const title = normalizeFeedText(article.title);
+    const date = normalizeArticleDate({
+      pubDate: article.pubDate,
+      isoDate: article.isoDate,
+      date: raw.date,
+    });
+    return [{ article, raw, title: article.title, link: article.link, date }];
+  });
+
+  // Some feeds list a publisher's whole history, in any order. Keep the newest
+  // entries before parsing their HTML. Undated entries go last and ties keep
+  // feed order.
+  const newest = candidates.length > FEED_FETCH_LIMITS.maxItems
+    ? candidates
+        .sort((a, b) => b.date.getTime() - a.date.getTime())
+        .slice(0, FEED_FETCH_LIMITS.maxItems)
+    : candidates;
+
+  return newest.flatMap(({ article, raw, title: rawTitle, link, date }): FetchedNewsArticle[] => {
+    const title = normalizeFeedText(rawTitle);
     if (!title) return [];
     const outboundLinks = extractOutboundLinksFromHtml([
       raw["content:encoded"],
@@ -685,12 +699,8 @@ export const fetchRSSFeedEffect = Effect.fn("fetchRSSFeed")(function* (
     ]);
     return [{
       title,
-      link: article.link,
-      date: normalizeArticleDate({
-        pubDate: article.pubDate,
-        isoDate: article.isoDate,
-        date: raw.date,
-      }),
+      link,
+      date,
       source: source.name,
       summary: normalizeSummary(
         article.contentSnippet || article.content || raw.description || "",
