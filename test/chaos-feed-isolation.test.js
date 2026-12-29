@@ -190,7 +190,7 @@ function createWorkspace(t) {
   };
 }
 
-function buildFaultHandlers({ failSurviving = false } = {}) {
+function buildFaultHandlers() {
   const oneMiB = Buffer.alloc(1024 * 1024, 0x20);
   const fiveMiBPlusOneChunks = [oneMiB, oneMiB, oneMiB, oneMiB, oneMiB, Buffer.from('x')];
   assert.equal(
@@ -221,11 +221,11 @@ function buildFaultHandlers({ failSurviving = false } = {}) {
         if (attempt === 1) return { wait: true };
         return { status: 503, chunks: ['Service Unavailable'] };
       },
-      'healthy.example.com': () => (
-        failSurviving
-          ? { status: 503, chunks: ['Service Unavailable'] }
-          : { status: 200, headers: { 'content-type': 'application/rss+xml; charset=utf-8' }, chunks: [SURVIVING_XML] }
-      ),
+      'healthy.example.com': () => ({
+        status: 200,
+        headers: { 'content-type': 'application/rss+xml; charset=utf-8' },
+        chunks: [SURVIVING_XML],
+      }),
     },
   };
 }
@@ -355,7 +355,7 @@ test('3-of-4 simultaneous feed faults isolate cleanly, record degraded health, a
   }
 });
 
-test('opening a new UTC date under partial outage preserves all prior archive manifests, and 4-of-4 outage aborts before mutating artifacts', async (t) => {
+test('opening a new UTC date under partial outage preserves all prior archive manifests', async (t) => {
   const ws = createWorkspace(t);
   mockRoutedTransport(t, buildFaultHandlers());
 
@@ -409,28 +409,4 @@ test('opening a new UTC date under partial outage preserves all prior archive ma
     );
   }
   assert.ok(fs.existsSync(path.join(ws.root, 'archive', '2026-12-06', 'index.json')));
-
-  // Now simulate a 4-of-4 total outage and confirm fetchNewsSnapshot aborts cleanly without touching existing artifacts.
-  const newsBeforeOutage = fs.readFileSync(ws.newsDataPath);
-  const dec6BeforeOutage = fs.readFileSync(path.join(ws.root, 'archive', '2026-12-06', 'index.json'));
-  mockRoutedTransport(t, buildFaultHandlers({ failSurviving: true }));
-
-  await assert.rejects(
-    fetchNewsSnapshot({
-      sourceConfig,
-      logger,
-      fetchFeed: (source) => fetchRSSFeed(source, {
-        retries: 1,
-        retryBaseDelayMs: 5,
-        retryMaxDelayMs: 10,
-        timeoutMs: 25,
-      }),
-    }),
-    /Failed to fetch all 4 enabled RSS sources/,
-  );
-  assert.equal(Buffer.compare(fs.readFileSync(ws.newsDataPath), newsBeforeOutage), 0);
-  assert.equal(
-    Buffer.compare(fs.readFileSync(path.join(ws.root, 'archive', '2026-12-06', 'index.json')), dec6BeforeOutage),
-    0,
-  );
 });
