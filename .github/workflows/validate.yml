@@ -6,6 +6,8 @@ on:
     branches: [main]
   merge_group:
   # Digest pushes use GITHUB_TOKEN. Check the default branch when the run ends.
+  # A successful update already ran the full publish gate on the commit it
+  # pushed, so only the audit and the source checks run again after it.
   workflow_run:
     workflows: ["Update Cybersecurity News"]
     types: [completed]
@@ -15,12 +17,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Keep digest runs apart so one can never replace a pending push run.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   publication:
     name: Publication kit parity and tests
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
@@ -55,8 +59,30 @@ jobs:
           package-manager-cache: false
       - run: npm audit --audit-level=high
 
+  # The publish gate leaves most of these out. They read no generated files, but
+  # they still cover a source commit whose own push run was skipped or cut short.
+  source:
+    name: Source checks after a digest update
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install repository tools
+        run: scripts/bootstrap.py --skip-browser
+      - run: npm run check:source
+      - name: Run the kit test file outside the unit suite
+        run: node --test publication/test/verification-budget.test.js
+
   check:
     name: Repository checks
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
