@@ -27,7 +27,7 @@ async function readerFixtures(context) {
   });
 }
 
-test('the saved theme applies before the page finishes arriving', async ({ context, page }) => {
+test('the saved theme needs only the start of the page', async ({ context, page }) => {
   const articlesWithIds = articles.map(article => ({ ...article, id: articleFragment(article.link) }));
   const pages = {
     digest: generateHTML(articles, { generatedAt }),
@@ -36,8 +36,10 @@ test('the saved theme applies before the page finishes arriving', async ({ conte
   };
   await context.addInitScript(() => localStorage.setItem('sentrydigest:theme', 'dark'));
   for (const [name, html] of Object.entries(pages)) {
-    // Only the start of the page has arrived: the header, but none of the stories or issues.
-    await context.route(`http://127.0.0.1:4173/partial-${name}`, route => route.fulfill({ contentType: 'text/html', body: html.slice(0, html.indexOf('<main')) }));
+    // Serve the header, but none of the stories or issues.
+    const [start, ...rest] = html.split('<main');
+    expect(rest, name).toHaveLength(1);
+    await context.route(`http://127.0.0.1:4173/partial-${name}`, route => route.fulfill({ contentType: 'text/html', body: start }));
     await page.goto(`/partial-${name}`);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('html'), name).toHaveAttribute('data-theme', 'dark');
