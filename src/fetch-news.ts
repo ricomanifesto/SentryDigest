@@ -402,7 +402,7 @@ export const fetchFeedXmlEffect = Effect.fn("fetchFeedXml")(function* (
     const succeedWith = (xml: string) => {
       if (settled) return;
       settled = true;
-      clearTimeout(deadline);
+      cleanup();
       resume(Effect.succeed(xml));
     };
 
@@ -555,16 +555,26 @@ export const fetchFeedXmlEffect = Effect.fn("fetchFeedXml")(function* (
             limitBytes(response);
             let body: NodeJS.ReadableStream = response;
             if (createDecoder) {
-              activeDecoder = createDecoder();
-              activeDecoder.on("error", (error) => {
+              const decoder = createDecoder();
+              activeDecoder = decoder;
+              const failDecoding = (reason: string) => {
                 failWith(
                   new FeedPolicyError({
                     url: url.toString(),
-                    message: `Feed body could not be decoded: ${extractErrorMessage(error)}`,
+                    message: `Feed body could not be decoded: ${reason}`,
                   }),
                 );
+              };
+              let bytesReceived = 0;
+              response.on("data", (chunk: Buffer) => {
+                bytesReceived += chunk.length;
               });
-              body = response.pipe(activeDecoder);
+              decoder.on("error", (error) => failDecoding(extractErrorMessage(error)));
+              // A decoder can end before the response does, leaving any later data unread.
+              decoder.on("end", () => {
+                if (decoder.bytesWritten !== bytesReceived) failDecoding("unexpected data after the feed");
+              });
+              body = response.pipe(decoder);
               limitBytes(body);
             }
 
@@ -574,6 +584,7 @@ export const fetchFeedXmlEffect = Effect.fn("fetchFeedXml")(function* (
             });
 
             body.on("end", () => {
+              if (settled) return;
               try {
                 const contentType = response.headers["content-type"];
                 const charset =
