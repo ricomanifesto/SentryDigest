@@ -21,22 +21,38 @@ const VALIDATION_CACHE_VERSION = 1;
 const VALIDATION_CACHE_FILENAME = "validate-artifacts-v1.json";
 const MAX_VALIDATION_CACHE_ENTRIES = 512;
 const TOOL_ROOT = path.resolve(__dirname, "..");
-const VALIDATOR_DIGEST_FILES = [
+// Every local file that can change a cached pass, plus the lockfile and install patch for
+// the HTML parser.
+// A missing entry lets an issue skip a rule that changed after it was cached.
+export const VALIDATOR_DIGEST_FILES = [
   "scripts/validate-artifacts.js",
   "scripts/artifact-inspection.js",
   "scripts/validate-digest-archives.js",
   "scripts/validate-dashboard.js",
+  "scripts/news-data-contract.js",
   "scripts/article-facets.js",
   "scripts/render-reader-script.js",
   "scripts/render-news-html.js",
   "scripts/feed-content-policy.js",
   "scripts/generated-artifact-contracts.js",
   "scripts/reporting-identity.js",
+  "scripts/reporting-connections.js",
   "scripts/insight-sync-context.js",
   "scripts/public-site.js",
+  "scripts/source-health.js",
+  "scripts/source-config-contract.js",
   "scripts/current-insight-findings.js",
+  "scripts/current-grc-findings.js",
+  "scripts/exploitation-signals.js",
+  "scripts/exploitation-signal-model.js",
+  "scripts/exploitation-telemetry.js",
+  "scripts/validate-exploitation-signals.js",
+  "scripts/effect-runtime.js",
   "publication/site.json",
   "publication/kit/config.js",
+  "publication/kit/_runtime.js",
+  "scripts/install-selector-compat.mjs",
+  "package-lock.json",
 ] as const;
 
 function resolveCacheDir(): string {

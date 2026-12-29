@@ -1,7 +1,10 @@
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
+const { parse } = require('yaml');
 const { ISSUE_TRAIL_CONTRACT } = require('../scripts/generated-artifact-contracts');
 
 const workflowPath = path.join(__dirname, '../.github/workflows/update-news.yml');
@@ -119,6 +122,51 @@ test('update workflow runs fast Node checks unconditionally and gates Chromium b
     workflow,
     /- name: Test generated site \(Node checks\)\n\s+run: \|\n\s+npm run test:unit\n\s+npm run syntax\n\s+npm run validate[\s\S]*?- name: Check tracked digest artifact changes\n\s+id: artifact-changes[\s\S]*?git status --porcelain[\s\S]*?- name: Install Chromium for rendered-page tests\n\s+if: steps\.artifact-changes\.outputs\.changed == 'true' \|\| github\.event_name != 'schedule'\n\s+run: npx playwright install chromium --with-deps[\s\S]*?- name: Run rendered-page browser tests\n\s+if: steps\.artifact-changes\.outputs\.changed == 'true' \|\| github\.event_name != 'schedule'\n\s+run: npm run test:browser[\s\S]*?- name: Configure Git/,
   );
+});
+
+test('a change to any committed artifact starts the browser checks', (t) => {
+  const { steps } = parse(readWorkflow()).jobs['update-news'];
+  const select = steps.find(({ id }) => id === 'artifact-changes').run;
+  // Read the paths from the commit step, so a new artifact is covered here too.
+  const committed = steps.find(({ id }) => id === 'commit').run
+    .match(/^\s*git add .+$/gm)
+    .flatMap((line) => line.trim().split(/\s+/).slice(2));
+  assert.ok(committed.includes('archive') && committed.includes('grcinsight-findings.json'));
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-artifact-changes-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const checkout = path.join(root, 'checkout');
+  const output = path.join(root, 'output');
+  const env = { PATH: process.env.PATH, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: os.devNull, GITHUB_OUTPUT: output };
+  const git = (...args) => execFileSync('git', args, { cwd: checkout, env });
+  const write = (name, text) => {
+    const target = path.join(checkout, name);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, text);
+  };
+  const selected = () => {
+    fs.writeFileSync(output, '');
+    execFileSync('bash', ['-e', '-c', select], { cwd: checkout, env });
+    return fs.readFileSync(output, 'utf8');
+  };
+
+  fs.mkdirSync(checkout);
+  git('init', '--quiet');
+  const files = committed.map((name) => (name === 'archive' ? 'archive/index.html' : name));
+  for (const name of [...files, 'README.md']) write(name, 'before\n');
+  git('add', '--all');
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '--quiet', '-m', 'Fixture');
+
+  assert.equal(selected(), 'changed=false\n', 'nothing changed');
+  write('README.md', 'after\n');
+  assert.equal(selected(), 'changed=false\n', 'only a file that this job never commits changed');
+  for (const name of files) {
+    write(name, 'after\n');
+    assert.equal(selected(), 'changed=true\n', name);
+    write(name, 'before\n');
+  }
+  write('archive/2026-12-29/index.html', 'new\n');
+  assert.equal(selected(), 'changed=true\n', 'a new dated issue');
 });
 
 test('update workflow preserves rendered-page screenshots when browser checks run', () => {

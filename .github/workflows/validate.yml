@@ -89,13 +89,7 @@ jobs:
       fail-fast: false
       matrix:
         # Each slow group gets its own runner. `other` takes every remaining file.
-        include:
-          - part: publication
-            files: test/publication-*.test.js
-          - part: artifacts
-            files: test/{digest,static}-*.test.js
-          - part: other
-            files: test/!(publication-*|digest-*|static-*).test.js
+        part: [publication, artifacts, other]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,9 +101,8 @@ jobs:
       - run: npm ci --no-audit
       # As in `npm run check`, so the tests can reuse the cached results.
       - run: npm run validate
-      - run: npm run test:unit:part
-        env:
-          UNIT_FILES: ${{ matrix.files }}
+      - run: npm run coverage:clear
+      - run: npm run test:unit:${{ matrix.part }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-coverage-${{ matrix.part }}
