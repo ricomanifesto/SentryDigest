@@ -6,7 +6,8 @@ const https = require('node:https');
 const { PassThrough } = require('node:stream');
 const test = require('node:test');
 
-const { fetchRSSFeed, fetchFeedXml, fetchNewsSnapshot } = require('../scripts/fetch-news');
+const Parser = require('rss-parser');
+const { FEED_FETCH_LIMITS, fetchRSSFeed, fetchFeedXml, fetchNewsSnapshot } = require('../scripts/fetch-news');
 
 const SOURCE = { name: 'Example Feed', url: 'https://feeds.example.com/feed.xml' };
 const XML = '<rss version="2.0"><channel><title>Example</title><item><title>Security update</title><link>https://example.com/update</link><pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate><description>Update details.</description></item></channel></rss>';
@@ -75,7 +76,6 @@ function mockTransport(t, responses, addresses = [{ address: '93.184.215.14', fa
   t.mock.method(https, 'request', request);
   // Existing parser URL fetching is also stubbed, so the red run never goes to
   // the network and demonstrates why parser-owned transport must be replaced.
-  const Parser = require('rss-parser');
   t.mock.method(Parser.prototype, 'parseURL', async () => new Parser().parseString(XML));
   return requests;
 }
@@ -208,10 +208,114 @@ test('a parseable XML prefix from an aborted response cannot contribute to the s
   assert.deepEqual(snapshot.sourceContributions.map(source => source.name), [later.name]);
 });
 
-test('feed parsing rejects excessive item counts before normalization', async t => {
-  const entries = '<item><title>News</title></item>'.repeat(501);
-  mockTransport(t, [{ chunks: [XML.replace('</channel>', entries + '</channel>')] }]);
-  await assert.rejects(fetchRSSFeed(SOURCE), /item limit/);
+const DAY_MS = 24 * 60 * 60 * 1000;
+const NEWEST = Date.UTC(2026, 10, 23, 12);
+// Story 0 is the newest and each later number is one day older.
+const story = (number, { date = new Date(NEWEST - number * DAY_MS).toUTCString(), host = 'example.com' } = {}) =>
+  `<item><title>Story ${number}</title><link>https://${host}/${number}</link><pubDate>${date}</pubDate></item>`;
+const rss = items => `<rss version="2.0"><channel><title>Example</title>${items.join('')}</channel></rss>`;
+const range = (length, map) => Array.from({ length }, (_, index) => map(index));
+const titles = articles => articles.map(article => article.title);
+const NEWEST_TITLES = range(FEED_FETCH_LIMITS.maxItems, number => `Story ${number}`);
+
+test('a feed over the item limit contributes its newest items in any feed order', async t => {
+  const count = FEED_FETCH_LIMITS.maxItems * 3;
+  const newestFirst = range(count, number => number);
+  const orders = {
+    'newest first': newestFirst,
+    'oldest first': newestFirst.toReversed(),
+    // 7 is coprime with the count, so this visits every story once.
+    mixed: newestFirst.map(number => (number * 7) % count),
+  };
+  mockTransport(t, Object.values(orders).map(order => ({ chunks: [rss(order.map(number => story(number)))] })));
+  for (const name of Object.keys(orders)) {
+    assert.deepEqual(titles(await fetchRSSFeed(SOURCE)), NEWEST_TITLES, name);
+  }
+});
+
+test('a feed at the item limit keeps every item in feed order', async t => {
+  const order = range(FEED_FETCH_LIMITS.maxItems, number => number).toReversed();
+  mockTransport(t, [{ chunks: [rss(order.map(number => story(number)))] }]);
+  assert.deepEqual(titles(await fetchRSSFeed(SOURCE)), order.map(number => `Story ${number}`));
+});
+
+test('a large Atom feed keeps its newest entries', async t => {
+  const entries = range(FEED_FETCH_LIMITS.maxItems + 100, number =>
+    `<entry><title>Story ${number}</title><link href="https://example.com/${number}"/><updated>${new Date(NEWEST - number * DAY_MS).toISOString()}</updated></entry>`);
+  mockTransport(t, [{ chunks: [`<feed xmlns="http://www.w3.org/2005/Atom"><title>Example</title>${entries.toReversed().join('')}</feed>`] }]);
+  assert.deepEqual(titles(await fetchRSSFeed(SOURCE)), NEWEST_TITLES);
+});
+
+test('items without a usable date never displace dated items in a large feed', async t => {
+  const undated = range(FEED_FETCH_LIMITS.maxItems, number =>
+    `<item><title>Undated ${number}</title><link>https://example.com/undated/${number}</link>${number % 2 ? '<pubDate>not a date</pubDate>' : ''}</item>`);
+  const dated = range(10, number => story(number));
+  mockTransport(t, [{ chunks: [rss([...undated, ...dated])] }]);
+  const articles = await fetchRSSFeed(SOURCE);
+  assert.equal(articles.length, FEED_FETCH_LIMITS.maxItems);
+  assert.deepEqual(titles(articles), [
+    ...range(10, number => `Story ${number}`),
+    ...range(FEED_FETCH_LIMITS.maxItems - 10, number => `Undated ${number}`),
+  ]);
+});
+
+test('unusable items and nested item elements do not use up the item limit', async t => {
+  const unusable = range(FEED_FETCH_LIMITS.maxItems, number =>
+    `<item><title>Private ${number}</title><link>http://localhost/${number}</link><pubDate>${new Date(NEWEST).toUTCString()}</pubDate></item>`);
+  const nested = '<media:group><media:item/><item/><entry/></media:group>'.repeat(FEED_FETCH_LIMITS.maxItems);
+  const body = rss([...unusable, story(0).replace('</item>', `${nested}</item>`), story(1)])
+    .replace('<rss ', '<rss xmlns:media="http://search.yahoo.com/mrss/" ');
+  mockTransport(t, [{ chunks: [body] }]);
+  assert.deepEqual(titles(await fetchRSSFeed(SOURCE)), ['Story 0', 'Story 1']);
+});
+
+test('feed structure limits still reject whatever the item count', async t => {
+  const large = range(FEED_FETCH_LIMITS.maxItems + 1, number => story(number));
+  const deep = '<a>'.repeat(FEED_FETCH_LIMITS.maxDepth) + '</a>'.repeat(FEED_FETCH_LIMITS.maxDepth);
+  const parse = t.mock.method(Parser.prototype, 'parseString');
+  mockTransport(t, [
+    { chunks: [rss(['<item/>'.repeat(FEED_FETCH_LIMITS.maxElements)])] },
+    { chunks: [rss([...large, deep])] },
+    { chunks: [`<!DOCTYPE rss>${rss(large)}`] },
+    { chunks: [rss(large), Buffer.alloc(FEED_FETCH_LIMITS.maxBytes, ' ')] },
+  ]);
+  await assert.rejects(fetchRSSFeed(SOURCE), /structure exceeds limit/);
+  await assert.rejects(fetchRSSFeed(SOURCE), /structure exceeds limit/);
+  await assert.rejects(fetchRSSFeed(SOURCE), /document types are not supported/);
+  await assert.rejects(fetchRSSFeed(SOURCE), /body exceeds/);
+  assert.equal(parse.mock.callCount(), 0);
+});
+
+test('the largest feed the element limit allows is cut to the item limit', async t => {
+  // Each story has four elements, and the feed itself has three.
+  const largest = Math.floor((FEED_FETCH_LIMITS.maxElements - 3) / 4);
+  const oldestFirst = extra => rss(range(largest + extra, number => story(number)).toReversed());
+  mockTransport(t, [{ chunks: [oldestFirst(0)] }, { chunks: [oldestFirst(1)] }]);
+  assert.deepEqual(titles(await fetchRSSFeed(SOURCE)), NEWEST_TITLES);
+  await assert.rejects(fetchRSSFeed(SOURCE), /structure exceeds limit/);
+});
+
+test('large feeds do not fill the digest with old stories', async t => {
+  const now = new Date(NEWEST);
+  const large = { name: 'Large feed', url: 'https://large.example.com/rss' };
+  // The large feed lists one story from today twice and one from five days ago.
+  // The rest of its history is older than everything in the other feed.
+  const history = range(FEED_FETCH_LIMITS.maxItems * 2, number => story(number + 60, { host: 'large.example.com' }));
+  const fresh = [0, 0, 5].map(number => story(number, { host: 'large.example.com' }));
+  const other = range(45, number => story(number + 1));
+  mockTransport(t, [{ chunks: [rss([...history, ...fresh])] }, { chunks: [rss(other)] }]);
+  const snapshot = await fetchNewsSnapshot({
+    sourceConfig: { enabledRssSources: [large, SOURCE], maxNewsItems: 45 },
+    concurrency: 1,
+    now,
+  });
+  assert.equal(snapshot.newsItems.length, 45);
+  assert.deepEqual(
+    titles(snapshot.newsItems.filter(item => item.source === large.name)),
+    ['Story 0', 'Story 5'],
+  );
+  assert.equal(snapshot.sourceContributions[0].lastContributedAt, now.toISOString());
+  assert.equal(snapshot.sourceObservations[0].fetchSucceeded, true);
 });
 
 test('invalid entries do not displace valid stories or poison source timestamps', async t => {

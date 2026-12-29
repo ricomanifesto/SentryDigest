@@ -478,17 +478,13 @@ async function fetchFeedXml(value, options = {}) {
 function checkFeedStructure(xml) {
   let depth = 0;
   let elements = 0;
-  let items = 0;
   const parser = (0, import_sax.parser)(true);
   parser.ondoctype = () => {
     throw new Error("Feed document types are not supported");
   };
-  parser.onopentag = ({ name }) => {
+  parser.onopentag = () => {
     if (++depth > FEED_FETCH_LIMITS.maxDepth || ++elements > FEED_FETCH_LIMITS.maxElements) {
       throw new Error("Feed XML structure exceeds limit");
-    }
-    if (/(?:^|:)(?:item|entry)$/i.test(name) && ++items > FEED_FETCH_LIMITS.maxItems) {
-      throw new Error("Feed item limit exceeded");
     }
   };
   parser.onclosetag = () => {
@@ -525,12 +521,21 @@ var fetchRSSFeedEffect = import_effect_runtime.Effect.fn("fetchRSSFeed")(functio
       message: (0, import_effect_runtime.extractErrorMessage)(error)
     })
   });
-  return (feed.items || []).flatMap((article) => {
+  const candidates = (feed.items || []).flatMap((article) => {
     const raw = article;
     if (!article || !isPublicArticleLink(article.link) || !article.title || [article.title, article.link, article.contentSnippet, article.content, raw["content:encoded"], raw.description].some((field) => field != null && (typeof field !== "string" || field.length > FEED_FETCH_LIMITS.maxFieldLength))) {
       return [];
     }
-    const title = (0, import_feed_content_policy.normalizeFeedText)(article.title);
+    const date = normalizeArticleDate({
+      pubDate: article.pubDate,
+      isoDate: article.isoDate,
+      date: raw.date
+    });
+    return [{ article, raw, title: article.title, link: article.link, date }];
+  });
+  const newest = candidates.length > FEED_FETCH_LIMITS.maxItems ? candidates.sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, FEED_FETCH_LIMITS.maxItems) : candidates;
+  return newest.flatMap(({ article, raw, title: rawTitle, link, date }) => {
+    const title = (0, import_feed_content_policy.normalizeFeedText)(rawTitle);
     if (!title) return [];
     const outboundLinks = (0, import_cve_discovery_leads.extractOutboundLinksFromHtml)([
       raw["content:encoded"],
@@ -539,12 +544,8 @@ var fetchRSSFeedEffect = import_effect_runtime.Effect.fn("fetchRSSFeed")(functio
     ]);
     return [{
       title,
-      link: article.link,
-      date: normalizeArticleDate({
-        pubDate: article.pubDate,
-        isoDate: article.isoDate,
-        date: raw.date
-      }),
+      link,
+      date,
       source: source.name,
       summary: normalizeSummary(
         article.contentSnippet || article.content || raw.description || ""
