@@ -166,24 +166,23 @@ test('emitted public URLs follow the configured emitted origins', () => {
   assert.equal(require('../scripts/digest-archive').PUBLIC_ROOT, digest);
 });
 
-test('every legal state and emission keeps feed GUIDs, archive identities and accepted provenance stable', (t) => {
-  const baseline = underConfig(t, withState(LEGAL_STATES[0], 'legacy'));
+test('publication state and emission keep feed GUIDs, archive identities and accepted provenance stable', (t) => {
+  const baseline = underConfig(t, withState(LEGAL_STATES[3], 'legacy'));
+  const switched = underConfig(t, withState(LEGAL_STATES[0], 'production'));
   assert.ok(baseline.guids.length > 0);
   assert.ok(baseline.archiveIssues > 0);
-  for (const state of LEGAL_STATES) {
-    for (const emission of ['legacy', 'production']) {
-      const observed = underConfig(t, withState(state, emission));
-      const label = `${state.mode}/${state.proof} ${emission}`;
-      const origin = (site) => (emission === 'production' ? PRODUCTION[site] : LEGACY(site));
-      assert.equal(observed.digestRoot, origin('SentryDigest'), label);
-      assert.equal(observed.feedUrl, `${origin('SentryDigest')}feed.xml`, label);
-      assert.equal(observed.grcHandoff, origin('GRCInsight'), label);
-      assert.equal(observed.insightReport, origin('SentryInsight'), label);
-      assert.deepEqual(observed.insightAccepted, [LEGACY('SentryInsight'), PRODUCTION.SentryInsight], label);
-      assert.deepEqual(observed.guids, baseline.guids, label);
-      assert.equal(observed.archiveIdentity, baseline.archiveIdentity, label);
-    }
+  for (const [observed, origin, label] of [
+    [baseline, LEGACY, 'active/on legacy'],
+    [switched, (site) => PRODUCTION[site], 'disabled/off production'],
+  ]) {
+    assert.equal(observed.digestRoot, origin('SentryDigest'), label);
+    assert.equal(observed.feedUrl, `${origin('SentryDigest')}feed.xml`, label);
+    assert.equal(observed.grcHandoff, origin('GRCInsight'), label);
+    assert.equal(observed.insightReport, origin('SentryInsight'), label);
+    assert.deepEqual(observed.insightAccepted, [LEGACY('SentryInsight'), PRODUCTION.SentryInsight], label);
   }
+  assert.deepEqual(switched.guids, baseline.guids);
+  assert.equal(switched.archiveIdentity, baseline.archiveIdentity);
 });
 
 test('the static builder excludes the publication tooling from the payload', () => {

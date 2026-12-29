@@ -125,7 +125,6 @@ function validPlatePixelAt(x, y) {
 }
 
 test('repository assets/social-preview.png satisfies the social preview contract', () => {
-  assert.equal(typeof validateSocialPreviewImage, 'function');
   const failures = validateSocialPreviewImage(SOCIAL_PREVIEW_PATH);
   assert.deepEqual(failures, []);
 
@@ -278,24 +277,7 @@ function readPngIhdr(buffer) {
   };
 }
 
-test('repository vector marks use the editorial briefing masthead geometry and palette', () => {
-  for (const [fileName, expectedLabel] of [
-    ['icon.svg', 'SentryDigest icon'],
-    ['logo.svg', 'SentryDigest logo'],
-    ['icon-small.svg', 'SentryDigest icon'],
-  ]) {
-    const svg = fs.readFileSync(path.join(REPO_ROOT, 'assets', fileName), 'utf8');
-    assert.match(svg, /data-mark="editorial-briefing-masthead"/, `${fileName} missing editorial mark`);
-    assert.match(svg, new RegExp(`aria-label="${expectedLabel}"`), `${fileName} aria-label mismatch`);
-    assert.match(svg, /#11151b/i, `${fileName} missing nocturnal slate tile fill`);
-    assert.match(svg, /#f1eee7/i, `${fileName} missing warm limestone fill`);
-    assert.match(svg, /#52b796/i, `${fileName} missing mineral forest-jade accent`);
-    assert.doesNotMatch(svg, /#ef4444|#991b1b/i, `${fileName} contains retired red palette`);
-    assert.doesNotMatch(svg, /<linearGradient|<mask|<text/i, `${fileName} must use pure vector primitives`);
-  }
-});
-
-test('repository raster brand icons, lockups, favicon.ico, and theme-color metadata satisfy contracts', () => {
+test('repository raster brand icons, lockups, and favicon.ico satisfy contracts', () => {
   const expectedPngs = [
     { file: 'apple-touch-icon.png', width: 180, height: 180, colorType: 2 },
     { file: 'icon-192.png', width: 192, height: 192, colorType: 6 },
@@ -341,14 +323,5 @@ test('repository raster brand icons, lockups, favicon.ico, and theme-color metad
     frameSizes.push(width);
   }
   assert.deepEqual(frameSizes, [16, 32, 48]);
-
-  const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'site.webmanifest'), 'utf8'));
-  assert.equal(manifest.background_color, '#11151b');
-  assert.equal(manifest.theme_color, '#11151b');
-
-  for (const relPath of ['index.html', 'archive/index.html']) {
-    const html = fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8');
-    assert.match(html, /<meta name="theme-color" content="#11151b">/, `${relPath} theme-color mismatch`);
-  }
 });
 

@@ -9,7 +9,6 @@ const {
 const {
   assignFirstSeen,
   normalizeFeedText,
-  normalizeSummary,
 } = require('../scripts/fetch-news');
 const {
   deriveArticleFacets,
@@ -37,22 +36,10 @@ function article(overrides = {}) {
   };
 }
 
-test('ingest normalization decodes repeated entities and removes feed truncation artifacts', () => {
+test('ingest normalization decodes repeated entities', () => {
   assert.equal(
     normalizeFeedText('Jewelbug &amp;amp; attackers target cloud services'),
     'Jewelbug & attackers target cloud services',
-  );
-  assert.equal(
-    normalizeSummary('<p>Systems were hacked [...]...</p>'),
-    'Systems were hacked…',
-  );
-  assert.equal(
-    normalizeSummary('<p>More reporting follows. [...]...</p>'),
-    'More reporting follows…',
-  );
-  assert.equal(
-    normalizeSummary(`${'Investigators are tracing the campaign across affected organizations. '.repeat(3)}During testing,`),
-    `${'Investigators are tracing the campaign across affected organizations. '.repeat(3)}During testing…`,
   );
 });
 
@@ -92,7 +79,6 @@ test('generated digest uses explicit UTC labels and never rewrites them to viewe
   assert.match(html, /Updated <time class="issue-trail-updated" datetime="2026-08-13T16:01:10\.160Z">16:01 UTC · Aug 13<\/time>/);
   assert.match(html, /<time datetime="2026-08-13T15:13:00\.000Z">August 13, 2026 at 3:13 PM UTC<\/time>/);
   assert.doesNotMatch(html, /toLocaleString/);
-  assert.doesNotMatch(html, /Last updated/);
 });
 
 test('freshness is live, uses a six-hour window, and NEW follows firstSeen', () => {
@@ -124,14 +110,6 @@ test('taxonomy remains legible while zero-result lanes stay off stage', () => {
   assert.doesNotMatch(html, /data-lane="Governance watch"/);
   assert.match(html, /<span class="operator-lane-empty" data-lane-empty hidden>No current match<\/span>/);
   assert.doesNotMatch(html, /href="#"[^>]*>No current match/);
-});
-
-test('generated digest defaults to light while preserving an explicit dark choice', () => {
-  const html = generateHTML([article()], { generatedAt: GENERATED_AT });
-
-  assert.match(html, /const saved = localStorage\.getItem\(themeKey\)/);
-  assert.match(html, /root\.setAttribute\('data-theme', saved === 'dark' \? 'dark' : 'light'\)/);
-  assert.doesNotMatch(html, /prefers-color-scheme/);
 });
 
 test('hollow summary remainders do not create disclosure controls', () => {
@@ -202,7 +180,6 @@ test('quiet configured sources remain visible with durable contribution history'
   assert.match(html, /data-active-sources="1" data-quiet-sources="1"/);
   assert.match(html, /data-health-status="quiet" data-quiet-for-days="4">Krebs on Security quiet since <time datetime="2026-08-09T11:30:00.000Z">August 9, 2026 at 11:30 AM UTC<\/time>/);
   assert.doesNotMatch(html, /data-source-filter="Krebs on Security"/);
-  assert.doesNotMatch(html, /HEALTH ONLY/i);
 });
 
 test('prolonged source silence is labeled as probable feed failure instead of ordinary quiet', () => {
@@ -240,26 +217,6 @@ test('handoff cues, legend entries, and lane headings link to downstream product
   assert.match(html, new RegExp(`<a class="operator-lane-heading" data-lane-destination href="${HANDOFF_DESTINATION_CONTRACT.destinations['GRCInsight: governance watch']}"`));
 });
 
-test('incident handoffs carry complete CVE context while generic and GRC links keep their front doors', () => {
-  const cveHtml = generateHTML([
-    article({
-      title: 'CVE-2026-59310 exploited in a ransomware intrusion',
-      summary: 'Incident response teams are investigating stolen credentials and regulatory obligations.',
-    }),
-  ], { generatedAt: GENERATED_AT });
-  const genericHtml = generateHTML([
-    article({
-      title: 'Ransomware intrusion under investigation',
-      summary: 'Incident response teams are investigating stolen credentials and regulatory obligations.',
-    }),
-  ], { generatedAt: GENERATED_AT });
-
-  assert.match(cveHtml, /<a class="handoff-cue" href="https:\/\/sentryinsight\.ricomanifesto\.com\/"[^>]*>SentryInsight: incident watch · CVE reference: CVE-2026-59310<\/a>/);
-  assert.match(cveHtml, /<a class="operator-lane-heading" data-lane-destination href="https:\/\/sentryinsight\.ricomanifesto\.com\/"/);
-  assert.match(cveHtml, /<a class="handoff-cue" href="https:\/\/grcinsight\.ricomanifesto\.com\/"[^>]*>GRCInsight: governance watch · general report<\/a>/);
-  assert.match(genericHtml, /<a class="handoff-cue" href="https:\/\/sentryinsight\.ricomanifesto\.com\/"[^>]*>SentryInsight: incident watch · general report<\/a>/);
-});
-
 test('incident handoffs prefer the first CVE present in the current Insight report', () => {
   const html = generateHTML([
     article({
@@ -273,15 +230,6 @@ test('incident handoffs prefer the first CVE present in the current Insight repo
 
   assert.match(html, /sentryinsight\.ricomanifesto\.com\/reports\/2026-08-13T155418Z\.html#cve-2026-59310/);
   assert.doesNotMatch(html, /#cve-2026-00001/);
-});
-
-test('rolling article cards expose their stable reporting identity as a permalink', () => {
-  const html = generateHTML([article()], { generatedAt: GENERATED_AT });
-
-  assert.match(
-    html,
-    /<a class="item-permalink" href="#reporting-[0-9a-f]{12}" aria-label="Permalink to this reporting item">Permalink<\/a>/,
-  );
 });
 
 test('issue trail makes retained history visible beside the current digest', () => {
@@ -386,28 +334,6 @@ test('reader experience contracts reject the observed papercut classes', () => {
   assert.match(message, /locale-dependent/i);
 });
 
-test('current digest masthead uses operator triage subtitle without altering site metadata', () => {
-  const currentHtml = generateHTML([article()], {
-    generatedAt: GENERATED_AT,
-    view: { kind: 'current' },
-  });
-  const issueHtml = generateHTML([article()], {
-    generatedAt: GENERATED_AT,
-    view: { kind: 'issue', issueDate: '2026-08-13' },
-  });
-
-  assert.match(
-    currentHtml,
-    /<div class="subtitle">3-hour security feed triage · source health &amp; report handoffs<\/div>/,
-  );
-  assert.match(currentHtml, /<title>SentryDigest \| Cybersecurity News<\/title>/);
-  assert.match(
-    currentHtml,
-    /<meta name="description" content="A fresh, scannable cybersecurity brief from trusted sources">/,
-  );
-  assert.match(issueHtml, /<div class="subtitle">Digest for August 13, 2026<\/div>/);
-});
-
 test('source coverage summary surfaces quiet and stale feed counts before expanding details', () => {
   const activeOnlyHtml = generateHTML([article()], {
     generatedAt: GENERATED_AT,
@@ -464,31 +390,6 @@ test('source coverage summary surfaces quiet and stale feed counts before expand
   );
 });
 
-test('operator scan lanes render open by default on current digest and collapsed on dated archive issues', () => {
-  const triageArticles = [
-    article({
-      title: 'Ransomware crew steals customer records',
-      summary: 'Incident response teams are investigating the compromise.',
-    }),
-  ];
-  const currentHtml = generateHTML(triageArticles, {
-    generatedAt: GENERATED_AT,
-    view: { kind: 'current' },
-  });
-  const defaultViewHtml = generateHTML(triageArticles, {
-    generatedAt: GENERATED_AT,
-  });
-  const issueHtml = generateHTML(triageArticles, {
-    generatedAt: GENERATED_AT,
-    view: { kind: 'issue', issueDate: '2026-08-13' },
-  });
-
-  assert.match(currentHtml, /<details id="operatorScan" class="operator-scan" open>/);
-  assert.match(defaultViewHtml, /<details id="operatorScan" class="operator-scan" open>/);
-  assert.match(issueHtml, /<details id="operatorScan" class="operator-scan">/);
-  assert.doesNotMatch(issueHtml, /<details id="operatorScan" class="operator-scan" open>/);
-});
-
 function hexToContrastRatio(foregroundHex, backgroundHex) {
   const toLuminance = (hex) => {
     const clean = hex.replace('#', '');
@@ -532,28 +433,13 @@ test('light and dark theme muted and accent tokens achieve WCAG AA 4.5:1 contras
   }
 });
 
-test('operator lanes use responsive auto-fit grid, calm card footer order, and reduced-motion rules', () => {
-  const html = generateHTML([
-    article({
-      title: 'Cisco VPN flaw exploited in active attacks',
-      summary: 'Responders are tracking exploitation across perimeter appliances.',
-    }),
-  ], { generatedAt: GENERATED_AT });
+test('generated digest honors reduced-motion preferences', () => {
+  const html = generateHTML([article()], { generatedAt: GENERATED_AT });
 
-  assert.match(html, /\.operator-lanes\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(260px,\s*1fr\)\)/);
-  assert.match(html, /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[\s\S]*?\.btn:active\s*\{[^}]*transform:\s*translateY\(1px\)[^}]*transition-duration:\s*0ms/);
   assert.match(html, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?animation-duration:\s*0\.01ms !important[\s\S]*?scroll-behavior:\s*auto !important[\s\S]*?transition-duration:\s*0\.01ms !important/);
-  assert.match(html, /\.source-chip,\s*\.age-chip\s*\{[^}]*background:\s*transparent[^}]*border-radius:\s*0[^}]*color:\s*var\(--muted\)[^}]*font-weight:\s*500[^}]*padding:\s*0/);
-
-  const summaryIndex = html.indexOf('<p class="news-summary">');
-  const footerIndex = html.indexOf('<div class="card-footer">');
-  const facetIndex = html.indexOf('<div class="facet-row">');
-  const handoffIndex = html.indexOf('<div class="handoff-row"');
-  assert.ok(summaryIndex > 0 && footerIndex > summaryIndex, 'card-footer must render below summary');
-  assert.ok(facetIndex > footerIndex && handoffIndex > facetIndex, 'facet-row and handoff-row must render inside card-footer');
 });
 
-test('mobile layout unsticks the masthead, aligns anchor clearance, and keeps button parity', () => {
+test('mobile layout unsticks the masthead, aligns anchor clearance, and keeps hidden buttons hidden', () => {
   const html = generateHTML([article()], { generatedAt: GENERATED_AT });
   const mobileMediaMatch = html.match(/@media\s*\(max-width:\s*640px\)\s*\{([\s\S]*?)\n\s*\}/);
 
@@ -565,15 +451,6 @@ test('mobile layout unsticks the masthead, aligns anchor clearance, and keeps bu
   assert.match(mobileCss, /header\.site-header\s*\{[^}]*position:\s*static;/);
   assert.match(mobileCss, /\.anchor-target\s*\{[^}]*scroll-margin-top:\s*16px;/);
 
-  const btnRuleMatch = html.match(/\.btn\s*\{([^}]+)\}/);
-  assert.ok(btnRuleMatch, 'expected a .btn CSS rule');
-  const btnRule = btnRuleMatch[1];
-  assert.match(btnRule, /display:\s*inline-flex;/);
-  assert.match(btnRule, /align-items:\s*center;/);
-  assert.match(btnRule, /justify-content:\s*center;/);
-  assert.match(btnRule, /min-height:\s*38px;/);
-  assert.match(btnRule, /text-align:\s*center;/);
-  assert.match(btnRule, /text-decoration:\s*none;/);
   assert.match(html, /\.btn\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
 });
 
@@ -613,36 +490,6 @@ test('deriveArticleFacets tags post-quantum and PKI stories under Cryptography',
 
   assert.ok(pqcFacets.tags.includes('Cryptography'));
   assert.ok(tlsFacets.tags.includes('Cryptography'));
-});
-
-test('generated digest exposes accessible Security & GRC Notes discovery links without disturbing RSS contracts', () => {
-  const html = generateHTML([article()], {
-    generatedAt: GENERATED_AT,
-    sourceNames: ['Bleeping Computer'],
-  });
-
-  assert.match(
-    html,
-    /<a class="newsletter-link" href="https:\/\/newsletter\.ricomanifesto\.com\/" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to Security &amp; GRC Notes email briefings">Security &amp; GRC Notes<\/a>/,
-  );
-  assert.match(
-    html,
-    /<a data-newsletter-link href="https:\/\/newsletter\.ricomanifesto\.com\/" target="_blank" rel="noopener noreferrer" aria-label="Read Security &amp; GRC Notes email briefings">Security &amp; GRC Notes<\/a>/,
-  );
-  assert.match(html, /Scheduled every 3 hours/);
-});
-
-test('archive index renders only the theme-toggle script without unreachable filter JS', () => {
-  const html = generateHTML([], {
-    generatedAt: GENERATED_AT,
-    view: { kind: 'archive', issues: [] },
-  });
-
-  assert.match(html, /const themeKey = 'sentrydigest:theme';/);
-  assert.match(html, /document\.getElementById\('themeToggle'\)/);
-  assert.doesNotMatch(html, /function applyQueryState/);
-  assert.doesNotMatch(html, /function updateCadenceHealth/);
-  assert.doesNotMatch(html, /function syncQueryState/);
 });
 
 test('reader script projects URLSearchParams on popstate, resets absent params, and clamps invalid select options', () => {

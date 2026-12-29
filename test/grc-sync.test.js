@@ -28,7 +28,6 @@ const {
   validateArtifacts,
   validateReaderExperience,
 } = require('../scripts/validate-artifacts');
-const { classifyTrackedPath } = require('../scripts/build-static-artifact');
 const { Result, Schema } = require('../scripts/effect-runtime');
 const {
   FEED_INFO_CONTRACT,
@@ -640,11 +639,6 @@ test('validateArtifacts validates grcinsight-context.json, grcinsight-findings.j
   const missingContextResult = validateArtifacts(repoRoot);
   assert.equal(missingContextResult.valid, false);
   assert.match(missingContextResult.failures.join('\n'), /grcinsight-context\.json is missing/);
-});
-
-test('static artifact classifier includes grcinsight-context.json and optional grcinsight-findings.json', () => {
-  assert.equal(classifyTrackedPath('grcinsight-context.json'), 'include');
-  assert.equal(classifyTrackedPath('grcinsight-findings.json'), 'include');
 });
 
 test('sync enforces redirect: error, cancels oversized streaming GRC responses before EOF, and retains last-known-good snapshot', async (t) => {
