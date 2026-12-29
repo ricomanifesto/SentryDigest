@@ -60,6 +60,7 @@ var import_rss_parser = __toESM(require("rss-parser"));
 var import_sax = require("sax");
 var import_effect_runtime = require("./effect-runtime");
 var import_feed_content_policy = require("./feed-content-policy");
+var import_feed_item_text = require("./feed-item-text");
 var import_reporting_identity = require("./reporting-identity");
 var import_render_news_html = require("./render-news-html");
 var import_news_data_contract = require("./news-data-contract");
@@ -185,6 +186,18 @@ function normalizeArticleDate(article) {
   }
   return INVALID_FEED_DATE_FALLBACK;
 }
+function trimTrailingEllipses(text) {
+  let end = text.length;
+  while (end > 0) {
+    if (text[end - 1] === "…") end -= 1;
+    else if (text.endsWith("...", end)) end -= 3;
+    else break;
+  }
+  return text.slice(0, end).trimEnd();
+}
+function trimTrailingPunctuation(text) {
+  return text.replace(/(?<![.,;:!?])[.,;:!?]+\s*$/, "").trim();
+}
 function normalizeSummary(value) {
   const normalized = (0, import_feed_content_policy.normalizeFeedText)(value);
   const truncationMarker = /\[(?:\.{3}|…)]/g;
@@ -192,11 +205,11 @@ function normalizeSummary(value) {
   truncationMarker.lastIndex = 0;
   let summary = normalized.replace(truncationMarker, " ").replace(/\s+/g, " ").trim();
   if (hadTruncationMarker) {
-    summary = summary.replace(/\s*(?:\.{3}|…)+\s*$/g, "").replace(/[.,;:!?]+\s*$/g, "").trim();
+    summary = trimTrailingPunctuation(trimTrailingEllipses(summary));
     return summary ? `${summary}…` : "";
   }
   if (summary.length > 160 && !/[.!?…](?:["'’”)\]}]*)$/.test(summary)) {
-    return `${summary.replace(/[.,;:!?]+$/g, "").trim()}…`;
+    return `${trimTrailingPunctuation(summary)}…`;
   }
   return summary;
 }
