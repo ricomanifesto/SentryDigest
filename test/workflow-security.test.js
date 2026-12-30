@@ -126,6 +126,10 @@ test('workflows default to read-only, bound runner time and restrict write acces
       if (id === 'update-news.yml/update-news') {
         assert.deepEqual(job.permissions, { contents: 'write' }, id);
         assert.equal(job.if, "github.ref == 'refs/heads/main'", id);
+      } else if (id === 'site-size.yml/headroom') {
+        // It opens an issue when the site is close to a size limit.
+        assert.deepEqual(job.permissions, { contents: 'read', issues: 'write' }, id);
+        assert.equal(job.if, "github.ref == 'refs/heads/main'", id);
       } else {
         assert.deepEqual(job.permissions ?? workflow.permissions, { contents: 'read' }, id);
       }
@@ -357,7 +361,7 @@ test('only a successful update skips the jobs that its publish gate already ran'
 });
 
 test('workflow actions use the reviewed immutable upstream commits', () => {
-  for (const file of ['publish-production.yml', 'update-news.yml', 'validate.yml']) {
+  for (const file of ['publish-production.yml', 'site-size.yml', 'update-news.yml', 'validate.yml']) {
     const uses = [...readWorkflow(file).matchAll(/^\s+(?:- )?uses: ([^\s#]+)/gm)].map((match) => match[1]);
     assert.ok(uses.length > 0);
     for (const action of uses.filter((value) => !value.startsWith('./'))) {

@@ -427,6 +427,36 @@ test('fails explicitly when a file or the total exceeds the size ceiling', (t) =
   assert.throws(() => build(fixture, { limits: { maxFileBytes: 1 << 20, maxTotalBytes: 128 } }), /total .*exceeds .*128/);
 });
 
+test('the size check measures what this builder publishes, even over its limits', (t) => {
+  const fixture = createSource(t);
+  const script = path.join(path.dirname(fixture.builder), 'check-size-headroom.js');
+  fs.copyFileSync(path.join(path.dirname(BUILDER), 'check-size-headroom.js'), script);
+  const compiled = fs.readFileSync(fixture.builder, 'utf8');
+  const limited = compiled.replace(/(maxFileBytes|maxTotalBytes): \d+ \* 1024 \* 1024/g, '$1: 8');
+  assert.notEqual(limited, compiled);
+  fs.writeFileSync(fixture.builder, limited);
+  const { DEFAULT_LIMITS } = require(fixture.builder);
+  const { measure } = require(script);
+  assert.deepEqual(DEFAULT_LIMITS, { maxFileBytes: 8, maxTotalBytes: 8 });
+  assert.throws(() => build(fixture), /ceiling/);
+
+  const measured = measure(fixture.source);
+
+  const sizes = Object.values(PUBLIC_FILES).map((contents) => Buffer.byteLength(contents));
+  assert.equal(measured.revision, fixture.revision);
+  assert.equal(measured.limits, DEFAULT_LIMITS);
+  assert.deepEqual(measured.used, {
+    maxFileBytes: Math.max(...sizes),
+    maxTotalBytes: sizes.reduce((total, size) => total + size, 0),
+  });
+  assert.equal(Buffer.byteLength(PUBLIC_FILES[measured.largestFile]), Math.max(...sizes));
+
+  // A build that fails is not a measurement.
+  fs.rmSync(path.join(fixture.source, 'index.html'));
+  commitAll(fixture.source, 'incomplete site');
+  assert.throws(() => measure(fixture.source), /index\.html/);
+});
+
 test('keeps the accepted build when promotion fails before or during the pointer swap', (t) => {
   for (const hook of ['beforePromote', 'beforePointerSwap']) {
     const fixture = createSource(t);
