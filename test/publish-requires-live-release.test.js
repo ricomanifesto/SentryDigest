@@ -89,6 +89,9 @@ const RUNS = [
   // A repeated rollback names no current state, so a resume reads it.
   ['rollback', ['no-op', 'serving:serving'], true],
   ['rollback', ['no-op', 'verification-failed:verification-failed'], false],
+  ['rollback', ['no-op', 'failed-attested:failed-attested'], false],
+  ['rollback', ['no-op', 'none:none'], false],
+  ['publish', ['superseded:alias-regressed', 'failed-attested:failed-attested'], false],
   // A repaired release first reports the fault, then its real state.
   ['resume', ['alias-regressed:alias-regressed', 'serving:serving'], true],
   ['resume', ['alias-regressed:alias-regressed', 'verification-failed:verification-failed'], false],
