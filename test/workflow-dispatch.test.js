@@ -124,6 +124,33 @@ test('update workflow runs fast Node checks unconditionally and gates Chromium b
   );
 });
 
+test('a failed check stops the update before it commits', () => {
+  const { defaults, jobs: { 'update-news': job } } = parse(readWorkflow());
+  // A default shell could hide a failed command in every step.
+  assert.equal(defaults, undefined);
+  assert.equal(job.defaults, undefined);
+  // Compare whole steps, so an ignored result, another shell or a shorter command is caught.
+  const names = job.steps.map(({ name }) => name);
+  const commit = names.indexOf('Commit and push if changes');
+  assert.equal(job.steps[commit].if, undefined);
+  // Its output selects the browser tests, so it must always run and must not fail unnoticed.
+  const [changes, ...others] = job.steps.filter(({ id }) => id === 'artifact-changes');
+  assert.deepEqual([Object.keys(changes), others], [['name', 'id', 'run'], []]);
+  // The script runs every browser test: no filter.
+  assert.equal(require('../package.json').scripts['test:browser'], 'playwright test');
+  const selected = "steps.artifact-changes.outputs.changed == 'true' || github.event_name != 'schedule'";
+  for (const expected of [
+    {
+      name: 'Test generated site (Node checks)',
+      run: 'npm run test:unit\nnpm run syntax\nnpm run validate\n',
+    },
+    { name: 'Run rendered-page browser tests', if: selected, run: 'npm run test:browser' },
+  ]) {
+    assert.deepEqual(job.steps.filter(({ name }) => name === expected.name), [expected]);
+    assert.ok(names.indexOf(expected.name) < commit, expected.name);
+  }
+});
+
 test('a change to any committed artifact starts the browser checks', (t) => {
   const { steps } = parse(readWorkflow()).jobs['update-news'];
   const select = steps.find(({ id }) => id === 'artifact-changes').run;
