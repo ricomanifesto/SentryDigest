@@ -27,6 +27,8 @@ module.exports = __toCommonJS(render_reader_script_exports);
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
 var import_article_facets = require("./article-facets");
 var THEME_STORAGE_KEY = "sentrydigest:theme";
+var LIGHT_THEME_COLOR = "#f6f5f1";
+var DARK_THEME_COLOR = "#0c1220";
 function renderArchiveIndexScript() {
   return `      const searchInput = document.getElementById('archiveSearch');
       const sourceSelect = document.getElementById('archiveSourceFilter');
@@ -138,7 +140,7 @@ function renderArchiveIndexScript() {
       updateArchiveFilter('');`;
 }
 function renderThemeScript() {
-  return `<script>document.documentElement.setAttribute('data-theme', localStorage.getItem('${THEME_STORAGE_KEY}') === 'dark' ? 'dark' : 'light');</script>`;
+  return `<script>(function(){var s;try{s=localStorage.getItem('${THEME_STORAGE_KEY}');}catch(_){}var t=s==='dark'||s==='light'?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'${DARK_THEME_COLOR}':'${LIGHT_THEME_COLOR}');})();</script>`;
 }
 function renderReaderScript({
   archiveIndex,
@@ -151,11 +153,13 @@ function renderReaderScript({
     (function(){
       const root = document.documentElement;
       const themeKey = '${THEME_STORAGE_KEY}';
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
       const btn = document.getElementById('themeToggle');
       btn && btn.addEventListener('click', function(){
-        const dark = root.getAttribute('data-theme') === 'dark';
-        root.setAttribute('data-theme', dark ? 'light' : 'dark');
-        localStorage.setItem(themeKey, dark ? 'light' : 'dark');
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        if (themeMeta) themeMeta.setAttribute('content', next === 'dark' ? '${DARK_THEME_COLOR}' : '${LIGHT_THEME_COLOR}');
+        try { localStorage.setItem(themeKey, next); } catch (_) {}
       });`;
   if (archiveIndex) {
     return `${themeBootstrap}

@@ -1058,7 +1058,7 @@ export function generateHTML(
     ? `\n    .prior-coverage { border-bottom: 1px solid var(--card-border); margin-bottom: 2px; min-width: 0; padding-bottom: 8px; }\n    .prior-coverage-heading { color: var(--fg); font-size: var(--text-small); font-weight: 700; margin-bottom: 4px; }\n    .prior-coverage-list { display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 0; padding: 0; }\n    .prior-coverage-item { display: flex; flex-direction: column; gap: 1px; min-width: 0; overflow-wrap: anywhere; }\n    .prior-coverage-link { color: var(--accent); font-size: var(--text-small); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }\n    .prior-coverage-link:hover, .prior-coverage-link:focus-visible { text-decoration: underline; }\n    .prior-coverage-meta { color: var(--muted); font-size: var(--text-small); line-height: 1.35; }`
     : "";
   const archiveSearchCss = archiveIndex
-    ? `\n    .archive-controls { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 14px; }\n    .archive-controls-row { align-items: stretch; display: flex; flex-wrap: wrap; gap: 10px; }\n    .archive-search { flex: 1 1 280px; min-width: 0; }\n    .archive-search input { min-width: 0; width: 100%; }\n    .archive-source-select { flex: 0 1 240px; max-width: 100%; min-width: 0; }\n    .archive-reset-btn { flex: 0 0 auto; }\n    .archive-filter-status { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; margin: 0; }\n    .archive-issues { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 0; }\n    .archive-issues li.archive-issue-item { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; padding: 14px 16px; }\n    .archive-issues li.archive-issue-item[hidden] { display: none; }\n    .archive-issue-header { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; }\n    .archive-issue-link { color: var(--accent); font-size: var(--text-title); font-weight: 700; text-decoration: none; }\n    .archive-issue-link:hover, .archive-issue-link:focus-visible { text-decoration: underline; }\n    .archive-issues .archive-issue-count { background: transparent; border-radius: 0; color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; font-weight: 500; padding: 0; white-space: nowrap; }\n    .archive-issue-headline { color: var(--fg); font-size: var(--text-small); line-height: 1.45; margin: 0; overflow-wrap: anywhere; }\n    .archive-issue-meta { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; min-width: 0; }\n    .archive-issue-sources { color: var(--muted); font-size: var(--text-small); line-height: 1.4; overflow-wrap: anywhere; }\n    .archive-issues .archive-meta-label { color: var(--fg); font-weight: 600; }\n    .archive-issue-cves { align-items: baseline; display: flex; flex-wrap: wrap; gap: 2px 6px; }\n    .archive-issues .archive-cve-badge { background: transparent; border-radius: 0; color: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8125rem; font-variant-numeric: tabular-nums; font-weight: 600; padding: 0; }\n    .archive-issues .archive-cve-badge + .archive-cve-badge::before { color: var(--muted); content: "·"; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin-right: 6px; }\n    .archive-issues .archive-cve-more { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; padding: 0 0 0 4px; }`
+    ? `\n    .archive-controls { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 14px; }\n    .archive-controls-row { align-items: stretch; display: flex; flex-wrap: wrap; gap: 10px; }\n    .archive-search { flex: 1 1 280px; min-width: 0; }\n    .archive-search input { min-width: 0; width: 100%; }\n    .archive-source-select { flex: 0 1 240px; max-width: 100%; min-width: 0; }\n    .archive-reset-btn { flex: 0 0 auto; }\n    .archive-filter-status { color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; margin: 0; }\n    .archive-issues { display: flex; flex-direction: column; gap: 12px; margin: 16px 0 0; }\n    .archive-issues li.archive-issue-item { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; padding: 14px 16px; }\n    .archive-issues li.archive-issue-item[hidden] { display: none; }\n    .archive-issue-header { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: space-between; }\n    .archive-issue-link { color: var(--accent); font-size: var(--text-title); font-weight: 700; text-decoration: none; }\n    .archive-issue-link:hover, .archive-issue-link:focus-visible { text-decoration: underline; }\n    .archive-issues .archive-issue-count { background: transparent; border-radius: 0; color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; font-weight: 500; padding: 0; white-space: nowrap; }\n    .archive-issue-headline { color: var(--fg); font-size: var(--text-small); line-height: 1.45; margin: 0; overflow-wrap: anywhere; }\n    .archive-issue-meta { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; min-width: 0; }\n    .archive-issue-sources { color: var(--muted); font-size: var(--text-small); line-height: 1.4; overflow-wrap: anywhere; }\n    .archive-issues .archive-meta-label { color: var(--fg); font-weight: 600; }\n    .archive-issue-cves { align-items: baseline; display: flex; flex-wrap: wrap; gap: 2px 6px; }\n    .archive-issues .archive-cve-badge { background: transparent; border-radius: 0; color: var(--fg); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8125rem; font-variant-numeric: tabular-nums; font-weight: 600; padding: 0; }\n    .archive-issues .archive-cve-badge + .archive-cve-badge::before { color: var(--muted); content: "·"; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin-right: 6px; }\n    .archive-issues .archive-cve-more { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; padding: 0 0 0 4px; }`
     : "";
   const archiveSearchMobileCss = archiveIndex
     ? `\n      .archive-controls { padding: 12px; }\n      .archive-controls-row { flex-direction: column; }\n      .archive-search, .archive-source-select, .archive-reset-btn { flex: 1 1 auto; width: 100%; }\n      .archive-issues li.archive-issue-item { border-radius: var(--radius-outer); padding: 12px; }`
@@ -1091,10 +1091,12 @@ export function generateHTML(
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="manifest" href="./site.webmanifest">
-  <meta name="theme-color" content="#11151b">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f5f1">
   ${renderThemeScript()}
   <style>
     :root {
+      color-scheme: light;
       --bg: #f6f5f1;
       --fg: #1c1917;
       --muted: #57534e;
@@ -1107,10 +1109,12 @@ export function generateHTML(
       --radius-outer: 8px;
       --radius-inner: 4px;
       --text-small: 0.875rem;
+      --text-card: 0.9375rem;
       --text-body: 1rem;
       --text-title: 1.125rem;
     }
     [data-theme="dark"] {
+      color-scheme: dark;
       --bg: #0c1220;
       --fg: #e2e8f0;
       --muted: #94a3b8;
@@ -1135,7 +1139,7 @@ export function generateHTML(
     .advanced-filters-summary, .source-coverage-summary, .operator-scan-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; min-height: 32px; padding: 6px 0; width: fit-content; }
     .advanced-filters-summary:hover, .source-coverage-summary:hover, .operator-scan-summary:hover { color: var(--accent); }
     .advanced-filters-summary:focus-visible, .source-coverage-summary:focus-visible, .operator-scan-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
     .filter-status { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
     .sr-only { clip: rect(0 0 0 0); border: 0; height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
     .active-filters { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1152,7 +1156,7 @@ export function generateHTML(
     .btn[hidden] { display: none; }
     .btn:hover { border-color: var(--accent); }
     .select:focus-visible, .btn:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
-    .stats { color: var(--muted); font-size: var(--text-small); margin-top: 8px; }
+    .stats { color: var(--muted); font-size: var(--text-small); margin-top: 12px; }
     .stats, .issue-stat, .issue-trail-updated, .source-coverage-summary, .source-count, .source-health-summary, .source-filter-status, .feed-link-count, .operator-lane-count, .age-chip, .news-meta time, .filter-insight-chip { font-variant-numeric: tabular-nums; }
     .stats[hidden] { display: none; }
     .issue-dateline { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; }
@@ -1173,14 +1177,14 @@ export function generateHTML(
     .issue-trail-meta { color: var(--muted); font-weight: 500; }
     .issue-trail-cadence[data-cadence-state="overdue"] { color: var(--fg); font-weight: 650; }
     .anchor-target { display: block; scroll-margin-top: 96px; }
-    .filter-insights { align-items: baseline; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 10px; padding: 10px 12px; }
+    .filter-insights { align-items: baseline; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 12px; padding: 10px 12px; }
     .filter-insights[hidden] { display: none; }
     .filter-insights-label { color: var(--muted); font-size: var(--text-small); font-weight: 700; margin-right: 4px; }
     .filter-insight-chip { background: transparent; border-radius: 0; color: var(--fg); font-size: var(--text-small); padding: 0; }
     .filter-insight-chip + .filter-insight-chip::before { color: var(--muted); content: "·"; margin-right: 8px; }
     .source-coverage { margin-top: 12px; }
     .source-coverage-summary span { color: var(--muted); font-weight: 500; margin-left: 6px; }
-    .source-coverage-body { align-items: center; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 10px; padding: 12px; }
+    .source-coverage-body { align-items: center; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 8px; padding: 12px; }
     .source-counts { display: flex; flex: 1 1 260px; flex-wrap: wrap; gap: 8px; }
     .source-coverage-actions { align-items: center; display: flex; flex: 1 1 240px; flex-wrap: wrap; gap: 8px 14px; justify-content: flex-end; min-width: 0; }
     .source-count { background: transparent; border: 1px solid var(--card-border); border-radius: var(--radius-inner); color: var(--fg); cursor: pointer; font: inherit; font-size: var(--text-small); font-variant-numeric: tabular-nums; padding: 4px 10px; }
@@ -1196,7 +1200,7 @@ export function generateHTML(
     .source-quiet-feeds { color: var(--muted); display: flex; flex: 1 1 100%; flex-wrap: wrap; font-size: var(--text-small); gap: 6px 12px; }
     .source-health-note { display: inline-flex; gap: 4px; }
     .source-health-note[data-health-status="stale"] { color: var(--fg); font-weight: 650; }
-    .insight-context { color: var(--muted); font-size: var(--text-small); margin: 8px 0 0; }
+    .insight-context { color: var(--muted); font-size: var(--text-small); margin: 12px 0 0; }
     .insight-context-link { color: var(--accent); font-weight: 650; }
     .source-filter-status { color: var(--muted); flex: 0 1 auto; font-size: var(--text-small); font-weight: 700; }
     .source-coverage a { color: var(--accent); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
@@ -1225,8 +1229,8 @@ export function generateHTML(
     .handoff-cue-name { color: var(--accent); font-size: var(--text-small); font-weight: 650; }
     .handoff-destination-label { color: var(--muted); font-size: var(--text-small); font-weight: 400; }
     .handoff-cue-detail { color: var(--muted); font-size: var(--text-small); font-weight: 400; }
-    .operator-scan { margin-top: 14px; }
-    .operator-lanes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 10px; }
+    .operator-scan { margin-top: 12px; }
+    .operator-lanes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 8px; }
     .operator-lane, .news-item { overflow-wrap: anywhere; }
     .operator-lane { background: var(--card); border: 1px solid var(--card-border); border-inline-start: 3px solid var(--card-border); border-radius: var(--radius-outer); display: grid; gap: 6px; padding: 12px; }
     .operator-lane[data-lane-cue="SentryInsight: incident watch"] { border-inline-start-color: #b91c1c; }
@@ -1240,11 +1244,11 @@ export function generateHTML(
     .operator-lane-count strong { color: var(--accent); }
     .operator-lane-link { color: var(--fg); font-size: var(--text-small); line-height: 1.4; text-decoration: none; }
     .operator-lane-link:hover { color: var(--accent); text-decoration: underline; }
-    .empty-filtered { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); color: var(--muted); margin-top: 18px; padding: 18px; text-align: center; }
+    .empty-filtered { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); color: var(--muted); margin-top: 16px; padding: 18px; text-align: center; }
     .empty-filtered[hidden] { display: none; }
     .empty-filtered-message { margin: 0 0 12px; }
     .empty-reset-filters { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
-    .news-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; margin-top: 14px; }
+    .news-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; margin-top: 16px; }
     .news-item { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); padding: 16px; }
     article.news-item { display: flex; flex-direction: column; }
     article.news-item > :not(.card-footer):nth-last-child(2) { margin-bottom: 12px; }
@@ -1267,7 +1271,7 @@ export function generateHTML(
     .handoff-cue[data-handoff-cue="SentryInsight: monitor"] { color: var(--muted); font-weight: 400; }
     .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); text-decoration: underline; }
     .handoff-cue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }${priorCoverageCss}${exploitationSignalsCss}
-    .news-title { font-size: var(--text-title); line-height: 1.35; margin: 6px 0 8px; }
+    .news-title { font-size: var(--text-title); font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; margin: 6px 0 8px; }
     .news-title a { color: var(--fg); text-decoration: none; }
     .news-title a:hover { text-decoration: underline; }
     .news-meta { align-items: baseline; color: var(--muted); display: flex; flex-wrap: wrap; font-size: var(--text-small); gap: 8px; }
@@ -1279,9 +1283,9 @@ export function generateHTML(
     .item-permalink:hover, .item-permalink:focus-visible { text-decoration: underline; }
     .badge-new { color: #166534; font-size: var(--text-small); font-weight: 600; }
     [data-theme="dark"] .badge-new { color: #4ade80; }
-    .news-summary { margin: 8px 0 0; color: var(--fg); opacity: 0.9; }
+    .news-summary { color: var(--fg); font-size: var(--text-card); line-height: 1.55; margin: 8px 0 0; opacity: 0.9; }
     .summary-disclosure { margin-top: 8px; }
-    .summary-toggle { color: var(--fg); cursor: pointer; font: inherit; font-size: var(--text-body); opacity: 0.9; }
+    .summary-toggle { color: var(--fg); cursor: pointer; font: inherit; font-size: var(--text-card); line-height: 1.55; opacity: 0.9; }
     .summary-action { color: var(--accent); font-size: var(--text-small); margin-left: 6px; white-space: nowrap; }
     details[open] .summary-ellipsis { display: none; }
     details[open] .summary-action { display: none; }
@@ -1315,6 +1319,7 @@ export function generateHTML(
       .search input { min-width: 0; width: 100%; }
       .select, .btn { flex: 1 1 auto; }
       .issue-dateline { gap: 5px; padding: 8px 12px; }
+      .insight-context { margin-top: 6px; }
       .issue-link { margin-left: 0; }
       .source-coverage-actions { justify-content: flex-start; }
       .digest-legend-body { grid-template-columns: minmax(0, 1fr); }

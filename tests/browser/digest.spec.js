@@ -114,20 +114,73 @@ test('rendered digest shows cards and preserves its core interactions', async ({
   await captureFullPage(page, path.join(screenshotDirectory, 'digest-desktop.png'));
 });
 
-test('defaults to light when the operating system prefers dark', async ({ browser }) => {
-  const context = await browser.newContext({ colorScheme: 'dark' });
-  const page = await context.newPage();
-  await page.setViewportSize({ width: 1440, height: 1000 });
+test('honors OS dark preference on first visit, respects saved overrides, and syncs theme-color across index and archive', async ({ browser }) => {
+  // 1. Unset localStorage + OS dark -> dark before first paint across index and archive; toggling persists explicit light override.
+  const darkOsContext = await browser.newContext({ colorScheme: 'dark' });
+  const darkOsPage = await darkOsContext.newPage();
+  const darkOsFailures = observeRuntimeFailures(darkOsPage);
+  await darkOsPage.setViewportSize({ width: 1440, height: 1000 });
 
-  await page.goto('/');
+  await darkOsPage.goto('/');
+  await expect(darkOsPage.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(darkOsPage.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light dark');
+  await expect(darkOsPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0c1220');
+  expect(await darkOsPage.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
 
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await captureFullPage(page, path.join(screenshotDirectory, 'digest-desktop-light.png'));
-  await page.locator('#themeToggle').click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await context.close();
+  await darkOsPage.goto('/archive/');
+  await expect(darkOsPage.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(darkOsPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0c1220');
+
+  await darkOsPage.goto('/');
+  await darkOsPage.locator('#themeToggle').click();
+  await expect(darkOsPage.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(darkOsPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f5f1');
+  expect(await darkOsPage.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
+  await captureFullPage(darkOsPage, path.join(screenshotDirectory, 'digest-desktop-light.png'));
+
+  await darkOsPage.reload();
+  await expect(darkOsPage.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(darkOsPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f5f1');
+  await darkOsPage.goto('/archive/');
+  await expect(darkOsPage.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(darkOsPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f5f1');
+  expect(darkOsFailures).toEqual([]);
+  await darkOsContext.close();
+
+  // 2. Explicit stored 'dark' overrides OS light across index and archive.
+  const lightOsContext = await browser.newContext({ colorScheme: 'light' });
+  await lightOsContext.addInitScript(() => localStorage.setItem('sentrydigest:theme', 'dark'));
+  const lightOsPage = await lightOsContext.newPage();
+  const lightOsFailures = observeRuntimeFailures(lightOsPage);
+  await lightOsPage.goto('/');
+  await expect(lightOsPage.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(lightOsPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0c1220');
+  await lightOsPage.goto('/archive/');
+  await expect(lightOsPage.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(lightOsPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0c1220');
+  expect(lightOsFailures).toEqual([]);
+  await lightOsContext.close();
+
+  // 3. Blocked localStorage falls back cleanly to OS dark without page errors and keeps #themeToggle working.
+  const blockedStorageContext = await browser.newContext({ colorScheme: 'dark' });
+  await blockedStorageContext.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new Error('storage disabled');
+      },
+    });
+  });
+  const blockedPage = await blockedStorageContext.newPage();
+  const blockedFailures = observeRuntimeFailures(blockedPage);
+  await blockedPage.goto('/');
+  await expect(blockedPage.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(blockedPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0c1220');
+  await blockedPage.locator('#themeToggle').click();
+  await expect(blockedPage.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(blockedPage.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f5f1');
+  expect(blockedFailures).toEqual([]);
+  await blockedStorageContext.close();
 });
 
 test('mobile digest has no horizontal overflow', async ({ page }) => {
@@ -851,5 +904,157 @@ test('surface framing, concentric radii, de-chromed passive metadata, and dateli
   expect(archiveMetrics.count.tabular).toContain('tabular-nums');
   expect(archiveMetrics.cve.bg).toBe('rgba(0, 0, 0, 0)');
   expect(archiveMetrics.cve.tabular).toContain('tabular-nums');
+  expect(runtimeFailures).toEqual([]);
+});
+
+test('card typography proportion and standardized top-band vertical rhythm hold on desktop and narrow mobile', async ({ page }) => {
+  const { buildExploitationSignals } = require('../../scripts/exploitation-signals');
+  const runtimeFailures = observeRuntimeFailures(page);
+  const generatedAt = new Date('2026-10-19T12:00:00.000Z');
+  const fixtureArticles = [
+    {
+      title: 'NetScaler CVE-2026-59310 actively exploited in the wild',
+      link: 'https://publisher.example/netscaler-59310',
+      date: '2026-10-19T11:30:00.000Z',
+      source: 'Unit 42',
+      summary: 'Active exploitation reported for CVE-2026-59310 on exposed enterprise appliances across multiple regions. Responders have shared updated detection rules, mitigation guidance, and forensic triage notes for affected administrators.',
+    },
+    {
+      title: 'Second publisher confirms CVE-2026-59310 exploitation',
+      link: 'https://publisher.example/netscaler-59310-second',
+      date: '2026-10-19T11:00:00.000Z',
+      source: 'Bleeping Computer',
+      summary: 'Active exploitation reported for CVE-2026-59310 with public proof-of-concept.',
+    },
+  ];
+  const signals = buildExploitationSignals({ newsItems: fixtureArticles, generatedAt });
+  const html = generateHTML(fixtureArticles, {
+    generatedAt,
+    exploitationSignals: signals,
+    retainedIssueDates: ['2026-10-18', '2026-10-19'],
+  });
+
+  await page.route('http://127.0.0.1:4173/typography-rhythm', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: html,
+  }));
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('http://127.0.0.1:4173/typography-rhythm');
+
+  const measureTypographyAndRhythm = () => page.evaluate(() => {
+    const parseRgb = (value) => {
+      const m = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+    };
+    const blend = (fg, bg, opacity) => fg.map((c, idx) => (c * opacity) + (bg[idx] * (1 - opacity)));
+    const relLum = (rgb) => {
+      const lin = rgb.map((c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return (0.2126 * lin[0]) + (0.7152 * lin[1]) + (0.0722 * lin[2]);
+    };
+    const contrastRatio = (fg, bg) => {
+      const l1 = relLum(fg);
+      const l2 = relLum(bg);
+      return Number(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2));
+    };
+
+    const bodyStyle = getComputedStyle(document.body);
+    const titleStyle = getComputedStyle(document.querySelector('.news-title'));
+    const summaryEl = document.querySelector('p.news-summary:not(.summary-full)');
+    const summaryStyle = getComputedStyle(summaryEl);
+    const toggleEl = document.querySelector('.summary-toggle');
+    const toggleStyle = getComputedStyle(toggleEl);
+    const cardBg = parseRgb(getComputedStyle(document.querySelector('.news-item')).backgroundColor);
+    const effectiveSummaryFg = blend(parseRgb(summaryStyle.color), cardBg, Number(summaryStyle.opacity));
+
+    const bands = [
+      '.issue-dateline',
+      '#advancedFilters',
+      '.source-coverage',
+      '.exploitation-signals',
+      '.operator-scan',
+      '.news-container',
+    ].map((sel) => {
+      const el = document.querySelector(sel);
+      const rect = el.getBoundingClientRect();
+      return {
+        sel,
+        marginTop: getComputedStyle(el).marginTop,
+        top: rect.top,
+        bottom: rect.bottom,
+      };
+    });
+    const gaps = [];
+    for (let i = 1; i < bands.length; i += 1) {
+      gaps.push({
+        from: bands[i - 1].sel,
+        to: bands[i].sel,
+        gap: Math.round(bands[i].top - bands[i - 1].bottom),
+        marginTop: bands[i].marginTop,
+      });
+    }
+
+    return {
+      bodyFontSize: bodyStyle.fontSize,
+      titleFontSize: titleStyle.fontSize,
+      titleFontWeight: Number(titleStyle.fontWeight),
+      titleLetterSpacing: Number.parseFloat(titleStyle.letterSpacing),
+      summaryFontSize: summaryStyle.fontSize,
+      summaryLineHeight: Number.parseFloat(summaryStyle.lineHeight),
+      toggleFontSize: toggleStyle.fontSize,
+      toggleLineHeight: Number.parseFloat(toggleStyle.lineHeight),
+      summaryContrast: contrastRatio(effectiveSummaryFg, cardBg),
+      gaps,
+    };
+  });
+
+  const lightMetrics = await measureTypographyAndRhythm();
+  expect(lightMetrics.bodyFontSize).toBe('16px');
+  expect(lightMetrics.titleFontSize).toBe('18px');
+  expect(lightMetrics.titleFontWeight).toBe(600);
+  expect(lightMetrics.titleLetterSpacing).toBeCloseTo(-0.18, 2);
+  expect(lightMetrics.summaryFontSize).toBe('15px');
+  expect(lightMetrics.summaryLineHeight).toBeCloseTo(23.25, 1);
+  expect(lightMetrics.toggleFontSize).toBe('15px');
+  expect(lightMetrics.toggleLineHeight).toBeCloseTo(23.25, 1);
+  expect(lightMetrics.summaryContrast).toBeGreaterThanOrEqual(4.5);
+
+  const expectedMargins = {
+    '#advancedFilters': '12px',
+    '.source-coverage': '12px',
+    '.exploitation-signals': '12px',
+    '.operator-scan': '12px',
+    '.news-container': '16px',
+  };
+  for (const entry of lightMetrics.gaps) {
+    const expectedPx = Number.parseInt(expectedMargins[entry.to], 10);
+    expect(entry.marginTop, `${entry.to} margin-top`).toBe(expectedMargins[entry.to]);
+    expect(entry.gap, `gap ${entry.from} -> ${entry.to}`).toBe(expectedPx);
+  }
+
+  // Verify dark mode summary contrast stays well above WCAG AA.
+  await page.locator('#themeToggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const darkMetrics = await measureTypographyAndRhythm();
+  expect(darkMetrics.summaryContrast).toBeGreaterThanOrEqual(4.5);
+
+  // Verify mobile (390px and 320px) has zero overflow and non-overlapping top bands.
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const mobileCheck = await page.evaluate(() => {
+      const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      const rects = ['.issue-dateline', '#advancedFilters', '.source-coverage', '.exploitation-signals', '.operator-scan', '.news-container']
+        .map((sel) => document.querySelector(sel).getBoundingClientRect());
+      let overlaps = 0;
+      for (let i = 1; i < rects.length; i += 1) {
+        if (rects[i].top < rects[i - 1].bottom - 1) overlaps += 1;
+      }
+      return { overflow, overlaps };
+    });
+    expect(mobileCheck.overflow, `mobile overflow at ${width}px`).toBeLessThanOrEqual(1);
+    expect(mobileCheck.overlaps, `mobile band overlaps at ${width}px`).toBe(0);
+  }
   expect(runtimeFailures).toEqual([]);
 });
