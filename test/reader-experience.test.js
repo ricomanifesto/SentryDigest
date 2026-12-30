@@ -18,6 +18,9 @@ const {
   renderArchiveIndex,
 } = require('../scripts/digest-archive');
 const {
+  buildExploitationSignals,
+} = require('../scripts/exploitation-signals');
+const {
   validateReaderExperience,
 } = require('../scripts/validate-artifacts');
 
@@ -684,4 +687,167 @@ test('harmonized warm-stone and deep-slate tokens, concentric radii, and unified
   // Operator lanes use semantic left-border accents; fallback monitor handoff cue is visually muted.
   assert.match(html, /\.operator-lane\[data-lane-cue="SentryInsight: incident watch"\]\s*\{[^}]*border-inline-start-color:/);
   assert.match(html, /\.handoff-cue\[data-handoff-cue="SentryInsight: monitor"\]\s*\{[^}]*color:\s*var\(--muted\);[^}]*font-weight:\s*400;/);
+});
+
+test('theme initialization honors OS dark preference, saved overrides, storage errors, and theme-color sync across digest and archive index', () => {
+  const digestHtml = generateHTML([article()], { generatedAt: GENERATED_AT });
+  const archiveHtml = renderArchiveIndex([
+    {
+      issue_date: '2026-08-13',
+      article_count: 1,
+      sources: ['Bleeping Computer'],
+      cves: [],
+      headlines: ['Routine security update'],
+    },
+  ]);
+
+  function runThemeLifecycle(html, { stored, throwsOnStorage = false, prefersDark = false }) {
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    assert.ok(scripts.length >= 2, 'expected head theme script and body reader script');
+    const headScript = scripts[0][1];
+    const bodyScript = scripts.at(-1)[1];
+
+    const storageMap = new Map();
+    if (stored !== undefined && stored !== null) {
+      storageMap.set('sentrydigest:theme', stored);
+    }
+    const localStorageObj = {
+      getItem(key) {
+        if (throwsOnStorage) throw new Error('storage blocked');
+        return storageMap.has(key) ? storageMap.get(key) : null;
+      },
+      setItem(key, value) {
+        if (throwsOnStorage) throw new Error('storage blocked');
+        storageMap.set(key, String(value));
+      },
+    };
+    const metaAttrs = { content: '#f6f5f1' };
+    const metaEl = {
+      setAttribute(name, value) { metaAttrs[name] = value; },
+      getAttribute(name) { return metaAttrs[name] ?? null; },
+    };
+    const clickHandlers = [];
+    const toggleBtn = {
+      addEventListener(type, fn) {
+        if (type === 'click') clickHandlers.push(fn);
+      },
+    };
+    const rootAttrs = {};
+    const documentObj = {
+      documentElement: {
+        setAttribute(name, value) { rootAttrs[name] = value; },
+        getAttribute(name) { return rootAttrs[name] ?? null; },
+      },
+      getElementById(id) { return id === 'themeToggle' ? toggleBtn : null; },
+      querySelector(sel) { return sel === 'meta[name="theme-color"]' ? metaEl : null; },
+      querySelectorAll() { return []; },
+      createElement() {
+        return { setAttribute() {}, appendChild() {} };
+      },
+      createTextNode(text) { return { text }; },
+    };
+    const windowObj = {
+      location: { pathname: '/', search: '', hash: '' },
+      history: { replaceState() {} },
+      addEventListener() {},
+      setInterval() { return 1; },
+      matchMedia(query) {
+        return { matches: query === '(prefers-color-scheme: dark)' && prefersDark };
+      },
+    };
+    const sandbox = {
+      window: windowObj,
+      document: documentObj,
+      localStorage: localStorageObj,
+      URLSearchParams,
+      Date,
+      Math,
+      Number,
+      Array,
+      Object,
+      Boolean,
+      Set,
+      Map,
+      setTimeout,
+      clearTimeout,
+    };
+
+    vm.runInNewContext(headScript, sandbox);
+    const afterHead = {
+      theme: rootAttrs['data-theme'],
+      themeColor: metaAttrs.content,
+    };
+
+    vm.runInNewContext(bodyScript, sandbox);
+    assert.equal(clickHandlers.length, 1, 'expected one #themeToggle click listener');
+    clickHandlers[0]();
+    const afterToggle = {
+      theme: rootAttrs['data-theme'],
+      themeColor: metaAttrs.content,
+      persisted: storageMap.get('sentrydigest:theme') ?? null,
+    };
+
+    return { afterHead, afterToggle };
+  }
+
+  for (const [label, html] of [['digest', digestHtml], ['archive index', archiveHtml]]) {
+    assert.match(html, /<meta name="color-scheme" content="light dark">/, `${label} color-scheme meta`);
+    assert.match(html, /<meta name="theme-color" content="#f6f5f1">/, `${label} default theme-color meta`);
+    assert.match(html, /:root\s*\{[^}]*color-scheme:\s*light;/, `${label} light color-scheme`);
+    assert.match(html, /\[data-theme="dark"\]\s*\{[^}]*color-scheme:\s*dark;/, `${label} dark color-scheme`);
+
+    const osDarkUnset = runThemeLifecycle(html, { stored: null, prefersDark: true });
+    assert.deepEqual(osDarkUnset.afterHead, { theme: 'dark', themeColor: '#0c1220' }, `${label} unset + OS dark`);
+    assert.deepEqual(osDarkUnset.afterToggle, { theme: 'light', themeColor: '#f6f5f1', persisted: 'light' }, `${label} toggle from OS dark`);
+
+    const osLightUnset = runThemeLifecycle(html, { stored: null, prefersDark: false });
+    assert.deepEqual(osLightUnset.afterHead, { theme: 'light', themeColor: '#f6f5f1' }, `${label} unset + OS light`);
+    assert.deepEqual(osLightUnset.afterToggle, { theme: 'dark', themeColor: '#0c1220', persisted: 'dark' }, `${label} toggle from OS light`);
+
+    const invalidStored = runThemeLifecycle(html, { stored: 'sepia', prefersDark: true });
+    assert.deepEqual(invalidStored.afterHead, { theme: 'dark', themeColor: '#0c1220' }, `${label} invalid storage + OS dark`);
+
+    const storageBlocked = runThemeLifecycle(html, { stored: null, throwsOnStorage: true, prefersDark: true });
+    assert.deepEqual(storageBlocked.afterHead, { theme: 'dark', themeColor: '#0c1220' }, `${label} blocked storage + OS dark`);
+    assert.deepEqual(storageBlocked.afterToggle, { theme: 'light', themeColor: '#f6f5f1', persisted: null }, `${label} blocked storage toggle`);
+
+    const savedLightOverDark = runThemeLifecycle(html, { stored: 'light', prefersDark: true });
+    assert.deepEqual(savedLightOverDark.afterHead, { theme: 'light', themeColor: '#f6f5f1' }, `${label} saved light overrides OS dark`);
+
+    const savedDarkOverLight = runThemeLifecycle(html, { stored: 'dark', prefersDark: false });
+    assert.deepEqual(savedDarkOverLight.afterHead, { theme: 'dark', themeColor: '#0c1220' }, `${label} saved dark overrides OS light`);
+  }
+});
+
+test('card typography hierarchy and top-band vertical rhythm tokens hold in rendered CSS', () => {
+  const fixtureArticles = [
+    article({
+      title: 'CVE-2026-59310 actively exploited in enterprise edge gateways',
+      source: 'Unit 42',
+      summary: 'Active exploitation reported for CVE-2026-59310 across exposed appliances and responders published detection indicators.',
+    }),
+    article({
+      title: 'Second publisher confirms CVE-2026-59310 exploitation',
+      link: 'https://www.bleepingcomputer.com/news/security/example-2/',
+      source: 'Bleeping Computer',
+      summary: 'Active exploitation reported for CVE-2026-59310 with public proof-of-concept.',
+    }),
+  ];
+  const html = generateHTML(fixtureArticles, {
+    generatedAt: GENERATED_AT,
+    exploitationSignals: buildExploitationSignals({
+      newsItems: fixtureArticles,
+      generatedAt: GENERATED_AT,
+    }),
+  });
+
+  assert.match(html, /--text-card:\s*0\.9375rem;/);
+  assert.match(html, /\.news-title\s*\{[^}]*font-weight:\s*600;[^}]*letter-spacing:\s*-0\.01em;/);
+  assert.match(html, /\.news-summary\s*\{[^}]*font-size:\s*var\(--text-card\);[^}]*line-height:\s*1\.55;/);
+  assert.match(html, /\.summary-toggle\s*\{[^}]*font-size:\s*var\(--text-card\);[^}]*line-height:\s*1\.55;/);
+
+  for (const selector of ['\\.advanced-filters', '\\.source-coverage', '\\.exploitation-signals', '\\.operator-scan']) {
+    assert.match(html, new RegExp(`${selector}\\s*\\{[^}]*margin-top:\\s*12px;`), `${selector} must use 12px top spacing`);
+  }
+  assert.match(html, /\.news-container\s*\{[^}]*margin-top:\s*16px;/);
 });

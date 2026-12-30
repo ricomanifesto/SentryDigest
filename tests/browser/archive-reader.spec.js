@@ -43,6 +43,7 @@ test('the saved theme needs only the start of the page', async ({ context, page 
     await page.goto(`/partial-${name}`);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('html'), name).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('meta[name="theme-color"]'), name).toHaveAttribute('content', '#0c1220');
   }
 });
 
@@ -54,15 +55,20 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await readerFixtures(context);
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0c1220');
     await page.locator('#search').fill('NetScaler');
     await expect(page.locator('article.news-item:visible')).toHaveCount(1);
     await expect(page).toHaveURL(/q=NetScaler/);
     await page.locator('#themeToggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f5f1');
     await page.locator('.previous-issues').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f5f1');
     await page.getByRole('link', { name: 'October 4, 2026', exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f5f1');
     await expect(page.locator('.subtitle')).toHaveText('Digest for October 4, 2026');
     await expect(page.locator('.brand img')).toBeVisible();
     await expect.poll(() => page.locator('.brand img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
