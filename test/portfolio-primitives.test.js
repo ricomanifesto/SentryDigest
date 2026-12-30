@@ -31,6 +31,9 @@ const VERIFIER_V3_PATH = path.join(REPO_ROOT, 'contracts', 'portfolio-primitives
 const CONTRACT_V4_PATH = path.join(REPO_ROOT, 'contracts', 'portfolio-primitives-v4.json');
 const VERIFIER_V4_PATH = path.join(REPO_ROOT, 'contracts', 'portfolio-primitives-verifier-v4.py');
 
+const CONTRACT_V5_PATH = path.join(REPO_ROOT, 'contracts', 'portfolio-primitives-v5.json');
+const VERIFIER_V5_PATH = path.join(REPO_ROOT, 'contracts', 'portfolio-primitives-verifier-v5.py');
+
 function runVerifier(args, verifierPath = VERIFIER_PATH) {
   return spawnSync('python3', [verifierPath, ...args], {
     cwd: REPO_ROOT,
@@ -261,8 +264,8 @@ test('portfolio-primitives verifier supports fetch, compare, and verify-publicat
   ]);
   assert.equal(missingCanonical.status, 2);
 
-  // verify-publication-kit on current repo via v4 verifier -> exit 0
-  const verified = runVerifier(['verify-publication-kit', '--repo-root', '.'], VERIFIER_V4_PATH);
+  // verify-publication-kit on current repo via v5 verifier -> exit 0
+  const verified = runVerifier(['verify-publication-kit', '--repo-root', '.'], VERIFIER_V5_PATH);
   assert.equal(verified.status, 0, verified.stderr);
   assert.match(verified.stdout, /Publication kit verified:/);
 
@@ -279,28 +282,28 @@ test('portfolio-primitives verifier supports fetch, compare, and verify-publicat
   const copyRoot = path.join(workDir, 'repo-copy');
   fs.cpSync(path.join(REPO_ROOT, 'publication'), path.join(copyRoot, 'publication'), { recursive: true });
   fs.mkdirSync(path.join(copyRoot, 'contracts'), { recursive: true });
-  fs.copyFileSync(CONTRACT_V4_PATH, path.join(copyRoot, 'contracts', 'portfolio-primitives-v4.json'));
+  fs.copyFileSync(CONTRACT_V5_PATH, path.join(copyRoot, 'contracts', 'portfolio-primitives-v5.json'));
   fs.writeFileSync(path.join(copyRoot, 'publication', 'site.json'), '{"site":"Consumer"}\n');
-  const copyOk = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V4_PATH);
+  const copyOk = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V5_PATH);
   assert.equal(copyOk.status, 0, copyOk.stderr);
 
   // verify-publication-kit detects modified file -> exit 3
   fs.appendFileSync(path.join(copyRoot, 'publication', 'README.md'), '\n# drift\n');
-  const copyMod = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V4_PATH);
+  const copyMod = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V5_PATH);
   assert.equal(copyMod.status, 3);
   assert.match(copyMod.stderr, /modified files.*publication\/README\.md/);
 
   // restore README and test unexpected extra file -> exit 3
   fs.copyFileSync(path.join(REPO_ROOT, 'publication', 'README.md'), path.join(copyRoot, 'publication', 'README.md'));
   fs.writeFileSync(path.join(copyRoot, 'publication', 'extra.js'), '// unexpected\n');
-  const copyExtra = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V4_PATH);
+  const copyExtra = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V5_PATH);
   assert.equal(copyExtra.status, 3);
   assert.match(copyExtra.stderr, /unexpected files.*publication\/extra\.js/);
 
   // remove extra and delete a tracked kit file -> exit 3
   fs.rmSync(path.join(copyRoot, 'publication', 'extra.js'));
   fs.rmSync(path.join(copyRoot, 'publication', 'kit', 'artifact.js'));
-  const copyMissing = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V4_PATH);
+  const copyMissing = runVerifier(['verify-publication-kit', '--repo-root', copyRoot], VERIFIER_V5_PATH);
   assert.equal(copyMissing.status, 3);
   assert.match(copyMissing.stderr, /missing files.*publication\/kit\/artifact\.js/);
 });
@@ -360,7 +363,7 @@ test('owner workflows enforce publication kit parity and verification', () => {
     );
     assert.ok(
       workflow.includes(
-        'python3 contracts/portfolio-primitives-verifier-v4.py verify-publication-kit --repo-root .',
+        'python3 contracts/portfolio-primitives-verifier-v5.py verify-publication-kit --repo-root .',
       ),
       `${name} must run verify-publication-kit`,
     );
@@ -381,4 +384,14 @@ test('version 4 pins both canonical files', () => {
     '3e6ceace5edbcc5c134c4f69fd85927dd3059dc49a7c7b42bbf4f7676b12dc90');
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync(VERIFIER_V4_PATH)).digest('hex'),
     '04de2703ae13deabd7514ef48632da564c73c69c3cff087e6333b0ca10a113ff');
+});
+
+test('version 5 changes only the shared kit inventory and pins both canonical files', () => {
+  const prior = JSON.parse(fs.readFileSync(CONTRACT_V4_PATH, 'utf8'));
+  const contract = JSON.parse(fs.readFileSync(CONTRACT_V5_PATH, 'utf8'));
+  assert.deepEqual(contract, { ...prior, version: 5, publication_kit_files: contract.publication_kit_files });
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(CONTRACT_V5_PATH)).digest('hex'),
+    '859ba0c61b15b6af7b8f487b4a648b70568803073d1cf0bbf8437d62a6f3eb23');
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(VERIFIER_V5_PATH)).digest('hex'),
+    'cecbf3aaf71101b7c6b24f1c39b9c84cfe13f3ba374199a2e0c98930205ad9ad');
 });
