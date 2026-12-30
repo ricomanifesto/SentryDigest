@@ -23,6 +23,7 @@
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
   <link rel="manifest" href="../../site.webmanifest">
   <meta name="theme-color" content="#11151b">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('sentrydigest:theme') === 'dark' ? 'dark' : 'light');</script>
   <style>
     :root {
       --bg: #f7f8fa;
@@ -1226,8 +1227,6 @@
     (function(){
       const root = document.documentElement;
       const themeKey = 'sentrydigest:theme';
-      const saved = localStorage.getItem(themeKey);
-      root.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
       const btn = document.getElementById('themeToggle');
       btn && btn.addEventListener('click', function(){
         const dark = root.getAttribute('data-theme') === 'dark';
