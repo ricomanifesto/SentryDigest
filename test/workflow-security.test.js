@@ -384,8 +384,8 @@ test('only the final publisher step receives a repository-scoped App token after
   const { environment, steps } = workflow.jobs.publish;
   assert.equal(environment, 'sentrydigest-publisher');
   assert.equal(workflow.on.workflow_call.secrets.PUBLISHER_APP_PRIVATE_KEY.required, true);
-  const mint = steps.at(-2);
-  const writer = steps.at(-1);
+  const mint = steps.at(-3);
+  const writer = steps.at(-2);
   assert.equal(mint.id, 'publisher_token');
   assert.ok(mint.uses.startsWith('actions/create-github-app-token@'));
   assert.deepEqual(mint.with, {
@@ -396,12 +396,12 @@ test('only the final publisher step receives a repository-scoped App token after
   assert.equal(mint.if, undefined);
   assert.ok(!mint['continue-on-error']);
   for (const name of ['Authorize recovery operations', 'Verify source provenance', 'Verify publication kit parity', 'Run repository gate']) {
-    assert.ok(steps.slice(0, -2).some(step => step.name === name && !step['continue-on-error']), name);
+    assert.ok(steps.slice(0, -3).some(step => step.name === name && !step['continue-on-error']), name);
   }
   assert.equal(writer.name, 'Run publisher');
   assert.equal(writer.env.PUSH_TOKEN, '${{ steps.publisher_token.outputs.token }}');
   assert.equal(writer.env.REPO_ACCESS_TOKEN, '${{ secrets.REPO_ACCESS_TOKEN }}');
-  assert.doesNotMatch(JSON.stringify(steps.slice(0, -2)), /PUBLISHER_APP_|publisher_token|REPO_ACCESS_TOKEN/);
+  assert.doesNotMatch(JSON.stringify([...steps.slice(0, -3), steps.at(-1)]), /PUBLISHER_APP_|publisher_token|REPO_ACCESS_TOKEN/);
   assert.doesNotMatch(publisher(), /github\.token|GITHUB_TOKEN/);
   const run = token => spawnSync('bash', ['-e', '-c', 'node() { echo invoked; }\n' + writer.run], {
     encoding: 'utf8', env: { INVOCATION: 'resume', PUSH_TOKEN: token },
