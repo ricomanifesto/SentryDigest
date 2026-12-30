@@ -29,27 +29,31 @@
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('sentrydigest:theme') === 'dark' ? 'dark' : 'light');</script>
   <style>
     :root {
-      --bg: #f7f8fa;
-      --fg: #1f2937;
-      --muted: #4b5563;
-      --card: #ffffff;
-      --card-border: #e5e7eb;
-      --accent: #1d4ed8;
+      --bg: #f6f5f1;
+      --fg: #1c1917;
+      --muted: #57534e;
+      --card: #fcfbf8;
+      --card-border: #dddad0;
+      --accent: #1e4d8c;
       --accent-contrast: #ffffff;
-      --chip: #e5e7eb;
+      --accent-soft: #e8eef6;
+      --chip: #eceae2;
+      --radius-outer: 8px;
+      --radius-inner: 4px;
       --text-small: 0.875rem;
       --text-body: 1rem;
       --text-title: 1.125rem;
     }
     [data-theme="dark"] {
-      --bg: #0b1020;
-      --fg: #e5e7eb;
-      --muted: #9ca3af;
-      --card: #141b2f;
-      --card-border: #26304a;
-      --accent: #60a5fa;
-      --accent-contrast: #0b1020;
-      --chip: #1f2937;
+      --bg: #0c1220;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --card: #111827;
+      --card-border: #1e293b;
+      --accent: #7cb7ff;
+      --accent-contrast: #0c1220;
+      --accent-soft: #162542;
+      --chip: #192336;
     }
     * { box-sizing: border-box; }
     body { background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: var(--text-body); line-height: 1.55; margin: 0; }
@@ -57,7 +61,7 @@
     header.site-header { background: var(--bg); border-bottom: 1px solid var(--card-border); position: sticky; top: 0; z-index: 10; }
     .masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .brand img { width: 28px; height: 28px; border-radius: var(--radius-inner); }
     .brand .title { font-size: var(--text-title); font-weight: 700; letter-spacing: -0.01em; margin: 0; }
     .brand .subtitle { color: var(--muted); font-size: var(--text-small); }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -70,50 +74,58 @@
     .sr-only { clip: rect(0 0 0 0); border: 0; height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
     .active-filters { display: flex; flex-wrap: wrap; gap: 8px; }
     .active-filters[hidden] { display: none; }
-    .active-filter-chip { align-items: center; background: var(--chip); border-radius: 999px; color: var(--fg); display: inline-flex; font-size: var(--text-small); gap: 4px; min-height: 32px; padding: 2px 4px 2px 10px; }
-    .active-filter-clear { align-items: center; background: transparent; border: 0; border-radius: 999px; color: var(--muted); cursor: pointer; display: inline-flex; font: inherit; justify-content: center; line-height: 1; min-height: 28px; min-width: 28px; padding: 0; position: relative; }
+    .active-filter-chip { align-items: center; background: var(--chip); border: 1px solid var(--card-border); border-radius: var(--radius-inner); color: var(--fg); display: inline-flex; font-size: var(--text-small); gap: 4px; min-height: 32px; padding: 2px 4px 2px 10px; }
+    .active-filter-clear { align-items: center; background: transparent; border: 0; border-radius: var(--radius-inner); color: var(--muted); cursor: pointer; display: inline-flex; font: inherit; justify-content: center; line-height: 1; min-height: 28px; min-width: 28px; padding: 0; position: relative; }
     .active-filter-clear::after { content: ""; inset: -4px; position: absolute; }
-    .active-filter-clear:hover, .active-filter-clear:focus-visible { background: var(--chip); color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
-    .search { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--card-border); padding: 8px 10px; border-radius: 10px; }
+    .active-filter-clear:hover, .active-filter-clear:focus-visible { background: var(--card); color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+    .search { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--card-border); padding: 8px 10px; border-radius: var(--radius-inner); }
     .search:focus-within { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
     .search input { background: transparent; border: none; color: var(--fg); font: inherit; font-size: var(--text-small); min-width: 220px; outline: none; }
-    .select { background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; color: var(--fg); font: inherit; font-size: var(--text-small); padding: 8px 10px; }
-    .btn { align-items: center; background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; color: var(--fg); cursor: pointer; display: inline-flex; font: inherit; font-size: var(--text-small); justify-content: center; min-height: 38px; padding: 8px 10px; text-align: center; text-decoration: none; }
+    .select { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-inner); color: var(--fg); font: inherit; font-size: var(--text-small); padding: 8px 10px; }
+    .btn { align-items: center; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-inner); color: var(--fg); cursor: pointer; display: inline-flex; font: inherit; font-size: var(--text-small); justify-content: center; min-height: 38px; padding: 8px 10px; text-align: center; text-decoration: none; }
     .btn[hidden] { display: none; }
     .btn:hover { border-color: var(--accent); }
     .select:focus-visible, .btn:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
     .stats { color: var(--muted); font-size: var(--text-small); margin-top: 8px; }
-    .stats, .issue-stat, .issue-trail-updated, .source-count, .source-health-summary, .source-filter-status, .feed-link-count, .operator-lane-count, .age-chip, .news-meta time { font-variant-numeric: tabular-nums; }
+    .stats, .issue-stat, .issue-trail-updated, .source-coverage-summary, .source-count, .source-health-summary, .source-filter-status, .feed-link-count, .operator-lane-count, .age-chip, .news-meta time, .filter-insight-chip { font-variant-numeric: tabular-nums; }
     .stats[hidden] { display: none; }
-    .issue-strip { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 10px; }
+    .issue-dateline { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; }
+    .issue-strip { align-items: baseline; color: var(--muted); display: flex; flex-wrap: wrap; font-size: var(--text-small); gap: 4px 10px; }
     .issue-label { color: var(--fg); font-size: var(--text-small); font-weight: 700; }
-    .issue-stat { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); padding: 3px 8px; }
-    .issue-stat strong { color: var(--accent); }
-    .issue-link { color: var(--accent); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
+    .issue-stat { background: transparent; border-radius: 0; color: var(--muted); font-size: var(--text-small); padding: 0; }
+    .issue-stat::before { color: var(--muted); content: "·"; margin-right: 10px; }
+    .issue-stat strong { color: var(--fg); font-weight: 700; }
+    .issue-link { color: var(--accent); font-size: var(--text-small); font-weight: 600; margin-left: auto; text-decoration: none; }
     .issue-link:hover { text-decoration: underline; }
-    .issue-trail { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: var(--text-small); gap: 6px 10px; margin-top: 6px; }
+    .issue-trail { align-items: baseline; color: var(--muted); display: flex; flex-wrap: wrap; font-size: var(--text-small); gap: 4px 10px; margin-top: 0; }
+    .issue-dateline .issue-trail { border-top: 1px solid var(--card-border); padding-top: 6px; }
     .issue-trail-current { color: var(--fg); font-weight: 600; }
     .issue-trail a { color: var(--accent); font-weight: 600; text-decoration: none; }
     .issue-trail a:hover { text-decoration: underline; }
     .issue-trail a::before, .issue-trail-meta::before { color: var(--muted); content: "›"; font-weight: 400; margin-right: 10px; }
+    .issue-trail > :first-child::before { content: none; margin-right: 0; }
     .issue-trail-meta { color: var(--muted); font-weight: 500; }
     .issue-trail-cadence[data-cadence-state="overdue"] { color: var(--fg); font-weight: 650; }
     .anchor-target { display: block; scroll-margin-top: 96px; }
-    .filter-insights { align-items: center; background: var(--card); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 10px 12px; }
+    .filter-insights { align-items: baseline; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 10px; padding: 10px 12px; }
     .filter-insights[hidden] { display: none; }
-    .filter-insights-label { color: var(--muted); font-size: var(--text-small); font-weight: 700; }
-    .filter-insight-chip { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); padding: 4px 10px; }
+    .filter-insights-label { color: var(--muted); font-size: var(--text-small); font-weight: 700; margin-right: 4px; }
+    .filter-insight-chip { background: transparent; border-radius: 0; color: var(--fg); font-size: var(--text-small); padding: 0; }
+    .filter-insight-chip + .filter-insight-chip::before { color: var(--muted); content: "·"; margin-right: 8px; }
     .source-coverage { margin-top: 12px; }
     .source-coverage-summary span { color: var(--muted); font-weight: 500; margin-left: 6px; }
-    .source-coverage-body { align-items: center; background: var(--card); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 10px; padding: 12px; }
+    .source-coverage-body { align-items: center; background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 10px; padding: 12px; }
     .source-counts { display: flex; flex: 1 1 260px; flex-wrap: wrap; gap: 8px; }
-    .source-coverage-actions { align-items: center; display: flex; flex: 1 1 280px; flex-wrap: wrap; gap: 8px 12px; justify-content: flex-end; min-width: 0; }
-    .source-count { background: var(--chip); border: 0; border-radius: 999px; color: var(--fg); cursor: pointer; font: inherit; font-size: var(--text-small); padding: 4px 10px; }
-    .source-count:hover, .source-count[aria-pressed="true"] { color: var(--accent); }
+    .source-coverage-actions { align-items: center; display: flex; flex: 1 1 240px; flex-wrap: wrap; gap: 8px 14px; justify-content: flex-end; min-width: 0; }
+    .source-count { background: transparent; border: 1px solid var(--card-border); border-radius: var(--radius-inner); color: var(--fg); cursor: pointer; font: inherit; font-size: var(--text-small); font-variant-numeric: tabular-nums; padding: 4px 10px; }
+    .source-count:hover { border-color: var(--accent); color: var(--accent); }
+    .source-count[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+    .source-count[aria-pressed="true"] strong { color: var(--accent-contrast); }
     .source-count:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .source-count strong { color: var(--accent); margin-left: 4px; }
-    .source-health-summary { align-items: center; color: var(--muted); display: flex; flex: 0 1 auto; flex-wrap: wrap; font-size: var(--text-small); gap: 6px; }
-    .source-health-summary span { background: var(--chip); border-radius: 999px; padding: 3px 8px; }
+    .source-health-summary { align-items: baseline; color: var(--muted); display: flex; flex: 0 1 auto; flex-wrap: wrap; font-size: var(--text-small); gap: 4px 8px; }
+    .source-health-summary span { background: transparent; border-radius: 0; padding: 0; }
+    .source-health-summary span + span::before { color: var(--muted); content: "·"; margin-right: 8px; }
     .source-health-summary strong { color: var(--fg); }
     .source-quiet-feeds { color: var(--muted); display: flex; flex: 1 1 100%; flex-wrap: wrap; font-size: var(--text-small); gap: 6px 12px; }
     .source-health-note { display: inline-flex; gap: 4px; }
@@ -124,47 +136,56 @@
     .source-coverage a { color: var(--accent); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
     .source-coverage a:hover { text-decoration: underline; }
     .source-coverage a:focus-visible, footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .feed-link { align-items: center; display: inline-flex; gap: 6px; }
+    .feed-link { align-items: baseline; display: inline-flex; gap: 6px; }
     .newsletter-link { align-items: center; display: inline-flex; min-height: 32px; }
-    .feed-link-count { background: var(--chip); border-radius: 999px; color: var(--muted); font-size: var(--text-small); padding: 2px 8px; }
-    .digest-legend { background: var(--card); border: 0; margin-top: 12px; padding: 0; }
+    .feed-link-count { background: transparent; border-radius: 0; color: var(--muted); font-size: var(--text-small); font-weight: 500; padding: 0; }
+    .feed-link-count::before { color: var(--muted); content: "·"; margin-right: 6px; }
+    .digest-legend { background: transparent; border: 0; margin-top: 12px; min-width: 0; padding: 0; width: 100%; }
     .digest-legend-summary { color: var(--fg); cursor: pointer; font-size: var(--text-small); font-weight: 700; min-height: 32px; padding: 6px 0; }
     .digest-legend-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .digest-legend-body { display: grid; gap: 10px; grid-template-columns: minmax(180px, 0.6fr) minmax(0, 1.4fr); margin-top: 10px; }
-    .source-coverage .digest-legend { background: transparent; border: 0; flex: 1 1 260px; margin-top: 0; padding: 0; }
-    .digest-legend-group { align-content: start; display: grid; gap: 8px; min-width: 0; }
+    .digest-legend-body { display: grid; gap: 12px 24px; grid-template-columns: minmax(200px, 0.75fr) minmax(0, 1.25fr); margin-top: 8px; min-width: 0; }
+    .source-coverage .digest-legend { background: transparent; border-top: 1px solid var(--card-border); flex: 1 1 100%; margin-top: 2px; padding-top: 8px; }
+    .digest-legend-group { align-content: start; display: grid; gap: 6px; min-width: 0; }
     .digest-legend-heading { color: var(--muted); font-size: var(--text-small); font-weight: 700; }
-    .source-signal-items { display: flex; flex: 1 1 260px; flex-wrap: wrap; gap: 8px; }
-    .source-signal-chip { align-items: baseline; background: var(--chip); border-radius: 999px; display: inline-flex; gap: 6px; padding: 4px 10px; }
+    .source-signal-items { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .source-signal-chip { align-items: baseline; background: transparent; border-radius: 0; display: inline-flex; flex-wrap: wrap; gap: 2px 6px; min-width: 0; padding: 2px 0; }
     .source-signal-name { color: var(--fg); font-size: var(--text-small); font-weight: 700; }
     .source-signal-detail { color: var(--muted); font-size: var(--text-small); }
-    .handoff-cue-legend-items { display: flex; flex: 1 1 260px; flex-wrap: wrap; gap: 8px; }
-    .handoff-cue-legend-chip { align-items: baseline; background: var(--chip); border-radius: 999px; display: inline-flex; gap: 6px; padding: 4px 10px; text-decoration: none; }
-    .handoff-cue-legend-chip:hover, .handoff-cue-legend-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; text-decoration: none; }
-    .handoff-cue-name { color: var(--fg); font-size: var(--text-small); font-weight: 700; }
-    .handoff-cue-detail { color: var(--muted); font-size: var(--text-small); }
+    .handoff-cue-legend-items { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .handoff-cue-legend-chip { align-items: baseline; background: transparent; border-radius: var(--radius-inner); color: var(--muted); display: inline-flex; flex-wrap: wrap; gap: 2px 6px; min-width: 0; padding: 2px 0; text-decoration: none; }
+    .source-coverage a.handoff-cue-legend-chip:hover { text-decoration: none; }
+    .handoff-cue-legend-chip:hover .handoff-cue-name, .handoff-cue-legend-chip:focus-visible .handoff-cue-name { color: var(--accent); text-decoration: underline; }
+    .handoff-cue-legend-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .handoff-cue-name { color: var(--accent); font-size: var(--text-small); font-weight: 650; }
+    .handoff-destination-label { color: var(--muted); font-size: var(--text-small); font-weight: 400; }
+    .handoff-cue-detail { color: var(--muted); font-size: var(--text-small); font-weight: 400; }
     .operator-scan { margin-top: 14px; }
     .operator-lanes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 10px; }
     .operator-lane, .news-item { overflow-wrap: anywhere; }
-    .operator-lane { background: var(--card); border-radius: 8px; display: grid; gap: 6px; padding: 12px; }
+    .operator-lane { background: var(--card); border: 1px solid var(--card-border); border-inline-start: 3px solid var(--card-border); border-radius: var(--radius-outer); display: grid; gap: 6px; padding: 12px; }
+    .operator-lane[data-lane-cue="SentryInsight: incident watch"] { border-inline-start-color: #b91c1c; }
+    .operator-lane[data-lane-cue="SentryInsight: vuln triage"] { border-inline-start-color: #b45309; }
+    .operator-lane[data-lane-cue="GRCInsight: governance watch"] { border-inline-start-color: var(--accent); }
+    [data-theme="dark"] .operator-lane[data-lane-cue="SentryInsight: incident watch"] { border-inline-start-color: #f87171; }
+    [data-theme="dark"] .operator-lane[data-lane-cue="SentryInsight: vuln triage"] { border-inline-start-color: #fbbf24; }
     .operator-lane-heading { color: var(--accent); font-size: var(--text-small); font-weight: 700; text-decoration: none; }
     .operator-lane-heading:hover { text-decoration: underline; }
     .operator-lane-count { color: var(--muted); font-size: var(--text-small); }
     .operator-lane-count strong { color: var(--accent); }
     .operator-lane-link { color: var(--fg); font-size: var(--text-small); line-height: 1.4; text-decoration: none; }
     .operator-lane-link:hover { color: var(--accent); text-decoration: underline; }
-    .empty-filtered { background: var(--card); border-radius: 8px; color: var(--muted); margin-top: 18px; padding: 18px; text-align: center; }
+    .empty-filtered { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); color: var(--muted); margin-top: 18px; padding: 18px; text-align: center; }
     .empty-filtered[hidden] { display: none; }
     .empty-filtered-message { margin: 0 0 12px; }
-    .empty-reset-filters { background: var(--accent); color: var(--accent-contrast); }
+    .empty-reset-filters { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
     .news-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; margin-top: 14px; }
-    .news-item { background: var(--card); border-radius: 8px; padding: 16px; }
+    .news-item { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-outer); padding: 16px; }
     article.news-item { display: flex; flex-direction: column; }
     article.news-item > :not(.card-footer):nth-last-child(2) { margin-bottom: 12px; }
     .chips { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; }
-    .chip { align-items: center; background: var(--chip); border-radius: 999px; color: var(--fg); display: inline-flex; font-size: var(--text-small); gap: 6px; padding: 4px 10px; }
+    .chip { align-items: center; background: transparent; border-radius: 0; color: var(--muted); display: inline-flex; font-size: var(--text-small); font-weight: 500; gap: 4px; padding: 0; }
     .chips .chip, .source-chip, .age-chip { background: transparent; border-radius: 0; color: var(--muted); font-weight: 500; gap: 4px; padding: 0; }
-    .severity { align-items: center; border-radius: 999px; display: inline-flex; font-size: var(--text-small); font-weight: 700; padding: 3px 10px; text-transform: uppercase; }
+    .severity { align-items: center; border-radius: var(--radius-inner); display: inline-flex; font-size: var(--text-small); font-weight: 700; padding: 2px 8px; text-transform: uppercase; }
     .severity-critical { background: #fee2e2; color: #991b1b; }
     .severity-elevated { background: #fef3c7; color: #92400e; }
     .severity-monitor { background: #e0f2fe; color: #075985; }
@@ -172,11 +193,14 @@
     [data-theme="dark"] .severity-elevated { background: rgba(245,158,11,0.18); color: #fde68a; }
     [data-theme="dark"] .severity-monitor { background: rgba(14,165,233,0.18); color: #bae6fd; }
     .card-footer { border-top: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 10px; }
-    .facet-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; }
-    .facet-row .chip { padding: 2px 9px; }
-    .handoff-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0; }
-    .handoff-cue { background: var(--chip); border-radius: 4px; color: var(--muted); display: inline-flex; font-size: var(--text-small); max-width: 100%; padding: 3px 8px; text-decoration: none; }
-    .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; text-decoration: none; }
+    .facet-row { align-items: baseline; display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 0; }
+    .facet-row .chip { background: transparent; border-radius: 0; color: var(--muted); font-size: var(--text-small); font-weight: 500; padding: 0; }
+    .facet-row .chip + .chip::before { color: var(--muted); content: "·"; margin-right: 8px; }
+    .handoff-row { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 0; }
+    .handoff-cue { background: transparent; border-radius: var(--radius-inner); color: var(--accent); display: inline-flex; font-size: var(--text-small); font-weight: 600; max-width: 100%; padding: 1px 0; text-decoration: none; }
+    .handoff-cue[data-handoff-cue="SentryInsight: monitor"] { color: var(--muted); font-weight: 400; }
+    .handoff-cue:hover, .handoff-cue:focus-visible { color: var(--accent); text-decoration: underline; }
+    .handoff-cue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .prior-coverage { border-bottom: 1px solid var(--card-border); margin-bottom: 2px; min-width: 0; padding-bottom: 8px; }
     .prior-coverage-heading { color: var(--fg); font-size: var(--text-small); font-weight: 700; margin-bottom: 4px; }
     .prior-coverage-list { display: flex; flex-direction: column; gap: 4px; list-style: none; margin: 0; padding: 0; }
@@ -190,26 +214,28 @@
     .exploitation-signals-summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .exploitation-signals-count { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 500; margin-left: 6px; }
     .exploitation-signals-count strong { color: var(--accent); }
-    .exploitation-signals-body { background: var(--card); border: 1px solid var(--card-border); border-left: 4px solid #991b1b; border-radius: 8px; margin-top: 8px; min-width: 0; overflow-wrap: anywhere; padding: 10px 12px; }
-    [data-theme="dark"] .exploitation-signals-body { border-left-color: #f87171; }
+    .exploitation-signals-body { background: var(--card); border: 1px solid var(--card-border); border-inline-start: 3px solid #b91c1c; border-radius: var(--radius-outer); margin-top: 8px; min-width: 0; overflow-wrap: anywhere; padding: 10px 12px; }
+    [data-theme="dark"] .exploitation-signals-body { border-inline-start-color: #f87171; }
     .exploitation-signals-list { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }
     .exploitation-signal-item { border-top: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 6px; }
     .exploitation-signal-item:first-child { border-top: 0; padding-top: 0; }
-    .exploitation-signal-row { align-items: center; display: flex; flex-wrap: wrap; gap: 5px 8px; }
-    .exploitation-signal-cve { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: var(--text-small); }
-    .exploitation-tier { align-items: center; border-radius: 999px; display: inline-flex; font-size: var(--text-small); font-weight: 700; padding: 2px 8px; }
+    .exploitation-signal-row { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+    .exploitation-signal-cve { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+    .exploitation-tier { align-items: center; border-radius: var(--radius-inner); display: inline-flex; font-size: var(--text-small); font-weight: 700; padding: 2px 8px; }
     .exploitation-tier-going-wild { background: #fee2e2; color: #991b1b; }
     .exploitation-tier-confirmed-exploited { background: #fef3c7; color: #92400e; }
     [data-theme="dark"] .exploitation-tier-going-wild { background: rgba(239,68,68,0.18); color: #fecaca; }
     [data-theme="dark"] .exploitation-tier-confirmed-exploited { background: rgba(245,158,11,0.18); color: #fde68a; }
-    .exploitation-signal-pills { display: flex; flex-wrap: wrap; gap: 4px; }
-    .exploitation-signal-pill { background: var(--chip); border-radius: 999px; color: var(--fg); font-size: var(--text-small); font-variant-numeric: tabular-nums; padding: 1px 8px; }
-    .exploitation-signal-jumps, .exploitation-signal-leads { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-small); }
+    .exploitation-signal-pills { align-items: baseline; display: flex; flex-wrap: wrap; gap: 2px 8px; }
+    .exploitation-signal-pill { background: transparent; border-radius: 0; color: var(--muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; padding: 0; }
+    .exploitation-signal-pill + .exploitation-signal-pill::before { color: var(--muted); content: "·"; margin-right: 8px; }
+    .exploitation-signal-jumps, .exploitation-signal-leads { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: var(--text-small); }
     .exploitation-signal-jumps-label { color: var(--muted); font-weight: 600; }
     .exploitation-signal-jump { color: var(--accent); font-weight: 600; text-decoration: none; }
     .exploitation-signal-jump:hover, .exploitation-signal-jump:focus-visible { text-decoration: underline; }
-    .exploitation-signal-lead { background: var(--chip); border-radius: 999px; color: var(--accent); font-weight: 600; padding: 1px 8px; text-decoration: none; }
+    .exploitation-signal-lead { background: transparent; border-radius: 0; color: var(--accent); font-weight: 600; padding: 0; text-decoration: none; }
     .exploitation-signal-lead:hover, .exploitation-signal-lead:focus-visible { text-decoration: underline; }
+    .exploitation-signal-lead:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .exploitation-signals-disclosure { color: var(--muted); font-size: 0.8125rem; line-height: 1.35; margin: 6px 0 0; }
     .news-title { font-size: var(--text-title); line-height: 1.35; margin: 6px 0 8px; }
     .news-title a { color: var(--fg); text-decoration: none; }
@@ -221,7 +247,7 @@
     .archive-issues span { color: var(--muted); }
     .item-permalink { color: var(--accent); font-weight: 600; text-decoration: none; }
     .item-permalink:hover, .item-permalink:focus-visible { text-decoration: underline; }
-    .badge-new { color: #15803d; font-size: var(--text-small); font-weight: 600; }
+    .badge-new { color: #166534; font-size: var(--text-small); font-weight: 600; }
     [data-theme="dark"] .badge-new { color: #4ade80; }
     .news-summary { margin: 8px 0 0; color: var(--fg); opacity: 0.9; }
     .summary-disclosure { margin-top: 8px; }
@@ -258,6 +284,9 @@
       .search { width: 100%; }
       .search input { min-width: 0; width: 100%; }
       .select, .btn { flex: 1 1 auto; }
+      .issue-dateline { gap: 5px; padding: 8px 12px; }
+      .issue-link { margin-left: 0; }
+      .source-coverage-actions { justify-content: flex-start; }
       .digest-legend-body { grid-template-columns: minmax(0, 1fr); }
       .advanced-filters, .source-coverage, .operator-scan { margin-top: 2px; }
       .exploitation-signals { margin-top: 2px; }
@@ -269,7 +298,7 @@
       .operator-lane-link, .operator-lane-story, .operator-lane-empty { grid-column: 1 / -1; min-width: 0; }
       .operator-lane-link, .operator-lane-story { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .news-container { grid-template-columns: minmax(0, 1fr); }
-      .news-item { border-radius: 6px; }
+      .news-item { border-radius: var(--radius-outer); }
     }
   </style>
 </head>
@@ -290,7 +319,7 @@
         </div>
         <select id="sourceFilter" class="select" aria-label="Filter by source">
           <option value="">All sources</option>
-          <option value="Field Effect">Field Effect</option><option value="Krebs on Security">Krebs on Security</option><option value="Bleeping Computer">Bleeping Computer</option><option value="The Hacker News">The Hacker News</option><option value="SANS Internet Storm Center">SANS Internet Storm Center</option><option value="Dark Reading">Dark Reading</option><option value="SOCRadar">SOCRadar</option><option value="Google Safety &amp; Security">Google Safety &amp; Security</option><option value="CISA Cybersecurity Advisories">CISA Cybersecurity Advisories</option><option value="Embrace The Red">Embrace The Red</option><option value="Huntress">Huntress</option>
+          <option value="Dark Reading">Dark Reading</option><option value="Field Effect">Field Effect</option><option value="Krebs on Security">Krebs on Security</option><option value="Bleeping Computer">Bleeping Computer</option><option value="The Hacker News">The Hacker News</option><option value="SANS Internet Storm Center">SANS Internet Storm Center</option><option value="SOCRadar">SOCRadar</option><option value="Google Safety &amp; Security">Google Safety &amp; Security</option><option value="CISA Cybersecurity Advisories">CISA Cybersecurity Advisories</option><option value="Embrace The Red">Embrace The Red</option><option value="Huntress">Huntress</option>
         </select>
         <a class="btn" href="./feed.xml" aria-label="Open generated RSS feed">RSS</a>
         <button id="themeToggle" class="btn" aria-label="Toggle theme">Theme</button>
@@ -299,22 +328,24 @@
   </header>
 
   <main class="container">
-    <section class="issue-strip" aria-label="Digest issue metadata">
+    <div class="issue-dateline">
+      <section class="issue-strip" aria-label="Digest issue metadata">
       <span class="issue-label">Current issue</span>
-      <time datetime="2026-12-30T00:19:41.266Z">December 30, 2026</time>
+      <time datetime="2026-12-30T03:10:17.391Z">December 30, 2026</time>
       <span class="issue-stat"><strong>45</strong> articles</span>
       <span class="issue-stat"><strong>11</strong> sources</span>
       <a class="issue-link" href="./feed.xml" aria-label="Open rolling RSS feed">Rolling RSS feed</a>
     </section>
-    <nav class="issue-trail" aria-label="Digest navigation">
+      <nav class="issue-trail" aria-label="Digest navigation">
       <span class="issue-trail-current" aria-current="page">Current digest</span>
       <a class="previous-issues" href="./archive/" aria-label="Open previous digest issues">Previous issues</a>
       <a class="previous-issue" href="./archive/2026-12-29/" aria-label="Open digest issue for December 29, 2026"><time datetime="2026-12-29T00:00:00.000Z">Dec 29</time></a>
       <a href="./feed.xml" aria-label="Open generated RSS feed">RSS feed</a>
       <a href="#sourceCoverage">Source coverage</a>
-      <span class="issue-trail-meta">Updated <time class="issue-trail-updated" datetime="2026-12-30T00:19:41.266Z">00:19 UTC · Dec 30</time></span>
+      <span class="issue-trail-meta">Updated <time class="issue-trail-updated" datetime="2026-12-30T03:10:17.391Z">03:10 UTC · Dec 30</time></span>
       <span class="issue-trail-meta issue-trail-cadence" data-cadence-hours="3" data-cadence-state="scheduled" role="status" aria-live="polite" aria-atomic="true"><span data-cadence-label>3h cadence</span></span>
     </nav>
+    </div>
     <details id="advancedFilters" class="advanced-filters">
       <summary class="advanced-filters-summary">Refine digest</summary>
       <div class="filter-row" aria-label="Article filters">
@@ -352,7 +383,7 @@
       <details class="source-coverage-details">
         <summary class="source-coverage-summary">Source coverage <span>11 active feeds · 15 quiet (2 stale) · 45 articles</span></summary>
         <div class="source-coverage-body">
-          <div class="source-counts"><button class="source-count" type="button" data-source-filter="Krebs on Security" aria-label="Filter to Krebs on Security source, 1 article" aria-pressed="false">Krebs on Security <strong>1</strong></button><button class="source-count" type="button" data-source-filter="The Hacker News" aria-label="Filter to The Hacker News source, 16 articles" aria-pressed="false">The Hacker News <strong>16</strong></button><button class="source-count" type="button" data-source-filter="Bleeping Computer" aria-label="Filter to Bleeping Computer source, 12 articles" aria-pressed="false">Bleeping Computer <strong>12</strong></button><button class="source-count" type="button" data-source-filter="Dark Reading" aria-label="Filter to Dark Reading source, 2 articles" aria-pressed="false">Dark Reading <strong>2</strong></button><button class="source-count" type="button" data-source-filter="CISA Cybersecurity Advisories" aria-label="Filter to CISA Cybersecurity Advisories source, 1 article" aria-pressed="false">CISA Cybersecurity Advisories <strong>1</strong></button><button class="source-count" type="button" data-source-filter="SANS Internet Storm Center" aria-label="Filter to SANS Internet Storm Center source, 2 articles" aria-pressed="false">SANS Internet Storm Center <strong>2</strong></button><button class="source-count" type="button" data-source-filter="Huntress" aria-label="Filter to Huntress source, 3 articles" aria-pressed="false">Huntress <strong>3</strong></button><button class="source-count" type="button" data-source-filter="SOCRadar" aria-label="Filter to SOCRadar source, 4 articles" aria-pressed="false">SOCRadar <strong>4</strong></button><button class="source-count" type="button" data-source-filter="Field Effect" aria-label="Filter to Field Effect source, 2 articles" aria-pressed="false">Field Effect <strong>2</strong></button><button class="source-count" type="button" data-source-filter="Google Safety &amp; Security" aria-label="Filter to Google Safety &amp; Security source, 1 article" aria-pressed="false">Google Safety &amp; Security <strong>1</strong></button><button class="source-count" type="button" data-source-filter="Embrace The Red" aria-label="Filter to Embrace The Red source, 1 article" aria-pressed="false">Embrace The Red <strong>1</strong></button></div>
+          <div class="source-counts"><button class="source-count" type="button" data-source-filter="Krebs on Security" aria-label="Filter to Krebs on Security source, 1 article" aria-pressed="false">Krebs on Security <strong>1</strong></button><button class="source-count" type="button" data-source-filter="The Hacker News" aria-label="Filter to The Hacker News source, 16 articles" aria-pressed="false">The Hacker News <strong>16</strong></button><button class="source-count" type="button" data-source-filter="Bleeping Computer" aria-label="Filter to Bleeping Computer source, 12 articles" aria-pressed="false">Bleeping Computer <strong>12</strong></button><button class="source-count" type="button" data-source-filter="Dark Reading" aria-label="Filter to Dark Reading source, 3 articles" aria-pressed="false">Dark Reading <strong>3</strong></button><button class="source-count" type="button" data-source-filter="CISA Cybersecurity Advisories" aria-label="Filter to CISA Cybersecurity Advisories source, 1 article" aria-pressed="false">CISA Cybersecurity Advisories <strong>1</strong></button><button class="source-count" type="button" data-source-filter="SANS Internet Storm Center" aria-label="Filter to SANS Internet Storm Center source, 2 articles" aria-pressed="false">SANS Internet Storm Center <strong>2</strong></button><button class="source-count" type="button" data-source-filter="Huntress" aria-label="Filter to Huntress source, 2 articles" aria-pressed="false">Huntress <strong>2</strong></button><button class="source-count" type="button" data-source-filter="SOCRadar" aria-label="Filter to SOCRadar source, 4 articles" aria-pressed="false">SOCRadar <strong>4</strong></button><button class="source-count" type="button" data-source-filter="Field Effect" aria-label="Filter to Field Effect source, 2 articles" aria-pressed="false">Field Effect <strong>2</strong></button><button class="source-count" type="button" data-source-filter="Google Safety &amp; Security" aria-label="Filter to Google Safety &amp; Security source, 1 article" aria-pressed="false">Google Safety &amp; Security <strong>1</strong></button><button class="source-count" type="button" data-source-filter="Embrace The Red" aria-label="Filter to Embrace The Red source, 1 article" aria-pressed="false">Embrace The Red <strong>1</strong></button></div>
           <div class="source-health-summary" data-active-sources="11" data-quiet-sources="15">
             <span><strong>11</strong> active feeds</span>
             <span><strong>15</strong> quiet feeds</span>
@@ -362,7 +393,8 @@
           <div class="source-coverage-actions">
             <a class="feed-link" href="./feed.xml" aria-label="Open RSS feed with 45 latest articles">RSS feed <span class="feed-link-count">45 items</span></a>
             <a class="newsletter-link" href="https://newsletter.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to Security &amp; GRC Notes email briefings">Security &amp; GRC Notes</a>
-            <details class="digest-legend" aria-label="Digest legend">
+          </div>
+          <details class="digest-legend" aria-label="Digest legend">
       <summary class="digest-legend-summary">Digest legend: source signals and handoff cues</summary>
       <div class="digest-legend-body">
         <div class="digest-legend-group source-signal-legend" aria-label="Source signal legend">
@@ -374,7 +406,6 @@
     </div>
       </div>
     </details>
-          </div>
         </div>
       </details>
     </section>
@@ -440,8 +471,8 @@
       <summary class="operator-scan-summary">Operator scan lanes</summary>
       <section class="operator-lanes" aria-label="Operator scan lanes">
       <article class="operator-lane" data-lane="Incident watch" data-lane-cue="SentryInsight: incident watch">
-        <a class="operator-lane-heading" data-lane-destination href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer">Incident watch <span data-lane-destination-label>· general report</span></a>
-        <span class="operator-lane-count" data-lane-count><strong>24</strong> items</span>
+        <a class="operator-lane-heading" data-lane-destination href="https://sentryinsight.ricomanifesto.com/reports/2026-12-30T003447Z.html#cve-2026-90436" target="_blank" rel="noopener noreferrer">Incident watch <span data-lane-destination-label>· CVE analysis: CVE-2026-90436</span></a>
+        <span class="operator-lane-count" data-lane-count><strong>23</strong> items</span>
         <a href="https://fieldeffect.com/blog/citrix-cloud-breach-exposes-customer-credentials" class="operator-lane-link" data-lane-link>Apache Axis flaw exploited in Citrix Endpoint Management</a>
         <span class="operator-lane-empty" data-lane-empty hidden>No current match</span>
       </article><article class="operator-lane" data-lane="Vulnerability triage" data-lane-cue="SentryInsight: vuln triage">
@@ -450,9 +481,9 @@
         <a href="https://fieldeffect.com/blog/citrix-cloud-breach-exposes-customer-credentials" class="operator-lane-link" data-lane-link>Apache Axis flaw exploited in Citrix Endpoint Management</a>
         <span class="operator-lane-empty" data-lane-empty hidden>No current match</span>
       </article><article class="operator-lane" data-lane="Governance watch" data-lane-cue="GRCInsight: governance watch">
-        <a class="operator-lane-heading" data-lane-destination href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer">Governance watch <span data-lane-destination-label>· cited in current report</span></a>
-        <span class="operator-lane-count" data-lane-count><strong>6</strong> items</span>
-        <a href="https://thehackernews.com/2026/12/google-confirms-hackers-stole-gemini-4.html" class="operator-lane-link" data-lane-link>Google Confirms Hackers Stole Gemini 4 AI Model Code in Christmas Cyberattack</a>
+        <a class="operator-lane-heading" data-lane-destination href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer">Governance watch <span data-lane-destination-label>· general report</span></a>
+        <span class="operator-lane-count" data-lane-count><strong>7</strong> items</span>
+        <a href="https://www.darkreading.com/cybersecurity-operations/one-size-ai-governance-fails-apac" class="operator-lane-link" data-lane-link>Why One-Size-Fits-All AI Governance Fails in APAC</a>
         <span class="operator-lane-empty" data-lane-empty hidden>No current match</span>
       </article>
       </section>
@@ -464,24 +495,47 @@
 
     <div class="news-container" id="newsContainer">
 
-        <article class="news-item" id="reporting-ad52328d8122" data-source="Field Effect" data-host="fieldeffect.com" data-severity="Critical" data-tags="Vulnerability,Exploitation,Data Breach,Identity" data-vendors="" data-source-signal="General source" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Fresh" data-published-at="2026-12-29T23:38:19.000Z">
+        <article class="news-item" id="reporting-f082ecd6a78e" data-source="Dark Reading" data-host="darkreading.com" data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="GRCInsight: governance watch" data-age-bucket="Fresh" data-published-at="2026-12-30T02:00:00.000Z">
+          <div class="chips">
+            <span class="severity severity-monitor">Monitor</span>
+            <span class="chip source-chip">Dark Reading</span>
+            <span class="chip">Industry media</span>
+            <span class="chip age-chip"><span data-age-label>Fresh</span> · <span data-age-detail>1h old</span></span>
+          </div>
+          <h2 class="news-title"><a href="https://www.darkreading.com/cybersecurity-operations/one-size-ai-governance-fails-apac" target="_blank" rel="noopener noreferrer">Why One-Size-Fits-All AI Governance Fails in APAC</a></h2>
+          <div class="news-meta">
+            <time datetime="2026-12-30T02:00:00.000Z">December 30, 2026 at 2:00 AM UTC</time>
+            <span class="badge-new">NEW</span><a class="item-permalink" href="#reporting-f082ecd6a78e" aria-label="Permalink to this reporting item">Permalink</a>
+          </div>
+          <details class="summary-disclosure">
+            <summary class="summary-toggle" aria-controls="summary-full-0">
+              <span class="summary-preview-text">Global AI strategies often fall short in the Asia-Pacific region. In this video Q&amp;A, IQSIGHT&#39;s Sudhir Tiku explains why localized governance, edge AI, and data</span><span class="summary-ellipsis" aria-hidden="true">...</span>
+              <span class="summary-action">Show full summary</span>
+            </summary>
+            <p class="news-summary summary-full" id="summary-full-0">sovereignty matter, and how to find a better approach.</p>
+          </details>
+          <div class="card-footer">
+            <div class="facet-row"><span class="chip">AI Security</span></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="general report">GRCInsight: governance watch · general report</a></div>
+          </div>
+        </article>
+        <article class="news-item" id="reporting-ad52328d8122" data-source="Field Effect" data-host="fieldeffect.com" data-severity="Critical" data-tags="Vulnerability,Exploitation,Data Breach,Identity" data-vendors="" data-source-signal="General source" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,GRCInsight: governance watch" data-age-bucket="Fresh" data-published-at="2026-12-29T23:38:19.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Field Effect</span>
             <span class="chip">General source</span>
-            <span class="chip age-chip"><span data-age-label>Fresh</span> · <span data-age-detail>41m old</span></span>
+            <span class="chip age-chip"><span data-age-label>Fresh</span> · <span data-age-detail>3h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://fieldeffect.com/blog/citrix-cloud-breach-exposes-customer-credentials" target="_blank" rel="noopener noreferrer">Apache Axis flaw exploited in Citrix Endpoint Management</a></h2>
           <div class="news-meta">
-            <time datetime="2026-12-29T23:38:19.000Z">December 29, 2026 at 11:38 PM UTC</time>
-            <span class="badge-new">NEW</span><a class="item-permalink" href="#reporting-ad52328d8122" aria-label="Permalink to this reporting item">Permalink</a>
+            <time datetime="2026-12-29T23:38:19.000Z">December 29, 2026 at 11:38 PM UTC</time><a class="item-permalink" href="#reporting-ad52328d8122" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
           <details class="summary-disclosure">
-            <summary class="summary-toggle" aria-controls="summary-full-0">
+            <summary class="summary-toggle" aria-controls="summary-full-1">
               <span class="summary-preview-text">At a glance: CVE-2026-90436, a vulnerability in Apache Axis, has been exploited in both the cloud-hosted Citrix Endpoint Management (CEM) service and</span><span class="summary-ellipsis" aria-hidden="true">...</span>
               <span class="summary-action">Show full summary</span>
             </summary>
-            <p class="news-summary summary-full" id="summary-full-0">self-hosted XenMobile Server deployments. On December 24, 2026, a threat actor breached the CEM cloud service and stole customer data, including credentials, access tokens, certificates, and keys. Citrix has secured the service. All CEM cloud customers are advised to rotate credentials configured through the service, including those who have not received a breach notification. XenMobile Server versions earlier than 10.15 Rolling Patch 15 and 10.16 Rolling Patch 10 are vulnerable. Citrix has released security updates and confirmed exploitation against unpatched installations.</p>
+            <p class="news-summary summary-full" id="summary-full-1">self-hosted XenMobile Server deployments. On December 24, 2026, a threat actor breached the CEM cloud service and stole customer data, including credentials, access tokens, certificates, and keys. Citrix has secured the service. All CEM cloud customers are advised to rotate credentials configured through the service, including those who have not received a breach notification. XenMobile Server versions earlier than 10.15 Rolling Patch 15 and 10.16 Rolling Patch 10 are vulnerable. Citrix has released security updates and confirmed exploitation against unpatched installations.</p>
           </details>
           <div class="card-footer">
             <section class="prior-coverage" aria-label="Earlier related coverage (30d)">
@@ -489,7 +543,7 @@
               <ul class="prior-coverage-list"><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="14" data-target-issue="2026-12-16"><a class="prior-coverage-link" href="./archive/2026-12-16/#reporting-45baf99cc495">Suspected AI-driven exploitation of critical Citrix NetScaler vulnerability</a><span class="prior-coverage-meta">14d earlier · 2026-12-16 · Related (30d): Citrix</span></li><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="12" data-target-issue="2026-12-17"><a class="prior-coverage-link" href="./archive/2026-12-17/#reporting-50a546ac800d">PHP patches five critical flaws, including Apache RCE</a><span class="prior-coverage-meta">12d earlier · 2026-12-17 · Related (30d): Apache</span></li><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="11" data-target-issue="2026-12-18"><a class="prior-coverage-link" href="./archive/2026-12-18/#reporting-45fe1c412d64">Apache Traffic Server Patches 39 Vulnerabilities, Including Two CVSS 3.1 Flaws Scoring 10.0</a><span class="prior-coverage-meta">11d earlier · 2026-12-18 · Related (30d): Apache</span></li></ul>
             </section>
             <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span><span class="chip">Data Breach</span><span class="chip">Identity</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/reports/2026-12-30T003447Z.html#cve-2026-90436" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE analysis: CVE-2026-90436">SentryInsight: incident watch · CVE analysis: CVE-2026-90436</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
           </div>
         </article>
         <article class="news-item" id="reporting-f58461bea72b" data-source="Krebs on Security" data-host="krebsonsecurity.com" data-severity="Monitor" data-tags="" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Fresh" data-published-at="2026-12-29T23:17:21.000Z">
@@ -497,30 +551,29 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Krebs on Security</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Fresh</span> · <span data-age-detail>1h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Fresh</span> · <span data-age-detail>3h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com/" target="_blank" rel="noopener noreferrer">Happy 17th Birthday to KrebsOnSecurity.com</a></h2>
           <div class="news-meta">
-            <time datetime="2026-12-29T23:17:21.000Z">December 29, 2026 at 11:17 PM UTC</time>
-            <span class="badge-new">NEW</span><a class="item-permalink" href="#reporting-f58461bea72b" aria-label="Permalink to this reporting item">Permalink</a>
+            <time datetime="2026-12-29T23:17:21.000Z">December 29, 2026 at 11:17 PM UTC</time><a class="item-permalink" href="#reporting-f58461bea72b" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
           <details class="summary-disclosure">
-            <summary class="summary-toggle" aria-controls="summary-full-1">
+            <summary class="summary-toggle" aria-controls="summary-full-2">
               <span class="summary-preview-text">KrebsOnSecurity celebrates its 17th anniversary today! Congratulations on making it through a rather tumultuous year that ceaselessly tested us on nearly</span><span class="summary-ellipsis" aria-hidden="true">...</span>
               <span class="summary-action">Show full summary</span>
             </summary>
-            <p class="news-summary summary-full" id="summary-full-1">everything we&#39;ve learned about security. Despite featuring far fewer stories than ever before, somehow this blog attracted a record number of eyeballs in 2026. So thank you for your readership -- long-timers, newcomers and drive-by critics alike.</p>
+            <p class="news-summary summary-full" id="summary-full-2">everything we&#39;ve learned about security. Despite featuring far fewer stories than ever before, somehow this blog attracted a record number of eyeballs in 2026. So thank you for your readership -- long-timers, newcomers and drive-by critics alike.</p>
           </details>
           <div class="card-footer">
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-4366badecf79" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Fresh" data-published-at="2026-12-29T20:36:45.000Z">
+        <article class="news-item" id="reporting-4366badecf79" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Vulnerability,Exploitation" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-12-29T20:36:45.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Fresh</span> · <span data-age-detail>3h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>6h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.bleepingcomputer.com/news/security/papercut-patches-seven-flaws-exploited-in-zero-day-attacks/" target="_blank" rel="noopener noreferrer">PaperCut patches seven flaws exploited in zero-day attacks</a></h2>
           <div class="news-meta">
@@ -533,15 +586,15 @@
               <ul class="prior-coverage-list"><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="5" data-target-issue="2026-12-24"><a class="prior-coverage-link" href="./archive/2026-12-24/#reporting-d99f24c7d7d1">PaperCut Warns of Active Exploitation of Multiple Unpatched Flaws in Internet-Facing NG/MF Servers</a><span class="prior-coverage-meta">5d earlier · 2026-12-24 · Related (30d): PaperCut</span></li><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="5" data-target-issue="2026-12-24"><a class="prior-coverage-link" href="./archive/2026-12-24/#reporting-af18d1c017e4">PaperCut NG, MF servers targeted in AI-assisted zero-day attacks</a><span class="prior-coverage-meta">5d earlier · 2026-12-24 · Related (30d): PaperCut</span></li><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="4" data-target-issue="2026-12-25"><a class="prior-coverage-link" href="./archive/2026-12-25/#reporting-197b9bbae26d">PaperCut NG/MF Zero-Days Hit by AI-Generated Attacks</a><span class="prior-coverage-meta">4d earlier · 2026-12-25 · Related (30d): PaperCut</span></li></ul>
             </section>
             <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-eaf74871c5d0" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Vulnerability,Exploitation,AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Fresh" data-published-at="2026-12-29T19:17:32.000Z">
+        <article class="news-item" id="reporting-eaf74871c5d0" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Critical" data-tags="Vulnerability,Exploitation,AI Security" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-12-29T19:17:32.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Fresh</span> · <span data-age-detail>5h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>7h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/" target="_blank" rel="noopener noreferrer">Hackers exploit critical RCE flaw in ByteDance AI agent</a></h2>
           <div class="news-meta">
@@ -550,15 +603,15 @@
           <p class="news-summary">A critical vulnerability (CVE-2026-81735) in UI-TARS, ByteDance&#39;s open-source AI agent project, is being exploited in attacks to execute commands without authentication…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
           <div class="card-footer">
             <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span><span class="chip">AI Security</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/reports/2026-12-30T003447Z.html#cve-2026-81735" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE analysis: CVE-2026-81735">SentryInsight: incident watch · CVE analysis: CVE-2026-81735</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-207195024306" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Monitor" data-tags="" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-12-29T16:32:43.000Z">
+        <article class="news-item" id="reporting-207195024306" data-source="Bleeping Computer" data-host="bleepingcomputer.com" data-severity="Monitor" data-tags="" data-vendors="" data-source-signal="Industry media" data-handoff-cues="GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-12-29T16:32:43.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Bleeping Computer</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>7h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>10h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks/" target="_blank" rel="noopener noreferrer">Wyoming declares state of emergency after flood of cyberattacks</a></h2>
           <div class="news-meta">
@@ -566,15 +619,15 @@
           </div>
           <p class="news-summary">The State of Wyoming declared a state of emergency on Monday following multiple cyberattacks, the most recent of which affected government systems this month…</p><a class="summary-continuation" href="https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks/" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at Bleeping Computer">Continues at Bleeping Computer <span aria-hidden="true">→</span></a>
           <div class="card-footer">
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: monitor" data-destination-label="general report">SentryInsight: monitor · general report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-c31ad91e91a5" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Vulnerability,Exploitation,Data Breach,AI Security" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-12-29T16:11:48.000Z">
+        <article class="news-item" id="reporting-c31ad91e91a5" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Vulnerability,Exploitation,Data Breach,AI Security" data-vendors="Google" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-12-29T16:11:48.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>8h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>10h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/google-confirms-hackers-stole-gemini-4.html" target="_blank" rel="noopener noreferrer">Google Confirms Hackers Stole Gemini 4 AI Model Code in Christmas Cyberattack</a></h2>
           <div class="news-meta">
@@ -587,38 +640,38 @@
               <ul class="prior-coverage-list"><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="13" data-target-issue="2026-12-16"><a class="prior-coverage-link" href="./archive/2026-12-16/#reporting-06e7a94b1632">Collaborating with Google DeepMind on Gemini Titanium, a frontier cybersecurity model</a><span class="prior-coverage-meta">13d earlier · 2026-12-16 · Related (30d): Gemini</span></li><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="1" data-target-issue="2026-12-28"><a class="prior-coverage-link" href="./archive/2026-12-28/#reporting-49fdd605ecb5">Google Bans Use of Gemini to Crack Encryption Following OpenAI and Anthropic</a><span class="prior-coverage-meta">1d earlier · 2026-12-28 · Related (30d): Gemini</span></li><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="7" data-target-issue="2026-12-23"><a class="prior-coverage-link" href="./archive/2026-12-23/#reporting-3dfee51dbd73">How we got Gemini back to the frontier</a><span class="prior-coverage-meta">7d earlier · 2026-12-23 · Related (30d): Gemini</span></li></ul>
             </section>
             <div class="facet-row"><span class="chip">Google</span><span class="chip">Vulnerability</span><span class="chip">Exploitation</span><span class="chip">Data Breach</span><span class="chip">AI Security</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-de87d45eda48" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Monitor" data-tags="AI Security" data-vendors="Google,Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-12-29T16:11:45.000Z">
+        <article class="news-item" id="reporting-de87d45eda48" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Monitor" data-tags="AI Security" data-vendors="Google,Anthropic" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vendor watch,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-12-29T16:11:45.000Z">
           <div class="chips">
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>8h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>10h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/anthropic-removes-hidden-claude-desktop.html" target="_blank" rel="noopener noreferrer">Anthropic Removes Hidden Claude Desktop Fingerprinting Module, Disables Similar Android and iOS Code</a></h2>
           <div class="news-meta">
             <time datetime="2026-12-29T16:11:45.000Z">December 29, 2026 at 4:11 PM UTC</time><a class="item-permalink" href="#reporting-de87d45eda48" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
           <details class="summary-disclosure">
-            <summary class="summary-toggle" aria-controls="summary-full-6">
+            <summary class="summary-toggle" aria-controls="summary-full-7">
               <span class="summary-preview-text">Anthropic on Tuesday said it has removed an &quot;intrusive module&quot; that was quietly slipped into the Claude Desktop app, and that it plans to remove similar code</span><span class="summary-ellipsis" aria-hidden="true">...</span>
               <span class="summary-action">Show full summary</span>
             </summary>
-            <p class="news-summary summary-full" id="summary-full-6">from its Android and iOS apps. In a statement posted today, the artificial intelligence (AI) company said it discontinued what it described as a &quot;fraud prevention test&quot; that was run on less than 10% of Free, Pro, Max, and Ultra accounts.</p>
+            <p class="news-summary summary-full" id="summary-full-7">from its Android and iOS apps. In a statement posted today, the artificial intelligence (AI) company said it discontinued what it described as a &quot;fraud prevention test&quot; that was run on less than 10% of Free, Pro, Max, and Ultra accounts.</p>
           </details>
           <div class="card-footer">
             <div class="facet-row"><span class="chip">Google</span><span class="chip">Anthropic</span><span class="chip">AI Security</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-809908d1d23c" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-12-29T16:07:53.000Z">
+        <article class="news-item" id="reporting-809908d1d23c" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-12-29T16:07:53.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>8h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>11h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/qemu-vm-escape-flaw-forces-vps-power.html" target="_blank" rel="noopener noreferrer">QEMU VM Escape Flaw Forces VPS Power Cycles as Hosting Provider Warns Reboots Aren&#39;t Enough</a></h2>
           <div class="news-meta">
@@ -627,7 +680,7 @@
           <p class="news-summary">Customers of the German hosting provider netcup must switch their virtual servers off and back on to apply a fix for a high-severity flaw in QEMU, the virtualization software running underneath them. The flaw can allow an attacker with admin rights inside a virtual machine to run code on the host machine itself. A reboot from inside the server does not count, and the provider says it will…</p><a class="summary-continuation" href="https://thehackernews.com/2026/12/qemu-vm-escape-flaw-forces-vps-power.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
           <div class="card-footer">
             <div class="facet-row"><span class="chip">Vulnerability</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
         <article class="news-item" id="reporting-96627362fba8" data-source="SANS Internet Storm Center" data-host="isc.sans.edu" data-severity="Monitor" data-tags="" data-vendors="" data-source-signal="Research team" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-12-29T15:39:31.000Z">
@@ -635,7 +688,7 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">SANS Internet Storm Center</span>
             <span class="chip">Research team</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>8h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>11h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://isc.sans.edu/diary/rss/33660" target="_blank" rel="noopener noreferrer">ISC Stormcast For Tuesday, December 29th, 2026 https://isc.sans.edu/podcastdetail/10232, (Tue, Dec 29th)</a></h2>
           <div class="news-meta">
@@ -651,7 +704,7 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>9h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>12h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.bleepingcomputer.com/news/security/google-confirms-hackers-stole-gemini-4-ai-model-code-in-breach/" target="_blank" rel="noopener noreferrer">Google confirms hackers stole Gemini 4 AI model code in breach</a></h2>
           <div class="news-meta">
@@ -672,7 +725,7 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Bleeping Computer</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>9h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>12h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.bleepingcomputer.com/news/security/anthropic-says-hidden-claude-code-data-collector-impacts-10-percent-of-users/" target="_blank" rel="noopener noreferrer">Hidden Claude Code data collector used on less than 10% of users</a></h2>
           <div class="news-meta">
@@ -689,7 +742,7 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Dark Reading</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>9h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>12h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.darkreading.com/cybersecurity-operations/ai-adoption-risks-corrected-act-now" target="_blank" rel="noopener noreferrer">3 AI Adoption Risks That Can Be Corrected — If You Act Now</a></h2>
           <div class="news-meta">
@@ -706,7 +759,7 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">SOCRadar</span>
             <span class="chip">General source</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>10h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>12h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://socradar.io/blog/voided-forum-breach-private-messages/" target="_blank" rel="noopener noreferrer">Voided Forum Breach: What Its Private Messages Reveal</a></h2>
           <div class="news-meta">
@@ -723,7 +776,7 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Google Safety &amp; Security</span>
             <span class="chip">Vendor advisory</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>10h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>13h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/" target="_blank" rel="noopener noreferrer">Unauthorized exfiltration from a testing environment</a></h2>
           <div class="news-meta">
@@ -740,7 +793,7 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Dark Reading</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>10h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>13h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.darkreading.com/cyber-risk/panic-prepare-nothing-paradox-crisis-prevention" target="_blank" rel="noopener noreferrer">Panic, Prepare &amp; Nothing Happens: The Paradox of Crisis Prevention</a></h2>
           <div class="news-meta">
@@ -757,7 +810,7 @@
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">SOCRadar</span>
             <span class="chip">General source</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>10h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>13h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://socradar.io/blog/cve-2026-19490-netscaler-mass-exploitation/" target="_blank" rel="noopener noreferrer">CVE-2026-19490 Mass Exploitation Hits 94 NetScaler Endpoints</a></h2>
           <div class="news-meta">
@@ -778,7 +831,7 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">SOCRadar</span>
             <span class="chip">General source</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>10h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>13h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://socradar.io/blog/2026-cyberattacks-on-banks/" target="_blank" rel="noopener noreferrer">Recent Cyberattacks on Banks: What 232 Incidents Say About 2027</a></h2>
           <div class="news-meta">
@@ -794,7 +847,7 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">SOCRadar</span>
             <span class="chip">General source</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>11h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>13h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://socradar.io/blog/citrix-endpoint-management-cloud-breach/" target="_blank" rel="noopener noreferrer">Citrix Endpoint Management Cloud Breach Exposes Customer Secrets</a></h2>
           <div class="news-meta">
@@ -810,12 +863,12 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-de7af41a0586" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-12-29T12:46:39.000Z">
+        <article class="news-item" id="reporting-de7af41a0586" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="Vulnerability" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-12-29T12:46:39.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>11h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>14h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/new-bunkerbuster-linux-kernel-flaw-lets.html" target="_blank" rel="noopener noreferrer">New &quot;BunkerBuster&quot; Linux Kernel Flaw Lets Attackers Reach Services Blocked by IPv6 Firewall Rules</a></h2>
           <div class="news-meta">
@@ -828,7 +881,7 @@
               <ul class="prior-coverage-list"><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="26" data-target-issue="2026-12-04"><a class="prior-coverage-link" href="./archive/2026-12-04/#reporting-dcfb10888b4c">Critical 21-Year-Old Linux Kernel Flaw Lets Attackers Bypass Firewalls with Crafted IPv6 Packets</a><span class="prior-coverage-meta">26d earlier · 2026-12-04 · Related (30d): IPv6</span></li></ul>
             </section>
             <div class="facet-row"><span class="chip">Vulnerability</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
           </div>
         </article>
         <article class="news-item" id="reporting-9b064897a592" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Elevated" data-tags="Vulnerability,Exploitation" data-vendors="GitHub" data-source-signal="Industry media" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-12-29T12:31:15.000Z">
@@ -836,7 +889,7 @@
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>11h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>14h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/laravel-livewire-patches-critical-flaw.html" target="_blank" rel="noopener noreferrer">Laravel Livewire Patches Critical Flaw That Could Let Unauthenticated Attackers Execute PHP Code</a></h2>
           <div class="news-meta">
@@ -853,7 +906,7 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>11h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>14h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.bleepingcomputer.com/news/security/red-hat-takes-ansible-galaxy-offline-following-security-breach/" target="_blank" rel="noopener noreferrer">Red Hat takes Ansible Galaxy offline following security breach</a></h2>
           <div class="news-meta">
@@ -870,7 +923,7 @@
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>12h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>14h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/a-defensive-framework-to-mitigate.html" target="_blank" rel="noopener noreferrer">A Defensive Framework to Mitigate Agentic Attacks</a></h2>
           <div class="news-meta">
@@ -891,7 +944,7 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>12h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>15h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/cisa-warns-of-active-exploitation-of.html" target="_blank" rel="noopener noreferrer">CISA Warns of Active Attacks Exploiting SonicWall, Movable Type, and Rocket Software Flaws</a></h2>
           <div class="news-meta">
@@ -907,27 +960,27 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-9a277e787e17" data-source="CISA Cybersecurity Advisories" data-host="cisa.gov" data-severity="Critical" data-tags="Vulnerability,Exploitation,Identity" data-vendors="" data-source-signal="General source" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-12-29T12:00:00.000Z">
+        <article class="news-item" id="reporting-9a277e787e17" data-source="CISA Cybersecurity Advisories" data-host="cisa.gov" data-severity="Critical" data-tags="Vulnerability,Exploitation,Identity" data-vendors="" data-source-signal="General source" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-12-29T12:00:00.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">CISA Cybersecurity Advisories</span>
             <span class="chip">General source</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>12h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>15h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.cisa.gov/news-events/alerts/2026/12/29/cisa-adds-four-known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA Adds Four Known Exploited Vulnerabilities to Catalog</a></h2>
           <div class="news-meta">
             <time datetime="2026-12-29T12:00:00.000Z">December 29, 2026 at 12:00 PM UTC</time><a class="item-permalink" href="#reporting-9a277e787e17" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
           <details class="summary-disclosure">
-            <summary class="summary-toggle" aria-controls="summary-full-23">
+            <summary class="summary-toggle" aria-controls="summary-full-24">
               <span class="summary-preview-text">CISA has added four new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog, based on evidence of active exploitation. CVE-2020-15175 Teclib</span><span class="summary-ellipsis" aria-hidden="true">...</span>
               <span class="summary-action">Show full summary</span>
             </summary>
-            <p class="news-summary summary-full" id="summary-full-23">GLPI Files or Directories Accessible to External Parties Vulnerability CVE-2026-52728 pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability CVE-2026-149358 CAREL boss Supervisors Use of Weak Credentials Vulnerability CVE-2026-161211 Validator Nu.Validator Improper Control of Generation of Code Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities. CISA will continue to add vulnerabilities to the catalog that meet the specified criteria. Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form. Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.</p>
+            <p class="news-summary summary-full" id="summary-full-24">GLPI Files or Directories Accessible to External Parties Vulnerability CVE-2026-52728 pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability CVE-2026-149358 CAREL boss Supervisors Use of Weak Credentials Vulnerability CVE-2026-161211 Validator Nu.Validator Improper Control of Generation of Code Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities. CISA will continue to add vulnerabilities to the catalog that meet the specified criteria. Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form. Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.</p>
           </details>
           <div class="card-footer">
             <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span><span class="chip">Identity</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/reports/2026-12-29T211825Z.html#cve-2020-15175" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE analysis: CVE-2020-15175">SentryInsight: incident watch · CVE analysis: CVE-2020-15175</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/reports/2026-12-30T003447Z.html#cve-2020-15175" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE analysis: CVE-2020-15175">SentryInsight: incident watch · CVE analysis: CVE-2020-15175</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
         <article class="news-item" id="reporting-d9548819061d" data-source="SANS Internet Storm Center" data-host="isc.sans.edu" data-severity="Monitor" data-tags="" data-vendors="" data-source-signal="Research team" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-12-29T11:22:43.000Z">
@@ -935,7 +988,7 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">SANS Internet Storm Center</span>
             <span class="chip">Research team</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>12h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>15h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://isc.sans.edu/diary/rss/33658" target="_blank" rel="noopener noreferrer">Scan or Attack? 51 ToolShell Requests Hit My Honeypot [Guest Diary], (Tue, Dec 29th)</a></h2>
           <div class="news-meta">
@@ -955,7 +1008,7 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Bleeping Computer</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>13h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>16h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-defender-fails-to-block-malicious-sites-on-iphones/" target="_blank" rel="noopener noreferrer">Microsoft Defender fails to block malicious sites on iPhones</a></h2>
           <div class="news-meta">
@@ -976,7 +1029,7 @@
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">Bleeping Computer</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>15h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>17h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.bleepingcomputer.com/news/security/cisa-confirms-sonicwall-auth-bypass-now-exploited-in-attacks/" target="_blank" rel="noopener noreferrer">CISA confirms SonicWall auth bypass now exploited in attacks</a></h2>
           <div class="news-meta">
@@ -997,7 +1050,7 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">Bleeping Computer</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>16h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>18h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.bleepingcomputer.com/news/security/citrix-urges-customers-to-rotate-api-keys-access-tokens-after-cloud-breach/" target="_blank" rel="noopener noreferrer">Citrix discloses breach, urges customers to rotate credentials</a></h2>
           <div class="news-meta">
@@ -1013,12 +1066,12 @@
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-342f77946780" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Vulnerability,Exploitation,AI Security,Supply Chain" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-12-29T07:50:25.000Z">
+        <article class="news-item" id="reporting-342f77946780" data-source="The Hacker News" data-host="thehackernews.com" data-severity="Critical" data-tags="Vulnerability,Exploitation,AI Security,Supply Chain" data-vendors="" data-source-signal="Industry media" data-handoff-cues="SentryInsight: incident watch,SentryInsight: vuln triage" data-age-bucket="Recent" data-published-at="2026-12-29T07:50:25.000Z">
           <div class="chips">
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>16h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>19h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html" target="_blank" rel="noopener noreferrer">Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages</a></h2>
           <div class="news-meta">
@@ -1027,26 +1080,26 @@
           <p class="news-summary">A maximum-severity security flaw impacting ByteDance UI-TARS, an open-source artificial intelligence (AI) agent, has come under active exploitation in the wild. The vulnerability, tracked as CVE-2026-81735 (CVSS score: 10.0), is a case of missing authentication for a critical function that could allow arbitrary command execution as the user running the server. According to Pluto Security…</p><a class="summary-continuation" href="https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html" target="_blank" rel="noopener noreferrer" aria-label="Continue reading at The Hacker News">Continues at The Hacker News <span aria-hidden="true">→</span></a>
           <div class="card-footer">
             <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span><span class="chip">AI Security</span><span class="chip">Supply Chain</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/reports/2026-12-30T003447Z.html#cve-2026-81735" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="CVE analysis: CVE-2026-81735">SentryInsight: incident watch · CVE analysis: CVE-2026-81735</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a></div>
           </div>
         </article>
-        <article class="news-item" id="reporting-f6a304da3c6b" data-source="Embrace The Red" data-host="embracethered.com" data-severity="Elevated" data-tags="Vulnerability,AI Security,Cloud" data-vendors="Microsoft,Anthropic" data-source-signal="General source" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch,GRCInsight: governance watch" data-age-bucket="Recent" data-published-at="2026-12-29T06:17:26.000Z">
+        <article class="news-item" id="reporting-f6a304da3c6b" data-source="Embrace The Red" data-host="embracethered.com" data-severity="Elevated" data-tags="Vulnerability,AI Security,Cloud" data-vendors="Microsoft,Anthropic" data-source-signal="General source" data-handoff-cues="SentryInsight: vuln triage,SentryInsight: vendor watch" data-age-bucket="Recent" data-published-at="2026-12-29T06:17:26.000Z">
           <div class="chips">
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">Embrace The Red</span>
             <span class="chip">General source</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>18h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>20h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://embracethered.com/blog/posts/2026/hacking-azure-arc-sql-server-extension-with-claude/" target="_blank" rel="noopener noreferrer">Elevation of Privilege Vulnerability in Azure Arc SQL Server (CVE-2026-62895)</a></h2>
           <div class="news-meta">
             <time datetime="2026-12-29T06:17:26.000Z">December 29, 2026 at 6:17 AM UTC</time><a class="item-permalink" href="#reporting-f6a304da3c6b" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
           <details class="summary-disclosure">
-            <summary class="summary-toggle" aria-controls="summary-full-29">
+            <summary class="summary-toggle" aria-controls="summary-full-30">
               <span class="summary-preview-text">Earlier this year I used Claude Code to investigate the Azure Arc SQL Server Extension. A missing signature check on the auth token led to a local elevation of</span><span class="summary-ellipsis" aria-hidden="true">...</span>
               <span class="summary-action">Show full summary</span>
             </summary>
-            <p class="news-summary summary-full" id="summary-full-29">privilege. A permissive CORS policy made the flaw reachable from the browser. Combined with a stored SQL injection, a website the user visits could run arbitrary T-SQL as the service account. I talked about this in my NahamCon and Prompt2Pwn keynote in November as an example of how I use AI to find issues. But I realized I had never written it up on the blog. So, here we go. I have been on the road for the last five weeks, and a post about Prompt2Pwn will follow in a day or two.</p>
+            <p class="news-summary summary-full" id="summary-full-30">privilege. A permissive CORS policy made the flaw reachable from the browser. Combined with a stored SQL injection, a website the user visits could run arbitrary T-SQL as the service account. I talked about this in my NahamCon and Prompt2Pwn keynote in November as an example of how I use AI to find issues. But I realized I had never written it up on the blog. So, here we go. I have been on the road for the last five weeks, and a post about Prompt2Pwn will follow in a day or two.</p>
           </details>
           <div class="card-footer">
             <section class="prior-coverage" aria-label="Earlier related coverage (30d)">
@@ -1054,7 +1107,7 @@
               <ul class="prior-coverage-list"><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="22" data-target-issue="2026-12-08"><a class="prior-coverage-link" href="./archive/2026-12-08/#reporting-ec032da732ad">CISA warns of Microsoft Azure vulnerability exploited in attacks</a><span class="prior-coverage-meta">22d earlier · 2026-12-08 · Related (30d): Azure</span></li><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="22" data-target-issue="2026-12-07"><a class="prior-coverage-link" href="./archive/2026-12-07/#reporting-9c2be9c0187f">CISA warns of actively exploited Microsoft Azure vulnerability</a><span class="prior-coverage-meta">22d earlier · 2026-12-07 · Related (30d): Azure</span></li><li class="prior-coverage-item" data-connection-basis="inferred_30d_thread" data-days-apart="24" data-target-issue="2026-12-05"><a class="prior-coverage-link" href="./archive/2026-12-05/#reporting-161b9f91c0fe">CISA Warns of 3 Critical PingIDM and Azure API Management Flaws Under Active Exploitation</a><span class="prior-coverage-meta">24d earlier · 2026-12-05 · Related (30d): Azure</span></li></ul>
             </section>
             <div class="facet-row"><span class="chip">Microsoft</span><span class="chip">Anthropic</span><span class="chip">Vulnerability</span><span class="chip">AI Security</span><span class="chip">Cloud</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a><a class="handoff-cue" href="https://grcinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="GRCInsight: governance watch" data-destination-label="cited in current report" aria-label="GRCInsight: governance watch · cited in current report - open current GRCInsight report">GRCInsight: governance watch · cited in current report</a></div>
+            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vuln triage" data-destination-label="general report">SentryInsight: vuln triage · general report</a><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: vendor watch" data-destination-label="general report">SentryInsight: vendor watch · general report</a></div>
           </div>
         </article>
         <article class="news-item" id="reporting-516195424998" data-source="Huntress" data-host="huntress.com" data-severity="Monitor" data-tags="AI Security" data-vendors="" data-source-signal="General source" data-handoff-cues="SentryInsight: monitor" data-age-bucket="Recent" data-published-at="2026-12-29T05:00:00.000Z">
@@ -1062,7 +1115,7 @@
             <span class="severity severity-monitor">Monitor</span>
             <span class="chip source-chip">Huntress</span>
             <span class="chip">General source</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>19h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>22h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://www.huntress.com/blog/cybercrime-trends-2027" target="_blank" rel="noopener noreferrer">2027 Cybercrime Report</a></h2>
           <div class="news-meta">
@@ -1079,7 +1132,7 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>20h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>22h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/halo-confirms-hackers-are-exploiting.html" target="_blank" rel="noopener noreferrer">Halo Confirms Hackers Are Exploiting Halo2Shell on Unpatched Self-Hosted HaloPSA Servers</a></h2>
           <div class="news-meta">
@@ -1100,7 +1153,7 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>20h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>23h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/lantern-vpn-breach-exposed-android-and.html" target="_blank" rel="noopener noreferrer">Lantern VPN Breach Exposed Android and Linux Signing Keys, Direct APK Downloads Still Use One</a></h2>
           <div class="news-meta">
@@ -1117,7 +1170,7 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>20h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>23h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html" target="_blank" rel="noopener noreferrer">Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation</a></h2>
           <div class="news-meta">
@@ -1138,7 +1191,7 @@
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>20h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>23h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html" target="_blank" rel="noopener noreferrer">PaperCut Ships Urgent Patches After Attackers Chain Up to 4 Flaws for Remote Code Execution</a></h2>
           <div class="news-meta">
@@ -1159,7 +1212,7 @@
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>21h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>23h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/what-happens-when-security-teams-give.html" target="_blank" rel="noopener noreferrer">What Happens When Security Teams Give AI a Goal Instead of a Task</a></h2>
           <div class="news-meta">
@@ -1176,18 +1229,18 @@
             <span class="severity severity-critical">Critical</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>21h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>23h old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/hackers-breached-ansible-galaxy-and.html" target="_blank" rel="noopener noreferrer">Hackers Breached Ansible Galaxy and Planted Code Targeting Users’ GitHub OAuth Tokens</a></h2>
           <div class="news-meta">
             <time datetime="2026-12-29T03:17:05.000Z">December 29, 2026 at 3:17 AM UTC</time><a class="item-permalink" href="#reporting-4421ce592d73" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
           <details class="summary-disclosure">
-            <summary class="summary-toggle" aria-controls="summary-full-36">
+            <summary class="summary-toggle" aria-controls="summary-full-37">
               <span class="summary-preview-text">Attackers compromised Ansible Galaxy, the public registry where teams download shared Ansible automation code, and uploaded collections built to run on its</span><span class="summary-ellipsis" aria-hidden="true">...</span>
               <span class="summary-action">Show full summary</span>
             </summary>
-            <p class="news-summary summary-full" id="summary-full-36">servers and steal credentials, security company StepSecurity said yesterday. The last of the uploads queries Galaxy&#39;s database for users&#39; GitHub OAuth tokens, the access keys created when someone signs in to Galaxy with a GitHub account.</p>
+            <p class="news-summary summary-full" id="summary-full-37">servers and steal credentials, security company StepSecurity said yesterday. The last of the uploads queries Galaxy&#39;s database for users&#39; GitHub OAuth tokens, the access keys created when someone signs in to Galaxy with a GitHub account.</p>
           </details>
           <div class="card-footer">
             <section class="prior-coverage" aria-label="Earlier related coverage (30d)">
@@ -1203,7 +1256,7 @@
             <span class="severity severity-elevated">Elevated</span>
             <span class="chip source-chip">The Hacker News</span>
             <span class="chip">Industry media</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>21h old</span></span>
+            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>1d old</span></span>
           </div>
           <h2 class="news-title"><a href="https://thehackernews.com/2026/12/mailcow-warns-of-attacks-targeting-sogo.html" target="_blank" rel="noopener noreferrer">mailcow Warns of Attacks Targeting SOGo Flaw That Can Expose Every Mailbox on a Server</a></h2>
           <div class="news-meta">
@@ -1244,11 +1297,11 @@
             <time datetime="2026-12-28T22:44:12.000Z">December 28, 2026 at 10:44 PM UTC</time><a class="item-permalink" href="#reporting-45ef0bf97fa2" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
           <details class="summary-disclosure">
-            <summary class="summary-toggle" aria-controls="summary-full-39">
+            <summary class="summary-toggle" aria-controls="summary-full-40">
               <span class="summary-preview-text">At a glance: Two vulnerabilities affecting Cacti remain unpatched in the latest release, version 1.2.31, as of December 28, 2026. A critical authentication</span><span class="summary-ellipsis" aria-hidden="true">...</span>
               <span class="summary-action">Show full summary</span>
             </summary>
-            <p class="news-summary summary-full" id="summary-full-39">bypass allows unauthenticated threat actors to create administrator accounts on Cacti servers using certain nginx configurations. A separate vulnerability, known as 4HTTP2SHELL, can lead to remote command execution and has been exploited. Public proof-of-concept (PoC) exploits are available for both vulnerabilities. Mitigations include restricting access to Cacti, correcting vulnerable nginx configurations, disabling guest access, applying the available 4HTTP2SHELL code patch, and checking for signs of compromise.</p>
+            <p class="news-summary summary-full" id="summary-full-40">bypass allows unauthenticated threat actors to create administrator accounts on Cacti servers using certain nginx configurations. A separate vulnerability, known as 4HTTP2SHELL, can lead to remote command execution and has been exploited. Public proof-of-concept (PoC) exploits are available for both vulnerabilities. Mitigations include restricting access to Cacti, correcting vulnerable nginx configurations, disabling guest access, applying the available 4HTTP2SHELL code patch, and checking for signs of compromise.</p>
           </details>
           <div class="card-footer">
             <div class="facet-row"><span class="chip">Vulnerability</span><span class="chip">Exploitation</span></div>
@@ -1301,11 +1354,11 @@
             <time datetime="2026-12-28T17:00:39.000Z">December 28, 2026 at 5:00 PM UTC</time><a class="item-permalink" href="#reporting-38d99e058ae2" aria-label="Permalink to this reporting item">Permalink</a>
           </div>
           <details class="summary-disclosure">
-            <summary class="summary-toggle" aria-controls="summary-full-42">
+            <summary class="summary-toggle" aria-controls="summary-full-43">
               <span class="summary-preview-text">Cover up the first half of a few stories this week and try to guess how the attackers got in. Someone&#39;s been digging through the board&#39;s emails for bank</span><span class="summary-ellipsis" aria-hidden="true">...</span>
               <span class="summary-action">Show full summary</span>
             </summary>
-            <p class="news-summary summary-full" id="summary-full-42">details. Would you have guessed a bug in the tool that checks the code on web pages? Or that a break-in that reached customers&#39; databases started with a tool developers use to keep an eye on software builds? It works the other way around, too.</p>
+            <p class="news-summary summary-full" id="summary-full-43">details. Would you have guessed a bug in the tool that checks the code on web pages? Or that a break-in that reached customers&#39; databases started with a tool developers use to keep an eye on software builds? It works the other way around, too.</p>
           </details>
           <div class="card-footer">
             <section class="prior-coverage" aria-label="Earlier related coverage (30d)">
@@ -1330,23 +1383,6 @@
           <p class="news-summary">Wondering what attackers target most? Explore key data breach statistics, real cleanup costs, and practical steps you can take to keep your business safe.</p>
           <div class="card-footer">
             <div class="facet-row"><span class="chip">Data Breach</span></div>
-            <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
-          </div>
-        </article>
-        <article class="news-item" id="reporting-274f25fb3dca" data-source="Huntress" data-host="huntress.com" data-severity="Elevated" data-tags="Identity" data-vendors="" data-source-signal="General source" data-handoff-cues="SentryInsight: incident watch" data-age-bucket="Recent" data-published-at="2026-12-28T17:00:00.000Z">
-          <div class="chips">
-            <span class="severity severity-elevated">Elevated</span>
-            <span class="chip source-chip">Huntress</span>
-            <span class="chip">General source</span>
-            <span class="chip age-chip"><span data-age-label>Recent</span> · <span data-age-detail>1d old</span></span>
-          </div>
-          <h2 class="news-title"><a href="https://www.huntress.com/blog/why-hackers-don&#39;t-need-passwords-anymore" target="_blank" rel="noopener noreferrer">What Is Cookie Hijacking? Attacks &amp; Prevention</a></h2>
-          <div class="news-meta">
-            <time datetime="2026-12-28T17:00:00.000Z">December 28, 2026 at 5:00 PM UTC</time><a class="item-permalink" href="#reporting-274f25fb3dca" aria-label="Permalink to this reporting item">Permalink</a>
-          </div>
-          <p class="news-summary">Cookie hijacking lets attackers skip passwords and MFA with a stolen session cookie. Learn how these attacks work, the tools behind them, and how to stop them.</p>
-          <div class="card-footer">
-            <div class="facet-row"><span class="chip">Identity</span></div>
             <div class="handoff-row" aria-label="Downstream handoff cues"><a class="handoff-cue" href="https://sentryinsight.ricomanifesto.com/" target="_blank" rel="noopener noreferrer" data-handoff-cue="SentryInsight: incident watch" data-destination-label="general report">SentryInsight: incident watch · general report</a></div>
           </div>
         </article>
