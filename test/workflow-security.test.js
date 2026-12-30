@@ -16,7 +16,7 @@ const ACTION_PINS = {
   'actions/download-artifact': '9000827ccba6bdab643e8b6fd33ac0654aef8333',
   'actions/setup-node': '8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
   'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9',
-  'peter-evans/repository-dispatch': '28959ce8df70de7be546dd1250a005dd32156697',
+  'peter-evans/repository-dispatch': '3f40440ec41d4ddbb8d5547227de8c83cd0ca85d',
 };
 // Jobs that share out `npm run check`.
 const CHECK_PARTS = ['source', 'unit', 'site'];
