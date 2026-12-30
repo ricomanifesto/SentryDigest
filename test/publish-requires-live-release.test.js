@@ -27,7 +27,6 @@ const CASES = [
   ['no-op', 'alias-regressed', false],
   ['superseded', 'verification-failed', false],
   ['rejected', 'serving', false],
-  ['serving', 'serving', true],
   ['none', 'none', true],
   ['pre-boundary', 'pre-boundary', true],
   ['failed-attested', 'failed-attested', true],
@@ -83,4 +82,63 @@ test('the publisher writes the outputs the check reads', t => {
     ['node', path.join(site, 'publication/cli.js'), 'resume'],
   ]) execFileSync(command, args, { env, stdio: 'ignore' });
   assert.equal(fs.readFileSync(output, 'utf8'), 'outcome=none\ntip_outcome=none\n');
+});
+
+// What the publisher reports each time it is called, and whether the job may pass.
+const RUNS = [
+  // A repeated rollback names no current state, so a resume reads it.
+  ['rollback', ['no-op', 'serving:serving'], true],
+  ['rollback', ['no-op', 'verification-failed:verification-failed'], false],
+  // A repaired release first reports the fault, then its real state.
+  ['resume', ['alias-regressed:alias-regressed', 'serving:serving'], true],
+  ['resume', ['alias-regressed:alias-regressed', 'verification-failed:verification-failed'], false],
+  ['publish', ['superseded:alias-regressed', 'serving:serving'], true],
+  ['publish', ['no-op:alias-regressed', 'serving:serving'], true],
+  // A release that was held or not proved is never replaced by a later state.
+  ['publish', ['held:alias-regressed'], false],
+  ['publish', ['verification-failed:alias-regressed'], false],
+  ['rollback', ['held'], false],
+  // Every other result stands on its own.
+  ['publish', ['serving:alias-regressed'], true],
+  ['publish', ['no-op:serving'], true],
+  ['publish', ['no-op:verification-failed'], false],
+  ['rollback', ['serving'], true],
+  ['seed', ['seeded'], true],
+];
+
+// Run the real step with a stand-in publisher that reports these results.
+test('the publisher step reads the state the release ended in', t => {
+  const [publisher, check] = steps().slice(-2);
+  for (const [invocation, results, live] of RUNS) {
+    const label = JSON.stringify([invocation, results]);
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'publisher-step-'));
+    t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+    const output = path.join(cwd, 'output');
+    fs.writeFileSync(path.join(cwd, 'results'), `${results.join('\n')}\n`);
+    fs.mkdirSync(path.join(cwd, 'bin'));
+    fs.writeFileSync(path.join(cwd, 'bin/node'), `#!/bin/bash
+echo "$2" >> calls
+IFS=: read -r outcome tip <<< "$(sed -n "$(wc -l < calls | tr -d ' ')p" results)"
+echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
+if [ -n "$tip" ]; then echo "tip_outcome=$tip" >> "$GITHUB_OUTPUT"; fi
+`, { mode: 0o755 });
+    execFileSync('bash', ['-e', '-c', publisher.run], {
+      cwd,
+      stdio: 'ignore',
+      env: {
+        PATH: `${path.join(cwd, 'bin')}:${process.env.PATH}`, GITHUB_OUTPUT: output, PUSH_TOKEN: 'example',
+        INVOCATION: invocation, SOURCE_SHA: '0'.repeat(40), RELEASE_KEY: 'example', REASON: 'example',
+        ATTESTATION: 'example', SEED_INSIGHT: 'example', SEED_GRC: 'example',
+      },
+    });
+    assert.deepEqual(
+      fs.readFileSync(path.join(cwd, 'calls'), 'utf8').trim().split('\n'),
+      [invocation, 'resume'].slice(0, results.length), label,
+    );
+    const final = Object.fromEntries(fs.readFileSync(output, 'utf8').trim().split('\n').map(line => line.split('=')));
+    const result = spawnSync('bash', ['-e', '-c', check.run], {
+      env: { OUTCOME: final.outcome, TIP_OUTCOME: final.tip_outcome ?? '' },
+    });
+    assert.equal(result.status, live ? 0 : 1, label);
+  }
 });
