@@ -589,3 +589,267 @@ test('rendered template applies decorative SVG hygiene and zero-churn pre-indexe
   expect(await page.evaluate(() => window.__archiveAttrReads)).toBe(0);
   expect(runtimeFailures).toEqual([]);
 });
+
+test('surface framing, concentric radii, de-chromed passive metadata, and dateline layout hold across viewports and themes', async ({ page }) => {
+  const { renderArchiveIndex } = require('../../scripts/digest-archive');
+  const { buildExploitationSignals } = require('../../scripts/exploitation-signals');
+  const runtimeFailures = observeRuntimeFailures(page);
+
+  const generatedAt = new Date('2026-10-19T12:00:00.000Z');
+  const fixtureArticles = [
+    {
+      title: 'NetScaler CVE-2026-59310 actively exploited in the wild',
+      link: 'https://publisher.example/netscaler-59310',
+      date: '2026-10-19T11:30:00.000Z',
+      source: 'Unit 42',
+      summary: 'Active exploitation reported for CVE-2026-59310 on exposed enterprise appliances.',
+    },
+    {
+      title: 'Second publisher confirms CVE-2026-59310 exploitation',
+      link: 'https://publisher.example/netscaler-59310-second',
+      date: '2026-10-19T11:00:00.000Z',
+      source: 'Bleeping Computer',
+      summary: 'Active exploitation reported for CVE-2026-59310 with public proof-of-concept.',
+    },
+    {
+      title: 'General community awareness notes',
+      link: 'https://publisher.example/general-notes',
+      date: '2026-10-19T10:00:00.000Z',
+      source: 'Example News',
+      summary: 'Weekly round-up for security practitioners.',
+    },
+  ];
+  const signals = buildExploitationSignals({ newsItems: fixtureArticles, generatedAt });
+  const discoveryLeads = {
+    schema_version: 1,
+    contract: 'cve-discovery-leads',
+    contract_version: 1,
+    generated_at: generatedAt.toISOString(),
+    issue_date: '2026-10-19',
+    cve_leads: [
+      {
+        cve_id: 'CVE-2026-59310',
+        leads: [
+          {
+            url: 'https://advisory.example/cve-2026-59310',
+            domain: 'advisory.example',
+            label: 'Vendor advisory',
+            lead_kind: 'vendor_advisory_or_waf',
+          },
+        ],
+      },
+    ],
+  };
+  const digestHtml = generateHTML(fixtureArticles, {
+    generatedAt,
+    exploitationSignals: signals,
+    cveDiscoveryLeads: discoveryLeads,
+    retainedIssueDates: ['2026-10-18', '2026-10-19'],
+    sourceHealth: [
+      { name: 'Unit 42', itemCount: 1, lastContributedAt: '2026-10-19T11:30:00.000Z' },
+      { name: 'Bleeping Computer', itemCount: 1, lastContributedAt: '2026-10-19T11:00:00.000Z' },
+      { name: 'Example News', itemCount: 1, lastContributedAt: '2026-10-19T10:00:00.000Z' },
+      { name: 'Quiet Source', itemCount: 0, lastContributedAt: '2026-10-12T10:00:00.000Z' },
+    ],
+  });
+
+  await page.route('http://127.0.0.1:4173/surface-geometry', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: digestHtml,
+  }));
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('http://127.0.0.1:4173/surface-geometry');
+
+  await page.locator('.source-coverage-summary').click();
+  await page.locator('.digest-legend-summary').click();
+  // Trigger filter insights and active filter chip via source button click.
+  const firstSourceBtn = page.locator('.source-count').first();
+  const sourceBtnBefore = await firstSourceBtn.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return {
+      bg: style.backgroundColor,
+      borderWidth: style.borderTopWidth,
+      borderRadius: style.borderRadius,
+      tabular: style.fontVariantNumeric,
+    };
+  });
+  expect(sourceBtnBefore.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(sourceBtnBefore.borderWidth).toBe('1px');
+  expect(sourceBtnBefore.borderRadius).toBe('4px');
+  expect(sourceBtnBefore.tabular).toContain('tabular-nums');
+
+  await firstSourceBtn.click();
+  await expect(firstSourceBtn).toHaveAttribute('aria-pressed', 'true');
+  const pressedStyle = await firstSourceBtn.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { bg: style.backgroundColor, color: style.color, borderColor: style.borderTopColor };
+  });
+  expect(pressedStyle.bg).not.toBe('rgba(0, 0, 0, 0)');
+  expect(pressedStyle.bg).toBe(pressedStyle.borderColor);
+  // Clear filter so both escalated and monitor handoff cues are visible for inspection.
+  await page.locator('#resetFilters').click();
+  await page.locator('#search').fill('CVE-2026-59310');
+  await expect(page.locator('#filterInsights')).toBeVisible();
+
+  const digestMetrics = await page.evaluate(() => {
+    const alphaOf = (color) => {
+      const m = color.match(/rgba?\(\d+,\s*\d+,\s*\d+(?:,\s*([\d.]+))?\)/);
+      return m ? (m[1] === undefined ? 1 : Number(m[1])) : null;
+    };
+    const styleOf = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      const s = getComputedStyle(el);
+      return {
+        bg: s.backgroundColor,
+        bgAlpha: alphaOf(s.backgroundColor),
+        color: s.color,
+        fontWeight: Number(s.fontWeight),
+        borderTopWidth: s.borderTopWidth,
+        borderTopStyle: s.borderTopStyle,
+        borderInlineStartWidth: s.borderInlineStartWidth,
+        borderRadius: s.borderRadius,
+        tabular: s.fontVariantNumeric,
+      };
+    };
+
+    const actionsRect = document.querySelector('.source-coverage-actions').getBoundingClientRect();
+    const legendRect = document.querySelector('.digest-legend').getBoundingClientRect();
+    const dateline = document.querySelector('.issue-dateline');
+
+    return {
+      bodyBg: getComputedStyle(document.body).backgroundColor,
+      datelineHasBoth: Boolean(dateline?.querySelector('.issue-strip') && dateline?.querySelector('.issue-trail')),
+      legendBelowActions: legendRect.top >= actionsRect.bottom - 1,
+      outerCards: {
+        dateline: styleOf('.issue-dateline'),
+        newsItem: styleOf('.news-item'),
+        operatorLane: styleOf('.operator-lane'),
+        sourceCoverageBody: styleOf('.source-coverage-body'),
+        filterInsights: styleOf('#filterInsights'),
+        exploitationBody: styleOf('.exploitation-signals-body'),
+      },
+      innerControls: {
+        search: styleOf('.search'),
+        select: styleOf('.select'),
+        btn: styleOf('.btn'),
+        severity: styleOf('.severity'),
+        exploitationTier: styleOf('.exploitation-tier'),
+        activeFilterChip: styleOf('.active-filter-chip'),
+      },
+      passiveSurfaces: {
+        issueStat: styleOf('.issue-stat'),
+        feedLinkCount: styleOf('.feed-link-count'),
+        sourceHealthSpan: styleOf('.source-health-summary span'),
+        sourceSignalChip: styleOf('.source-signal-chip'),
+        handoffLegendChip: styleOf('.handoff-cue-legend-chip'),
+        exploitationPill: styleOf('.exploitation-signal-pill'),
+        exploitationLead: styleOf('.exploitation-signal-lead'),
+        facetChip: styleOf('.facet-row .chip'),
+        filterInsightChip: styleOf('.filter-insight-chip'),
+        activeHandoffCue: styleOf('.handoff-cue[data-handoff-cue="SentryInsight: incident watch"]'),
+        monitorHandoffCue: styleOf('.handoff-cue[data-handoff-cue="SentryInsight: monitor"]'),
+      },
+    };
+  });
+
+  // Warm-stone light palette (#f6f5f1 = rgb(246, 245, 241), #fcfbf8 = rgb(252, 251, 248)).
+  expect(digestMetrics.bodyBg).toBe('rgb(246, 245, 241)');
+  expect(digestMetrics.outerCards.newsItem.bg).toBe('rgb(252, 251, 248)');
+  expect(digestMetrics.datelineHasBoth).toBe(true);
+  expect(digestMetrics.legendBelowActions).toBe(true);
+
+  // Outer cards: 1px solid hairline + 8px radius.
+  for (const [name, style] of Object.entries(digestMetrics.outerCards)) {
+    expect(style, `${name} must exist`).not.toBeNull();
+    expect(style.borderTopWidth, `${name} border width`).toBe('1px');
+    expect(style.borderTopStyle, `${name} border style`).toBe('solid');
+    expect(style.borderRadius, `${name} border radius`).toBe('8px');
+  }
+  expect(digestMetrics.outerCards.operatorLane.borderInlineStartWidth).toBe('3px');
+
+  // Inner controls & status badges: 4px radius; semantic status badges retain filled backgrounds.
+  for (const [name, style] of Object.entries(digestMetrics.innerControls)) {
+    expect(style, `${name} must exist`).not.toBeNull();
+    expect(style.borderRadius, `${name} border radius`).toBe('4px');
+  }
+  expect(digestMetrics.innerControls.severity.bgAlpha).toBeGreaterThan(0);
+  expect(digestMetrics.innerControls.exploitationTier.bgAlpha).toBeGreaterThan(0);
+
+  // Passive surfaces: zero gray pill fills; muted monitor fallback cue; tabular numerals on counts.
+  for (const [name, style] of Object.entries(digestMetrics.passiveSurfaces)) {
+    expect(style, `${name} must exist`).not.toBeNull();
+    expect(style.bgAlpha, `${name} must be de-chromed (transparent background)`).toBe(0);
+  }
+  expect(digestMetrics.passiveSurfaces.monitorHandoffCue.fontWeight).toBeLessThan(
+    digestMetrics.passiveSurfaces.activeHandoffCue.fontWeight,
+  );
+  expect(digestMetrics.passiveSurfaces.monitorHandoffCue.color).not.toBe(
+    digestMetrics.passiveSurfaces.activeHandoffCue.color,
+  );
+  for (const key of ['issueStat', 'feedLinkCount', 'sourceHealthSpan', 'exploitationPill', 'filterInsightChip']) {
+    expect(digestMetrics.passiveSurfaces[key].tabular, `${key} tabular-nums`).toContain('tabular-nums');
+  }
+
+  // Verify dark deep-slate theme (#0c1220 = rgb(12, 18, 32), #111827 = rgb(17, 24, 39)).
+  await page.locator('#themeToggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const darkColors = await page.evaluate(() => ({
+    bodyBg: getComputedStyle(document.body).backgroundColor,
+    cardBg: getComputedStyle(document.querySelector('.news-item')).backgroundColor,
+  }));
+  expect(darkColors.bodyBg).toBe('rgb(12, 18, 32)');
+  expect(darkColors.cardBg).toBe('rgb(17, 24, 39)');
+
+  // Verify 320px narrow mobile viewport has zero overflow even with Source coverage + Digest legend open.
+  await page.setViewportSize({ width: 320, height: 844 });
+  const narrowOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(narrowOverflow).toBeLessThanOrEqual(1);
+
+  // Verify archive index concentric 8px/4px radii and de-chromed archive counts & CVE tokens.
+  const archiveHtml = renderArchiveIndex([
+    {
+      issue_date: '2026-10-19',
+      article_count: 14,
+      sources: ['Unit 42', 'Bleeping Computer'],
+      cves: ['CVE-2026-59310', 'CVE-2026-88779'],
+      headlines: ['NetScaler CVE-2026-59310 actively exploited'],
+    },
+  ]);
+  await page.route('http://127.0.0.1:4173/archive-surface-geometry', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: archiveHtml,
+  }));
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('http://127.0.0.1:4173/archive-surface-geometry');
+  const archiveMetrics = await page.evaluate(() => {
+    const styleOf = (sel) => {
+      const s = getComputedStyle(document.querySelector(sel));
+      return {
+        bg: s.backgroundColor,
+        borderTopWidth: s.borderTopWidth,
+        borderRadius: s.borderRadius,
+        tabular: s.fontVariantNumeric,
+      };
+    };
+    return {
+      controls: styleOf('.archive-controls'),
+      search: styleOf('.archive-search'),
+      item: styleOf('.archive-issue-item'),
+      count: styleOf('.archive-issue-count'),
+      cve: styleOf('.archive-cve-badge'),
+    };
+  });
+  expect(archiveMetrics.controls.borderRadius).toBe('8px');
+  expect(archiveMetrics.controls.borderTopWidth).toBe('1px');
+  expect(archiveMetrics.search.borderRadius).toBe('4px');
+  expect(archiveMetrics.item.borderRadius).toBe('8px');
+  expect(archiveMetrics.item.borderTopWidth).toBe('1px');
+  expect(archiveMetrics.count.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(archiveMetrics.count.tabular).toContain('tabular-nums');
+  expect(archiveMetrics.cve.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(archiveMetrics.cve.tabular).toContain('tabular-nums');
+  expect(runtimeFailures).toEqual([]);
+});

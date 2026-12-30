@@ -15,6 +15,9 @@ const {
   generateHTML,
 } = require('../scripts/render-news-html');
 const {
+  renderArchiveIndex,
+} = require('../scripts/digest-archive');
+const {
   validateReaderExperience,
 } = require('../scripts/validate-artifacts');
 
@@ -613,4 +616,72 @@ test('reader script projects URLSearchParams on popstate, resets absent params, 
   assert.equal(controls['#search'].value, 'cve');
   assert.equal(location.search, '?q=cve');
   assert.deepEqual(replaceStateCalls, ['/?q=cve']);
+});
+
+test('harmonized warm-stone and deep-slate tokens, concentric radii, and unified dateline hold across digest and archive index', () => {
+  const html = generateHTML([
+    article({
+      title: 'Ransomware breach CVE-2026-59310 exploited',
+      summary: 'Incident response teams investigate stolen credentials.',
+    }),
+    article({
+      title: 'General awareness roundup',
+      link: 'https://example.com/awareness',
+      summary: 'Weekly security overview.',
+    }),
+  ], {
+    generatedAt: GENERATED_AT,
+    retainedIssueDates: ['2026-08-12', '2026-08-13'],
+  });
+  const archiveHtml = renderArchiveIndex([
+    {
+      issue_date: '2026-08-13',
+      article_count: 2,
+      sources: ['Bleeping Computer'],
+      cves: ['CVE-2026-59310'],
+      headlines: ['Ransomware breach CVE-2026-59310 exploited'],
+    },
+  ]);
+
+  const light = parseCssThemeTokens(html, ':root');
+  const dark = parseCssThemeTokens(html, '[data-theme="dark"]');
+
+  assert.equal(light['--bg'], '#f6f5f1');
+  assert.equal(light['--card'], '#fcfbf8');
+  assert.equal(light['--card-border'], '#dddad0');
+  assert.equal(dark['--bg'], '#0c1220');
+  assert.equal(dark['--card'], '#111827');
+  assert.equal(dark['--card-border'], '#1e293b');
+
+  for (const [themeName, tokens] of [['light', light], ['dark', dark]]) {
+    for (const surface of ['--bg', '--card', '--chip']) {
+      const fgRatio = hexToContrastRatio(tokens['--fg'], tokens[surface]);
+      assert.ok(fgRatio >= 4.5, `${themeName} --fg on ${surface} was ${fgRatio.toFixed(2)}:1`);
+    }
+    const accentContrastRatio = hexToContrastRatio(tokens['--accent-contrast'], tokens['--accent']);
+    assert.ok(
+      accentContrastRatio >= 4.5,
+      `${themeName} --accent-contrast on --accent was ${accentContrastRatio.toFixed(2)}:1`,
+    );
+  }
+
+  for (const [label, rendered] of [['digest', html], ['archive index', archiveHtml]]) {
+    assert.match(rendered, /--radius-outer:\s*8px;/, `${label} must define 8px outer radius`);
+    assert.match(rendered, /--radius-inner:\s*4px;/, `${label} must define 4px inner radius`);
+    assert.doesNotMatch(rendered, /border-radius:\s*999px/, `${label} must not emit 999px pill radii`);
+  }
+
+  // Unified dateline joins issue-strip and issue-trail while preserving cadence and RSS links.
+  assert.match(
+    html,
+    /<div class="issue-dateline">\s*<section class="issue-strip"[\s\S]*?<\/section>\s*<nav class="issue-trail"[\s\S]*?<\/nav>\s*<\/div>/,
+  );
+  // Digest legend sits as a direct sibling of .source-coverage-actions inside .source-coverage-body.
+  assert.match(
+    html,
+    /<div class="source-coverage-actions">[\s\S]*?<\/div>\s*<details class="digest-legend"/,
+  );
+  // Operator lanes use semantic left-border accents; fallback monitor handoff cue is visually muted.
+  assert.match(html, /\.operator-lane\[data-lane-cue="SentryInsight: incident watch"\]\s*\{[^}]*border-inline-start-color:/);
+  assert.match(html, /\.handoff-cue\[data-handoff-cue="SentryInsight: monitor"\]\s*\{[^}]*color:\s*var\(--muted\);[^}]*font-weight:\s*400;/);
 });
