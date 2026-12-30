@@ -19,10 +19,12 @@ import {
 const SITE = "SentryDigest";
 export const DEPLOY_CONFIG = Object.freeze({ version: 3 });
 // Tripwires against accidental inclusion (node_modules, caches, evidence), not
-// hosting limits. The measured public set is about 14 MB with 217 KB pages.
+// hosting limits. The archive grows with every update, so check-size-headroom.ts
+// warns before one is reached. The publisher cannot check a file over 10 MiB or a
+// release over 512 MiB.
 export const DEFAULT_LIMITS = Object.freeze({
-  maxFileBytes: 2 * 1024 * 1024,
-  maxTotalBytes: 64 * 1024 * 1024,
+  maxFileBytes: 4 * 1024 * 1024,
+  maxTotalBytes: 192 * 1024 * 1024,
 });
 const REQUIRED_FILES = Object.freeze([
   "LICENSE",

@@ -110,6 +110,8 @@ Run `npm ci` in the builder checkout before building. The builder verifies the p
 
 Build only a trusted revision. The production workflow checks the requested commit against freshly fetched `main` before selecting it. The local builder accepts a full commit ID and leaves the trust decision to the caller. It starts the validator without publisher credentials and uses Node 24 permissions to grant read access to staged content, pinned validator files and the locked parser dependencies. It grants no filesystem writes or child processes. These limits do not make untrusted code safe to run. Before promotion, the builder checks both the staged content and the deploy layout against the original inventory digest.
 
+`.github/workflows/site-size.yml` builds the committed site every Monday and opens one GitHub issue when the site or its largest file has used 75% of a size limit in `src/build-static-artifact.ts`. Publishing stops at 100%.
+
 `npm test` covers the builder and its loopback server with temporary repositories. To accept a built store:
 
 ```bash

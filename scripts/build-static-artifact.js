@@ -54,8 +54,8 @@ var import_effect_runtime = require("./effect-runtime");
 var SITE = "SentryDigest";
 var DEPLOY_CONFIG = Object.freeze({ version: 3 });
 var DEFAULT_LIMITS = Object.freeze({
-  maxFileBytes: 2 * 1024 * 1024,
-  maxTotalBytes: 64 * 1024 * 1024
+  maxFileBytes: 4 * 1024 * 1024,
+  maxTotalBytes: 192 * 1024 * 1024
 });
 var REQUIRED_FILES = Object.freeze([
   "LICENSE",
