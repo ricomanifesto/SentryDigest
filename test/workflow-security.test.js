@@ -139,8 +139,13 @@ test('workflows default to read-only, bound runner time and restrict write acces
 
 test('change validation runs every repository check and blocks high or critical npm advisories', () => {
   const workflow = parse(readWorkflow('validate.yml'));
-  assert.ok(Object.hasOwn(workflow.on, 'pull_request'));
-  assert.deepEqual(workflow.on.push.branches, ['main']);
+  // Compare every trigger whole: a path filter would let some changes start no checks.
+  const everyChange = { pull_request: null, push: { branches: ['main'] }, merge_group: null };
+  assert.deepEqual(parse(readWorkflow('workflow-lint.yml')).on, everyChange);
+  assert.deepEqual(workflow.on, {
+    ...everyChange,
+    workflow_run: { workflows: ['Update Cybersecurity News'], types: ['completed'], branches: ['main'] },
+  });
   const steps = Object.values(workflow.jobs).flatMap(job => job.steps);
   for (const command of [
     'npm run check:source', UNIT_PART_COMMAND, 'npm run test:site', 'npm run coverage:check',
@@ -149,6 +154,31 @@ test('change validation runs every repository check and blocks high or critical 
     assert.equal(steps.filter(step => step.run === command).length, 1, command);
   }
   assertTrustedValidateWorkflow(workflow);
+});
+
+test('no setting beyond the listed conditions can skip a check or hide its failure', () => {
+  const overrides = (name) => {
+    const { defaults, jobs } = parse(readWorkflow(name));
+    const found = defaults ? [[name, 'defaults', defaults]] : [];
+    for (const [id, { steps, ...job }] of Object.entries(jobs)) {
+      for (const part of [job, ...steps]) {
+        for (const key of ['if', 'continue-on-error', 'shell', 'defaults']) {
+          if (Object.hasOwn(part, key)) found.push([id, key, part[key]]);
+        }
+        if (/\|\|\s*(true|:)/.test(part.run)) found.push([id, 'run', part.run]);
+      }
+    }
+    return found;
+  };
+  // A successful update already ran these on the commit it pushed.
+  const notAfterUpdate = "github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'success'";
+  assert.deepEqual(overrides('validate.yml'), [
+    ['publication', 'if', notAfterUpdate],
+    ['unit', 'if', notAfterUpdate],
+    ['site', 'if', notAfterUpdate],
+    ['check', 'if', `always() && (${notAfterUpdate})`],
+  ]);
+  assert.deepEqual(overrides('workflow-lint.yml'), []);
 });
 
 test('the parallel jobs together run everything in the full check', () => {

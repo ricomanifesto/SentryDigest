@@ -23,6 +23,7 @@
   <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
   <link rel="manifest" href="../../site.webmanifest">
   <meta name="theme-color" content="#11151b">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('sentrydigest:theme') === 'dark' ? 'dark' : 'light');</script>
   <style>
     :root {
       --bg: #f7f8fa;
@@ -271,7 +272,7 @@
     <a class="previous-issues" href="../">Previous issues</a>
     <a rel="prev" href="../2026-12-28/">Previous issue · Dec 28</a>
     <span aria-current="page">Dec 29</span>
-
+    <a rel="next" href="../2026-12-30/">Next issue · Dec 30</a>
   </nav>
     <details id="advancedFilters" class="advanced-filters">
       <summary class="advanced-filters-summary">Refine digest</summary>
@@ -1854,8 +1855,6 @@
     (function(){
       const root = document.documentElement;
       const themeKey = 'sentrydigest:theme';
-      const saved = localStorage.getItem(themeKey);
-      root.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
       const btn = document.getElementById('themeToggle');
       btn && btn.addEventListener('click', function(){
         const dark = root.getAttribute('data-theme') === 'dark';
