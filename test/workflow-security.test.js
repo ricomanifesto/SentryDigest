@@ -92,7 +92,7 @@ function assertGateAlwaysRuns(caller, published) {
       name: 'Verify publication kit parity',
       if: condition,
       run: 'node publication/build.mjs --check\n'
-        + 'python3 contracts/portfolio-primitives-verifier-v4.py verify-publication-kit --repo-root .\n',
+        + 'python3 contracts/portfolio-primitives-verifier-v5.py verify-publication-kit --repo-root .\n',
     },
     { name: 'Run repository gate', if: condition, run: 'npm test' },
   ]) {
