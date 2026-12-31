@@ -428,8 +428,8 @@ test('parent Effect fiber interruption aborts in-flight sync fetch and telemetry
 });
 
 test('Retry-After parser handles delta-seconds and HTTP-date and fails fast when Retry-After exceeds budget', async (t) => {
-  const { parseRetryAfterMs } = require('../scripts/effect-runtime');
-  const { fetchPublicJson } = require('../scripts/exploitation-telemetry');
+  const { Effect, parseRetryAfterMs } = require('../scripts/effect-runtime');
+  const { fetchPublicJsonWithRetryEffect } = require('../scripts/exploitation-telemetry');
 
   assert.equal(parseRetryAfterMs('3', 1000), 3000);
   assert.equal(parseRetryAfterMs('Wed, 21 Oct 2026 07:28:05 GMT', Date.parse('Wed, 21 Oct 2026 07:28:00 GMT')), 5000);
@@ -441,13 +441,13 @@ test('Retry-After parser handles delta-seconds and HTTP-date and fails fast when
     { status: 200, body: '{"ok":true}' },
   ]);
   await assert.rejects(
-    fetchPublicJson('https://api.example.org/rate-limited', {
+    Effect.runPromise(fetchPublicJsonWithRetryEffect('https://api.example.org/rate-limited', {
       retries: 2,
       retryBaseDelayMs: 5,
       retryMaxDelayMs: 10,
       maxRetryAfterMs: 200,
       retryJitter: false,
-    }),
+    })),
     /status 429/,
   );
   assert.equal(fastFailReqs.length, 1, 'Retry-After exceeding cap must fail fast without retrying');
@@ -457,12 +457,12 @@ test('Retry-After parser handles delta-seconds and HTTP-date and fails fast when
     { status: 429, headers: { 'retry-after': '0' }, body: '{}' },
     { status: 200, body: '{"ok":true}' },
   ]);
-  const okPayload = await fetchPublicJson('https://api.example.org/rate-limited-ok', {
+  const okPayload = await Effect.runPromise(fetchPublicJsonWithRetryEffect('https://api.example.org/rate-limited-ok', {
     retries: 2,
     retryBaseDelayMs: 5,
     retryMaxDelayMs: 20,
     maxRetryAfterMs: 200,
-  });
+  }));
   assert.deepEqual(okPayload, { ok: true });
   assert.equal(retryOkReqs.length, 2);
 });
