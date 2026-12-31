@@ -471,6 +471,7 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
   assert.ok(md.includes(bundle.items[0].reporting_fragment));
   assert.ok(md.includes('https://sentryinsight.ricomanifesto.com/reports/2026-12-06T064736Z.html#cve-2026-99101'));
   assert.ok(md.includes('https://grcinsight.ricomanifesto.com/'));
+  assert.match(md, /cited in current report/);
   assert.ok(md.includes('https://sentrysearch.ricomanifesto.com/'));
   assert.ok(md.includes('https://newsletter.ricomanifesto.com/'));
   assert.equal(md.includes('\u2014'), false, 'index.md must contain zero em-dashes');

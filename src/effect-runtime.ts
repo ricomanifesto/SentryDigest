@@ -356,34 +356,6 @@ export function writeFileAtomicSync(
   }
 }
 
-export function withTempStageSync<A>(
-  parentDir: string,
-  prefix: string,
-  use: (stageDir: string) => A,
-): A {
-  const program = Effect.scoped(
-    Effect.gen(function* () {
-      const stageDir = yield* Effect.acquireRelease(
-        Effect.sync(() => fs.mkdtempSync(path.join(parentDir, prefix))),
-        (dir) =>
-          Effect.sync(() => {
-            fs.rmSync(dir, { recursive: true, force: true });
-          }),
-      );
-      return yield* Effect.sync(() => use(stageDir));
-    }),
-  );
-  const exit = Effect.runSyncExit(program);
-  if (Exit.isFailure(exit)) {
-    const squashed = Cause.squash(exit.cause);
-    if (squashed instanceof Error) {
-      throw squashed;
-    }
-    throw new Error(String(squashed));
-  }
-  return exit.value;
-}
-
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Predicate.isObject(value) && !Array.isArray(value);
 }

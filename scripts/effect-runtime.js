@@ -56,7 +56,6 @@ __export(effect_runtime_exports, {
   linkAbortSignal: () => linkAbortSignal,
   parseRetryAfterMs: () => parseRetryAfterMs,
   readBoundedResponseText: () => readBoundedResponseText,
-  withTempStageSync: () => withTempStageSync,
   writeDurableSync: () => writeDurableSync,
   writeFileAtomicEffect: () => writeFileAtomicEffect,
   writeFileAtomicSync: () => writeFileAtomicSync
@@ -26234,28 +26233,6 @@ function writeFileAtomicSync(filePath, content, options) {
     throw new Error(String(squashed));
   }
 }
-function withTempStageSync(parentDir, prefix, use) {
-  const program = Effect_exports.scoped(
-    Effect_exports.gen(function* () {
-      const stageDir = yield* Effect_exports.acquireRelease(
-        Effect_exports.sync(() => import_node_fs.default.mkdtempSync(import_node_path.default.join(parentDir, prefix))),
-        (dir) => Effect_exports.sync(() => {
-          import_node_fs.default.rmSync(dir, { recursive: true, force: true });
-        })
-      );
-      return yield* Effect_exports.sync(() => use(stageDir));
-    })
-  );
-  const exit3 = Effect_exports.runSyncExit(program);
-  if (Exit_exports.isFailure(exit3)) {
-    const squashed = Cause_exports.squash(exit3.cause);
-    if (squashed instanceof Error) {
-      throw squashed;
-    }
-    throw new Error(String(squashed));
-  }
-  return exit3.value;
-}
 function isPlainObject(value3) {
   return Predicate_exports.isObject(value3) && !Array.isArray(value3);
 }
@@ -26299,7 +26276,6 @@ function extractErrorMessage(error) {
   linkAbortSignal,
   parseRetryAfterMs,
   readBoundedResponseText,
-  withTempStageSync,
   writeDurableSync,
   writeFileAtomicEffect,
   writeFileAtomicSync
