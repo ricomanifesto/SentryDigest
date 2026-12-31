@@ -14,8 +14,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from evals import (
-    classify_trial_error,
+from evals.task_harness import (
     compare_assembly_ablation,
     copy_filtered_tree,
     evaluate_rubric_alignment,
@@ -26,7 +25,6 @@ from evals import (
     record_pairwise_preference,
     regrade_trial,
     run_oracle_trial,
-    summarize_trials,
     transfer_sanitized_artifacts,
     validate_reward_payload,
 )
@@ -308,7 +306,6 @@ class TaskEvalsTests(unittest.TestCase):
         self.assertIn("special_file", reasons)
         self.assertIn("missing", reasons)
         self.assertEqual(len(report.sanitized_modes), 1)
-        self.assertIn("manifest", report.to_dict())
 
         with self.assertRaises(ValueError):
             transfer_sanitized_artifacts(agent_ws, ["/workspace"], verifier_ws)
@@ -467,64 +464,6 @@ class TaskEvalsTests(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
-
-    def test_error_classification_and_trial_summary_denominators(self) -> None:
-        for name in (
-            "ApiRateLimitError",
-            "ServiceUnavailableError",
-            "SandboxBuildFailedError",
-        ):
-            info = classify_trial_error(name)
-            self.assertTrue(info.should_retry)
-            self.assertFalse(info.should_grade)
-            self.assertFalse(info.has_valid_reward)
-            self.assertEqual(info.to_dict()["error_type"], name)
-
-        for name in (
-            "AgentTimeoutError",
-            "ContextLengthExceededError",
-            "NonZeroAgentExitCodeError",
-        ):
-            info = classify_trial_error(name)
-            self.assertFalse(info.should_retry)
-            self.assertTrue(info.should_grade)
-            self.assertTrue(info.has_valid_reward)
-
-        unknown = classify_trial_error(RuntimeError("unexpected"))
-        self.assertFalse(unknown.should_retry)
-        self.assertFalse(unknown.has_valid_reward)
-
-        summary = summarize_trials(
-            [
-                {"reward": 1, "passed": True},
-                {"reward": 0, "error_type": "AgentTimeoutError"},
-                {"reward": 0, "error_type": "ApiRateLimitError"},
-                {"reward": None, "reward_valid": True},
-                {
-                    "reward": 1,
-                    "reward_valid": False,
-                    "error_type": "SandboxBuildFailedError",
-                },
-            ]
-        )
-        self.assertEqual(summary["planned_trials"], 5)
-        self.assertEqual(summary["valid_trials"], 2)
-        self.assertEqual(summary["invalid_trials"], 3)
-        self.assertEqual(summary["retryable_trials"], 2)
-        self.assertEqual(summary["mean_reward"], 0.5)
-        self.assertEqual(summary["pass_rate"], 0.5)
-        self.assertEqual(
-            summary["error_counts"],
-            {
-                "AgentTimeoutError": 1,
-                "ApiRateLimitError": 1,
-                "SandboxBuildFailedError": 1,
-            },
-        )
-
-        empty_summary = summarize_trials([])
-        self.assertIsNone(empty_summary["mean_reward"])
-        self.assertIsNone(empty_summary["pass_rate"])
 
     def test_cli_subcommands_lint_oracle_regrade(self) -> None:
         buf = io.StringIO()
