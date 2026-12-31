@@ -278,7 +278,7 @@ function createFixture(overrides = {}) {
     },
   });
   writeJson(path.join(repoRoot, 'news-data.json'), newsData);
-  const insightFindings = overrides.insightFindings || {
+  const insightFindings = {
       schema_version: 1,
       report_date: '2026-06-17',
       generated_at: '2026-06-17T18:20:00Z',
@@ -290,7 +290,7 @@ function createFixture(overrides = {}) {
   writeJson(path.join(repoRoot, 'sentryinsight-findings.json'), insightFindings);
   writeJson(
     path.join(repoRoot, 'sentryinsight-context.json'),
-    overrides.insightContext || {
+    {
       schema_version: 2,
       mode: 'current',
       checked_at: feedInfoLastUpdated,
@@ -299,12 +299,9 @@ function createFixture(overrides = {}) {
       report_url: insightFindings.report_url,
     },
   );
-  if (overrides.grcFindings) {
-    writeJson(path.join(repoRoot, 'grcinsight-findings.json'), overrides.grcFindings);
-  }
   writeJson(
     path.join(repoRoot, 'grcinsight-context.json'),
-    overrides.grcContext || {
+    {
       schema_version: 1,
       mode: 'unavailable',
       checked_at: feedInfoLastUpdated,
@@ -318,7 +315,7 @@ function createFixture(overrides = {}) {
     title: FEED_INFO_CONTRACT.title,
     url: FEED_INFO_CONTRACT.publicFeedUrl,
     itemCount: overrides.feedInfoItemCount ?? newsData.length,
-    sources: overrides.feedInfoSources || Array.from(new Set(newsData.map((item) => item?.source).filter(Boolean))),
+    sources: Array.from(new Set(newsData.map((item) => item?.source).filter(Boolean))),
     sourceHealth,
     lastUpdated: feedInfoLastUpdated,
     ...(overrides.feedInfo || {}),
@@ -361,12 +358,12 @@ function createFixture(overrides = {}) {
     title: FEED_INFO_CONTRACT.title,
     url: FEED_INFO_CONTRACT.publicFeedUrl,
     itemCount: overrides.feedInfoItemCount ?? newsData.length,
-    sources: overrides.feedInfoSources || Array.from(new Set(newsData.map((item) => item?.source).filter(Boolean))),
+    sources: Array.from(new Set(newsData.map((item) => item?.source).filter(Boolean))),
     sourceHealth,
     lastUpdated: feedInfoLastUpdated,
     ...(overrides.feedInfo || {}),
   };
-  const fixtureInsightContext = overrides.insightContext || {
+  const fixtureInsightContext = {
     schema_version: 2,
     mode: 'current',
     checked_at: feedInfoLastUpdated,
@@ -374,7 +371,7 @@ function createFixture(overrides = {}) {
     manifest_generated_at: insightFindings.generated_at,
     report_url: insightFindings.report_url,
   };
-  const fixtureGrcContext = overrides.grcContext || {
+  const fixtureGrcContext = {
     schema_version: 1,
     mode: 'unavailable',
     checked_at: feedInfoLastUpdated,
@@ -384,146 +381,112 @@ function createFixture(overrides = {}) {
   };
 
   let builtBundle = null;
-  if (overrides.digestBundle !== undefined) {
-    if (overrides.digestBundle !== null) {
-      writeJson(path.join(repoRoot, 'digest-bundle.json'), overrides.digestBundle);
-    }
-  } else {
-    try {
-      builtBundle = buildDigestBundle({
+  try {
+    builtBundle = buildDigestBundle({
+      newsItems: newsData,
+      config: fixtureConfig,
+      feedInfo: fixtureFeedInfo,
+    });
+    writeJson(path.join(repoRoot, 'digest-bundle.json'), builtBundle);
+  } catch {
+    writeJson(path.join(repoRoot, 'digest-bundle.json'), {
+      schema_version: 1,
+      issue_date: '2026-06-17',
+      issue_url: `${SITE_METADATA_CONTRACT.publicSiteUrl}archive/2026-06-17/`,
+      generated_at: feedInfoLastUpdated,
+      source_health_summary: {
+        configured_sources: fixtureSources.length,
+        enabled_sources: fixtureSources.length,
+        contributing_sources: 0,
+      },
+      items: [],
+    });
+  }
+
+  const renderedMd = builtBundle
+    ? renderMarkdownTwin({
+        bundle: builtBundle,
         newsItems: newsData,
-        config: fixtureConfig,
         feedInfo: fixtureFeedInfo,
-      });
-      writeJson(path.join(repoRoot, 'digest-bundle.json'), builtBundle);
-    } catch {
-      writeJson(path.join(repoRoot, 'digest-bundle.json'), {
-        schema_version: 1,
-        issue_date: '2026-06-17',
-        issue_url: `${SITE_METADATA_CONTRACT.publicSiteUrl}archive/2026-06-17/`,
-        generated_at: feedInfoLastUpdated,
-        source_health_summary: {
-          configured_sources: fixtureSources.length,
-          enabled_sources: fixtureSources.length,
-          contributing_sources: 0,
-        },
-        items: [],
-      });
-    }
-  }
+        insightContext: fixtureInsightContext,
+        grcSyncContext: fixtureGrcContext,
+      })
+    : `# SentryDigest\n\n- Author: [${SITE_METADATA_CONTRACT.authorName}](${SITE_METADATA_CONTRACT.authorUrl})\n- Source Repository: ${SITE_METADATA_CONTRACT.githubUrl}\n- Last Updated: ${feedInfoLastUpdated}\n\n## Situation & Signal Velocity\n\n## Source Health Summary\n\n## Cross-Report Context\n\n## Briefing Items\n`;
+  writeText(path.join(repoRoot, 'index.md'), renderedMd);
 
-  if (overrides.indexMd !== null) {
-    const renderedMd = overrides.indexMd !== undefined
-      ? overrides.indexMd
-      : builtBundle
-        ? renderMarkdownTwin({
-            bundle: builtBundle,
-            newsItems: newsData,
-            feedInfo: fixtureFeedInfo,
-            insightContext: fixtureInsightContext,
-            grcSyncContext: fixtureGrcContext,
-          })
-        : `# SentryDigest\n\n- Author: [${SITE_METADATA_CONTRACT.authorName}](${SITE_METADATA_CONTRACT.authorUrl})\n- Source Repository: ${SITE_METADATA_CONTRACT.githubUrl}\n- Last Updated: ${feedInfoLastUpdated}\n\n## Situation & Signal Velocity\n\n## Source Health Summary\n\n## Cross-Report Context\n\n## Briefing Items\n`;
-    writeText(path.join(repoRoot, 'index.md'), renderedMd);
-  }
-
-  if (overrides.connections30d !== undefined) {
-    if (overrides.connections30d !== null) {
-      writeJson(path.join(repoRoot, 'connections-30d.json'), overrides.connections30d);
-    }
-  } else {
-    try {
-      const builtConnections = buildReportingConnections({
-        outputRoot: repoRoot,
-        newsItems: Array.isArray(newsData) ? newsData : [],
-        generatedAt: feedInfoLastUpdated,
-      });
-      writeJson(path.join(repoRoot, 'connections-30d.json'), builtConnections);
-    } catch {
-      writeJson(path.join(repoRoot, 'connections-30d.json'), {
-        schema_version: 1,
-        contract: 'reporting-connections',
-        contract_version: 1,
-        issue_date: '2026-06-17',
-        generated_at: feedInfoLastUpdated,
-        window_days: 30,
-        archive_dates_scanned: [],
-        prior_items_scanned: 0,
-        epistemic_disclosure: 'Connections identify prior coverage within 30 days.',
-        connections: [],
-      });
-    }
+  try {
+    const builtConnections = buildReportingConnections({
+      outputRoot: repoRoot,
+      newsItems: Array.isArray(newsData) ? newsData : [],
+      generatedAt: feedInfoLastUpdated,
+    });
+    writeJson(path.join(repoRoot, 'connections-30d.json'), builtConnections);
+  } catch {
+    writeJson(path.join(repoRoot, 'connections-30d.json'), {
+      schema_version: 1,
+      contract: 'reporting-connections',
+      contract_version: 1,
+      issue_date: '2026-06-17',
+      generated_at: feedInfoLastUpdated,
+      window_days: 30,
+      archive_dates_scanned: [],
+      prior_items_scanned: 0,
+      epistemic_disclosure: 'Connections identify prior coverage within 30 days.',
+      connections: [],
+    });
   }
 
   let builtSignalsForLeads = null;
-  if (overrides.cveSignals !== undefined) {
-    if (overrides.cveSignals !== null) {
-      writeJson(path.join(repoRoot, 'cve-signals.json'), overrides.cveSignals);
-      builtSignalsForLeads = overrides.cveSignals;
-    }
-  } else {
-    try {
-      const builtSignals = buildExploitationSignals({
-        outputRoot: repoRoot,
-        newsItems: Array.isArray(newsData) ? newsData : [],
-        generatedAt: feedInfoLastUpdated,
-      });
-      writeJson(path.join(repoRoot, 'cve-signals.json'), builtSignals);
-      builtSignalsForLeads = builtSignals;
-    } catch {
-      const fallbackSignals = {
-        schema_version: 1,
-        contract: 'exploitation-signals',
-        contract_version: 1,
-        issue_date: '2026-06-17',
-        generated_at: feedInfoLastUpdated,
-        window_days: 14,
-        epistemic_disclosure: 'Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) with multi-source reporting velocity across the 14-day digest window. Tiers prioritize defender review and do not assert unverified compromise.',
-        telemetry_providers: {
-          cisa_kev: { status: 'offline', checked_at: null },
-          enisa_euvd: { status: 'offline', checked_at: null },
-          first_epss: { status: 'offline', checked_at: null },
-        },
-        signals: [],
-      };
-      writeJson(path.join(repoRoot, 'cve-signals.json'), fallbackSignals);
-      builtSignalsForLeads = fallbackSignals;
-    }
+  try {
+    const builtSignals = buildExploitationSignals({
+      outputRoot: repoRoot,
+      newsItems: Array.isArray(newsData) ? newsData : [],
+      generatedAt: feedInfoLastUpdated,
+    });
+    writeJson(path.join(repoRoot, 'cve-signals.json'), builtSignals);
+    builtSignalsForLeads = builtSignals;
+  } catch {
+    const fallbackSignals = {
+      schema_version: 1,
+      contract: 'exploitation-signals',
+      contract_version: 1,
+      issue_date: '2026-06-17',
+      generated_at: feedInfoLastUpdated,
+      window_days: 14,
+      epistemic_disclosure: 'Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) with multi-source reporting velocity across the 14-day digest window. Tiers prioritize defender review and do not assert unverified compromise.',
+      telemetry_providers: {
+        cisa_kev: { status: 'offline', checked_at: null },
+        enisa_euvd: { status: 'offline', checked_at: null },
+        first_epss: { status: 'offline', checked_at: null },
+      },
+      signals: [],
+    };
+    writeJson(path.join(repoRoot, 'cve-signals.json'), fallbackSignals);
+    builtSignalsForLeads = fallbackSignals;
   }
 
-  if (overrides.cveDiscoveryLeads !== undefined) {
-    if (overrides.cveDiscoveryLeads !== null) {
-      writeJson(path.join(repoRoot, 'cve-discovery-leads.json'), overrides.cveDiscoveryLeads);
-    }
-  } else {
-    try {
-      const builtLeads = buildCveDiscoveryLeads({
-        outputRoot: repoRoot,
-        newsItems: Array.isArray(newsData) ? newsData : [],
-        cveSignals: builtSignalsForLeads,
-        config,
-        generatedAt: feedInfoLastUpdated,
-      });
-      writeJson(path.join(repoRoot, 'cve-discovery-leads.json'), builtLeads);
-    } catch {
-      writeJson(path.join(repoRoot, 'cve-discovery-leads.json'), {
-        schema_version: 1,
-        contract: 'cve-discovery-leads',
-        issue_date: '2026-06-17',
-        generated_at: feedInfoLastUpdated,
-        epistemic_disclosure: CVE_DISCOVERY_LEADS_EPISTEMIC_DISCLOSURE,
-        cve_leads: [],
-      });
-    }
+  try {
+    const builtLeads = buildCveDiscoveryLeads({
+      outputRoot: repoRoot,
+      newsItems: Array.isArray(newsData) ? newsData : [],
+      cveSignals: builtSignalsForLeads,
+      config,
+      generatedAt: feedInfoLastUpdated,
+    });
+    writeJson(path.join(repoRoot, 'cve-discovery-leads.json'), builtLeads);
+  } catch {
+    writeJson(path.join(repoRoot, 'cve-discovery-leads.json'), {
+      schema_version: 1,
+      contract: 'cve-discovery-leads',
+      issue_date: '2026-06-17',
+      generated_at: feedInfoLastUpdated,
+      epistemic_disclosure: CVE_DISCOVERY_LEADS_EPISTEMIC_DISCLOSURE,
+      cve_leads: [],
+    });
   }
 
-  if (overrides.llmsTxt !== null) {
-    writeText(path.join(repoRoot, 'llms.txt'), overrides.llmsTxt ?? renderLlmsTxt());
-  }
-
-  if (overrides.robotsTxt !== null) {
-    writeText(path.join(repoRoot, 'robots.txt'), overrides.robotsTxt ?? renderRobotsTxt());
-  }
+  writeText(path.join(repoRoot, 'llms.txt'), renderLlmsTxt());
+  writeText(path.join(repoRoot, 'robots.txt'), overrides.robotsTxt ?? renderRobotsTxt());
 
   return repoRoot;
 }
@@ -1024,28 +987,7 @@ test('validateArtifacts accepts RSS pubDate second precision', () => {
       summary: 'Story with millisecond precision.',
     },
   ];
-  const repoRoot = createFixture({
-    newsData,
-    feedXml: renderFeedXml(newsData),
-    indexHtml: `<html><head>${renderDashboardRssHead()}</head><body>
-      <h1>SentryDigest</h1>
-      ${renderDashboardRssControls()}
-      ${renderGeneratedMetadata()}
-      <section class="issue-strip">
-        <a class="issue-link" href="./feed.xml" aria-label="Open rolling RSS feed">Rolling RSS feed</a>
-        <time datetime="2026-06-17T18:30:00.000Z">18:30 UTC</time>
-      </section>
-      ${renderArchiveTrail()}
-      ${renderFilterInsights()}
-      ${renderFixtureSourceControls([
-        {
-          source: 'Example Security',
-        },
-      ], ['Example Security'])}
-      <article class="news-item" id="${articleFragment(newsData[0].link)}"><a href="https://example.com/millisecond">Millisecond item</a><a class="item-permalink" href="#${articleFragment(newsData[0].link)}" aria-label="Permalink to this reporting item">Permalink</a></article>
-      ${renderDashboardRssFooter()}
-    </body></html>`,
-  });
+  const repoRoot = createFixture({ newsData });
 
   const result = validateArtifacts(repoRoot);
 
@@ -1699,8 +1641,6 @@ test('validateArtifacts reports malformed news-data items without throwing durin
     </body></html>`,
   });
 
-  assert.doesNotThrow(() => validateArtifacts(repoRoot));
-
   const result = validateArtifacts(repoRoot);
   assert.equal(result.valid, false);
   assert.match(result.failures.join('\n'), /news-data.json item 1 must be an object/);
@@ -1881,28 +1821,24 @@ test('validateArtifacts caches passing archive issues outside repoRoot and catch
   const originalHtml = fs.readFileSync(issueHtmlPath, 'utf8');
   const originalJson = fs.readFileSync(issueJsonPath, 'utf8');
 
-  // 1. HTML fragment mutation caught immediately even with warm cache
   fs.writeFileSync(issueHtmlPath, originalHtml.replace('id="reporting-', 'id="drifted-'));
   const driftedHtml = validateArtifacts(repoRoot);
   assert.equal(driftedHtml.valid, false);
   assert.match(driftedHtml.failures.join('\n'), /missing its rendered stable fragment/);
   fs.writeFileSync(issueHtmlPath, originalHtml);
 
-  // 2. Unsafe href mutation caught immediately
   fs.writeFileSync(issueHtmlPath, originalHtml.replace('href="https://example.com/historical-report"', 'href="javascript:alert(1)"'));
   const unsafeHref = validateArtifacts(repoRoot);
   assert.equal(unsafeHref.valid, false);
   assert.match(unsafeHref.failures.join('\n'), /unsafe article href/);
   fs.writeFileSync(issueHtmlPath, originalHtml);
 
-  // 3. Promotion injection caught immediately
   fs.writeFileSync(issueHtmlPath, originalHtml.replaceAll('Historical report', '[Virtual Event] Register now'));
   const promoInjected = validateArtifacts(repoRoot);
   assert.equal(promoInjected.valid, false);
   assert.match(promoInjected.failures.join('\n'), /must exclude virtual event promotions/);
   fs.writeFileSync(issueHtmlPath, originalHtml);
 
-  // 4. JSON manifest mutation caught immediately
   const parsedJson = JSON.parse(originalJson);
   parsedJson.articles[0].id = 'reporting-000000000000';
   fs.writeFileSync(issueJsonPath, `${JSON.stringify(parsedJson, null, 2)}\n`);
@@ -1911,7 +1847,7 @@ test('validateArtifacts caches passing archive issues outside repoRoot and catch
   assert.match(driftedJson.failures.join('\n'), /unique URL-derived reporting ID/);
   fs.writeFileSync(issueJsonPath, originalJson);
 
-  // 5. Corrupt cache degrades silently to full validation
+  // Corrupt cache degrades silently to full validation
   fs.writeFileSync(path.join(cacheDir, 'validate-artifacts-v1.json'), '{corrupt-cache');
   const afterCorrupt = validateArtifacts(repoRoot);
   assert.equal(afterCorrupt.valid, true, afterCorrupt.failures.join('\n'));

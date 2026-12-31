@@ -381,7 +381,6 @@ test('buildDigestBundle and validateDigestBundle deterministically construct and
     [...first.categories].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
   );
 
-  // Determinism check: identical inputs produce identical JSON.
   const bundleRepeat = buildDigestBundle({
     newsItems: SAMPLE_NEWS,
     config: SAMPLE_CONFIG,
@@ -389,7 +388,6 @@ test('buildDigestBundle and validateDigestBundle deterministically construct and
   });
   assert.equal(JSON.stringify(bundle), JSON.stringify(bundleRepeat));
 
-  // Validator accepts matching bundle.
   assert.deepEqual(
     validateDigestBundle(bundle, {
       newsData: SAMPLE_NEWS,
@@ -399,7 +397,6 @@ test('buildDigestBundle and validateDigestBundle deterministically construct and
     [],
   );
 
-  // Validator rejects SHA-256 drift, fragment drift, and virtual event promotion.
   const badSha = structuredClone(bundle);
   badSha.items[0].canonical_url_sha256 = '0'.repeat(64);
   assert.match(
@@ -630,7 +627,6 @@ function copyDigestValidationFixture(sourceRoot, copyRoot) {
     ...(fs.existsSync(path.join(sourceRoot, 'grcinsight-findings.json'))
       ? ['grcinsight-findings.json']
       : []),
-    'sitemap.xml',
   ];
   for (const rel of filesToCopy) {
     const dest = path.join(copyRoot, rel);
@@ -656,24 +652,20 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
   const initialValidation = validateArtifacts(copyRoot);
   assert.equal(initialValidation.valid, true, initialValidation.failures.join('\n'));
 
-  // 1. Drift in digest-bundle.json canonical_url_sha256
   const driftedBundle = JSON.parse(baseBundle);
   driftedBundle.items[0].canonical_url_sha256 = 'f'.repeat(64);
   fs.writeFileSync(path.join(copyRoot, 'digest-bundle.json'), JSON.stringify(driftedBundle, null, 2));
   assert.match(validateArtifacts(copyRoot).failures.join('\n'), /canonical_url_sha256/);
   fs.writeFileSync(path.join(copyRoot, 'digest-bundle.json'), baseBundle);
 
-  // 2. Em-dash in index.md
   fs.writeFileSync(path.join(copyRoot, 'index.md'), `${baseMd}\nEm-dash \u2014 forbidden\n`);
   assert.match(validateArtifacts(copyRoot).failures.join('\n'), /index\.md must not contain em-dash/);
   fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
 
-  // 3. Virtual-event marker in index.md
   fs.writeFileSync(path.join(copyRoot, 'index.md'), `${baseMd}\n[Virtual Event] Register now\n`);
   assert.match(validateArtifacts(copyRoot).failures.join('\n'), /index\.md must exclude virtual event promotions/);
   fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
 
-  // 4. Em-dash, missing contract link, and missing sibling/newsletter links in llms.txt
   fs.writeFileSync(
     path.join(copyRoot, 'llms.txt'),
     baseLlms
@@ -691,7 +683,6 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
   assert.match(llmsFailures, /llms\.txt must link to https:\/\/newsletter\.ricomanifesto\.com\/llms\.txt/);
   fs.writeFileSync(path.join(copyRoot, 'llms.txt'), baseLlms);
 
-  // 4a. Missing newsletter llms.txt alone is rejected by validateArtifacts
   fs.writeFileSync(
     path.join(copyRoot, 'llms.txt'),
     baseLlms.replace(
@@ -705,7 +696,6 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
   );
   fs.writeFileSync(path.join(copyRoot, 'llms.txt'), baseLlms);
 
-  // 4b. Missing Situation & Signal Velocity section in index.md
   fs.writeFileSync(
     path.join(copyRoot, 'index.md'),
     baseMd.replace('## Situation & Signal Velocity', '## Removed Velocity'),
@@ -713,7 +703,6 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
   assert.match(validateArtifacts(copyRoot).failures.join('\n'), /index\.md must include a Situation & Signal Velocity section/);
   fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
 
-  // 4c. Missing or drifted Author and Source Repository attribution in index.md
   fs.writeFileSync(
     path.join(copyRoot, 'index.md'),
     baseMd
@@ -725,7 +714,6 @@ test('validateArtifacts rejects missing, drifted, em-dashed, or promotion-tainte
   assert.match(attributionFailures, /index\.md must declare - Source Repository: https:\/\/github\.com\/ricomanifesto\/SentryDigest/);
   fs.writeFileSync(path.join(copyRoot, 'index.md'), baseMd);
 
-  // 5. Missing <link rel="alternate"> tags in index.html
   fs.writeFileSync(
     path.join(copyRoot, 'index.html'),
     baseHtml

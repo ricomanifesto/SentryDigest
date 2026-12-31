@@ -232,15 +232,6 @@ function snapshot(root) {
   ]));
 }
 
-// Independently confirmed to pass the earlier checker and the repository
-// validator inside the real sitemap.
-const CONFIRMED_MALFORMED_FRAGMENTS = [
-  ['an undefined entity', '<extra>&bogus;</extra>'],
-  ['a forbidden NUL character reference', '<extra>&#0;</extra>'],
-  ['a double hyphen inside a comment', '<!-- a--b -->'],
-  ['a CDATA terminator in character data', '<extra>abc]]>def</extra>'],
-];
-
 function build(fixture, overrides = {}) {
   return require(fixture.builder ?? BUILDER).buildStaticArtifact({
     source: fixture.source,
@@ -818,7 +809,11 @@ test('content gate on committed content keeps the accepted build', async (t) => 
 
 test('XML well-formedness rejects documents a conforming parser rejects', () => {
   const malformed = {
-    ...Object.fromEntries(CONFIRMED_MALFORMED_FRAGMENTS.map(([name, fragment]) => [name, `<root>${fragment}</root>`])),
+    // An earlier checker accepted the first four.
+    'an undefined entity': '<root><extra>&bogus;</extra></root>',
+    'a forbidden NUL character reference': '<root><extra>&#0;</extra></root>',
+    'a double hyphen inside a comment': '<root><!-- a--b --></root>',
+    'a CDATA terminator in character data': '<root><extra>abc]]>def</extra></root>',
     'an undefined entity in an attribute': '<root a="&nbsp;"/>',
     'a surrogate character reference': '<root>&#xD800;</root>',
     'an out-of-range character reference': '<root>&#x110000;</root>',

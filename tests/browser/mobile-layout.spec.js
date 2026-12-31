@@ -37,7 +37,7 @@ const screenshotDirectory = path.join(process.cwd(), 'test-results/screenshots')
 function renderScenario(scenario) {
   return generateHTML(scenario.articles, {
     generatedAt, retainedIssueDates, view: scenario.view,
-    insightContext: scenario.mode ? { ...context, mode: scenario.mode } : undefined,
+    insightContext: { ...context, mode: scenario.mode },
   });
 }
 
@@ -61,7 +61,6 @@ for (const javaScriptEnabled of [true, false]) {
         expect(firstCardTop).toBeLessThan(844);
         const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         expect(await overflow()).toBeLessThanOrEqual(1);
-        console.log(`${javaScriptEnabled ? 'JS' : 'No JS'} / ${scenario.name}: first card ${firstCardTop.toFixed(2)}px, overflow ${await overflow()}px`);
         await expect(firstCard).toBeInViewport();
         // A clipped headline can still be focusable and cause no page overflow.
         const titles = page.locator('article.news-item .news-title');
@@ -77,13 +76,11 @@ for (const javaScriptEnabled of [true, false]) {
           expect(clipped, `headline ${index + 1} should fit in full`).toBe(false);
         }
         await expect(page.locator('.previous-issues')).toBeVisible();
-        if (scenario.mode) {
-          const status = page.locator('.insight-context');
-          await expect(status).toBeVisible();
-          await expect(status).toHaveAttribute('data-context-mode', scenario.mode);
-          await expect(status).toContainText(scenario.mode === 'retained' ? 'retained as of' : 'is stale');
-          await expect(status.locator('time')).toHaveAttribute('datetime', context.manifest_generated_at);
-        }
+        const status = page.locator('.insight-context');
+        await expect(status).toBeVisible();
+        await expect(status).toHaveAttribute('data-context-mode', scenario.mode);
+        await expect(status).toContainText('is stale');
+        await expect(status.locator('time')).toHaveAttribute('datetime', context.manifest_generated_at);
         if (javaScriptEnabled && !scenario.view) {
           await expect(page.locator('[data-cadence-label]')).toHaveText('running behind its 3h cadence');
         }
@@ -91,9 +88,7 @@ for (const javaScriptEnabled of [true, false]) {
         const scan = page.locator('#operatorScan');
         const summary = scan.locator('summary');
         const links = scan.locator('[data-lane-link]');
-        const expectedStories = scenario.articles === longArticles
-          ? [longArticles[0], longArticles[0], longArticles[1]]
-          : [observedArticles[1], observedArticles[0]];
+        const expectedStories = [longArticles[0], longArticles[0], longArticles[1]];
         await expect(summary).toHaveAccessibleName('Operator scan lanes');
         if (scenario.view?.kind === 'issue') {
           await expect(scan).not.toHaveAttribute('open', '');

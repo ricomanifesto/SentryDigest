@@ -136,10 +136,9 @@ function startServerProcess(t, root) {
     server.listen(0, '127.0.0.1', () => console.log(server.address().port));
   `;
   const child = childProcess.spawn(process.execPath, ['-e', script, root], { stdio: ['ignore', 'pipe', 'pipe'] });
-  const exited = new Promise((resolve) => child.on('exit', (code, signal) => resolve({ code, signal })));
   t.after(() => child.kill());
   return new Promise((resolve, reject) => {
-    child.stdout.once('data', (chunk) => resolve({ child, exited, port: Number(String(chunk).trim()) }));
+    child.stdout.once('data', (chunk) => resolve({ child, port: Number(String(chunk).trim()) }));
     child.once('exit', (code) => reject(new Error(`server exited early with ${code}`)));
   });
 }
