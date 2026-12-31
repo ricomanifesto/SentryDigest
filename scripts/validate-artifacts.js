@@ -47,6 +47,7 @@ var import_current_insight_findings = require("./current-insight-findings");
 var import_current_grc_findings = require("./current-grc-findings");
 var import_grc_sync_context = require("./grc-sync-context");
 var import_feed_content_policy = require("./feed-content-policy");
+var import_reporting_identity = require("./reporting-identity");
 var import_digest_bundle = require("./digest-bundle");
 var import_reporting_connections = require("./reporting-connections");
 var import_exploitation_signals = require("./exploitation-signals");
@@ -339,7 +340,7 @@ function validateMarkdownTwin(indexMd, newsData, feedInfoRecord, failures) {
         return;
       }
       try {
-        const canonical = (0, import_digest_bundle.normalizeReportingUrl)(article.link);
+        const canonical = (0, import_reporting_identity.normalizeArticleUrl)(article.link);
         const fragment = (0, import_digest_bundle.reportingFragment)(canonical);
         if (!indexMd.includes(canonical)) {
           (0, import_artifact_inspection.fail)(failures, `index.md is missing canonical link for item ${index + 1} (${canonical})`);
@@ -707,8 +708,7 @@ function validateArtifacts(repoRoot = import_node_path.default.join(__dirname, "
       ...(0, import_digest_bundle.validateDigestBundle)(digestBundle, {
         newsData: Array.isArray(newsData) ? newsData : null,
         config,
-        feedInfo: feedInfoRecord,
-        siteOrigin: import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl
+        feedInfo: feedInfoRecord
       })
     );
   }

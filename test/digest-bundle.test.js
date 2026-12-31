@@ -175,9 +175,8 @@ test('digest-bundle-v1 contract exists with required schema rules and determinis
   assert.ok(contract.test_vectors.rejected.length >= 2);
 
   for (const vector of contract.test_vectors.accepted) {
-    const normalized = digestBundle.normalizeReportingUrl(vector.input_url);
+    const normalized = normalizeArticleUrl(vector.input_url);
     assert.equal(normalized, vector.url, vector.name);
-    assert.equal(normalized, normalizeArticleUrl(vector.input_url), vector.name);
     assert.equal(digestBundle.canonicalUrlSha256(vector.input_url), vector.canonical_url_sha256, vector.name);
     assert.equal(digestBundle.canonicalUrlSha256(vector.input_url), sha256Hex(normalized), vector.name);
     assert.equal(digestBundle.reportingFragment(vector.input_url), vector.reporting_fragment, vector.name);
@@ -202,7 +201,7 @@ test('digest-bundle-v1 contract exists with required schema rules and determinis
 
   for (const vector of contract.test_vectors.rejected) {
     assert.throws(() => {
-      const normalized = digestBundle.normalizeReportingUrl(vector.input_url);
+      const normalized = normalizeArticleUrl(vector.input_url);
       digestBundle.buildDigestBundle({
         newsItems: [
           {
@@ -351,8 +350,6 @@ test('buildDigestBundle and validateDigestBundle deterministically construct and
     newsItems: SAMPLE_NEWS,
     config: SAMPLE_CONFIG,
     feedInfo: SAMPLE_FEED_INFO,
-    insightContext: SAMPLE_INSIGHT_CONTEXT,
-    grcSyncContext: SAMPLE_GRC_CONTEXT,
   });
 
   assert.equal(bundle.schema_version, 1);
@@ -389,8 +386,6 @@ test('buildDigestBundle and validateDigestBundle deterministically construct and
     newsItems: SAMPLE_NEWS,
     config: SAMPLE_CONFIG,
     feedInfo: SAMPLE_FEED_INFO,
-    insightContext: SAMPLE_INSIGHT_CONTEXT,
-    grcSyncContext: SAMPLE_GRC_CONTEXT,
   });
   assert.equal(JSON.stringify(bundle), JSON.stringify(bundleRepeat));
 
@@ -438,8 +433,6 @@ test('renderMarkdownTwin and renderLlmsTxt emit deterministic public artifacts w
     newsItems: SAMPLE_NEWS,
     config: SAMPLE_CONFIG,
     feedInfo: SAMPLE_FEED_INFO,
-    insightContext: SAMPLE_INSIGHT_CONTEXT,
-    grcSyncContext: SAMPLE_GRC_CONTEXT,
   });
 
   const md = renderMarkdownTwin({

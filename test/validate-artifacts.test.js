@@ -394,8 +394,6 @@ function createFixture(overrides = {}) {
         newsItems: newsData,
         config: fixtureConfig,
         feedInfo: fixtureFeedInfo,
-        insightContext: fixtureInsightContext,
-        grcSyncContext: fixtureGrcContext,
       });
       writeJson(path.join(repoRoot, 'digest-bundle.json'), builtBundle);
     } catch {

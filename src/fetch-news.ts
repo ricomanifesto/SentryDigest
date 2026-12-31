@@ -983,13 +983,8 @@ export function writeGeneratedNewsArtifacts(options: {
   readonly indexHtmlPath?: string;
   readonly newsDataPath?: string;
   readonly configPath?: string;
-  readonly digestBundlePath?: string;
-  readonly indexMdPath?: string;
-  readonly llmsTxtPath?: string;
-  readonly robotsTxtPath?: string;
   readonly logger?: { log: (...args: unknown[]) => void };
   readonly now?: Date;
-  readonly previousNewsItems?: ReadonlyArray<unknown>;
   readonly sourceContributions?: ReadonlyArray<SourceContribution>;
   readonly currentInsightCves?: Iterable<string> | null;
   readonly insightContext?: InsightSyncContext | null;
@@ -1004,13 +999,8 @@ export function writeGeneratedNewsArtifacts(options: {
     indexHtmlPath: outputIndexHtmlPath = indexHtmlPath,
     newsDataPath: outputNewsDataPath = newsDataPath,
     configPath: outputConfigPath = configPath,
-    digestBundlePath: outputDigestBundlePath,
-    indexMdPath: outputIndexMdPath,
-    llmsTxtPath: outputLlmsTxtPath,
-    robotsTxtPath: outputRobotsTxtPath,
     logger = console,
     now = new Date(),
-    previousNewsItems,
     sourceContributions = [],
     currentInsightCves = null,
     insightContext = null,
@@ -1021,16 +1011,13 @@ export function writeGeneratedNewsArtifacts(options: {
   } = options;
   const config = sourceConfig.config;
   const sources = sourceConfig.enabledRssSources;
-  let previousItems = previousNewsItems;
-
-  if (!Array.isArray(previousItems)) {
-    try {
-      previousItems = fs.existsSync(outputNewsDataPath)
-        ? (JSON.parse(fs.readFileSync(outputNewsDataPath, "utf8")) as unknown[])
-        : [];
-    } catch {
-      previousItems = [];
-    }
+  let previousItems: unknown[];
+  try {
+    previousItems = fs.existsSync(outputNewsDataPath)
+      ? (JSON.parse(fs.readFileSync(outputNewsDataPath, "utf8")) as unknown[])
+      : [];
+  } catch {
+    previousItems = [];
   }
 
   const generatedNewsItems = assignFirstSeen(newsItems, previousItems, now);
@@ -1107,10 +1094,6 @@ export function writeGeneratedNewsArtifacts(options: {
   });
   writeDigestBundleArtifacts({
     outputRoot,
-    digestBundlePath: outputDigestBundlePath,
-    indexMdPath: outputIndexMdPath,
-    llmsTxtPath: outputLlmsTxtPath,
-    robotsTxtPath: outputRobotsTxtPath,
     newsItems: serializableNewsItems,
     config,
     generatedAt: now,

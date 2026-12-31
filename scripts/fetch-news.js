@@ -758,13 +758,8 @@ function writeGeneratedNewsArtifacts(options) {
     indexHtmlPath: outputIndexHtmlPath = indexHtmlPath,
     newsDataPath: outputNewsDataPath = newsDataPath,
     configPath: outputConfigPath = configPath,
-    digestBundlePath: outputDigestBundlePath,
-    indexMdPath: outputIndexMdPath,
-    llmsTxtPath: outputLlmsTxtPath,
-    robotsTxtPath: outputRobotsTxtPath,
     logger = console,
     now = /* @__PURE__ */ new Date(),
-    previousNewsItems,
     sourceContributions = [],
     currentInsightCves = null,
     insightContext = null,
@@ -775,13 +770,11 @@ function writeGeneratedNewsArtifacts(options) {
   } = options;
   const config = sourceConfig.config;
   const sources = sourceConfig.enabledRssSources;
-  let previousItems = previousNewsItems;
-  if (!Array.isArray(previousItems)) {
-    try {
-      previousItems = import_node_fs.default.existsSync(outputNewsDataPath) ? JSON.parse(import_node_fs.default.readFileSync(outputNewsDataPath, "utf8")) : [];
-    } catch {
-      previousItems = [];
-    }
+  let previousItems;
+  try {
+    previousItems = import_node_fs.default.existsSync(outputNewsDataPath) ? JSON.parse(import_node_fs.default.readFileSync(outputNewsDataPath, "utf8")) : [];
+  } catch {
+    previousItems = [];
   }
   const generatedNewsItems = assignFirstSeen(newsItems, previousItems, now);
   const serializableNewsItems = generatedNewsItems.map((item) => {
@@ -849,10 +842,6 @@ function writeGeneratedNewsArtifacts(options) {
   });
   (0, import_digest_bundle.writeDigestBundleArtifacts)({
     outputRoot,
-    digestBundlePath: outputDigestBundlePath,
-    indexMdPath: outputIndexMdPath,
-    llmsTxtPath: outputLlmsTxtPath,
-    robotsTxtPath: outputRobotsTxtPath,
     newsItems: serializableNewsItems,
     config,
     generatedAt: now,

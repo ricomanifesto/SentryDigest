@@ -31,11 +31,11 @@ import {
 } from "./current-grc-findings";
 import { assertGrcSyncContext, type GrcSyncContext } from "./grc-sync-context";
 import { isVirtualEventPromotion } from "./feed-content-policy";
+import { normalizeArticleUrl } from "./reporting-identity";
 import {
   NEWSLETTER_URL,
   PORTFOLIO_URL,
   SENTRYSEARCH_URL,
-  normalizeReportingUrl,
   reportingFragment,
   validateDigestBundle,
 } from "./digest-bundle";
@@ -500,7 +500,7 @@ function validateMarkdownTwin(
         return;
       }
       try {
-        const canonical = normalizeReportingUrl(article.link);
+        const canonical = normalizeArticleUrl(article.link);
         const fragment = reportingFragment(canonical);
         if (!indexMd.includes(canonical)) {
           fail(failures, `index.md is missing canonical link for item ${index + 1} (${canonical})`);
@@ -931,7 +931,6 @@ export function validateArtifacts(
         newsData: Array.isArray(newsData) ? newsData : null,
         config,
         feedInfo: feedInfoRecord,
-        siteOrigin: SITE_METADATA_CONTRACT.publicSiteUrl,
       }),
     );
   }
