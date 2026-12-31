@@ -150,11 +150,7 @@ export function classifyTrackedPath(relativePath: string): "include" | "exclude"
   return null;
 }
 
-export function assertPublicPath(
-  relativePath: string,
-  options?: { readonly allowedDotFiles?: ReadonlySet<string> },
-): void {
-  const allowedDotFiles = options?.allowedDotFiles;
+export function assertPublicPath(relativePath: string): void {
   const segments = relativePath.split("/");
   if (path.isAbsolute(relativePath) || relativePath.includes("\\") || /[\0\r\n]/.test(relativePath)) {
     fail(`${relativePath} is not a safe relative path`);
@@ -163,7 +159,7 @@ export function assertPublicPath(
     if (!segment || segment === "." || segment === "..") {
       fail(`${relativePath} escapes the artifact root`);
     }
-    if (segment.startsWith(".") && !allowedDotFiles?.has(relativePath)) {
+    if (segment.startsWith(".")) {
       fail(`${relativePath} is a dot path and must not be published`);
     }
     if (PRIVATE_NAMES.has(segment.toLowerCase())) {
@@ -982,8 +978,6 @@ export function readCurrentBuild(
     source_revision: string;
     inventory_digest: string;
     build: string;
-    file_count: number;
-    total_bytes: number;
   };
   if (pointer.site !== SITE || pointer.build !== `builds/${pointer.inventory_digest}`) {
     fail(`${pointerPath} does not describe a ${SITE} build`);
@@ -993,9 +987,6 @@ export function readCurrentBuild(
     site: pointer.site,
     sourceRevision: pointer.source_revision,
     inventoryDigest: pointer.inventory_digest,
-    fileCount: pointer.file_count,
-    totalBytes: pointer.total_bytes,
-    buildDir: pointer.build,
     artifactDir: path.join(buildDir, "artifact"),
     deployDir: path.join(buildDir, "deploy"),
   };

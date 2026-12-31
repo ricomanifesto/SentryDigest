@@ -93,9 +93,8 @@ test('public artifact path boundary conforms to portfolio-primitives path_cases'
     }
   }
 
-  // .nojekyll is permitted by default in publication artifact paths and when configured.
+  // .nojekyll is permitted by default in publication artifact paths only.
   assert.doesNotThrow(() => assertPublicArtifactPath('.nojekyll'));
-  assert.doesNotThrow(() => assertPublicPath('.nojekyll', { allowedDotFiles }));
   assert.throws(() => assertPublicPath('.nojekyll'));
   assert.throws(() => assertPublicArtifactPath('.nojekyll', { allowedDotFiles: new Set() }));
 });

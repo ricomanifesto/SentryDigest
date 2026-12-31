@@ -166,8 +166,7 @@ function classifyTrackedPath(relativePath) {
   }
   return null;
 }
-function assertPublicPath(relativePath, options) {
-  const allowedDotFiles = options?.allowedDotFiles;
+function assertPublicPath(relativePath) {
   const segments = relativePath.split("/");
   if (import_node_path.default.isAbsolute(relativePath) || relativePath.includes("\\") || /[\0\r\n]/.test(relativePath)) {
     fail(`${relativePath} is not a safe relative path`);
@@ -176,7 +175,7 @@ function assertPublicPath(relativePath, options) {
     if (!segment || segment === "." || segment === "..") {
       fail(`${relativePath} escapes the artifact root`);
     }
-    if (segment.startsWith(".") && !allowedDotFiles?.has(relativePath)) {
+    if (segment.startsWith(".")) {
       fail(`${relativePath} is a dot path and must not be published`);
     }
     if (PRIVATE_NAMES.has(segment.toLowerCase())) {
@@ -867,9 +866,6 @@ function readCurrentBuild(output, options = {}) {
     site: pointer.site,
     sourceRevision: pointer.source_revision,
     inventoryDigest: pointer.inventory_digest,
-    fileCount: pointer.file_count,
-    totalBytes: pointer.total_bytes,
-    buildDir: pointer.build,
     artifactDir: import_node_path.default.join(buildDir, "artifact"),
     deployDir: import_node_path.default.join(buildDir, "deploy")
   };
