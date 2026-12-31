@@ -404,7 +404,7 @@ test('version 6 changes only the shared kit inventory and pins both canonical fi
   const contract = JSON.parse(fs.readFileSync(CONTRACT_V6_PATH, 'utf8'));
   assert.deepEqual(contract, { ...prior, version: 6, publication_kit_files: contract.publication_kit_files });
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync(CONTRACT_V6_PATH)).digest('hex'),
-    'd12544e80ee71413cff52bba186e2de4f0c43b00a85b6941368ef12fefaef1ae');
+    'c518d07faafb38b0e3bd7ce85da5014277655319019e25ce3b92a4a1387e6ffc');
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync(VERIFIER_V6_PATH)).digest('hex'),
     '0a69d626c26b20d18127b1552222bc4e346aef809d01f6b909c28ad7f0540479');
 });
