@@ -17,17 +17,6 @@ export const ValidDateValueSchema = Schema.Union([
   Schema.check(Schema.makeFilter((value) => isValidDate(value))),
 );
 
-export const NewsArticleSchema = Schema.Struct({
-  title: Schema.NonEmptyString,
-  link: Schema.String.pipe(Schema.check(Schema.makeFilter((value) => isValidHttpUrl(value)))),
-  date: ValidDateValueSchema,
-  source: Schema.String.pipe(
-    Schema.check(Schema.makeFilter((value) => normalizeSourceName(value) !== null)),
-  ),
-  summary: Schema.optionalKey(Schema.String),
-  firstSeen: Schema.optionalKey(ValidDateValueSchema),
-});
-
 export type NewsArticle = {
   readonly title: string;
   readonly link: string;
@@ -37,8 +26,6 @@ export type NewsArticle = {
   readonly firstSeen?: string | Date;
   readonly id?: string;
 };
-
-export const NewsDataSchema = Schema.NonEmptyArray(NewsArticleSchema);
 
 const decodeValidDate = Schema.decodeUnknownResult(ValidDateValueSchema);
 

@@ -20,8 +20,6 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/news-data-contract.ts
 var news_data_contract_exports = {};
 __export(news_data_contract_exports, {
-  NewsArticleSchema: () => NewsArticleSchema,
-  NewsDataSchema: () => NewsDataSchema,
   ValidDateValueSchema: () => ValidDateValueSchema,
   assertNewsDataContract: () => assertNewsDataContract,
   collectNewsDataFailures: () => collectNewsDataFailures,
@@ -44,17 +42,6 @@ var ValidDateValueSchema = import_effect_runtime.Schema.Union([
 ]).pipe(
   import_effect_runtime.Schema.check(import_effect_runtime.Schema.makeFilter((value) => isValidDate(value)))
 );
-var NewsArticleSchema = import_effect_runtime.Schema.Struct({
-  title: import_effect_runtime.Schema.NonEmptyString,
-  link: import_effect_runtime.Schema.String.pipe(import_effect_runtime.Schema.check(import_effect_runtime.Schema.makeFilter((value) => (0, import_source_config_contract.isValidHttpUrl)(value)))),
-  date: ValidDateValueSchema,
-  source: import_effect_runtime.Schema.String.pipe(
-    import_effect_runtime.Schema.check(import_effect_runtime.Schema.makeFilter((value) => (0, import_source_config_contract.normalizeSourceName)(value) !== null))
-  ),
-  summary: import_effect_runtime.Schema.optionalKey(import_effect_runtime.Schema.String),
-  firstSeen: import_effect_runtime.Schema.optionalKey(ValidDateValueSchema)
-});
-var NewsDataSchema = import_effect_runtime.Schema.NonEmptyArray(NewsArticleSchema);
 var decodeValidDate = import_effect_runtime.Schema.decodeUnknownResult(ValidDateValueSchema);
 function collectNewsDataCollectionFailures(newsData, maxNewsItems) {
   const failures = [];
@@ -139,8 +126,6 @@ function assertNewsDataContract(newsData, enabledRssSources = [], maxNewsItems =
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  NewsArticleSchema,
-  NewsDataSchema,
   ValidDateValueSchema,
   assertNewsDataContract,
   collectNewsDataFailures,

@@ -123,50 +123,12 @@ export const IsoTimestampSchema = Schema.String.pipe(
   ),
 );
 
-export const PublicFeedUrlSchema = Schema.String.pipe(
-  Schema.check(
-    Schema.makeFilter((value) => {
-      try {
-        assertPublicFeedUrl(value);
-        return true;
-      } catch (error) {
-        return error instanceof Error ? error.message : "Feed destination must be a public http(s) URL";
-      }
-    }),
-  ),
-);
-
-export const EnabledRssSourceSchema = Schema.Struct({
-  name: Schema.String.pipe(
-    Schema.check(Schema.makeFilter((value) => normalizeSourceName(value) !== null)),
-  ),
-  url: PublicFeedUrlSchema,
-  enabled: Schema.Literal(true),
-  lastContributedAt: Schema.optionalKey(Schema.NullOr(IsoTimestampSchema)),
-});
 export type EnabledRssSource = {
   readonly name: string;
   readonly url: string;
   readonly enabled: true;
   lastContributedAt?: string | null;
 };
-
-export const SourceConfigSettingsSchema = Schema.Struct({
-  maxNewsItems: Schema.optionalKey(
-    Schema.Int.pipe(Schema.check(Schema.isGreaterThanOrEqualTo(1))),
-  ),
-  lastUpdated: Schema.optionalKey(Schema.String),
-});
-
-export const SourceConfigSchema = Schema.Struct({
-  sources: Schema.NonEmptyArray(Schema.Unknown),
-  settings: Schema.optionalKey(SourceConfigSettingsSchema),
-});
-
-export interface SourceConfigObject {
-  sources: Array<Record<string, unknown>>;
-  settings?: Record<string, unknown>;
-}
 
 export interface SourceConfigValidationResult {
   readonly enabledRssSources: EnabledRssSource[];

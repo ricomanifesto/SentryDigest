@@ -30,3 +30,16 @@ test('collectNewsDataFailures reports shared collection and item contract failur
   assert.match(failures.join('\n'), /must be newest-first/);
   assert.match(failures.join('\n'), /must match an enabled RSS source/);
 });
+
+test('collectNewsDataFailures rejects an empty title, a non-HTTP link and an invalid date', () => {
+  assert.deepEqual(
+    collectNewsDataFailures([
+      { title: '', link: 'ftp://example.com/advisory', date: 'not-a-date', source: 'Example Feed' },
+    ]),
+    [
+      'news-data.json item 1 must have a string title',
+      'news-data.json item 1 must have an http(s) link',
+      'news-data.json item 1 must have a valid date',
+    ],
+  );
+});

@@ -11,11 +11,6 @@ const test = require('node:test');
 
 const { Result, Schema, writeFileAtomicSync } = require('../scripts/effect-runtime');
 const {
-  EnabledRssSourceSchema,
-  PublicFeedUrlSchema,
-} = require('../scripts/source-config-contract');
-const { NewsArticleSchema } = require('../scripts/news-data-contract');
-const {
   ArchiveManifestSchema,
   FEED_INFO_CONTRACT,
   FeedInfoSchema,
@@ -83,52 +78,6 @@ function mockHttpSequence(t, responses, addresses = [{ address: '93.184.215.14',
 }
 
 test('Effect Schema contracts decode valid payloads and reject invalid shapes', () => {
-  assert.ok(Result.isSuccess(Schema.decodeUnknownResult(PublicFeedUrlSchema)('https://feeds.example.com/rss.xml')));
-  assert.ok(Result.isFailure(Schema.decodeUnknownResult(PublicFeedUrlSchema)('http://127.0.0.1/rss.xml')));
-  assert.ok(Result.isFailure(Schema.decodeUnknownResult(PublicFeedUrlSchema)('https://user:pass@example.com/rss.xml')));
-
-  assert.ok(
-    Result.isSuccess(
-      Schema.decodeUnknownResult(EnabledRssSourceSchema)({
-        name: 'Example Feed',
-        url: 'https://feeds.example.com/rss.xml',
-        enabled: true,
-        lastContributedAt: null,
-      }),
-    ),
-  );
-  assert.ok(
-    Result.isFailure(
-      Schema.decodeUnknownResult(EnabledRssSourceSchema)({
-        name: '   ',
-        url: 'https://feeds.example.com/rss.xml',
-        enabled: true,
-      }),
-    ),
-  );
-
-  assert.ok(
-    Result.isSuccess(
-      Schema.decodeUnknownResult(NewsArticleSchema)({
-        title: 'Security Advisory',
-        link: 'https://example.com/advisory',
-        date: '2026-11-23T12:00:00.000Z',
-        source: 'Example Feed',
-        summary: 'Summary text.',
-      }),
-    ),
-  );
-  assert.ok(
-    Result.isFailure(
-      Schema.decodeUnknownResult(NewsArticleSchema)({
-        title: '',
-        link: 'ftp://example.com/advisory',
-        date: 'not-a-date',
-        source: 'Example Feed',
-      }),
-    ),
-  );
-
   assert.ok(
     Result.isFailure(
       Schema.decodeUnknownResult(CurrentInsightFindingsSchema)({

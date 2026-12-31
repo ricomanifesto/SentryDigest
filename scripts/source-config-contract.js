@@ -31,11 +31,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var source_config_contract_exports = {};
 __export(source_config_contract_exports, {
   DEFAULT_MAX_NEWS_ITEMS: () => DEFAULT_MAX_NEWS_ITEMS,
-  EnabledRssSourceSchema: () => EnabledRssSourceSchema,
   IsoTimestampSchema: () => IsoTimestampSchema,
-  PublicFeedUrlSchema: () => PublicFeedUrlSchema,
-  SourceConfigSchema: () => SourceConfigSchema,
-  SourceConfigSettingsSchema: () => SourceConfigSettingsSchema,
   assertPublicFeedUrl: () => assertPublicFeedUrl,
   assertSourceConfigContract: () => assertSourceConfigContract,
   isPublicIpAddress: () => isPublicIpAddress,
@@ -146,36 +142,6 @@ var IsoTimestampSchema = import_effect_runtime.Schema.String.pipe(
     })
   )
 );
-var PublicFeedUrlSchema = import_effect_runtime.Schema.String.pipe(
-  import_effect_runtime.Schema.check(
-    import_effect_runtime.Schema.makeFilter((value) => {
-      try {
-        assertPublicFeedUrl(value);
-        return true;
-      } catch (error) {
-        return error instanceof Error ? error.message : "Feed destination must be a public http(s) URL";
-      }
-    })
-  )
-);
-var EnabledRssSourceSchema = import_effect_runtime.Schema.Struct({
-  name: import_effect_runtime.Schema.String.pipe(
-    import_effect_runtime.Schema.check(import_effect_runtime.Schema.makeFilter((value) => normalizeSourceName(value) !== null))
-  ),
-  url: PublicFeedUrlSchema,
-  enabled: import_effect_runtime.Schema.Literal(true),
-  lastContributedAt: import_effect_runtime.Schema.optionalKey(import_effect_runtime.Schema.NullOr(IsoTimestampSchema))
-});
-var SourceConfigSettingsSchema = import_effect_runtime.Schema.Struct({
-  maxNewsItems: import_effect_runtime.Schema.optionalKey(
-    import_effect_runtime.Schema.Int.pipe(import_effect_runtime.Schema.check(import_effect_runtime.Schema.isGreaterThanOrEqualTo(1)))
-  ),
-  lastUpdated: import_effect_runtime.Schema.optionalKey(import_effect_runtime.Schema.String)
-});
-var SourceConfigSchema = import_effect_runtime.Schema.Struct({
-  sources: import_effect_runtime.Schema.NonEmptyArray(import_effect_runtime.Schema.Unknown),
-  settings: import_effect_runtime.Schema.optionalKey(SourceConfigSettingsSchema)
-});
 var decodeIsoTimestamp = import_effect_runtime.Schema.decodeUnknownResult(IsoTimestampSchema);
 var decodePositiveInt = import_effect_runtime.Schema.decodeUnknownResult(
   import_effect_runtime.Schema.Int.pipe(import_effect_runtime.Schema.check(import_effect_runtime.Schema.isGreaterThanOrEqualTo(1)))
@@ -298,11 +264,7 @@ function assertSourceConfigContract(config) {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   DEFAULT_MAX_NEWS_ITEMS,
-  EnabledRssSourceSchema,
   IsoTimestampSchema,
-  PublicFeedUrlSchema,
-  SourceConfigSchema,
-  SourceConfigSettingsSchema,
   assertPublicFeedUrl,
   assertSourceConfigContract,
   isPublicIpAddress,

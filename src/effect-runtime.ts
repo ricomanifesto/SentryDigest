@@ -3,13 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   Cause,
-  Clock,
-  Context,
   Duration,
   Effect,
   Exit,
   Fiber,
-  Layer,
   Predicate,
   Result,
   Schedule,
@@ -18,27 +15,15 @@ import {
 
 export {
   Cause,
-  Clock,
-  Context,
   Duration,
   Effect,
   Exit,
   Fiber,
-  Layer,
   Predicate,
   Result,
   Schedule,
   Schema,
 };
-
-export class ContractValidationError extends Schema.TaggedError<ContractValidationError>()(
-  "ContractValidationError",
-  {
-    contract: Schema.String,
-    failures: Schema.Array(Schema.String),
-    message: Schema.String,
-  },
-) {}
 
 export class AtomicWriteError extends Schema.TaggedError<AtomicWriteError>()(
   "AtomicWriteError",
@@ -322,24 +307,6 @@ export const writeFileAtomicEffect = Effect.fnUntraced(function* (
     }),
   );
 });
-
-export class AtomicFileSystem extends Context.Service<
-  AtomicFileSystem,
-  {
-    readonly writeAtomic: (
-      filePath: string,
-      content: string | NodeJS.ArrayBufferView,
-      options?: { readonly fsyncDir?: boolean },
-    ) => Effect.Effect<void, AtomicWriteError>;
-  }
->()("sentrydigest/AtomicFileSystem") {
-  static readonly layer = Layer.succeed(
-    AtomicFileSystem,
-    AtomicFileSystem.of({
-      writeAtomic: writeFileAtomicEffect,
-    }),
-  );
-}
 
 export function writeFileAtomicSync(
   filePath: string,
