@@ -22,7 +22,8 @@ import {
 import { isVirtualEventPromotion, normalizeFeedText } from "./feed-content-policy";
 import "./feed-item-text";
 import { normalizeArticleUrl } from "./reporting-identity";
-import { generateHTML, type RenderableArticle } from "./render-news-html";
+import { generateHTML } from "./render-news-html";
+import { type RenderableArticle } from "./article-facets";
 import { assertNewsDataContract } from "./news-data-contract";
 import {
   assertPublicFeedUrl,

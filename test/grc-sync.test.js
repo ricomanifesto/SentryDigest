@@ -18,11 +18,8 @@ const {
   loadGrcSyncContext,
 } = require('../scripts/grc-sync-context');
 const { syncCurrentGrcFindings } = require('../scripts/sync-grc-findings');
-const {
-  collectOperatorLanes,
-  deriveHandoffCues,
-  generateHTML,
-} = require('../scripts/render-news-html');
+const { collectOperatorLanes, deriveHandoffCues } = require('../scripts/article-facets');
+const { generateHTML } = require('../scripts/render-news-html');
 const { articleFragment } = require('../scripts/reporting-identity');
 const {
   validateArtifacts,
@@ -414,7 +411,7 @@ test('render-news-html grounds GRC handoff cues by reporting fragment only when 
 
   const activeHtml = generateHTML([neutralArticle, keywordArticle], {
     generatedAt,
-    currentGrcFindings: MANIFEST,
+    currentGrcFragments: getCurrentGrcFragments(MANIFEST, generatedAt),
     grcSyncContext: {
       schema_version: 1,
       mode: 'current',
@@ -477,7 +474,7 @@ test('render-news-html grounds GRC handoff cues by reporting fragment only when 
         };
     const fallbackHtml = generateHTML([neutralArticle, keywordArticle], {
       generatedAt,
-      currentGrcFindings: MANIFEST,
+      currentGrcFragments: getCurrentGrcFragments(MANIFEST, generatedAt),
       grcSyncContext,
     });
     const $fallback = cheerio.load(fallbackHtml);
@@ -600,7 +597,7 @@ test('validateArtifacts validates grcinsight-context.json, grcinsight-findings.j
       sourceHealth,
       currentInsightCves: new Set(),
       insightContext,
-      currentGrcFindings: MANIFEST,
+      currentGrcFragments: getCurrentGrcFragments(MANIFEST, generatedAt),
       grcSyncContext: grcContext,
     }),
   );

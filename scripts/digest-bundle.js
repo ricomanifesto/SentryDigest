@@ -61,7 +61,7 @@ var import_feed_content_policy = require("./feed-content-policy");
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
 var import_public_site = require("./public-site");
 var import_reporting_identity = require("./reporting-identity");
-var import_render_news_html = require("./render-news-html");
+var import_article_facets = require("./article-facets");
 var import_source_health = require("./source-health");
 var import_current_insight_findings = require("./current-insight-findings");
 var import_insight_sync_context = require("./insight-sync-context");
@@ -149,14 +149,14 @@ function sentrydigestItemUrl(siteOrigin, issueDate, articleUrl) {
   return `${sentrydigestIssueUrl(siteOrigin, issueDate)}${reportingFragment(articleUrl)}`;
 }
 function extractCanonicalCves(article) {
-  return (0, import_render_news_html.extractArticleCves)({
+  return (0, import_article_facets.extractArticleCves)({
     title: import_effect_runtime.Predicate.isString(article?.title) ? article.title : "",
     summary: import_effect_runtime.Predicate.isString(article?.summary) ? article.summary : "",
     link: import_effect_runtime.Predicate.isString(article?.link) ? article.link : ""
   });
 }
 function deriveItemCategories(article) {
-  const facets = (0, import_render_news_html.deriveArticleFacets)(article);
+  const facets = (0, import_article_facets.deriveArticleFacets)(article);
   return Array.from(new Set(facets.tags.filter((tag) => Boolean(tag && tag.trim())))).sort(compareAscii);
 }
 function computeSourceHealthSummary(newsItems, config, feedInfo) {
@@ -664,8 +664,8 @@ function renderMarkdownTwin(options) {
       source: item.source_name,
       date: item.published_at
     };
-    const facets = (0, import_render_news_html.deriveArticleFacets)(articleForFacets);
-    const cues = (0, import_render_news_html.deriveHandoffCues)(articleForFacets, effectiveGrcFragments);
+    const facets = (0, import_article_facets.deriveArticleFacets)(articleForFacets);
+    const cues = (0, import_article_facets.deriveHandoffCues)(articleForFacets, effectiveGrcFragments);
     const handoffLinks = [];
     const hasInsightCue = cues.some((cue) => cue.startsWith("SentryInsight"));
     if (hasInsightCue) {
@@ -676,8 +676,8 @@ function renderMarkdownTwin(options) {
         handoffLinks.push(`[SentryInsight (${label})](${(0, import_current_insight_findings.insightEditionHref)(destination, editions)})`);
       } else {
         const insightCue = cues.find((cue) => cue.startsWith("SentryInsight"));
-        const destination = (0, import_render_news_html.getHandoffDestination)(insightCue, articleForFacets, knownInsightCves) || import_current_insight_findings.INSIGHT_REPORT_URL;
-        const label = (0, import_render_news_html.describeHandoffDestination)(destination, knownInsightCves, {
+        const destination = (0, import_article_facets.getHandoffDestination)(insightCue, articleForFacets, knownInsightCves) || import_current_insight_findings.INSIGHT_REPORT_URL;
+        const label = (0, import_article_facets.describeHandoffDestination)(destination, knownInsightCves, {
           cue: insightCue,
           article: articleForFacets,
           currentGrcFragments: effectiveGrcFragments
@@ -687,7 +687,7 @@ function renderMarkdownTwin(options) {
     }
     const hasGrcCue = cues.includes("GRCInsight: governance watch");
     if (hasGrcCue) {
-      const grounded = (0, import_render_news_html.isGrcCitedArticle)(articleForFacets, effectiveGrcFragments);
+      const grounded = (0, import_article_facets.isGrcCitedArticle)(articleForFacets, effectiveGrcFragments);
       const label = grounded ? "cited in current report" : "general report";
       handoffLinks.push(`[GRCInsight (${label})](${import_current_grc_findings.GRC_REPORT_URL})`);
     }

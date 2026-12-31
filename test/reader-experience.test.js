@@ -10,10 +10,8 @@ const {
   assignFirstSeen,
   normalizeFeedText,
 } = require('../scripts/fetch-news');
-const {
-  deriveArticleFacets,
-  generateHTML,
-} = require('../scripts/render-news-html');
+const { deriveArticleFacets } = require('../scripts/article-facets');
+const { generateHTML } = require('../scripts/render-news-html');
 const {
   renderArchiveIndex,
 } = require('../scripts/digest-archive');

@@ -25,7 +25,6 @@ __export(article_facets_exports, {
   collectFacetFilterOptions: () => collectFacetFilterOptions,
   collectHandoffCueLegend: () => collectHandoffCueLegend,
   collectOperatorLanes: () => collectOperatorLanes,
-  collectSourceCoverage: () => collectSourceCoverage,
   collectSourceSignalLegend: () => collectSourceSignalLegend,
   deriveAgeBucket: () => deriveAgeBucket,
   deriveArticleFacets: () => deriveArticleFacets,
@@ -141,9 +140,6 @@ var HANDOFF_CUE_ORDER = HANDOFF_CUE_RULES.map((rule) => rule.label).concat("Sent
 var HANDOFF_CUE_DETAILS = import_generated_artifact_contracts.DIGEST_LEGEND_CONTRACT.handoffCueDetails;
 var INVALID_FEED_DATE_FALLBACK_TIME = (/* @__PURE__ */ new Date("1970-01-01T00:00:00.000Z")).getTime();
 var OPERATOR_LANE_RULES = import_generated_artifact_contracts.OPERATOR_LANE_CONTRACT.lanes;
-function matchesRule(text, rule) {
-  return rule.pattern.test(text);
-}
 function deriveSeverity(text, tags) {
   const criticalPattern = /\b(ransomware|zero-day|0-day|actively exploited|active exploitation|in the wild|critical bug|critical vulnerability|critical vulnerabilities|data breach|data[- ]theft|mass compromise|breach)\b/i;
   if (criticalPattern.test(text) || tags.includes("Ransomware") || tags.includes("Data Breach")) {
@@ -180,10 +176,10 @@ function computeArticleFacets(article) {
   const safeLink = safeArticleLink(article.link);
   const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
   const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
-  const matchedTags = TOPIC_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label);
+  const matchedTags = TOPIC_RULES.filter((rule) => rule.pattern.test(text)).map((rule) => rule.label);
   const tags = matchedTags.length > 4 && matchedTags.includes("AI Security") && !matchedTags.slice(0, 4).includes("AI Security") ? [...matchedTags.slice(0, 3), "AI Security"] : matchedTags.slice(0, 4);
-  const vendors = VENDOR_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label).slice(0, 3);
-  const sourceSignal = SOURCE_SIGNAL_RULES.find((rule) => matchesRule(`${article.source || ""} ${host}`, rule))?.label || "General source";
+  const vendors = VENDOR_RULES.filter((rule) => rule.pattern.test(text)).map((rule) => rule.label).slice(0, 3);
+  const sourceSignal = SOURCE_SIGNAL_RULES.find((rule) => rule.pattern.test(`${article.source || ""} ${host}`))?.label || "General source";
   const severity = deriveSeverity(text, matchedTags);
   return {
     severity,
@@ -222,7 +218,7 @@ function deriveHandoffCues(article, currentGrcFragments = null) {
   const facets = deriveArticleFacets(article);
   const groundedGrc = isGrcCitedArticle(article, currentGrcFragments);
   const cues = HANDOFF_CUE_RULES.filter(
-    (rule) => rule.matches({ article, facets, text }) || groundedGrc && rule.label === GRC_HANDOFF_CUE
+    (rule) => rule.matches({ facets, text }) || groundedGrc && rule.label === GRC_HANDOFF_CUE
   ).map((rule) => rule.label);
   return cues.length > 0 ? cues : ["SentryInsight: monitor"];
 }
@@ -307,22 +303,6 @@ function collectFacetFilterOptions(newsItems, generatedAt = /* @__PURE__ */ new 
     handoffCues: HANDOFF_CUE_ORDER
   };
 }
-function collectSourceCoverage(newsItems, sourceNames = []) {
-  const counts = /* @__PURE__ */ new Map();
-  sourceNames.forEach((source) => {
-    if (source) {
-      counts.set(source, 0);
-    }
-  });
-  newsItems.forEach((article) => {
-    if (!(0, import_effect_runtime.isPlainObject)(article)) {
-      return;
-    }
-    const source = import_effect_runtime.Predicate.isString(article.source) && article.source ? article.source : "Unknown source";
-    counts.set(source, (counts.get(source) || 0) + 1);
-  });
-  return Array.from(counts.entries()).map(([source, count]) => ({ source, count })).sort((left, right) => right.count - left.count || left.source.localeCompare(right.source));
-}
 function collectSourceSignalLegend(newsItems) {
   const presentSignals = new Set(newsItems.map((article) => deriveArticleFacets(article).sourceSignal));
   const signalOrder = SOURCE_SIGNAL_RULES.map((rule) => rule.label).concat("General source");
@@ -364,7 +344,6 @@ function collectOperatorLanes(newsItems, currentInsightCves = null, currentGrcFr
   collectFacetFilterOptions,
   collectHandoffCueLegend,
   collectOperatorLanes,
-  collectSourceCoverage,
   collectSourceSignalLegend,
   deriveAgeBucket,
   deriveArticleFacets,

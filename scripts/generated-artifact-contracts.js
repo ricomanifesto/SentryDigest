@@ -78,17 +78,13 @@ var DIGEST_LEGEND_CONTRACT = Object.freeze({
 });
 var HANDOFF_DESTINATION_CONTRACT = Object.freeze({
   cveContextCue: "SentryInsight: incident watch",
-  cveFragmentPattern: "#cve-YYYY-NNNN",
   destinations: Object.freeze({
     "SentryInsight: incident watch": INSIGHT_ROOT,
     "SentryInsight: vuln triage": INSIGHT_ROOT,
     "SentryInsight: vendor watch": INSIGHT_ROOT,
     "GRCInsight: governance watch": GRC_ROOT,
     "SentryInsight: monitor": INSIGHT_ROOT
-  }),
-  cardLinkSelector: "a.handoff-cue",
-  laneLinkSelector: "a[data-lane-destination]",
-  legendLinkSelector: "a.handoff-cue-legend-chip"
+  })
 });
 var DASHBOARD_RSS_LINK_CONTRACT = Object.freeze({
   feedHref: "./feed.xml",
@@ -176,9 +172,7 @@ var PRIOR_COVERAGE_CONTRACT = Object.freeze({
   ariaLabel: "Earlier related coverage (30d)",
   headingText: "Earlier related coverage (30d)",
   sectionSelector: "section.prior-coverage",
-  itemSelector: "li.prior-coverage-item",
   linkSelector: "a.prior-coverage-link",
-  metaSelector: ".prior-coverage-meta",
   basisAttribute: "data-connection-basis",
   daysApartAttribute: "data-days-apart",
   targetIssueAttribute: "data-target-issue"
@@ -274,9 +268,8 @@ var ArchiveManifestSchema = import_effect_runtime.Schema.Union([
   ArchiveManifestV1Schema,
   ArchiveManifestV2Schema
 ]);
-function formatSourceShortcutStatus(label, count, options = {}) {
-  const articleLabel = options.filtered ? count === 1 ? "filtered article" : "filtered articles" : count === 1 ? "article" : "articles";
-  return `${label} (${count} ${articleLabel})`;
+function formatSourceShortcutStatus(label, count) {
+  return `${label} (${count} ${count === 1 ? "article" : "articles"})`;
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

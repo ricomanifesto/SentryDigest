@@ -52,6 +52,7 @@ var import_effect_runtime = require("./effect-runtime");
 var import_reporting_identity = require("./reporting-identity");
 var import_insight_sync_context = require("./insight-sync-context");
 var import_render_news_html = require("./render-news-html");
+var import_article_facets = require("./article-facets");
 var import_feed_content_policy = require("./feed-content-policy");
 var import_public_site = require("./public-site");
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
@@ -400,7 +401,7 @@ function writeDigestArchive(options) {
   const editions = { ...previous.schema_version === 2 && previous.insight_editions };
   const current = (0, import_insight_sync_context.currentInsightEditions)(validatedInsightContext, options.currentInsightCves);
   for (const article of articles) {
-    const [cve] = (0, import_render_news_html.extractArticleCves)(article);
+    const [cve] = (0, import_article_facets.extractArticleCves)(article);
     if (cve && current[cve]) editions[cve] ??= current[cve];
   }
   const manifest = {

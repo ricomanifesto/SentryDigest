@@ -21,8 +21,9 @@ const {
   collectOperatorLanes,
   deriveArticleFacets,
   deriveAgeBucket,
-  generateHTML,
-} = require('../scripts/render-news-html');
+} = require('../scripts/article-facets');
+const { generateHTML } = require('../scripts/render-news-html');
+const { collectSourceHealth } = require('../scripts/source-health');
 const {
   SOURCE_COVERAGE_CONTRACT,
 } = require('../scripts/generated-artifact-contracts');
@@ -811,7 +812,7 @@ test('generateHTML renders escaped source coverage and RSS clarity', () => {
 });
 
 test('generateHTML keeps non-contributing feeds visible as inert health metadata', () => {
-  const html = generateHTML([
+  const newsItems = [
     {
       title: 'First story',
       link: 'https://example.com/first',
@@ -819,9 +820,10 @@ test('generateHTML keeps non-contributing feeds visible as inert health metadata
       source: 'Example <Security>',
       summary: 'Story one.',
     },
-  ], {
+  ];
+  const html = generateHTML(newsItems, {
     generatedAt: new Date('2026-06-17T18:00:00.000Z'),
-    sourceNames: ['Quiet <Feed>', 'Example <Security>'],
+    sourceHealth: collectSourceHealth(newsItems, ['Quiet <Feed>', 'Example <Security>']),
   });
 
   assert.ok(html.includes(`<button class="source-count" type="button" ${SOURCE_COVERAGE_CONTRACT.buttonDataAttribute}="Example &lt;Security&gt;" aria-label="Filter to Example &lt;Security&gt; source, 1 article" aria-pressed="false">Example &lt;Security&gt; <strong>1</strong></button>`));

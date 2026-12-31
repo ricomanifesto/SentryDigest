@@ -9,12 +9,8 @@ import {
   loadInsightSyncContext,
   type InsightSyncContext,
 } from "./insight-sync-context";
-import {
-  generateHTML,
-  extractArticleCves,
-  type ArchiveIssueSummary,
-  type RenderableArticle,
-} from "./render-news-html";
+import { generateHTML, type ArchiveIssueSummary } from "./render-news-html";
+import { extractArticleCves, type RenderableArticle } from "./article-facets";
 import { assertNoVirtualEventPromotions } from "./feed-content-policy";
 import { emittedOrigin } from "./public-site";
 import {

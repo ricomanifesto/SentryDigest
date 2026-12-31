@@ -29,7 +29,6 @@ import {
 } from "./source-health";
 import { articleFragment } from "./reporting-identity";
 import { INSIGHT_REPORT_URL, insightEditionHref, type InsightEditions } from "./current-insight-findings";
-import { getCurrentGrcFragments, type CurrentGrcFindings } from "./current-grc-findings";
 import { assertNoVirtualEventPromotions } from "./feed-content-policy";
 import { currentInsightEditions, type InsightSyncContext } from "./insight-sync-context";
 import type { GrcSyncContext } from "./grc-sync-context";
@@ -52,26 +51,6 @@ import {
 } from "./article-facets";
 import { renderReaderScript, renderThemeScript } from "./render-reader-script";
 
-export {
-  type RenderableArticle,
-  type ArticleFacets,
-  type AgeBucket,
-  type FacetFilterOptions,
-  type SourceCoverageItem,
-  type OperatorLane,
-  safeArticleLink,
-  deriveArticleFacets,
-  isGrcCitedArticle,
-  deriveHandoffCues,
-  extractArticleCves,
-  getHandoffDestination,
-  describeHandoffDestination,
-  deriveAgeBucket,
-  collectFacetFilterOptions,
-  collectSourceCoverage,
-  collectOperatorLanes,
-} from "./article-facets";
-
 export interface ArchiveIssueSummary {
   readonly issue_date: string;
   readonly article_count: number;
@@ -88,11 +67,9 @@ export type DigestView =
 export interface GenerateHtmlOptions {
   readonly view?: DigestView;
   readonly generatedAt?: Date | string | number;
-  readonly sourceNames?: ReadonlyArray<string>;
   readonly sourceHealth?: ReadonlyArray<SourceHealthEntry>;
   readonly currentInsightCves?: Iterable<string> | null;
   readonly currentGrcFragments?: Iterable<string> | null;
-  readonly currentGrcFindings?: CurrentGrcFindings | null;
   readonly retainedIssueDates?: ReadonlyArray<string>;
   readonly insightContext?: InsightSyncContext | null;
   readonly grcSyncContext?: GrcSyncContext | null;
@@ -418,11 +395,6 @@ function getSummaryParts(summary: string): { preview: string; remainder: string 
   };
 }
 
-export function getSummaryPreview(summary: string): string {
-  const parts = getSummaryParts(summary);
-  return parts ? `${parts.preview}...` : summary;
-}
-
 const articleDateFormat = new Intl.DateTimeFormat("en-US", {
   month: "long",
   day: "numeric",
@@ -601,26 +573,17 @@ function renderExploitationSignals(
     </section>`;
 }
 
-export function renderArticleCard(
+function renderArticleCardForView(
   article: RenderableArticle,
-  index = 0,
-  generatedAt: Date | string | number = new Date(),
+  index: number,
+  generatedAt: Date | string | number,
   options: {
     readonly currentInsightCves?: Iterable<string> | null;
     readonly currentGrcFragments?: Iterable<string> | null;
     readonly showSourceSignal?: boolean;
     readonly retained?: boolean;
     readonly priorConnections?: ReadonlyArray<ReportingConnection>;
-  } = {},
-): string {
-  return renderArticleCardForView(article, index, generatedAt, options, undefined, {});
-}
-
-function renderArticleCardForView(
-  article: RenderableArticle,
-  index: number,
-  generatedAt: Date | string | number,
-  options: NonNullable<Parameters<typeof renderArticleCard>[3]>,
+  },
   issueDate?: string,
   editions?: InsightEditions,
 ): string {
@@ -909,8 +872,6 @@ function renderArchiveIndexSection(issues: ReadonlyArray<ArchiveIssueSummary>): 
 
 /**
  * Shared reader for the rolling digest, a retained issue, or the issue index.
- * options.view: { kind: 'current' } | { kind: 'issue', issueDate: string }
- *   | { kind: 'archive', issues: Array<ArchiveIssueSummary> }
  * Retained callers supply the manifest generation time; no article data is fetched.
  */
 export function generateHTML(
@@ -941,19 +902,12 @@ export function generateHTML(
     : archiveIndex
       ? "SentryDigest · retained daily context"
       : `${ISSUE_TRAIL_CONTRACT.cadenceHours}-hour security feed triage · source health & report handoffs`;
-  const issueList = archiveIndex
-    ? renderArchiveIndexSection(view.issues)
-    : "";
-  const sourceNames = Array.isArray(options.sourceNames) ? options.sourceNames : [];
   const uniqueSources = Array.from(
     new Set(newsItems.map((article) => article.source || "").filter(Boolean)),
   );
   const sourceHealth = Array.isArray(options.sourceHealth)
     ? options.sourceHealth
-    : collectSourceHealth(
-        newsItems,
-        sourceNames.length > 0 ? sourceNames : uniqueSources,
-      );
+    : collectSourceHealth(newsItems, uniqueSources);
   const totalItems = newsItems.length;
   const filterOptions = collectFacetFilterOptions(newsItems, generatedAt);
   const sourceOptions = renderSelectOptions(uniqueSources);
@@ -974,11 +928,7 @@ export function generateHTML(
     || options.grcSyncContext?.mode === "stale";
   const currentGrcFragments: Set<string> | null = grcSyncInactive
     ? null
-    : options.currentGrcFragments !== undefined
-      ? toFragmentSet(options.currentGrcFragments)
-      : options.currentGrcFindings
-        ? getCurrentGrcFragments(options.currentGrcFindings, generatedAt)
-        : null;
+    : toFragmentSet(options.currentGrcFragments);
   const editions = retained
     ? view.insightEditions
     : currentInsightEditions(options.insightContext, currentInsightCves);
@@ -1361,7 +1311,7 @@ export function generateHTML(
   </header>
 
   <main class="container">
-    ${archiveIndex ? issueList : `<div class="issue-dateline">
+    ${archiveIndex ? renderArchiveIndexSection(view.issues) : `<div class="issue-dateline">
       ${issueStrip}
       ${issueTrail}
     </div>${insightContext ? `\n    ${insightContext}` : ""}

@@ -20,9 +20,9 @@ import {
   getHandoffDestination,
   describeHandoffDestination,
   isGrcCitedArticle,
-  renderInsightContext,
   type RenderableArticle,
-} from "./render-news-html";
+} from "./article-facets";
+import { renderInsightContext } from "./render-news-html";
 import { type EnabledRssSource } from "./source-config-contract";
 import { isValidDate } from "./news-data-contract";
 import { collectSourceHealth, describeSourceHealth } from "./source-health";

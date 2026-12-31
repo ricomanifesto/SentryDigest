@@ -3,7 +3,8 @@ import path from "node:path";
 import { writeFileAtomicSync } from "./effect-runtime";
 import { assertSourceConfigContract } from "./source-config-contract";
 import { generateRSSFeed } from "./generate-rss";
-import { generateHTML, type RenderableArticle } from "./render-news-html";
+import { generateHTML } from "./render-news-html";
+import { type RenderableArticle } from "./article-facets";
 import {
   listDigestIssueDates,
   renderArchivePage,

@@ -47,6 +47,7 @@ module.exports = __toCommonJS(validate_dashboard_exports);
 var cheerio = __toESM(require("cheerio"));
 var import_effect_runtime = require("./effect-runtime");
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
+var import_article_facets = require("./article-facets");
 var import_render_news_html = require("./render-news-html");
 var import_news_data_contract = require("./news-data-contract");
 var import_source_health = require("./source-health");
@@ -127,7 +128,7 @@ function getExpectedDigestLegendEntries(newsData) {
     if (!(0, import_effect_runtime.isPlainObject)(article)) {
       return;
     }
-    const sourceSignal = (0, import_render_news_html.deriveArticleFacets)(article).sourceSignal;
+    const sourceSignal = (0, import_article_facets.deriveArticleFacets)(article).sourceSignal;
     const sourceSignalDetail = import_generated_artifact_contracts.DIGEST_LEGEND_CONTRACT.sourceSignalDetails[sourceSignal];
     if (sourceSignalDetail) {
       sourceSignals.set(sourceSignal, sourceSignalDetail);
@@ -199,7 +200,7 @@ function validateOperatorLaneContract(indexHtml, newsData, failures, currentInsi
   const validArticles = newsData.filter(
     (article) => (0, import_effect_runtime.isPlainObject)(article)
   );
-  const expectedLanes = (0, import_render_news_html.collectOperatorLanes)(validArticles, currentInsightCves, currentGrcFragments);
+  const expectedLanes = (0, import_article_facets.collectOperatorLanes)(validArticles, currentInsightCves, currentGrcFragments);
   const shouldRenderLanes = expectedLanes.length > 0;
   const $ = cheerio.load(indexHtml);
   const section = $(import_generated_artifact_contracts.OPERATOR_LANE_CONTRACT.sectionSelector).first();
@@ -495,12 +496,12 @@ function validateReaderExperience(indexHtml, newsData = [], failures = [], optio
     card.find(".handoff-cue").each((cueIndex, element) => {
       const cue = $(element).attr("data-handoff-cue") || $(element).text().trim();
       cardCues.add(cue);
-      const destination = (0, import_render_news_html.getHandoffDestination)(
+      const destination = (0, import_article_facets.getHandoffDestination)(
         cue,
         articleRecord,
         options.currentInsightCves
       );
-      const expectedLabel = `${cue} · ${(0, import_render_news_html.describeHandoffDestination)(destination, options.currentInsightCves, {
+      const expectedLabel = `${cue} · ${(0, import_article_facets.describeHandoffDestination)(destination, options.currentInsightCves, {
         cue,
         article: articleRecord,
         currentGrcFragments: effectiveGrcFragments
@@ -515,7 +516,7 @@ function validateReaderExperience(indexHtml, newsData = [], failures = [], optio
         destination
       );
     });
-    if ((0, import_render_news_html.isGrcCitedArticle)(articleRecord, effectiveGrcFragments) && !cardCues.has("GRCInsight: governance watch")) {
+    if ((0, import_article_facets.isGrcCitedArticle)(articleRecord, effectiveGrcFragments) && !cardCues.has("GRCInsight: governance watch")) {
       (0, import_artifact_inspection.fail)(failures, `card ${cardIndex + 1} cited in current GRCInsight findings must include the GRCInsight governance handoff cue`);
     }
   });
@@ -524,7 +525,7 @@ function validateReaderExperience(indexHtml, newsData = [], failures = [], optio
     validateHandoffLink(element, cue, `legend handoff cue ${index + 1}`);
   });
   const expectedLaneDestinations = new Map(
-    (0, import_render_news_html.collectOperatorLanes)(
+    (0, import_article_facets.collectOperatorLanes)(
       newsData.filter((article) => (0, import_effect_runtime.isPlainObject)(article)),
       options.currentInsightCves,
       effectiveGrcFragments

@@ -13,7 +13,7 @@ import {
   getHandoffDestination,
   isGrcCitedArticle,
   type RenderableArticle,
-} from "./render-news-html";
+} from "./article-facets";
 import {
   collectSourceHealth,
   describeSourceHealth,

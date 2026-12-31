@@ -5,7 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 const cheerio = require('cheerio');
 const { renderArchivePage, renderArchiveIndex, refreshArchivePresentation, writeArchiveIndex, summarizeArchiveIssue } = require('../scripts/digest-archive');
-const { generateHTML, renderArticleCard } = require('../scripts/render-news-html');
+const { generateHTML } = require('../scripts/render-news-html');
 const { articleFragment } = require('../scripts/reporting-identity');
 
 const { emittedOrigin } = require('../scripts/public-site');
@@ -84,11 +84,6 @@ test('only verified issue and CVE pairs link cards and lanes to the dated report
   };
   checkLinks(renderArchivePage(repeated), 'CVE-2026-131524', `${origin}reports/2026-12-16.html`);
   checkLinks(renderArchivePage({ ...repeated, issue_date: '2026-12-17' }), 'CVE-2026-131524', origin);
-
-  const $ = cheerio.load(renderArticleCard(issue.articles[0], 0, issue.generated_at, {
-    retained: false, issueDate: '2026-08-13',
-  }));
-  assert.equal($('.handoff-cue[data-handoff-cue="SentryInsight: incident watch"]').attr('href'), origin);
 });
 
 test('archive index shares brand and theme with static issue links', () => {

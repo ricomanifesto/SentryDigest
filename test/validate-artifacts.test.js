@@ -769,7 +769,6 @@ test('validateArtifacts rejects JSON-LD missing canonical author @id or drifted 
   ];
   const baseHtml = generateHTML(sampleItems, {
     generatedAt: new Date('2026-06-17T18:30:00.000Z'),
-    sourceNames: ['Example Security'],
   });
 
   const missingIdHtml = baseHtml.replace(`"@id":"${SITE_METADATA_CONTRACT.authorId}",`, '');
@@ -801,7 +800,6 @@ test('validateArtifacts rejects missing canonical site metadata', () => {
     },
   ], {
     generatedAt: new Date('2026-06-17T18:30:00.000Z'),
-    sourceNames: ['Example Security'],
   }).replace(`<link rel="canonical" href="${SITE_METADATA_CONTRACT.publicSiteUrl}">`, '');
   const repoRoot = createFixture({ indexHtml: generatedHtml });
 
@@ -1231,7 +1229,6 @@ test('validateArtifacts rejects generated operator lane drift', () => {
   ];
   const generatedHtml = generateHTML(newsData, {
     generatedAt: new Date('2026-06-17T18:30:00.000Z'),
-    sourceNames: ['Example Security'],
   });
   const staleHtml = generatedHtml
     .replace(
@@ -1834,7 +1831,6 @@ test('validateArtifacts caches passing archive issues outside repoRoot and catch
     newsData,
     indexHtml: generateHTML(newsData, {
       generatedAt: new Date(lastUpdated),
-      sourceNames: ['Example Security'],
       retainedIssueDates: ['2026-06-16', '2026-06-17'],
       currentInsightCves: ['CVE-2026-1234'],
     }),

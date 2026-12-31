@@ -20,23 +20,10 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/render-news-html.ts
 var render_news_html_exports = {};
 __export(render_news_html_exports, {
-  collectFacetFilterOptions: () => import_article_facets2.collectFacetFilterOptions,
-  collectOperatorLanes: () => import_article_facets2.collectOperatorLanes,
-  collectSourceCoverage: () => import_article_facets2.collectSourceCoverage,
-  deriveAgeBucket: () => import_article_facets2.deriveAgeBucket,
-  deriveArticleFacets: () => import_article_facets2.deriveArticleFacets,
-  deriveHandoffCues: () => import_article_facets2.deriveHandoffCues,
-  describeHandoffDestination: () => import_article_facets2.describeHandoffDestination,
   escapeHtml: () => escapeHtml,
-  extractArticleCves: () => import_article_facets2.extractArticleCves,
   formatArticleDate: () => formatArticleDate,
   generateHTML: () => generateHTML,
-  getHandoffDestination: () => import_article_facets2.getHandoffDestination,
-  getSummaryPreview: () => getSummaryPreview,
-  isGrcCitedArticle: () => import_article_facets2.isGrcCitedArticle,
-  renderArticleCard: () => renderArticleCard,
-  renderInsightContext: () => renderInsightContext,
-  safeArticleLink: () => import_article_facets2.safeArticleLink
+  renderInsightContext: () => renderInsightContext
 });
 module.exports = __toCommonJS(render_news_html_exports);
 var import_generated_artifact_contracts = require("./generated-artifact-contracts");
@@ -46,12 +33,10 @@ var import_reporting_connections = require("./reporting-connections");
 var import_source_health = require("./source-health");
 var import_reporting_identity = require("./reporting-identity");
 var import_current_insight_findings = require("./current-insight-findings");
-var import_current_grc_findings = require("./current-grc-findings");
 var import_feed_content_policy = require("./feed-content-policy");
 var import_insight_sync_context = require("./insight-sync-context");
 var import_article_facets = require("./article-facets");
 var import_render_reader_script = require("./render-reader-script");
-var import_article_facets2 = require("./article-facets");
 function escapeHtml(value) {
   return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -294,10 +279,6 @@ function getSummaryParts(summary) {
     remainder
   };
 }
-function getSummaryPreview(summary) {
-  const parts = getSummaryParts(summary);
-  return parts ? `${parts.preview}...` : summary;
-}
 var articleDateFormat = new Intl.DateTimeFormat("en-US", {
   month: "long",
   day: "numeric",
@@ -436,9 +417,6 @@ function renderExploitationSignals(snapshot, currentFragments, discoveryLeads) {
         </div>
       </details>
     </section>`;
-}
-function renderArticleCard(article, index = 0, generatedAt = /* @__PURE__ */ new Date(), options = {}) {
-  return renderArticleCardForView(article, index, generatedAt, options, void 0, {});
 }
 function renderArticleCardForView(article, index, generatedAt, options, issueDate, editions) {
   const articleLink = (0, import_article_facets.safeArticleLink)(article.link);
@@ -672,15 +650,10 @@ function generateHTML(newsItems, options = {}) {
   const canonical = import_generated_artifact_contracts.SITE_METADATA_CONTRACT.publicSiteUrl + (retained ? `archive/${view.issueDate}/` : archiveIndex ? "archive/" : "");
   const description = retained ? `Reporting retained by SentryDigest on ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}.` : archiveIndex ? "Dated SentryDigest issues retained for reader and downstream context." : import_generated_artifact_contracts.SITE_METADATA_CONTRACT.description;
   const subtitle = retained ? `Digest for ${formatIssueDate(/* @__PURE__ */ new Date(`${view.issueDate}T00:00:00Z`))}` : archiveIndex ? "SentryDigest · retained daily context" : `${import_generated_artifact_contracts.ISSUE_TRAIL_CONTRACT.cadenceHours}-hour security feed triage · source health & report handoffs`;
-  const issueList = archiveIndex ? renderArchiveIndexSection(view.issues) : "";
-  const sourceNames = Array.isArray(options.sourceNames) ? options.sourceNames : [];
   const uniqueSources = Array.from(
     new Set(newsItems.map((article) => article.source || "").filter(Boolean))
   );
-  const sourceHealth = Array.isArray(options.sourceHealth) ? options.sourceHealth : (0, import_source_health.collectSourceHealth)(
-    newsItems,
-    sourceNames.length > 0 ? sourceNames : uniqueSources
-  );
+  const sourceHealth = Array.isArray(options.sourceHealth) ? options.sourceHealth : (0, import_source_health.collectSourceHealth)(newsItems, uniqueSources);
   const totalItems = newsItems.length;
   const filterOptions = (0, import_article_facets.collectFacetFilterOptions)(newsItems, generatedAt);
   const sourceOptions = renderSelectOptions(uniqueSources);
@@ -694,7 +667,7 @@ function generateHTML(newsItems, options = {}) {
   const sourceCoverage = renderSourceCoverage(newsItems, sourceHealth, digestLegend, generatedAt);
   const currentInsightCves = options.currentInsightCves === null || options.currentInsightCves === void 0 ? null : new Set(options.currentInsightCves);
   const grcSyncInactive = options.grcSyncContext?.mode === "unavailable" || options.grcSyncContext?.mode === "stale";
-  const currentGrcFragments = grcSyncInactive ? null : options.currentGrcFragments !== void 0 ? (0, import_article_facets.toFragmentSet)(options.currentGrcFragments) : options.currentGrcFindings ? (0, import_current_grc_findings.getCurrentGrcFragments)(options.currentGrcFindings, generatedAt) : null;
+  const currentGrcFragments = grcSyncInactive ? null : (0, import_article_facets.toFragmentSet)(options.currentGrcFragments);
   const editions = retained ? view.insightEditions : (0, import_insight_sync_context.currentInsightEditions)(options.insightContext, currentInsightCves);
   const operatorLanes = renderOperatorLanes(
     newsItems,
@@ -1118,7 +1091,7 @@ function generateHTML(newsItems, options = {}) {
   </header>
 
   <main class="container">
-    ${archiveIndex ? issueList : `<div class="issue-dateline">
+    ${archiveIndex ? renderArchiveIndexSection(view.issues) : `<div class="issue-dateline">
       ${issueStrip}
       ${issueTrail}
     </div>${insightContext ? `
@@ -1192,21 +1165,8 @@ ${(0, import_render_reader_script.renderReaderScript)({
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  collectFacetFilterOptions,
-  collectOperatorLanes,
-  collectSourceCoverage,
-  deriveAgeBucket,
-  deriveArticleFacets,
-  deriveHandoffCues,
-  describeHandoffDestination,
   escapeHtml,
-  extractArticleCves,
   formatArticleDate,
   generateHTML,
-  getHandoffDestination,
-  getSummaryPreview,
-  isGrcCitedArticle,
-  renderArticleCard,
-  renderInsightContext,
-  safeArticleLink
+  renderInsightContext
 });

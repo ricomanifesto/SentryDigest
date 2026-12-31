@@ -5,7 +5,7 @@ import {
 } from "./generated-artifact-contracts";
 import { articleFragment } from "./reporting-identity";
 import { GRC_REPORT_URL } from "./current-grc-findings";
-import { Predicate, isPlainObject } from "./effect-runtime";
+import { Predicate } from "./effect-runtime";
 
 export interface RenderableArticle {
   readonly title?: string;
@@ -36,11 +36,6 @@ export interface FacetFilterOptions {
   readonly handoffCues: string[];
 }
 
-export interface SourceCoverageItem {
-  readonly source: string;
-  readonly count: number;
-}
-
 export interface OperatorLane {
   readonly cue: string;
   readonly label: string;
@@ -59,7 +54,6 @@ interface PatternRule {
 interface HandoffCueRule {
   readonly label: string;
   readonly matches: (context: {
-    readonly article: RenderableArticle;
     readonly facets: ArticleFacets;
     readonly text: string;
   }) => boolean;
@@ -187,10 +181,6 @@ const HANDOFF_CUE_DETAILS = DIGEST_LEGEND_CONTRACT.handoffCueDetails;
 export const INVALID_FEED_DATE_FALLBACK_TIME = new Date("1970-01-01T00:00:00.000Z").getTime();
 const OPERATOR_LANE_RULES = OPERATOR_LANE_CONTRACT.lanes;
 
-function matchesRule(text: string, rule: PatternRule): boolean {
-  return rule.pattern.test(text);
-}
-
 function deriveSeverity(text: string, tags: ReadonlyArray<string>): "Critical" | "Elevated" | "Monitor" {
   const criticalPattern = /\b(ransomware|zero-day|0-day|actively exploited|active exploitation|in the wild|critical bug|critical vulnerability|critical vulnerabilities|data breach|data[- ]theft|mass compromise|breach)\b/i;
   if (criticalPattern.test(text) || tags.includes("Ransomware") || tags.includes("Data Breach")) {
@@ -250,14 +240,14 @@ function computeArticleFacets(article: RenderableArticle): ArticleFacets {
   const safeLink = safeArticleLink(article.link);
   const host = safeLink === "#" ? "" : new URL(safeLink).hostname.replace(/^www\./, "");
   const text = `${article.title || ""} ${article.summary || ""} ${article.source || ""} ${host}`;
-  const matchedTags = TOPIC_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label);
+  const matchedTags = TOPIC_RULES.filter((rule) => rule.pattern.test(text)).map((rule) => rule.label);
   const tags = matchedTags.length > 4
     && matchedTags.includes("AI Security")
     && !matchedTags.slice(0, 4).includes("AI Security")
     ? [...matchedTags.slice(0, 3), "AI Security"]
     : matchedTags.slice(0, 4);
-  const vendors = VENDOR_RULES.filter((rule) => matchesRule(text, rule)).map((rule) => rule.label).slice(0, 3);
-  const sourceSignal = SOURCE_SIGNAL_RULES.find((rule) => matchesRule(`${article.source || ""} ${host}`, rule))?.label || "General source";
+  const vendors = VENDOR_RULES.filter((rule) => rule.pattern.test(text)).map((rule) => rule.label).slice(0, 3);
+  const sourceSignal = SOURCE_SIGNAL_RULES.find((rule) => rule.pattern.test(`${article.source || ""} ${host}`))?.label || "General source";
   const severity = deriveSeverity(text, matchedTags);
 
   return {
@@ -310,7 +300,7 @@ export function deriveHandoffCues(
   const groundedGrc = isGrcCitedArticle(article, currentGrcFragments);
   const cues = HANDOFF_CUE_RULES
     .filter((rule) =>
-      rule.matches({ article, facets, text })
+      rule.matches({ facets, text })
       || (groundedGrc && rule.label === GRC_HANDOFF_CUE),
     )
     .map((rule) => rule.label);
@@ -444,32 +434,6 @@ export function collectFacetFilterOptions(
     ageBuckets: AGE_BUCKET_ORDER.filter((bucket) => ageBuckets.has(bucket)),
     handoffCues: HANDOFF_CUE_ORDER,
   };
-}
-
-export function collectSourceCoverage(
-  newsItems: ReadonlyArray<unknown>,
-  sourceNames: ReadonlyArray<string> = [],
-): SourceCoverageItem[] {
-  const counts = new Map<string, number>();
-  sourceNames.forEach((source) => {
-    if (source) {
-      counts.set(source, 0);
-    }
-  });
-  newsItems.forEach((article) => {
-    if (!isPlainObject(article)) {
-      return;
-    }
-
-    const source = Predicate.isString(article.source) && article.source
-      ? article.source
-      : "Unknown source";
-    counts.set(source, (counts.get(source) || 0) + 1);
-  });
-
-  return Array.from(counts.entries())
-    .map(([source, count]) => ({ source, count }))
-    .sort((left, right) => right.count - left.count || left.source.localeCompare(right.source));
 }
 
 export function collectSourceSignalLegend(newsItems: ReadonlyArray<RenderableArticle>) {
