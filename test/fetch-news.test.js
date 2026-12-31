@@ -6,7 +6,6 @@ const path = require('node:path');
 const test = require('node:test');
 
 const {
-  fetchAllNews,
   fetchNewsSnapshot,
   INVALID_FEED_DATE_FALLBACK,
   loadSourceConfig,
@@ -64,7 +63,7 @@ test('fetchNewsSnapshot records the newest contribution from every successful so
   ]);
 });
 
-test('fetchAllNews preserves summaries through 4,096 UTF-16 units and never splits a grapheme', async () => {
+test('fetchNewsSnapshot preserves summaries through 4,096 UTF-16 units and never splits a grapheme', async () => {
   const summaries = [
     'Routine advisory.',
     'a'.repeat(4096),
@@ -80,7 +79,7 @@ test('fetchAllNews preserves summaries through 4,096 UTF-16 units and never spli
     source: 'Vendor',
     summary,
   }));
-  const items = await fetchAllNews({
+  const { newsItems: items } = await fetchNewsSnapshot({
     sourceConfig: { enabledRssSources: [{ name: 'Vendor' }], maxNewsItems: 10 },
     fetchFeed: async () => articles,
   });
@@ -93,7 +92,7 @@ test('fetchAllNews preserves summaries through 4,096 UTF-16 units and never spli
   assert.equal(items[5].summary, `${'e'.repeat(4092)}…`);
 });
 
-test('fetchAllNews never turns a cut-off CVE into a different signal', async () => {
+test('fetchNewsSnapshot never turns a cut-off CVE into a different signal', async () => {
   const cases = [
     ['CVE-2026-1234', '5 applies.', []],
     ['cve-2026-12345', '6 applies.', []],
@@ -110,7 +109,7 @@ test('fetchAllNews never turns a cut-off CVE into a different signal', async () 
     source: 'Vendor',
     summary: `${'a'.repeat(4094 - before.length)} ${before}${after}`,
   }));
-  const items = await fetchAllNews({
+  const { newsItems: items } = await fetchNewsSnapshot({
     sourceConfig: { enabledRssSources: [{ name: 'Vendor' }], maxNewsItems: 10 },
     fetchFeed: async () => articles,
   });
@@ -149,10 +148,7 @@ test('fetchNewsSnapshot excludes promotions before bounding advisory text and ke
 });
 
 test('normalizeFeedDate preserves valid feed dates', () => {
-  const date = normalizeFeedDate(
-    'Wed, 17 Jun 2026 18:00:00 GMT',
-    new Date('2026-06-01T00:00:00.000Z'),
-  );
+  const date = normalizeFeedDate('Wed, 17 Jun 2026 18:00:00 GMT');
 
   assert.equal(date.toISOString(), '2026-06-17T18:00:00.000Z');
 });
@@ -952,7 +948,7 @@ test('generateHTML leaves short summaries as plain escaped content', () => {
   assert.doesNotMatch(html, /<p class="news-summary summary-full"/);
 });
 
-test('fetchNewsSnapshot retains prior non-promotion articles for a single failed source and records observations', async () => {
+test('fetchNewsSnapshot retains prior non-promotion articles for a single failed source and logs the failure', async () => {
   const sourceConfig = {
     enabledRssSources: [
       { name: 'Healthy Source' },
@@ -984,6 +980,7 @@ test('fetchNewsSnapshot retains prior non-promotion articles for a single failed
     },
   ];
 
+  const errors = [];
   const snapshot = await fetchNewsSnapshot({
     sourceConfig,
     previousNewsItems,
@@ -999,31 +996,14 @@ test('fetchNewsSnapshot retains prior non-promotion articles for a single failed
         summary: 'Current item.',
       }];
     },
-    logger: { error() {} },
+    logger: { error: (...args) => errors.push(args.join(' ')) },
   });
 
   assert.deepEqual(
     snapshot.newsItems.map((item) => item.link),
     ['https://example.com/fresh-healthy', 'https://example.com/flaky-retained'],
   );
-  assert.deepEqual(snapshot.sourceObservations, [
-    {
-      name: 'Healthy Source',
-      fetchSucceeded: true,
-      error: null,
-      fetchedEligibleCount: 1,
-      retainedFallbackCount: 0,
-      selectedItemCount: 1,
-    },
-    {
-      name: 'Flaky Source',
-      fetchSucceeded: false,
-      error: 'upstream timeout',
-      fetchedEligibleCount: 0,
-      retainedFallbackCount: 1,
-      selectedItemCount: 1,
-    },
-  ]);
+  assert.deepEqual(errors, ['Error fetching from Flaky Source: upstream timeout']);
 
   // A total live outage still fails closed even when previousNewsItems are present.
   await assert.rejects(
@@ -1064,24 +1044,6 @@ test('generateHTML omits duplicated data-title and data-summary attributes on ca
 });
 
 test('fetchNewsSnapshot is invariant to source arrival-order permutations under equal timestamps and canonical URL collisions', async () => {
-  const createRng = (seed) => {
-    let state = seed >>> 0;
-    return () => {
-      state = (state + 0x6D2B79F5) >>> 0;
-      let t = Math.imul(state ^ (state >>> 15), 1 | state);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  };
-  const shuffle = (arr, rng) => {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(rng() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
-  };
-
   const { normalizeArticleUrl } = require('../scripts/reporting-identity');
   const tiedDate = new Date('2026-08-13T12:00:00.000Z');
   const feedBySource = new Map([
@@ -1098,21 +1060,11 @@ test('fetchNewsSnapshot is invariant to source arrival-order permutations under 
       { title: 'Newer lead', link: 'https://example.com/newest', date: new Date('2026-08-13T13:00:00.000Z'), source: 'Gamma Feed', summary: 'Newest.' },
     ]],
   ]);
-  const baseSources = Array.from(feedBySource.keys()).map((name, idx) => ({
-    name,
-    url: `https://feeds.example.com/source-${idx}.xml`,
-    enabled: true,
-    lastContributedAt: null,
-  }));
+  const baseSources = Array.from(feedBySource.keys()).map((name) => ({ name }));
 
   const runForSources = async (sources) => {
     const snapshot = await fetchNewsSnapshot({
-      sourceConfig: {
-        config: { sources, settings: { maxNewsItems: 4 } },
-        configPath: '/tmp/news-sources.json',
-        enabledRssSources: sources,
-        maxNewsItems: 4,
-      },
+      sourceConfig: { enabledRssSources: sources, maxNewsItems: 4 },
       fetchFeed: async (source) => feedBySource.get(source.name),
       logger: { error() {} },
     });
@@ -1126,9 +1078,8 @@ test('fetchNewsSnapshot is invariant to source arrival-order permutations under 
   assert.equal(new Set(canonicalUrls).size, 4);
 
   const baselineJson = JSON.stringify(baseline);
-  const rng = createRng(987654321);
-  for (let trial = 0; trial < 24; trial += 1) {
-    const permuted = await runForSources(shuffle(baseSources, rng));
-    assert.equal(JSON.stringify(permuted), baselineJson, `permutation ${trial} produced different newsItems`);
+  for (const order of [[0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+    const permuted = await runForSources(order.map((index) => baseSources[index]));
+    assert.equal(JSON.stringify(permuted), baselineJson, `source order ${order} produced different newsItems`);
   }
 });

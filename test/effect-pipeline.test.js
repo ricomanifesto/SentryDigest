@@ -18,7 +18,6 @@ const {
 const { CurrentInsightFindingsSchema } = require('../scripts/current-insight-findings');
 const { InsightSyncContextSchema } = require('../scripts/insight-sync-context');
 const {
-  fetchFeedXml,
   fetchNewsSnapshot,
   fetchRSSFeed,
 } = require('../scripts/fetch-news');
@@ -188,22 +187,20 @@ test('fetchRSSFeed never retries SSRF policy rejections or 404 client errors', a
   assert.equal(notFoundRequests.length, 1);
 });
 
-test('fetchFeedXml enforces configurable per-request timeout and supports explicit retries', async (t) => {
+test('fetchRSSFeed enforces a per-request timeout and retries it', async (t) => {
   const requests = mockHttpSequence(t, [
     { wait: true },
     { status: 200, body: XML },
   ]);
 
-  const xml = await fetchFeedXml('https://feeds.example.com/feed.xml', {
-    timeoutMs: 25,
-    retries: 1,
-    retryBaseDelayMs: 5,
-    retryMaxDelayMs: 20,
-  });
+  const articles = await fetchRSSFeed(
+    { name: 'Example Feed', url: 'https://feeds.example.com/feed.xml' },
+    { timeoutMs: 25, retries: 1, retryBaseDelayMs: 5, retryMaxDelayMs: 20 },
+  );
 
   assert.equal(requests.length, 2);
   assert.equal(requests[0].req.destroyed, true);
-  assert.equal(xml, XML);
+  assert.equal(articles[0].title, 'Patch alert');
 });
 
 test('fetchNewsSnapshot bounds concurrent feed execution via Effect concurrency', async () => {

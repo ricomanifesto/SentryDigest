@@ -7,7 +7,10 @@ const { PassThrough } = require('node:stream');
 const test = require('node:test');
 
 const Parser = require('rss-parser');
-const { FEED_FETCH_LIMITS, fetchRSSFeed, fetchFeedXml, fetchNewsSnapshot } = require('../scripts/fetch-news');
+const { Effect } = require('../scripts/effect-runtime');
+const { FEED_FETCH_LIMITS, fetchRSSFeed, fetchFeedXmlEffect, fetchNewsSnapshot } = require('../scripts/fetch-news');
+
+const fetchFeedXml = (url, options) => Effect.runPromise(fetchFeedXmlEffect(url, options));
 
 const SOURCE = { name: 'Example Feed', url: 'https://feeds.example.com/feed.xml' };
 const XML = '<rss version="2.0"><channel><title>Example</title><item><title>Security update</title><link>https://example.com/update</link><pubDate>Mon, 23 Nov 2026 12:00:00 GMT</pubDate><description>Update details.</description></item></channel></rss>';
@@ -315,7 +318,6 @@ test('large feeds do not fill the digest with old stories', async t => {
     ['Story 0', 'Story 5'],
   );
   assert.equal(snapshot.sourceContributions[0].lastContributedAt, now.toISOString());
-  assert.equal(snapshot.sourceObservations[0].fetchSucceeded, true);
 });
 
 test('invalid entries do not displace valid stories or poison source timestamps', async t => {

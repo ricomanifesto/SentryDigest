@@ -70,11 +70,9 @@ import {
 
 export { normalizeFeedText };
 
-// Path to the index.html file
 const indexHtmlPath = path.join(__dirname, "../index.html");
 const newsDataPath = path.join(__dirname, "../news-data.json");
 
-// Load configuration from file
 const configPath = path.join(__dirname, "../config/news-sources.json");
 
 export const INVALID_FEED_DATE_FALLBACK = new Date("1970-01-01T00:00:00.000Z");
@@ -122,7 +120,6 @@ export interface LoadedSourceConfig {
     sources: Array<Record<string, unknown>>;
     settings?: Record<string, unknown>;
   };
-  readonly configPath?: string;
   readonly enabledRssSources: EnabledRssSource[];
   readonly maxNewsItems: number;
 }
@@ -200,7 +197,6 @@ export function loadSourceConfig(options: {
   const sourceConfig = assertSourceConfigContract(loadedConfig);
   return {
     config: loadedConfig,
-    configPath: sourceConfigPath,
     enabledRssSources: sourceConfig.enabledRssSources,
     maxNewsItems: sourceConfig.maxNewsItems,
   };
@@ -227,11 +223,8 @@ function parseFeedDate(value: unknown): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-export function normalizeFeedDate(
-  value: unknown,
-  fallback: Date = INVALID_FEED_DATE_FALLBACK,
-): Date {
-  return parseFeedDate(value) || fallback;
+export function normalizeFeedDate(value: unknown): Date {
+  return parseFeedDate(value) || INVALID_FEED_DATE_FALLBACK;
 }
 
 export function normalizeArticleDate(article: {
@@ -636,35 +629,6 @@ export const fetchFeedXmlEffect = Effect.fn("fetchFeedXml")(function* (
   });
 });
 
-export async function fetchFeedXml(
-  value: string,
-  options: FetchFeedXmlOptions = {},
-): Promise<string> {
-  const baseEffect = fetchFeedXmlEffect(value, options);
-  const retries = options.retries ?? 0;
-  const program = retries > 0
-    ? baseEffect.pipe(
-        Effect.retry(
-          createTransientRetrySchedule({
-            maxRetries: retries,
-            baseDelayMs: options.retryBaseDelayMs ?? 150,
-            maxDelayMs: options.retryMaxDelayMs ?? 2000,
-          }),
-        ),
-      )
-    : baseEffect;
-
-  const exit = await Effect.runPromiseExit(program);
-  if (Exit.isFailure(exit)) {
-    const squashed = Cause.squash(exit.cause);
-    if (squashed instanceof Error) {
-      throw squashed;
-    }
-    throw new Error(extractErrorMessage(squashed));
-  }
-  return exit.value;
-}
-
 // Count structure without allocating a complete object tree or parsing item HTML.
 function checkFeedStructure(xml: string): void {
   let depth = 0;
@@ -792,15 +756,6 @@ export interface FetchNewsSnapshotOptions {
   readonly now?: Date;
 }
 
-export interface SourceFetchObservation {
-  readonly name: string;
-  readonly fetchSucceeded: boolean;
-  readonly error: string | null;
-  readonly fetchedEligibleCount: number;
-  readonly retainedFallbackCount: number;
-  readonly selectedItemCount: number;
-}
-
 export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* (
   options: FetchNewsSnapshotOptions = {},
 ) {
@@ -833,13 +788,6 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
 
   const allNewsArrays: FetchedNewsArticle[][] = [];
   const sourceContributions: SourceContribution[] = [];
-  const rawObservations: Array<{
-    readonly name: string;
-    readonly fetchSucceeded: boolean;
-    readonly error: string | null;
-    readonly fetchedEligibleCount: number;
-    readonly retainedFallbackCount: number;
-  }> = [];
   let successfulLiveFetchCount = 0;
 
   fetchResults.forEach((result, index) => {
@@ -853,13 +801,6 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
         lastContributedAt: newestContributionTimestamp(
           eligibleArticles.map((article) => article?.date),
         ),
-      });
-      rawObservations.push({
-        name: sourceName,
-        fetchSucceeded: true,
-        error: null,
-        fetchedEligibleCount: eligibleArticles.length,
-        retainedFallbackCount: 0,
       });
       return;
     }
@@ -879,13 +820,6 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
     if (retainedArticles.length > 0) {
       allNewsArrays.push(retainedArticles);
     }
-    rawObservations.push({
-      name: sourceName,
-      fetchSucceeded: false,
-      error: errorMessage,
-      fetchedEligibleCount: 0,
-      retainedFallbackCount: retainedArticles.length,
-    });
   });
 
   if (successfulLiveFetchCount === 0) {
@@ -932,26 +866,16 @@ export const fetchNewsSnapshotEffect = Effect.fn("fetchNewsSnapshot")(function* 
     seen.add(key);
     return true;
   }).slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
-  const selectedCounts = new Map<string, number>();
-  for (const item of newsItems) {
-    selectedCounts.set(item.source, (selectedCounts.get(item.source) || 0) + 1);
-  }
-  const sourceObservations: SourceFetchObservation[] = rawObservations.map((observation) => ({
-    ...observation,
-    selectedItemCount: selectedCounts.get(observation.name) || 0,
-  }));
 
   return {
     newsItems,
     sourceContributions,
-    sourceObservations,
   };
 });
 
 export async function fetchNewsSnapshot(options: FetchNewsSnapshotOptions = {}): Promise<{
   readonly newsItems: FetchedNewsArticle[];
   readonly sourceContributions: SourceContribution[];
-  readonly sourceObservations: SourceFetchObservation[];
 }> {
   const exit = await Effect.runPromiseExit(fetchNewsSnapshotEffect(options));
   if (Exit.isFailure(exit)) {
@@ -962,14 +886,6 @@ export async function fetchNewsSnapshot(options: FetchNewsSnapshotOptions = {}):
     throw new Error(extractErrorMessage(squashed));
   }
   return exit.value;
-}
-
-// Compatibility helper for callers that only need the rolling article list.
-export async function fetchAllNews(
-  options: FetchNewsSnapshotOptions = {},
-): Promise<FetchedNewsArticle[]> {
-  const snapshot = await fetchNewsSnapshot(options);
-  return snapshot.newsItems;
 }
 
 export function writeGeneratedNewsArtifacts(options: {

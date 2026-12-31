@@ -13,12 +13,13 @@ const zlib = require('node:zlib');
 const { Effect } = require('../scripts/effect-runtime');
 const {
   FEED_FETCH_LIMITS,
-  fetchFeedXml,
   fetchFeedXmlEffect,
   fetchNewsSnapshot,
   fetchRSSFeed,
   writeGeneratedNewsArtifacts,
 } = require('../scripts/fetch-news');
+
+const fetchFeedXml = (url, options) => Effect.runPromise(fetchFeedXmlEffect(url, options));
 
 const URL_BASE = 'http://feeds.example.com';
 const XML = `<rss version="2.0"><channel><title>Example</title>${Array.from({ length: 200 }, (_, number) =>
@@ -136,7 +137,7 @@ test('other and combined encodings are still refused', async (t) => {
   const encodings = ['deflate', 'zstd', 'compress', 'unknown', 'gzip, gzip', 'gzip, br', 'identity, gzip', ['gzip', 'br']];
   const seen = await serveFeeds(t, (request, response, count) => reply(response, encodings[count - 1], XML));
   for (const encoding of encodings) {
-    await assert.rejects(fetchFeedXml(URL_BASE, { retries: 1, retryBaseDelayMs: 1 }), /unsupported content encoding/, `encoding ${encoding}`);
+    await assert.rejects(fetchRSSFeed({ name: 'Example', url: URL_BASE }, { retries: 1, retryBaseDelayMs: 1 }), /unsupported content encoding/, `encoding ${encoding}`);
   }
   assert.equal(seen.requests.length, encodings.length);
   assert.equal(seen.decoders.length, 0);
@@ -378,8 +379,9 @@ test('a process that fetches such a feed exits by itself', async (t) => {
     };
     const request = http.request;
     http.request = (url, options, callback) => request(url, { ...options, agent }, callback);
-    const { fetchFeedXml } = require(${JSON.stringify(require.resolve('../scripts/fetch-news'))});
-    fetchFeedXml(process.argv[1]).then(() => console.log('read'), error => console.log(error.message));
+    const { Effect } = require(${JSON.stringify(require.resolve('../scripts/effect-runtime'))});
+    const { fetchFeedXmlEffect } = require(${JSON.stringify(require.resolve('../scripts/fetch-news'))});
+    Effect.runPromise(fetchFeedXmlEffect(process.argv[1])).then(() => console.log('read'), error => console.log(error.message));
   `;
   await Promise.all(['gzip/padding', 'br/text'].map(async (name) => {
     // The fetch deadline is 10 seconds, so a prompt exit cannot come from it.
@@ -408,7 +410,8 @@ test('an interrupted compressed response is retried and never yields partial tex
         response.write(count === 1 ? body.subarray(0, body.length >> 1) : body, () => response.socket.destroy());
       });
       await assert.rejects(fetchFeedXml(URL_BASE), /aborted/);
-      assert.equal(await fetchFeedXml(URL_BASE, { retries: 1, retryBaseDelayMs: 1 }), XML);
+      const articles = await fetchRSSFeed({ name: 'Example', url: URL_BASE }, { retries: 1, retryBaseDelayMs: 1 });
+      assert.equal(articles.length, 200);
       assert.equal(seen.requests.length, 3);
       await seen.assertReleased();
     });

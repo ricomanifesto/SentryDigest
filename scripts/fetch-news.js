@@ -35,8 +35,6 @@ __export(fetch_news_exports, {
   INVALID_FEED_DATE_FALLBACK: () => INVALID_FEED_DATE_FALLBACK,
   assignFirstSeen: () => assignFirstSeen,
   createDefaultSourceConfig: () => createDefaultSourceConfig,
-  fetchAllNews: () => fetchAllNews,
-  fetchFeedXml: () => fetchFeedXml,
   fetchFeedXmlEffect: () => fetchFeedXmlEffect,
   fetchNewsSnapshot: () => fetchNewsSnapshot,
   fetchNewsSnapshotEffect: () => fetchNewsSnapshotEffect,
@@ -160,7 +158,6 @@ function loadSourceConfig(options = {}) {
   const sourceConfig = (0, import_source_config_contract.assertSourceConfigContract)(loadedConfig);
   return {
     config: loadedConfig,
-    configPath: sourceConfigPath,
     enabledRssSources: sourceConfig.enabledRssSources,
     maxNewsItems: sourceConfig.maxNewsItems
   };
@@ -179,8 +176,8 @@ function parseFeedDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
-function normalizeFeedDate(value, fallback = INVALID_FEED_DATE_FALLBACK) {
-  return parseFeedDate(value) || fallback;
+function normalizeFeedDate(value) {
+  return parseFeedDate(value) || INVALID_FEED_DATE_FALLBACK;
 }
 function normalizeArticleDate(article) {
   const candidates = [article.pubDate, article.isoDate, article.date];
@@ -503,28 +500,6 @@ var fetchFeedXmlEffect = import_effect_runtime.Effect.fn("fetchFeedXml")(functio
     });
   });
 });
-async function fetchFeedXml(value, options = {}) {
-  const baseEffect = fetchFeedXmlEffect(value, options);
-  const retries = options.retries ?? 0;
-  const program = retries > 0 ? baseEffect.pipe(
-    import_effect_runtime.Effect.retry(
-      (0, import_effect_runtime.createTransientRetrySchedule)({
-        maxRetries: retries,
-        baseDelayMs: options.retryBaseDelayMs ?? 150,
-        maxDelayMs: options.retryMaxDelayMs ?? 2e3
-      })
-    )
-  ) : baseEffect;
-  const exit = await import_effect_runtime.Effect.runPromiseExit(program);
-  if (import_effect_runtime.Exit.isFailure(exit)) {
-    const squashed = import_effect_runtime.Cause.squash(exit.cause);
-    if (squashed instanceof Error) {
-      throw squashed;
-    }
-    throw new Error((0, import_effect_runtime.extractErrorMessage)(squashed));
-  }
-  return exit.value;
-}
 function checkFeedStructure(xml) {
   let depth = 0;
   let elements = 0;
@@ -642,7 +617,6 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
   );
   const allNewsArrays = [];
   const sourceContributions = [];
-  const rawObservations = [];
   let successfulLiveFetchCount = 0;
   fetchResults.forEach((result, index) => {
     const sourceName = sources[index].name;
@@ -655,13 +629,6 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
         lastContributedAt: (0, import_source_health.newestContributionTimestamp)(
           eligibleArticles.map((article) => article?.date)
         )
-      });
-      rawObservations.push({
-        name: sourceName,
-        fetchSucceeded: true,
-        error: null,
-        fetchedEligibleCount: eligibleArticles.length,
-        retainedFallbackCount: 0
       });
       return;
     }
@@ -677,13 +644,6 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
     if (retainedArticles.length > 0) {
       allNewsArrays.push(retainedArticles);
     }
-    rawObservations.push({
-      name: sourceName,
-      fetchSucceeded: false,
-      error: errorMessage,
-      fetchedEligibleCount: 0,
-      retainedFallbackCount: retainedArticles.length
-    });
   });
   if (successfulLiveFetchCount === 0) {
     return yield* import_effect_runtime.Effect.fail(
@@ -722,18 +682,9 @@ var fetchNewsSnapshotEffect = import_effect_runtime.Effect.fn("fetchNewsSnapshot
     seen.add(key);
     return true;
   }).slice(0, sourceConfig.maxNewsItems).map(limitSnapshotSummary);
-  const selectedCounts = /* @__PURE__ */ new Map();
-  for (const item of newsItems) {
-    selectedCounts.set(item.source, (selectedCounts.get(item.source) || 0) + 1);
-  }
-  const sourceObservations = rawObservations.map((observation) => ({
-    ...observation,
-    selectedItemCount: selectedCounts.get(observation.name) || 0
-  }));
   return {
     newsItems,
-    sourceContributions,
-    sourceObservations
+    sourceContributions
   };
 });
 async function fetchNewsSnapshot(options = {}) {
@@ -746,10 +697,6 @@ async function fetchNewsSnapshot(options = {}) {
     throw new Error((0, import_effect_runtime.extractErrorMessage)(squashed));
   }
   return exit.value;
-}
-async function fetchAllNews(options = {}) {
-  const snapshot = await fetchNewsSnapshot(options);
-  return snapshot.newsItems;
 }
 function writeGeneratedNewsArtifacts(options) {
   const {
@@ -925,8 +872,6 @@ if (require.main === module) {
   INVALID_FEED_DATE_FALLBACK,
   assignFirstSeen,
   createDefaultSourceConfig,
-  fetchAllNews,
-  fetchFeedXml,
   fetchFeedXmlEffect,
   fetchNewsSnapshot,
   fetchNewsSnapshotEffect,
