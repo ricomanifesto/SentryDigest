@@ -121,8 +121,6 @@ export function rebuildOfflineArtifacts(options: { readonly outputRoot?: string 
   const priorConnectionsByFragment = groupConnectionsBySourceFragment(connectionsSnapshot);
   writeReportingConnectionsArtifact({
     outputRoot,
-    newsItems,
-    generatedAt,
     snapshot: connectionsSnapshot,
   });
 

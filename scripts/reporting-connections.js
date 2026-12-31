@@ -1817,9 +1817,7 @@ function buildReportingConnections(options) {
     newsItems,
     outputRoot,
     generatedAt,
-    siteOrigin = (0, import_public_site.emittedOrigin)("SentryDigest"),
-    excludeCurrentUrls = true,
-    maxConnectionsPerItem = REPORTING_CONNECTIONS_MAX_PER_ITEM
+    siteOrigin = (0, import_public_site.emittedOrigin)("SentryDigest")
   } = options;
   if (!Array.isArray(newsItems)) {
     throw new Error("buildReportingConnections requires a newsItems array");
@@ -1851,7 +1849,7 @@ function buildReportingConnections(options) {
   const priorByBoundedAnchor = /* @__PURE__ */ new Map();
   for (let idx = 0; idx < priorProfiles.length; idx += 1) {
     const profile = priorProfiles[idx];
-    if (excludeCurrentUrls && currentUrlSet.has(profile.url)) {
+    if (currentUrlSet.has(profile.url)) {
       continue;
     }
     appendIndexEntry(priorByUrl, profile.url, idx);
@@ -1937,7 +1935,7 @@ function buildReportingConnections(options) {
       });
     }
     itemMatches.sort(compareConnectionsForItem);
-    allConnections.push(...itemMatches.slice(0, maxConnectionsPerItem));
+    allConnections.push(...itemMatches.slice(0, REPORTING_CONNECTIONS_MAX_PER_ITEM));
   }
   allConnections.sort(compareGlobalConnections);
   return {
@@ -2245,20 +2243,12 @@ function validateReportingConnections(payload, options = {}) {
   return failures;
 }
 function writeReportingConnectionsArtifact(options) {
-  const outputRoot = options.outputRoot || import_node_path.default.resolve(__dirname, "..");
-  const connectionsPath = options.connectionsPath || import_node_path.default.join(outputRoot, "connections-30d.json");
-  const snapshot = options.snapshot || buildReportingConnections({
-    outputRoot,
-    newsItems: options.newsItems,
-    generatedAt: options.generatedAt,
-    siteOrigin: options.siteOrigin
-  });
-  const nextBytes = `${JSON.stringify(snapshot, null, 2)}
+  const connectionsPath = import_node_path.default.join(options.outputRoot, "connections-30d.json");
+  const nextBytes = `${JSON.stringify(options.snapshot, null, 2)}
 `;
   if (!import_node_fs.default.existsSync(connectionsPath) || import_node_fs.default.readFileSync(connectionsPath, "utf8") !== nextBytes) {
     (0, import_effect_runtime.writeFileAtomicSync)(connectionsPath, nextBytes);
   }
-  return snapshot;
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

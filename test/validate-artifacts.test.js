@@ -1871,8 +1871,7 @@ test('validateArtifacts caches passing archive issues outside repoRoot and catch
   });
   writeReportingConnectionsArtifact({
     outputRoot: repoRoot,
-    newsItems: newsData,
-    generatedAt: lastUpdated,
+    snapshot: buildReportingConnections({ outputRoot: repoRoot, newsItems: newsData, generatedAt: lastUpdated }),
   });
 
   const cold = validateArtifacts(repoRoot);

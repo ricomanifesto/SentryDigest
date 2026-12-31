@@ -416,7 +416,7 @@ test('HTML and Markdown rendering include accessible Earlier related coverage (3
 });
 
 test('validateArtifacts validates connections-30d.json and rejects drift on a copied repo fixture', (t) => {
-  const { writeReportingConnectionsArtifact } = require('../scripts/reporting-connections');
+  const { buildReportingConnections } = require('../scripts/reporting-connections');
   const workDir = makeTempDir(t, 'connections-validate-');
   const filesToCopy = [
     'config/news-sources.json',
@@ -467,12 +467,11 @@ test('validateArtifacts validates connections-30d.json and rejects drift on a co
   // Re-generate an empty-archive valid connections-30d.json with drifted days_apart -> must fail
   const newsItems = JSON.parse(fs.readFileSync(path.join(workDir, 'news-data.json'), 'utf8'));
   const feedInfo = JSON.parse(fs.readFileSync(path.join(workDir, 'feed-info.json'), 'utf8'));
-  const written = writeReportingConnectionsArtifact({
+  const corrupted = buildReportingConnections({
     outputRoot: workDir,
     newsItems,
     generatedAt: feedInfo.lastUpdated,
   });
-  const corrupted = structuredClone(written);
   corrupted.window_days = 90;
   fs.writeFileSync(connPath, `${JSON.stringify(corrupted, null, 2)}\n`);
   const badWindow = validateArtifacts(workDir);

@@ -459,8 +459,6 @@ function runDigestArchive(options = {}) {
   });
   (0, import_reporting_connections.writeReportingConnectionsArtifact)({
     outputRoot,
-    newsItems,
-    generatedAt,
     snapshot: connectionsSnapshot
   });
   (0, import_exploitation_signals.writeExploitationSignalsArtifact)({

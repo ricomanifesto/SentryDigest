@@ -101,8 +101,6 @@ export interface BuildReportingConnectionsOptions {
   readonly archiveDatesScanned?: ReadonlyArray<string>;
   readonly generatedAt: Date | string | number;
   readonly siteOrigin?: string;
-  readonly excludeCurrentUrls?: boolean;
-  readonly maxConnectionsPerItem?: number;
   readonly onExtractAnchors?: () => void;
   readonly onEvaluatePair?: () => void;
 }
@@ -857,8 +855,6 @@ export function buildReportingConnections(
     outputRoot,
     generatedAt,
     siteOrigin = emittedOrigin("SentryDigest"),
-    excludeCurrentUrls = true,
-    maxConnectionsPerItem = REPORTING_CONNECTIONS_MAX_PER_ITEM,
   } = options;
   if (!Array.isArray(newsItems)) {
     throw new Error("buildReportingConnections requires a newsItems array");
@@ -899,7 +895,7 @@ export function buildReportingConnections(
   const priorByBoundedAnchor = new Map<string, number[]>();
   for (let idx = 0; idx < priorProfiles.length; idx += 1) {
     const profile = priorProfiles[idx];
-    if (excludeCurrentUrls && currentUrlSet.has(profile.url)) {
+    if (currentUrlSet.has(profile.url)) {
       continue;
     }
     appendIndexEntry(priorByUrl, profile.url, idx);
@@ -992,7 +988,7 @@ export function buildReportingConnections(
     }
 
     itemMatches.sort(compareConnectionsForItem);
-    allConnections.push(...itemMatches.slice(0, maxConnectionsPerItem));
+    allConnections.push(...itemMatches.slice(0, REPORTING_CONNECTIONS_MAX_PER_ITEM));
   }
 
   allConnections.sort(compareGlobalConnections);
@@ -1371,24 +1367,12 @@ export function validateReportingConnections(
 }
 
 export function writeReportingConnectionsArtifact(options: {
-  readonly outputRoot?: string;
-  readonly connectionsPath?: string;
-  readonly newsItems: ReadonlyArray<ConnectionCandidateItem>;
-  readonly generatedAt: Date | string | number;
-  readonly siteOrigin?: string;
-  readonly snapshot?: Connections30dV1;
-}): Connections30dV1 {
-  const outputRoot = options.outputRoot || path.resolve(__dirname, "..");
-  const connectionsPath = options.connectionsPath || path.join(outputRoot, "connections-30d.json");
-  const snapshot = options.snapshot || buildReportingConnections({
-    outputRoot,
-    newsItems: options.newsItems,
-    generatedAt: options.generatedAt,
-    siteOrigin: options.siteOrigin,
-  });
-  const nextBytes = `${JSON.stringify(snapshot, null, 2)}\n`;
+  readonly outputRoot: string;
+  readonly snapshot: Connections30dV1;
+}): void {
+  const connectionsPath = path.join(options.outputRoot, "connections-30d.json");
+  const nextBytes = `${JSON.stringify(options.snapshot, null, 2)}\n`;
   if (!fs.existsSync(connectionsPath) || fs.readFileSync(connectionsPath, "utf8") !== nextBytes) {
     writeFileAtomicSync(connectionsPath, nextBytes);
   }
-  return snapshot;
 }

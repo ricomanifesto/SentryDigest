@@ -1095,8 +1095,6 @@ export function writeGeneratedNewsArtifacts(options: {
 
   writeReportingConnectionsArtifact({
     outputRoot,
-    newsItems: serializableNewsItems,
-    generatedAt: now,
     snapshot: connectionsSnapshot,
   });
   writeExploitationSignalsArtifact({

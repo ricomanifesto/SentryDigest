@@ -36,9 +36,9 @@ const {
 } = require('../scripts/generated-artifact-contracts');
 const { collectSourceHealth, describeSourceHealth } = require('../scripts/source-health');
 const { writeDigestBundleArtifacts } = require('../scripts/digest-bundle');
-const { writeReportingConnectionsArtifact } = require('../scripts/reporting-connections');
-const { writeExploitationSignalsArtifact } = require('../scripts/exploitation-signals');
-const { writeCveDiscoveryLeadsArtifact } = require('../scripts/cve-discovery-leads');
+const { buildReportingConnections, writeReportingConnectionsArtifact } = require('../scripts/reporting-connections');
+const { buildExploitationSignals, writeExploitationSignalsArtifact } = require('../scripts/exploitation-signals');
+const { buildCveDiscoveryLeads, writeCveDiscoveryLeadsArtifact } = require('../scripts/cve-discovery-leads');
 
 const SAMPLE_ARTICLE_LINK = 'https://example.com/vendor-firmware-update';
 const SAMPLE_FRAGMENT = articleFragment(SAMPLE_ARTICLE_LINK);
@@ -604,22 +604,21 @@ test('validateArtifacts validates grcinsight-context.json, grcinsight-findings.j
       grcSyncContext: grcContext,
     }),
   );
+  const signals = buildExploitationSignals({ outputRoot: repoRoot, newsItems: newsData, generatedAt });
   writeReportingConnectionsArtifact({
     outputRoot: repoRoot,
-    newsItems: newsData,
-    generatedAt,
+    snapshot: buildReportingConnections({ outputRoot: repoRoot, newsItems: newsData, generatedAt }),
   });
-  const writtenSignals = writeExploitationSignalsArtifact({
-    outputRoot: repoRoot,
-    newsItems: newsData,
-    generatedAt,
-  });
+  writeExploitationSignalsArtifact({ outputRoot: repoRoot, snapshot: signals });
   writeCveDiscoveryLeadsArtifact({
     outputRoot: repoRoot,
-    newsItems: newsData,
-    cveSignals: writtenSignals,
-    config: { sources, settings: { maxNewsItems: 30 } },
-    generatedAt,
+    snapshot: buildCveDiscoveryLeads({
+      outputRoot: repoRoot,
+      newsItems: newsData,
+      cveSignals: signals,
+      config: { sources, settings: { maxNewsItems: 30 } },
+      generatedAt,
+    }),
   });
   writeDigestBundleArtifacts({
     outputRoot: repoRoot,

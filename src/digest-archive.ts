@@ -598,8 +598,6 @@ export function runDigestArchive(options: {
   });
   writeReportingConnectionsArtifact({
     outputRoot,
-    newsItems,
-    generatedAt,
     snapshot: connectionsSnapshot,
   });
   writeExploitationSignalsArtifact({

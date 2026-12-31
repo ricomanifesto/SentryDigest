@@ -837,8 +837,6 @@ function writeGeneratedNewsArtifacts(options) {
   logger.log("Updated config file with timestamp");
   (0, import_reporting_connections.writeReportingConnectionsArtifact)({
     outputRoot,
-    newsItems: serializableNewsItems,
-    generatedAt: now,
     snapshot: connectionsSnapshot
   });
   (0, import_exploitation_signals.writeExploitationSignalsArtifact)({

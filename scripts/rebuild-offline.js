@@ -104,8 +104,6 @@ function rebuildOfflineArtifacts(options = {}) {
   const priorConnectionsByFragment = (0, import_reporting_connections.groupConnectionsBySourceFragment)(connectionsSnapshot);
   (0, import_reporting_connections.writeReportingConnectionsArtifact)({
     outputRoot,
-    newsItems,
-    generatedAt,
     snapshot: connectionsSnapshot
   });
   const preservedTelemetry = (0, import_exploitation_signals.loadPreservedExploitationTelemetry)(
