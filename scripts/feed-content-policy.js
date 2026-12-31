@@ -38,9 +38,6 @@ module.exports = __toCommonJS(feed_content_policy_exports);
 var cheerio = __toESM(require("cheerio"));
 function normalizeFeedText(value, maxPasses = 3) {
   let normalized = String(value ?? "");
-  if (!normalized.includes("<") && !normalized.includes("&") && !normalized.includes("\0")) {
-    return normalized.replace(/\s+/g, " ").trim();
-  }
   for (let pass = 0; pass < maxPasses; pass += 1) {
     if (!normalized.includes("<") && !normalized.includes("&") && !normalized.includes("\0")) {
       break;

@@ -8,10 +8,6 @@ export interface ArticlePromotionCandidate {
 
 export function normalizeFeedText(value: unknown, maxPasses = 3): string {
   let normalized = String(value ?? "");
-  if (!normalized.includes("<") && !normalized.includes("&") && !normalized.includes("\0")) {
-    return normalized.replace(/\s+/g, " ").trim();
-  }
-
   for (let pass = 0; pass < maxPasses; pass += 1) {
     if (!normalized.includes("<") && !normalized.includes("&") && !normalized.includes("\0")) {
       break;
