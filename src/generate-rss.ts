@@ -13,7 +13,6 @@ import { assertSourceConfigContract } from "./source-config-contract";
 import { assertNewsDataContract, type NewsArticle } from "./news-data-contract";
 import { collectSourceHealth, describeSourceHealth } from "./source-health";
 
-// Default generated artifact paths
 const defaultNewsDataPath = path.join(__dirname, "../news-data.json");
 const defaultConfigPath = path.join(__dirname, "../config/news-sources.json");
 const defaultRssOutputPath = path.join(__dirname, "../feed.xml");
@@ -35,14 +34,6 @@ export interface GenerateRssResult {
   readonly rssOutputPath: string;
 }
 
-export function formatFeedItemDate(date: Date | string | number): string {
-  return new Date(date).toISOString().slice(0, 10);
-}
-
-export function getGenerationDate(now: Date | string | number): Date {
-  return now instanceof Date ? new Date(now.getTime()) : new Date(now);
-}
-
 export function generateRSSFeed(options: GenerateRssOptions = {}): GenerateRssResult {
   const {
     newsDataPath = defaultNewsDataPath,
@@ -57,7 +48,7 @@ export function generateRSSFeed(options: GenerateRssOptions = {}): GenerateRssRe
     throw new Error("News data file not found. Run fetch-news.js first.");
   }
 
-  const generatedAt = getGenerationDate(now);
+  const generatedAt = new Date(now);
   const newsData = JSON.parse(fs.readFileSync(newsDataPath, "utf8")) as NewsArticle[];
   const config = JSON.parse(fs.readFileSync(configPath, "utf8")) as unknown;
   const { enabledRssSources, maxNewsItems } = assertSourceConfigContract(config);
@@ -98,7 +89,7 @@ export function generateRSSFeed(options: GenerateRssOptions = {}): GenerateRssRe
       date: item.date,
       custom_elements: [
         { "dc:source": item.source },
-        { "dc:date": formatFeedItemDate(item.date) },
+        { "dc:date": new Date(item.date).toISOString().slice(0, 10) },
       ],
     });
   });

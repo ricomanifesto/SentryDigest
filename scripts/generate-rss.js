@@ -30,9 +30,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/generate-rss.ts
 var generate_rss_exports = {};
 __export(generate_rss_exports, {
-  formatFeedItemDate: () => formatFeedItemDate,
-  generateRSSFeed: () => generateRSSFeed,
-  getGenerationDate: () => getGenerationDate
+  generateRSSFeed: () => generateRSSFeed
 });
 module.exports = __toCommonJS(generate_rss_exports);
 var import_node_fs = __toESM(require("node:fs"));
@@ -47,12 +45,6 @@ var defaultNewsDataPath = import_node_path.default.join(__dirname, "../news-data
 var defaultConfigPath = import_node_path.default.join(__dirname, "../config/news-sources.json");
 var defaultRssOutputPath = import_node_path.default.join(__dirname, "../feed.xml");
 var defaultFeedInfoPath = import_node_path.default.join(__dirname, "../feed-info.json");
-function formatFeedItemDate(date) {
-  return new Date(date).toISOString().slice(0, 10);
-}
-function getGenerationDate(now) {
-  return now instanceof Date ? new Date(now.getTime()) : new Date(now);
-}
 function generateRSSFeed(options = {}) {
   const {
     newsDataPath = defaultNewsDataPath,
@@ -65,7 +57,7 @@ function generateRSSFeed(options = {}) {
   if (!import_node_fs.default.existsSync(newsDataPath)) {
     throw new Error("News data file not found. Run fetch-news.js first.");
   }
-  const generatedAt = getGenerationDate(now);
+  const generatedAt = new Date(now);
   const newsData = JSON.parse(import_node_fs.default.readFileSync(newsDataPath, "utf8"));
   const config = JSON.parse(import_node_fs.default.readFileSync(configPath, "utf8"));
   const { enabledRssSources, maxNewsItems } = (0, import_source_config_contract.assertSourceConfigContract)(config);
@@ -101,7 +93,7 @@ function generateRSSFeed(options = {}) {
       date: item.date,
       custom_elements: [
         { "dc:source": item.source },
-        { "dc:date": formatFeedItemDate(item.date) }
+        { "dc:date": new Date(item.date).toISOString().slice(0, 10) }
       ]
     });
   });
@@ -139,7 +131,5 @@ if (require.main === module) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  formatFeedItemDate,
-  generateRSSFeed,
-  getGenerationDate
+  generateRSSFeed
 });
