@@ -59,7 +59,7 @@ export interface ArchiveIssueSummary {
   readonly headlines?: ReadonlyArray<string>;
 }
 
-export type DigestView =
+type DigestView =
   | { readonly kind: "current" }
   | { readonly kind: "issue"; readonly issueDate: string; readonly insightEditions?: InsightEditions }
   | { readonly kind: "archive"; readonly issues: ReadonlyArray<ArchiveIssueSummary> };
@@ -78,7 +78,7 @@ export interface GenerateHtmlOptions {
   readonly cveDiscoveryLeads?: CveDiscoveryLeadsV1 | null;
 }
 
-export function escapeHtml(value: unknown): string {
+function escapeHtml(value: unknown): string {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -404,7 +404,7 @@ const articleDateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export function formatArticleDate(value: Date | string | number): string {
+function formatArticleDate(value: Date | string | number): string {
   return `${articleDateFormat.format(new Date(value))} UTC`;
 }
 

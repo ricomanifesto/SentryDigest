@@ -30,7 +30,6 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/reporting-identity.ts
 var reporting_identity_exports = {};
 __export(reporting_identity_exports, {
-  ReportingArticleUrlSchema: () => ReportingArticleUrlSchema,
   articleFragment: () => articleFragment,
   articleSourceKey: () => articleSourceKey,
   normalizeArticleUrl: () => normalizeArticleUrl
@@ -83,7 +82,6 @@ function articleSourceKey(value) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  ReportingArticleUrlSchema,
   articleFragment,
   articleSourceKey,
   normalizeArticleUrl

@@ -30,25 +30,16 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/digest-bundle.ts
 var digest_bundle_exports = {};
 __export(digest_bundle_exports, {
-  DIGEST_BUNDLE_ITEM_KEYS: () => DIGEST_BUNDLE_ITEM_KEYS,
-  DIGEST_BUNDLE_SCHEMA_VERSION: () => DIGEST_BUNDLE_SCHEMA_VERSION,
-  DIGEST_BUNDLE_SOURCE_HEALTH_KEYS: () => DIGEST_BUNDLE_SOURCE_HEALTH_KEYS,
-  DIGEST_BUNDLE_TOP_LEVEL_KEYS: () => DIGEST_BUNDLE_TOP_LEVEL_KEYS,
   NEWSLETTER_URL: () => import_generated_artifact_contracts.NEWSLETTER_URL,
   PORTFOLIO_URL: () => PORTFOLIO_URL,
   SENTRYSEARCH_URL: () => SENTRYSEARCH_URL,
   buildDigestBundle: () => buildDigestBundle,
   canonicalUrlSha256: () => canonicalUrlSha256,
-  computeSourceHealthSummary: () => computeSourceHealthSummary,
-  deriveItemCategories: () => deriveItemCategories,
   extractCanonicalCves: () => extractCanonicalCves,
-  isValidUtcDateString: () => isValidUtcDateString,
   renderLlmsTxt: () => renderLlmsTxt,
   renderMarkdownTwin: () => renderMarkdownTwin,
   renderRobotsTxt: () => renderRobotsTxt,
   reportingFragment: () => reportingFragment,
-  sentrydigestIssueDate: () => sentrydigestIssueDate,
-  sentrydigestIssueUrl: () => sentrydigestIssueUrl,
   sentrydigestItemUrl: () => sentrydigestItemUrl,
   validateDigestBundle: () => validateDigestBundle,
   writeDigestBundleArtifacts: () => writeDigestBundleArtifacts
@@ -828,25 +819,16 @@ function writeDigestBundleArtifacts(options) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  DIGEST_BUNDLE_ITEM_KEYS,
-  DIGEST_BUNDLE_SCHEMA_VERSION,
-  DIGEST_BUNDLE_SOURCE_HEALTH_KEYS,
-  DIGEST_BUNDLE_TOP_LEVEL_KEYS,
   NEWSLETTER_URL,
   PORTFOLIO_URL,
   SENTRYSEARCH_URL,
   buildDigestBundle,
   canonicalUrlSha256,
-  computeSourceHealthSummary,
-  deriveItemCategories,
   extractCanonicalCves,
-  isValidUtcDateString,
   renderLlmsTxt,
   renderMarkdownTwin,
   renderRobotsTxt,
   reportingFragment,
-  sentrydigestIssueDate,
-  sentrydigestIssueUrl,
   sentrydigestItemUrl,
   validateDigestBundle,
   writeDigestBundleArtifacts

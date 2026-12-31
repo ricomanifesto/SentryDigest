@@ -23,7 +23,7 @@
     "test": "npm run test:unit && npm run test:site",
     "format": "prettier --write 'scripts/*.mjs' && .venv/bin/ruff format evals scripts test",
     "format:check": "prettier --check 'scripts/*.mjs' && .venv/bin/ruff format --check evals scripts test",
-    "check:source": "tsc --noEmit && eslint src scripts/*.mjs && npm run format:check && knip --include files,dependencies,devDependencies && .venv/bin/ruff check contracts evals scripts test && .venv/bin/mypy && .venv/bin/vulture && .venv/bin/coverage run -m unittest discover -s test && .venv/bin/coverage report && jscpd --min-lines 10 --min-tokens 100 --threshold 1.5 --fail-on-empty src scripts/*.mjs && node scripts/build-ts.mjs --check",
+    "check:source": "tsc --noEmit && eslint src scripts/*.mjs && npm run format:check && knip --include files,dependencies,devDependencies,exports,types && .venv/bin/ruff check contracts evals scripts test && .venv/bin/mypy && .venv/bin/vulture && .venv/bin/pip-audit -r scripts/requirements.txt --require-hashes --disable-pip && .venv/bin/coverage run -m unittest discover -s test && .venv/bin/coverage report && jscpd --min-lines 10 --min-tokens 100 --threshold 1.5 --fail-on-empty src scripts/*.mjs && node scripts/build-ts.mjs --check && node scripts/check-file-growth.mjs",
     "check": "npm run check:source && npm run validate && npm run test:coverage && npm run test:site"
   },
   "keywords": [
@@ -83,6 +83,7 @@
       "src/check-size-headroom.ts",
       "src/digest-archive.ts",
       "src/digest-content-identity.ts",
+      "src/effect-runtime.ts",
       "src/fetch-news.ts",
       "src/generate-rss.ts",
       "src/rebuild-offline.ts",
@@ -98,6 +99,9 @@
       "src/**/*.ts",
       "scripts/*.mjs",
       "test/**/*.js"
+    ],
+    "tags": [
+      "-public"
     ]
   },
   "prettier": {
@@ -110,8 +114,11 @@
       "domutils": "4.1.2"
     },
     "test-exclude": {
-      "glob": "14.0.9",
-      "minimatch": "11.0.13"
-    }
+      "glob": "15.0.20",
+      "minimatch": "11.0.31"
+    },
+    "glob": "15.0.20",
+    "minimatch": "11.0.31",
+    "@isaacs/nonrecursive-glob-match": "1.1.15"
   }
 }

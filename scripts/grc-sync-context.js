@@ -31,7 +31,6 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var grc_sync_context_exports = {};
 __export(grc_sync_context_exports, {
   GrcSyncContextSchema: () => GrcSyncContextSchema,
-  GrcSyncModeSchema: () => GrcSyncModeSchema,
   assertGrcSyncContext: () => assertGrcSyncContext,
   createGrcSyncContext: () => createGrcSyncContext,
   loadGrcSyncContext: () => loadGrcSyncContext,
@@ -153,7 +152,6 @@ function writeGrcSyncContext(filePath, context) {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   GrcSyncContextSchema,
-  GrcSyncModeSchema,
   assertGrcSyncContext,
   createGrcSyncContext,
   loadGrcSyncContext,

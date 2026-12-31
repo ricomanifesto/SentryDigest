@@ -32,6 +32,7 @@ const UtcTimestampStringSchema = Schema.String.pipe(
 
 const CveIdSchema = Schema.String.pipe(Schema.check(Schema.isPattern(CVE_PATTERN)));
 
+/** @public */
 export const CurrentInsightFindingsSchema = Schema.Struct({
   schema_version: Schema.Literal(CURRENT_FINDINGS_SCHEMA_VERSION),
   report_date: UtcDateStringSchema,

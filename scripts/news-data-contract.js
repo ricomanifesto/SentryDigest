@@ -20,7 +20,6 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/news-data-contract.ts
 var news_data_contract_exports = {};
 __export(news_data_contract_exports, {
-  ValidDateValueSchema: () => ValidDateValueSchema,
   assertNewsDataContract: () => assertNewsDataContract,
   collectNewsDataFailures: () => collectNewsDataFailures,
   isValidDate: () => isValidDate
@@ -126,7 +125,6 @@ function assertNewsDataContract(newsData, enabledRssSources = [], maxNewsItems =
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  ValidDateValueSchema,
   assertNewsDataContract,
   collectNewsDataFailures,
   isValidDate

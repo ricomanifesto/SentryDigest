@@ -30,30 +30,12 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/reporting-connections.ts
 var reporting_connections_exports = {};
 __export(reporting_connections_exports, {
-  ALLOWED_CONNECTION_BASES: () => ALLOWED_CONNECTION_BASES,
-  BASIS_PRIORITY: () => BASIS_PRIORITY,
-  CONNECTIONS_TOP_LEVEL_KEYS: () => CONNECTIONS_TOP_LEVEL_KEYS,
-  CONNECTION_ENTRY_KEYS: () => CONNECTION_ENTRY_KEYS,
-  EPISTEMIC_DISCLOSURE: () => EPISTEMIC_DISCLOSURE,
-  EPISTEMIC_LABELS: () => EPISTEMIC_LABELS,
   MAX_ANCHOR_DOC_COUNT: () => MAX_ANCHOR_DOC_COUNT,
-  MAX_ANCHOR_DOC_RATIO: () => MAX_ANCHOR_DOC_RATIO,
-  MIN_CORPUS_SIZE_FOR_RATIO: () => MIN_CORPUS_SIZE_FOR_RATIO,
-  REPORTING_CONNECTIONS_CONTRACT_NAME: () => REPORTING_CONNECTIONS_CONTRACT_NAME,
-  REPORTING_CONNECTIONS_CONTRACT_VERSION: () => REPORTING_CONNECTIONS_CONTRACT_VERSION,
-  REPORTING_CONNECTIONS_MAX_PER_ITEM: () => REPORTING_CONNECTIONS_MAX_PER_ITEM,
-  REPORTING_CONNECTIONS_MIN_DAYS_APART: () => REPORTING_CONNECTIONS_MIN_DAYS_APART,
-  REPORTING_CONNECTIONS_SCHEMA_VERSION: () => REPORTING_CONNECTIONS_SCHEMA_VERSION,
-  REPORTING_CONNECTIONS_WINDOW_DAYS: () => REPORTING_CONNECTIONS_WINDOW_DAYS,
   buildReportingConnections: () => buildReportingConnections,
-  calendarDaysBetween: () => calendarDaysBetween,
   evaluateConnectionPair: () => evaluateConnectionPair,
   extractDistinctiveAnchors: () => extractDistinctiveAnchors,
   formatConnectionBasisSummary: () => formatConnectionBasisSummary,
   groupConnectionsBySourceFragment: () => groupConnectionsBySourceFragment,
-  isValidUtcDateString: () => isValidUtcDateString,
-  loadPriorArchiveItems: () => loadPriorArchiveItems,
-  normalizeAnchorKey: () => normalizeAnchorKey,
   validateReportingConnections: () => validateReportingConnections,
   writeReportingConnectionsArtifact: () => writeReportingConnectionsArtifact
 });
@@ -2252,30 +2234,12 @@ function writeReportingConnectionsArtifact(options) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  ALLOWED_CONNECTION_BASES,
-  BASIS_PRIORITY,
-  CONNECTIONS_TOP_LEVEL_KEYS,
-  CONNECTION_ENTRY_KEYS,
-  EPISTEMIC_DISCLOSURE,
-  EPISTEMIC_LABELS,
   MAX_ANCHOR_DOC_COUNT,
-  MAX_ANCHOR_DOC_RATIO,
-  MIN_CORPUS_SIZE_FOR_RATIO,
-  REPORTING_CONNECTIONS_CONTRACT_NAME,
-  REPORTING_CONNECTIONS_CONTRACT_VERSION,
-  REPORTING_CONNECTIONS_MAX_PER_ITEM,
-  REPORTING_CONNECTIONS_MIN_DAYS_APART,
-  REPORTING_CONNECTIONS_SCHEMA_VERSION,
-  REPORTING_CONNECTIONS_WINDOW_DAYS,
   buildReportingConnections,
-  calendarDaysBetween,
   evaluateConnectionPair,
   extractDistinctiveAnchors,
   formatConnectionBasisSummary,
   groupConnectionsBySourceFragment,
-  isValidUtcDateString,
-  loadPriorArchiveItems,
-  normalizeAnchorKey,
   validateReportingConnections,
   writeReportingConnectionsArtifact
 });

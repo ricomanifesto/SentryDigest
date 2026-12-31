@@ -31,7 +31,6 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var insight_sync_context_exports = {};
 __export(insight_sync_context_exports, {
   InsightSyncContextSchema: () => InsightSyncContextSchema,
-  InsightSyncModeSchema: () => InsightSyncModeSchema,
   assertInsightSyncContext: () => assertInsightSyncContext,
   createInsightSyncContext: () => createInsightSyncContext,
   currentInsightEditions: () => currentInsightEditions,
@@ -153,7 +152,6 @@ function currentInsightEditions(context, cves) {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   InsightSyncContextSchema,
-  InsightSyncModeSchema,
   assertInsightSyncContext,
   createInsightSyncContext,
   currentInsightEditions,

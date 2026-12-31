@@ -24,6 +24,7 @@ const TOOL_ROOT = path.resolve(__dirname, "..");
 // Every local file that can change a cached pass, plus the lockfile and install patch for
 // the HTML parser.
 // A missing entry lets an issue skip a rule that changed after it was cached.
+/** @public */
 export const VALIDATOR_DIGEST_FILES = [
   "scripts/validate-artifacts.js",
   "scripts/artifact-inspection.js",

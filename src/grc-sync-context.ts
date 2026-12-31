@@ -4,7 +4,7 @@ import { GRC_REPORT_URLS, type CurrentGrcFindings } from "./current-grc-findings
 
 const SCHEMA_VERSION = 1;
 
-export const GrcSyncModeSchema = Schema.Literals([
+const GrcSyncModeSchema = Schema.Literals([
   "current",
   "retained",
   "stale",
@@ -50,6 +50,7 @@ const UnavailableGrcSyncContextSchema = Schema.Struct({
   report_url: Schema.Null,
 });
 
+/** @public */
 export const GrcSyncContextSchema = Schema.Union([
   SnapshotGrcSyncContextSchema,
   UnavailableGrcSyncContextSchema,

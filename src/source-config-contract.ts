@@ -89,7 +89,7 @@ export function isValidHttpUrl(value: unknown): boolean {
   }
 }
 
-export function normalizeHttpUrl(value: unknown): string | null {
+function normalizeHttpUrl(value: unknown): string | null {
   try {
     if (!Predicate.isString(value)) {
       return null;
@@ -114,7 +114,7 @@ export function normalizeSourceName(value: unknown): string | null {
   return normalized || null;
 }
 
-export const IsoTimestampSchema = Schema.String.pipe(
+const IsoTimestampSchema = Schema.String.pipe(
   Schema.check(
     Schema.makeFilter((value) => {
       const parsed = new Date(value);

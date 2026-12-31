@@ -20,8 +20,6 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/render-news-html.ts
 var render_news_html_exports = {};
 __export(render_news_html_exports, {
-  escapeHtml: () => escapeHtml,
-  formatArticleDate: () => formatArticleDate,
   generateHTML: () => generateHTML,
   renderInsightContext: () => renderInsightContext
 });
@@ -1165,8 +1163,6 @@ ${(0, import_render_reader_script.renderReaderScript)({
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  escapeHtml,
-  formatArticleDate,
   generateHTML,
   renderInsightContext
 });

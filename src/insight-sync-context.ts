@@ -4,7 +4,7 @@ import { INSIGHT_REPORT_URLS, insightEditionUrl, type CurrentInsightFindings, ty
 
 const SCHEMA_VERSION = 2;
 
-export const InsightSyncModeSchema = Schema.Literals([
+const InsightSyncModeSchema = Schema.Literals([
   "current",
   "retained",
   "stale",
@@ -43,6 +43,7 @@ const UnavailableInsightSyncContextSchema = Schema.Struct({
   report_url: Schema.Null,
 });
 
+/** @public */
 export const InsightSyncContextSchema = Schema.Union([
   SnapshotInsightSyncContextSchema,
   UnavailableInsightSyncContextSchema,

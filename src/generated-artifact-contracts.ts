@@ -164,6 +164,7 @@ export const FEED_METADATA_CONTRACT = Object.freeze({
   maxTimestampDriftMs: 5 * 60 * 1000,
 });
 
+/** @public */
 export const FEED_INFO_SCHEMA_VERSION = 1 as const;
 
 export const FEED_INFO_CONTRACT = Object.freeze({
@@ -220,18 +221,18 @@ export interface ArchiveArticle {
   readonly firstSeen?: string;
 }
 
-export const ArchiveDateSchema = Schema.String.pipe(
+const ArchiveDateSchema = Schema.String.pipe(
   Schema.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/)),
 );
 
-export const ArchiveManifestV1Schema = Schema.Struct({
+const ArchiveManifestV1Schema = Schema.Struct({
   schema_version: Schema.Literal(1),
   issue_date: ArchiveDateSchema,
   generated_at: Schema.String,
   articles: Schema.Array(Schema.Unknown),
 });
 
-export const ArchiveManifestV2Schema = Schema.Struct({
+const ArchiveManifestV2Schema = Schema.Struct({
   schema_version: Schema.Literal(2),
   issue_date: ArchiveDateSchema,
   generated_at: Schema.String,

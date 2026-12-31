@@ -22,12 +22,9 @@ var source_health_exports = {};
 __export(source_health_exports, {
   DescribedSourceHealthSchema: () => DescribedSourceHealthSchema,
   SOURCE_STALE_AFTER_DAYS: () => SOURCE_STALE_AFTER_DAYS,
-  SourceHealthEntrySchema: () => SourceHealthEntrySchema,
-  SourceHealthStatusSchema: () => SourceHealthStatusSchema,
   collectSourceHealth: () => collectSourceHealth,
   describeSourceHealth: () => describeSourceHealth,
   newestContributionTimestamp: () => newestContributionTimestamp,
-  normalizeContributionTimestamp: () => normalizeContributionTimestamp,
   updateSourceContributionHistory: () => updateSourceContributionHistory
 });
 module.exports = __toCommonJS(source_health_exports);
@@ -155,11 +152,8 @@ function updateSourceContributionHistory(config, sourceContributions = [], newsI
 0 && (module.exports = {
   DescribedSourceHealthSchema,
   SOURCE_STALE_AFTER_DAYS,
-  SourceHealthEntrySchema,
-  SourceHealthStatusSchema,
   collectSourceHealth,
   describeSourceHealth,
   newestContributionTimestamp,
-  normalizeContributionTimestamp,
   updateSourceContributionHistory
 });

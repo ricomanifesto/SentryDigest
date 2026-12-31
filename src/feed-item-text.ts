@@ -40,6 +40,7 @@ function removeTags(text: string, tagStart: RegExp, tagEnd: RegExp, replacement:
 
 // Same result as rss-parser's own tag removal: a block tag inside a line
 // becomes a line break, then every remaining tag is dropped.
+/** @public */
 export function removeFeedTags(text: string): string {
   return removeTags(removeTags(text, BLOCK_TAG_START, />(?=[^\n])/, "\n"), TAG_START, />/, "");
 }

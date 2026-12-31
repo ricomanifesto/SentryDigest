@@ -3,15 +3,13 @@ import { Predicate, Schema } from "./effect-runtime";
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const SOURCE_STALE_AFTER_DAYS = 30;
 
-export const SourceHealthStatusSchema = Schema.Literals([
+const SourceHealthStatusSchema = Schema.Literals([
   "active",
   "quiet",
   "stale",
   "unobserved",
 ]);
-export type SourceHealthStatus = typeof SourceHealthStatusSchema["Type"];
-
-export const SourceHealthEntrySchema = Schema.Struct({
+const SourceHealthEntrySchema = Schema.Struct({
   name: Schema.String,
   itemCount: Schema.Int,
   lastContributedAt: Schema.NullOr(Schema.String),
@@ -43,7 +41,7 @@ export interface HealthArticleInput {
   readonly date?: unknown;
 }
 
-export function normalizeContributionTimestamp(value: unknown): string | null {
+function normalizeContributionTimestamp(value: unknown): string | null {
   if (!value) {
     return null;
   }

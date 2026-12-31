@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { Result, Schema } from "./effect-runtime";
 
-export const ReportingArticleUrlSchema = Schema.String.pipe(
+const ReportingArticleUrlSchema = Schema.String.pipe(
   Schema.check(
     Schema.makeFilter((value) => {
       let parsed: URL;
@@ -54,6 +54,7 @@ export function articleFragment(value: unknown): string {
   return `reporting-${crypto.createHash("sha256").update(normalized).digest("hex").slice(0, 12)}`;
 }
 
+/** @public */
 export function articleSourceKey(value: unknown): string {
   const normalized = normalizeArticleUrl(value);
   return `source-${crypto.createHash("sha256").update(normalized).digest("hex").slice(0, 12)}`;

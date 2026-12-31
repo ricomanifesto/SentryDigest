@@ -20,10 +20,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/generated-artifact-contracts.ts
 var generated_artifact_contracts_exports = {};
 __export(generated_artifact_contracts_exports, {
-  ArchiveDateSchema: () => ArchiveDateSchema,
   ArchiveManifestSchema: () => ArchiveManifestSchema,
-  ArchiveManifestV1Schema: () => ArchiveManifestV1Schema,
-  ArchiveManifestV2Schema: () => ArchiveManifestV2Schema,
   DASHBOARD_RSS_LINK_CONTRACT: () => DASHBOARD_RSS_LINK_CONTRACT,
   DIGEST_LEGEND_CONTRACT: () => DIGEST_LEGEND_CONTRACT,
   EXPLOITATION_SIGNALS_CONTRACT: () => EXPLOITATION_SIGNALS_CONTRACT,
@@ -261,10 +258,7 @@ function formatSourceShortcutStatus(label, count) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  ArchiveDateSchema,
   ArchiveManifestSchema,
-  ArchiveManifestV1Schema,
-  ArchiveManifestV2Schema,
   DASHBOARD_RSS_LINK_CONTRACT,
   DIGEST_LEGEND_CONTRACT,
   EXPLOITATION_SIGNALS_CONTRACT,

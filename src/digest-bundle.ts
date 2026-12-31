@@ -37,12 +37,12 @@ import {
 import { formatEpssLabel } from "./exploitation-signal-model";
 import { type CveDiscoveryLeadsV1 } from "./cve-discovery-leads";
 
-export const DIGEST_BUNDLE_SCHEMA_VERSION = 1;
+const DIGEST_BUNDLE_SCHEMA_VERSION = 1;
 export const SENTRYSEARCH_URL = "https://sentrysearch.ricomanifesto.com/";
 export const PORTFOLIO_URL = "https://ricomanifesto.com/";
 export { NEWSLETTER_URL };
 
-export const DIGEST_BUNDLE_TOP_LEVEL_KEYS = Object.freeze([
+const DIGEST_BUNDLE_TOP_LEVEL_KEYS = Object.freeze([
   "generated_at",
   "issue_date",
   "issue_url",
@@ -51,13 +51,13 @@ export const DIGEST_BUNDLE_TOP_LEVEL_KEYS = Object.freeze([
   "source_health_summary",
 ]);
 
-export const DIGEST_BUNDLE_SOURCE_HEALTH_KEYS = Object.freeze([
+const DIGEST_BUNDLE_SOURCE_HEALTH_KEYS = Object.freeze([
   "configured_sources",
   "contributing_sources",
   "enabled_sources",
 ]);
 
-export const DIGEST_BUNDLE_ITEM_KEYS = Object.freeze([
+const DIGEST_BUNDLE_ITEM_KEYS = Object.freeze([
   "canonical_url_sha256",
   "categories",
   "cves",
@@ -75,13 +75,13 @@ const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const REPORTING_FRAGMENT_PATTERN = /^#reporting-[0-9a-f]{12}$/;
 const CVE_PATTERN = /^CVE-\d{4}-\d{4,}$/;
 
-export interface DigestBundleSourceHealthSummary {
+interface DigestBundleSourceHealthSummary {
   readonly configured_sources: number;
   readonly enabled_sources: number;
   readonly contributing_sources: number;
 }
 
-export interface DigestBundleItem {
+interface DigestBundleItem {
   readonly url: string;
   readonly canonical_url_sha256: string;
   readonly reporting_fragment: string;
@@ -128,7 +128,7 @@ export interface ValidateDigestBundleOptions {
   readonly feedInfo?: Record<string, unknown> | null;
 }
 
-export interface RenderMarkdownTwinOptions {
+interface RenderMarkdownTwinOptions {
   readonly bundle: DigestBundleV1;
   readonly newsItems?: ReadonlyArray<RenderableArticle>;
   readonly feedInfo?: {
@@ -168,7 +168,7 @@ function parseValidDate(value: unknown, label: string): Date {
   return parsed;
 }
 
-export function isValidUtcDateString(value: unknown): value is string {
+function isValidUtcDateString(value: unknown): value is string {
   if (!Predicate.isString(value) || !ISSUE_DATE_PATTERN.test(value)) {
     return false;
   }
@@ -176,6 +176,7 @@ export function isValidUtcDateString(value: unknown): value is string {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
+/** @public */
 export function canonicalUrlSha256(value: unknown): string {
   const normalized = normalizeArticleUrl(value);
   return crypto.createHash("sha256").update(normalized, "utf8").digest("hex");
@@ -185,11 +186,11 @@ export function reportingFragment(value: unknown): string {
   return `#${articleFragment(normalizeArticleUrl(value))}`;
 }
 
-export function sentrydigestIssueDate(generatedAt: Date | string | number): string {
+function sentrydigestIssueDate(generatedAt: Date | string | number): string {
   return parseValidDate(generatedAt, "generatedAt").toISOString().slice(0, 10);
 }
 
-export function sentrydigestIssueUrl(
+function sentrydigestIssueUrl(
   siteOrigin: string = emittedOrigin("SentryDigest"),
   issueDate: string,
 ): string {
@@ -199,6 +200,7 @@ export function sentrydigestIssueUrl(
   return `${normalizeSiteOrigin(siteOrigin)}archive/${issueDate}/`;
 }
 
+/** @public */
 export function sentrydigestItemUrl(
   siteOrigin: string,
   issueDate: string,
@@ -207,6 +209,7 @@ export function sentrydigestItemUrl(
   return `${sentrydigestIssueUrl(siteOrigin, issueDate)}${reportingFragment(articleUrl)}`;
 }
 
+/** @public */
 export function extractCanonicalCves(
   article: { readonly title?: unknown; readonly summary?: unknown; readonly link?: unknown } | null | undefined,
 ): string[] {
@@ -217,12 +220,12 @@ export function extractCanonicalCves(
   });
 }
 
-export function deriveItemCategories(article: RenderableArticle): string[] {
+function deriveItemCategories(article: RenderableArticle): string[] {
   const facets = deriveArticleFacets(article);
   return Array.from(new Set(facets.tags.filter((tag) => Boolean(tag && tag.trim())))).sort(compareAscii);
 }
 
-export function computeSourceHealthSummary(
+function computeSourceHealthSummary(
   newsItems: ReadonlyArray<RenderableArticle>,
   config?: BuildDigestBundleOptions["config"],
   feedInfo?: BuildDigestBundleOptions["feedInfo"],
@@ -276,6 +279,7 @@ function resolveGeneratedAtIso(options: BuildDigestBundleOptions): string {
   throw new Error("Digest bundle requires a deterministic generatedAt or lastUpdated timestamp");
 }
 
+/** @public */
 export function buildDigestBundle(options: BuildDigestBundleOptions): DigestBundleV1 {
   const { newsItems, config = null, feedInfo = null } = options;
   if (!Array.isArray(newsItems) || newsItems.length === 0) {
@@ -654,6 +658,7 @@ function formatTierVelocitySummary(label: string, cves: ReadonlyArray<string>): 
   return cves.length > 0 ? `${label}: ${cves.length} (${cves.join(", ")})` : `${label}: 0`;
 }
 
+/** @public */
 export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
   const {
     bundle,
@@ -907,6 +912,7 @@ export function renderMarkdownTwin(options: RenderMarkdownTwinOptions): string {
   return `${lines.join("\n").replace(/\u2014/g, " - ").trimEnd()}\n`;
 }
 
+/** @public */
 export function renderLlmsTxt(): string {
   const siteOrigin = normalizeSiteOrigin();
   const lines = [
@@ -950,6 +956,7 @@ export function renderLlmsTxt(): string {
   return lines.join("\n");
 }
 
+/** @public */
 export function renderRobotsTxt(): string {
   const siteOrigin = normalizeSiteOrigin();
   return `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}sitemap.xml\n`;

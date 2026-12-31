@@ -31,12 +31,10 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var source_config_contract_exports = {};
 __export(source_config_contract_exports, {
   DEFAULT_MAX_NEWS_ITEMS: () => DEFAULT_MAX_NEWS_ITEMS,
-  IsoTimestampSchema: () => IsoTimestampSchema,
   assertPublicFeedUrl: () => assertPublicFeedUrl,
   assertSourceConfigContract: () => assertSourceConfigContract,
   isPublicIpAddress: () => isPublicIpAddress,
   isValidHttpUrl: () => isValidHttpUrl,
-  normalizeHttpUrl: () => normalizeHttpUrl,
   normalizeSourceName: () => normalizeSourceName,
   validateSourceConfig: () => validateSourceConfig
 });
@@ -261,12 +259,10 @@ function assertSourceConfigContract(config) {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   DEFAULT_MAX_NEWS_ITEMS,
-  IsoTimestampSchema,
   assertPublicFeedUrl,
   assertSourceConfigContract,
   isPublicIpAddress,
   isValidHttpUrl,
-  normalizeHttpUrl,
   normalizeSourceName,
   validateSourceConfig
 });

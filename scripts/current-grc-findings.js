@@ -31,7 +31,6 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var current_grc_findings_exports = {};
 __export(current_grc_findings_exports, {
   CURRENT_GRC_FINDINGS_URL: () => CURRENT_GRC_FINDINGS_URL,
-  CurrentGrcFindingsSchema: () => CurrentGrcFindingsSchema,
   GRC_REPORT_URL: () => GRC_REPORT_URL,
   GRC_REPORT_URLS: () => GRC_REPORT_URLS,
   assertCurrentGrcFindings: () => assertCurrentGrcFindings,
@@ -176,7 +175,6 @@ function loadCurrentGrcFindings(filePath) {
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   CURRENT_GRC_FINDINGS_URL,
-  CurrentGrcFindingsSchema,
   GRC_REPORT_URL,
   GRC_REPORT_URLS,
   assertCurrentGrcFindings,

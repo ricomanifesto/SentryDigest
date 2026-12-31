@@ -7,9 +7,9 @@ import { SITE_METADATA_CONTRACT } from "./generated-artifact-contracts";
 import { emittedOrigin } from "./public-site";
 import { articleFragment, normalizeArticleUrl } from "./reporting-identity";
 
-export type ConnectionBasis = "same_cve" | "cites_prior_source" | "inferred_30d_thread";
+type ConnectionBasis = "same_cve" | "cites_prior_source" | "inferred_30d_thread";
 
-export type AbstentionReason =
+type AbstentionReason =
   | "same_source"
   | "not_strictly_earlier"
   | "outside_30d_window"
@@ -17,7 +17,7 @@ export type AbstentionReason =
   | "anchor_exceeds_frequency_bound"
   | "insufficient_corroboration";
 
-export interface ConnectionCandidateItem {
+interface ConnectionCandidateItem {
   readonly url?: unknown;
   readonly link?: unknown;
   readonly issue_date?: string;
@@ -31,7 +31,7 @@ export interface ConnectionCandidateItem {
   readonly referenced_urls?: ReadonlyArray<string>;
 }
 
-export interface PriorArchiveItem {
+interface PriorArchiveItem {
   readonly url: string;
   readonly reporting_fragment: string;
   readonly issue_date: string;
@@ -42,12 +42,12 @@ export interface PriorArchiveItem {
   readonly cves: string[];
 }
 
-export interface CorpusAnchorStats {
+interface CorpusAnchorStats {
   readonly corpus_size: number;
   readonly anchor_doc_counts: Readonly<Record<string, number>>;
 }
 
-export type ConnectionPairEvaluation =
+type ConnectionPairEvaluation =
   | {
       readonly connected: true;
       readonly basis: ConnectionBasis;
@@ -112,40 +112,41 @@ export interface ValidateReportingConnectionsOptions {
   readonly siteOrigin?: string;
 }
 
-export const REPORTING_CONNECTIONS_SCHEMA_VERSION = 1 as const;
-export const REPORTING_CONNECTIONS_CONTRACT_NAME = "reporting-connections" as const;
-export const REPORTING_CONNECTIONS_CONTRACT_VERSION = 1 as const;
-export const REPORTING_CONNECTIONS_WINDOW_DAYS = contractSpec.parameters.window_days as 30;
-export const REPORTING_CONNECTIONS_MIN_DAYS_APART = contractSpec.parameters.min_days_apart;
-export const REPORTING_CONNECTIONS_MAX_PER_ITEM = contractSpec.parameters.max_connections_per_item;
+const REPORTING_CONNECTIONS_SCHEMA_VERSION = 1 as const;
+const REPORTING_CONNECTIONS_CONTRACT_NAME = "reporting-connections" as const;
+const REPORTING_CONNECTIONS_CONTRACT_VERSION = 1 as const;
+const REPORTING_CONNECTIONS_WINDOW_DAYS = contractSpec.parameters.window_days as 30;
+const REPORTING_CONNECTIONS_MIN_DAYS_APART = contractSpec.parameters.min_days_apart;
+const REPORTING_CONNECTIONS_MAX_PER_ITEM = contractSpec.parameters.max_connections_per_item;
+/** @public */
 export const MAX_ANCHOR_DOC_COUNT = contractSpec.parameters.max_anchor_doc_count;
-export const MAX_ANCHOR_DOC_RATIO = contractSpec.parameters.max_anchor_doc_ratio;
-export const MIN_CORPUS_SIZE_FOR_RATIO = contractSpec.parameters.min_corpus_size_for_ratio;
-export const EPISTEMIC_DISCLOSURE = contractSpec.parameters.epistemic_disclosure;
+const MAX_ANCHOR_DOC_RATIO = contractSpec.parameters.max_anchor_doc_ratio;
+const MIN_CORPUS_SIZE_FOR_RATIO = contractSpec.parameters.min_corpus_size_for_ratio;
+const EPISTEMIC_DISCLOSURE = contractSpec.parameters.epistemic_disclosure;
 
-export const ALLOWED_CONNECTION_BASES: ReadonlyArray<ConnectionBasis> = Object.freeze([
+const ALLOWED_CONNECTION_BASES: ReadonlyArray<ConnectionBasis> = Object.freeze([
   "same_cve",
   "cites_prior_source",
   "inferred_30d_thread",
 ]);
 
-export const BASIS_PRIORITY: Readonly<Record<ConnectionBasis, number>> = Object.freeze({
+const BASIS_PRIORITY: Readonly<Record<ConnectionBasis, number>> = Object.freeze({
   same_cve: 0,
   cites_prior_source: 1,
   inferred_30d_thread: 2,
 });
 
-export const EPISTEMIC_LABELS: Readonly<Record<ConnectionBasis, string>> = Object.freeze({
+const EPISTEMIC_LABELS: Readonly<Record<ConnectionBasis, string>> = Object.freeze({
   same_cve: contractSpec.parameters.epistemic_labels.same_cve,
   cites_prior_source: contractSpec.parameters.epistemic_labels.cites_prior_source,
   inferred_30d_thread: contractSpec.parameters.epistemic_labels.inferred_30d_thread,
 });
 
-export const CONNECTIONS_TOP_LEVEL_KEYS = Object.freeze(
+const CONNECTIONS_TOP_LEVEL_KEYS = Object.freeze(
   [...contractSpec.schema.required_top_level_fields].sort(compareAscii),
 );
 
-export const CONNECTION_ENTRY_KEYS = Object.freeze(
+const CONNECTION_ENTRY_KEYS = Object.freeze(
   [...contractSpec.schema.required_connection_fields].sort(compareAscii),
 );
 
@@ -223,7 +224,7 @@ function normalizeSiteOrigin(siteOrigin: string = emittedOrigin("SentryDigest"))
   return normalized.endsWith("/") ? normalized : `${normalized}/`;
 }
 
-export function isValidUtcDateString(value: unknown): value is string {
+function isValidUtcDateString(value: unknown): value is string {
   if (!Predicate.isString(value) || !ISSUE_DATE_PATTERN.test(value)) {
     return false;
   }
@@ -231,7 +232,7 @@ export function isValidUtcDateString(value: unknown): value is string {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
-export function calendarDaysBetween(laterDay: string, earlierDay: string): number {
+function calendarDaysBetween(laterDay: string, earlierDay: string): number {
   if (!isValidUtcDateString(laterDay) || !isValidUtcDateString(earlierDay)) {
     throw new Error(`Invalid UTC calendar date pair: ${laterDay} vs ${earlierDay}`);
   }
@@ -352,7 +353,7 @@ function isStructuralEntity(raw: string): boolean {
   return false;
 }
 
-export function normalizeAnchorKey(token: string): string {
+function normalizeAnchorKey(token: string): string {
   const lower = token.toLowerCase();
   if (
     lower.includes(".")
@@ -413,6 +414,7 @@ function preferAnchorDisplay(existing: string | undefined, candidate: string): s
   return existing;
 }
 
+/** @public */
 export function extractDistinctiveAnchors(
   title: string | undefined,
   summary: string | undefined,
@@ -711,6 +713,7 @@ function evaluatePreparedConnectionPair(
   };
 }
 
+/** @public */
 export function evaluateConnectionPair(
   source: ConnectionCandidateItem,
   target: ConnectionCandidateItem,
@@ -723,7 +726,7 @@ export function evaluateConnectionPair(
   );
 }
 
-export function loadPriorArchiveItems(
+function loadPriorArchiveItems(
   outputRoot: string,
   activeIssueDate: string,
 ): {

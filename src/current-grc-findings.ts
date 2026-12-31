@@ -40,7 +40,7 @@ const ReportingFragmentSchema = Schema.String.pipe(
   Schema.check(Schema.isPattern(REPORTING_FRAGMENT_PATTERN)),
 );
 
-export const CurrentGrcFindingsSchema = Schema.Struct({
+const CurrentGrcFindingsSchema = Schema.Struct({
   schema_version: Schema.Literal(CURRENT_GRC_FINDINGS_SCHEMA_VERSION),
   report_date: UtcDateStringSchema,
   generated_at: UtcTimestampStringSchema,

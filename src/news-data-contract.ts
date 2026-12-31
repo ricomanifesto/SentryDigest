@@ -9,7 +9,7 @@ export function isValidDate(value: unknown): boolean {
   return !Number.isNaN(new Date(value as string | number | Date).getTime());
 }
 
-export const ValidDateValueSchema = Schema.Union([
+const ValidDateValueSchema = Schema.Union([
   Schema.String,
   Schema.Date,
   Schema.Number,

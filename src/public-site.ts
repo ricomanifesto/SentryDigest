@@ -2,15 +2,15 @@
 // each site currently emits, and which origins validators accept while sites
 // move from their legacy Pages roots to their production origins.
 export type PublicSiteName = "SentryDigest" | "SentryInsight" | "GRCInsight";
-export type OriginMode = "legacy" | "production";
+type OriginMode = "legacy" | "production";
 
-export interface SiteOrigins {
+interface SiteOrigins {
   readonly legacy: string;
   readonly production: string;
   readonly emitted: OriginMode;
 }
 
-export interface SiteConfig {
+interface SiteConfig {
   readonly schema_version: number;
   readonly site: PublicSiteName;
   readonly repository: string;
@@ -42,6 +42,7 @@ const publicationKitConfig =
   require("../publication/kit/config") as PublicationKitConfigModule;
 const rawSiteConfig = require("../publication/site.json") as unknown;
 
+/** @public */
 export const SITE_CONFIG: SiteConfig = publicationKitConfig.loadSiteConfig(rawSiteConfig);
 
 export function acceptedOrigins(site: PublicSiteName): string[] {
