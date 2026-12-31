@@ -7,7 +7,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2026-12-31
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2026-12-31/
-- Last Updated: 2026-12-31T03:09:58.452Z
+- Last Updated: 2026-12-31T06:13:49.274Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -77,8 +77,8 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2026-12-31`, generated `2026-12-31T01:08:30Z`, checked `2026-12-31T03:09:50.811Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2026-12-31`, generated `2026-12-31T00:28:45.128801Z`, checked `2026-12-31T03:09:51.602Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2026-12-31`, generated `2026-12-31T03:22:08Z`, checked `2026-12-31T06:13:41.348Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2026-12-31`, generated `2026-12-31T03:17:14.457145Z`, checked `2026-12-31T06:13:42.239Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -88,13 +88,13 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: The Hacker News | Published: 2026-12-31T02:17:50.000Z | Severity: Monitor | Anchor: [#reporting-153918d6176a](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-153918d6176a) | Categories: AI Security
 - Summary: The U.S. National Institute of Standards and Technology has deprecated P-256 and Ed25519, two widely used signature and key-exchange algorithms, and will disallow their use for new digital signatures and new key establishment after December 31, 2027. The cutoff comes eight years earlier than the plan the agency set on October 27. Deprecation means the agency now advises moving off the two…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 2. [Zoho Confirms Hackers Stole Customer Data After Compromising Two Employee Accounts](https://thehackernews.com/2026/12/zoho-confirms-hackers-stole-customer.html)
 
 - Source: The Hacker News | Published: 2026-12-31T01:18:44.000Z | Severity: Elevated | Anchor: [#reporting-04d40ad366e0](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-04d40ad366e0) | Categories: Identity
 - Summary: Attackers took over the work accounts of two Zoho employees through social engineering and used one of the accounts to "copy information from the system where we keep our customer records," the business software maker said this week. No login credentials, including passwords and tokens, no payment card or bank account numbers, and none of the business data customers store in its applications…
-- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 3. [AI-Assisted Hackers Abused HaloPSA Ticket API Weeks Before Halo2Shell Disclosure](https://thehackernews.com/2026/12/ai-assisted-hackers-abused-halopsa.html)
 
@@ -108,7 +108,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: Bleeping Computer | Published: 2026-12-30T22:47:28.000Z | Severity: Monitor | Anchor: [#reporting-3fee2b816694](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-3fee2b816694) | Categories: AI Security
 - Summary: The US government is warning that mathematical discoveries made by AI labs put some widely used encryption algorithms at risk, including elliptic curve cryptography that helps secure web traffic, software, and remote logins…
 - Earlier related coverage (30d): [Anthropic blocks AI-assisted cryptanalysis amid fears of ECC weakness](https://sentrydigest.ricomanifesto.com/archive/2026-12-09/#reporting-433d32e698dd) (22d earlier, 2026-12-09, related: ECC)
-- Handoffs: [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 5. [Clear Rules, Creative Excuses: What Using ARTEX Teaches Us About Guardrails](https://unit42.paloaltonetworks.com/what-using-artex-teaches-us-about-guardrails/)
 
@@ -144,20 +144,20 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: Bleeping Computer | Published: 2026-12-30T15:26:18.000Z | Severity: Elevated | Anchor: [#reporting-57c79ee1ef3b](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-57c79ee1ef3b) | Categories: Cloud, Malware
 - Summary: An attacker using variants of the SynkLoader malware in fake IT support campaigns exfiltrated more than 43GB of data from a single organization in about 80 minutes…
-- Handoffs: [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 11. [Hacker Exploits Critical Citrix NetScaler Flaw to Obtain 94 Unauthorized Sessions in 8 Seconds](https://thehackernews.com/2026/12/hacker-exploits-critical-citrix.html)
 
 - Source: The Hacker News | Published: 2026-12-30T15:18:58.000Z | Severity: Elevated | Anchor: [#reporting-730228ec4da3](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-730228ec4da3) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-19490
 - Summary: A mass exploitation campaign has targeted thousands of Citrix NetScaler endpoints using a now-patched authentication bypass vulnerability, according to new findings from SOCRadar. The activity, which took place on December 24, 2026, scanned 9,337 Citrix NetScaler endpoints located in 69 countries for CVE-2026-19490 (CVSS score: 9.3), an authentication bypass vulnerability that was patched by…
 - Earlier related coverage (30d): [Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack](https://sentrydigest.ricomanifesto.com/archive/2026-12-15/#reporting-0523098e8283) (15d earlier, 2026-12-15, related: Citrix, NetScaler); [Suspected AI-driven exploitation of critical Citrix NetScaler vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-45baf99cc495) (15d earlier, 2026-12-16, related: Citrix, NetScaler); [Citrix Patches Six Critical NetScaler Flaws That Could Allow RCE and Authentication Bypass](https://sentrydigest.ricomanifesto.com/archive/2026-12-11/#reporting-92816ec7acd8) (19d earlier, 2026-12-11, related: Citrix, NetScaler)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-19490)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T010830Z.html#cve-2026-19490), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-19490)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T032208Z.html#cve-2026-19490), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 12. [Ubiquiti Patches Critical Authentication Bypass Flaw in UniFi Routers, Gateways, and Firewalls](https://thehackernews.com/2026/12/ubiquiti-patches-critical.html)
 
 - Source: The Hacker News | Published: 2026-12-30T15:07:26.000Z | Severity: Elevated | Anchor: [#reporting-ba716f0bd7e7](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-ba716f0bd7e7) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-162355
 - Summary: UniFi has released security updates to address 10 security flaws in UniFi OS, including critical bugs that could be exploited to expose sensitive information and bypass authentication. The list of critical- and high-severity flaws is below - CVE-2026-162355 (CVSS score: 9.6) - An external control of file name or path vulnerability that could be exploited by an attacker with access to the…
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-162355)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T010830Z.html#cve-2026-162355), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-162355)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T032208Z.html#cve-2026-162355), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 13. [Africa, Latin America Face Cyber-Risks as Digital Transformation Accelerates](https://www.darkreading.com/cyber-risk/africa-latin-america-cyber-risks-digital-transformation)
 
@@ -197,7 +197,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: CISA Cybersecurity Advisories | Published: 2026-12-30T12:00:00.000Z | Severity: Critical | Anchor: [#reporting-7a6fc9134672](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-7a6fc9134672) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-13403, CVE-2026-94182, CVE-2026-107101, CVE-2026-107105, CVE-2026-149566, CVE-2026-160616, CVE-2026-160618, CVE-2026-160619
 - Summary: CISA has added eight new vulnerabilities to its Known Exploited Vulnerabilities (KEV) Catalog, based on evidence of active exploitation. CVE-2026-13403 Trellix HX Console Server-Side Request Forgery Vulnerability CVE-2026-94182 PaperCut NG/MF Weak Authentication Vulnerability CVE-2026-107101 Trellix HX Console Authentication Bypass by Spoofing Vulnerability CVE-2026-107105 Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability CVE-2026-149566 Broadcom VMware vCenter OS Command Injection Vulnerability CVE-2026-160616 PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability CVE-2026-160618 PaperCut MF External Control of File Name or Path Vulnerability CVE-2026-160619 PaperCut MF Deserialization of Untrusted Data Vulnerability These types of vulnerabilities are a frequent attack vector for malicious cyber actors and pose significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities. CISA will continue to add vulnerabilities to the catalog that meet the specified criteria. Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form. Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.
 - Earlier related coverage (30d): [Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw](https://sentrydigest.ricomanifesto.com/archive/2026-12-24/#reporting-ce0a01345b9e) (6d earlier, 2026-12-24, same CVE: CVE-2026-107101); [CISA Flags Critical VMware vCenter and ONLYOFFICE Flaws Exploited in Real-World Attacks](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-60487b18e119) (14d earlier, 2026-12-16, related: VMware, vCenter); [CISA warns of critical VMware vCenter Server flaw exploited in attacks](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-3e6b682001d0) (14d earlier, 2026-12-16, related: VMware, vCenter)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-13403)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T010830Z.html#cve-2026-13403), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-160618)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T032208Z.html#cve-2026-160618), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 19. [New macOS RPG Stealer Poses as Chrome Update to Steal Passwords and Hijack Browser Sessions](https://thehackernews.com/2026/12/new-macos-rpg-stealer-poses-as-chrome.html)
 
@@ -217,7 +217,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: SOCRadar | Published: 2026-12-30T11:00:38.000Z | Severity: Elevated | Anchor: [#reporting-e68fc42ec220](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-e68fc42ec220) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-152654
 - Summary: Attackers are exploiting a critical authentication bypass in SonicWall SMA 1000 remote access appliances. On December 28, 2026, CISA added the flaw, tracked as CVE-2026-152654, to its list of vulnerabilities known to be exploited. That listing raises the stakes. When SonicWall released the fix on December 17, it had only suspected attempts to report. On…
 - Earlier related coverage (30d): [CISA Adds Three Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-28/#reporting-253932536ab0) (2d earlier, 2026-12-28, same CVE: CVE-2026-152654); [SonicWall SMA 1000 flaw: Suspected exploitation](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-00ca36226648) (12d earlier, 2026-12-18, same CVE: CVE-2026-152654); [SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-18/#reporting-725df4eb37f7) (12d earlier, 2026-12-18, same CVE: CVE-2026-152654)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-152654)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T010830Z.html#cve-2026-152654), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-152654)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T032208Z.html#cve-2026-152654), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 22. [HexStrike AI: From Pentest Tool to Attacker Toolkit](https://socradar.io/blog/hexstrike-ai-attacker-toolkit/)
 
@@ -251,7 +251,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-30T05:18:45.000Z | Severity: Critical | Anchor: [#reporting-08226f8f9e10](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-08226f8f9e10) | Categories: Data Breach, Exploitation, Vulnerability | CVEs: CVE-2020-15175
 - Summary: The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Tuesday placed four vulnerabilities affecting Teclib GLPI, pluginsGLPI, CAREL boss supervisors, and Nu.Validator to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. Details of the flaws are below - CVE-2020-15175 (CVSS score: 7.4) - A files or directories accessible to external…
 - Earlier related coverage (30d): [CISA Adds Four Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-29/#reporting-9a277e787e17) (1d earlier, 2026-12-29, same CVE: CVE-2020-15175); [⚡ Recap: iPhone 0-Day, Halo2Shell, Uncensored AI Models, W3C Breach, Coinbase Hack and More](https://sentrydigest.ricomanifesto.com/archive/2026-12-28/#reporting-38d99e058ae2) (2d earlier, 2026-12-28, related: W3C); [W3C resets all account passwords after hackers breach its systems](https://sentrydigest.ricomanifesto.com/archive/2026-12-23/#reporting-fd56b5cbea44) (7d earlier, 2026-12-23, related: W3C)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2020-15175)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T010830Z.html#cve-2020-15175), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2020-15175)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T032208Z.html#cve-2020-15175), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 27. [Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials](https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html)
 
@@ -270,7 +270,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: Field Effect | Published: 2026-12-29T23:38:19.000Z | Severity: Critical | Anchor: [#reporting-ad52328d8122](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-ad52328d8122) | Categories: Data Breach, Exploitation, Identity, Vulnerability | CVEs: CVE-2026-90436
 - Summary: At a glance: CVE-2026-90436, a vulnerability in Apache Axis, has been exploited in both the cloud-hosted Citrix Endpoint Management (CEM) service and self-hosted XenMobile Server deployments. On December 24, 2026, a threat actor breached the CEM cloud service and stole customer data, including credentials, access tokens, certificates, and keys. Citrix has secured the service. All CEM cloud customers are advised to rotate credentials configured through the service, including those who have not received a breach notification. XenMobile Server versions earlier than 10.15 Rolling Patch 15 and 10.16 Rolling Patch 10 are vulnerable. Citrix has released security updates and confirmed exploitation against unpatched installations.
 - Earlier related coverage (30d): [Suspected AI-driven exploitation of critical Citrix NetScaler vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-45baf99cc495) (14d earlier, 2026-12-16, related: Citrix); [Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack](https://sentrydigest.ricomanifesto.com/archive/2026-12-15/#reporting-0523098e8283) (14d earlier, 2026-12-15, related: Citrix); [Citrix Patches Six Critical NetScaler Flaws That Could Allow RCE and Authentication Bypass](https://sentrydigest.ricomanifesto.com/archive/2026-12-11/#reporting-92816ec7acd8) (18d earlier, 2026-12-11, related: Citrix)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-90436)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T010830Z.html#cve-2026-90436), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-90436)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T032208Z.html#cve-2026-90436), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 30. [Happy 17th Birthday to KrebsOnSecurity.com](https://krebsonsecurity.com/2026/12/happy-17th-birthday-to-krebsonsecurity-com/)
 
@@ -289,7 +289,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 - Source: Bleeping Computer | Published: 2026-12-29T19:17:32.000Z | Severity: Critical | Anchor: [#reporting-eaf74871c5d0](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-eaf74871c5d0) | Categories: AI Security, Exploitation, Vulnerability | CVEs: CVE-2026-81735
 - Summary: A critical vulnerability (CVE-2026-81735) in UI-TARS, ByteDance's open-source AI agent project, is being exploited in attacks to execute commands without authentication…
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-81735)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T010830Z.html#cve-2026-81735), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-81735)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T032208Z.html#cve-2026-81735), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 33. [Wyoming declares state of emergency after flood of cyberattacks](https://www.bleepingcomputer.com/news/security/wyoming-declares-state-of-emergency-after-flood-of-cyberattacks/)
 
@@ -364,7 +364,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: SOCRadar | Published: 2026-12-29T13:57:29.000Z | Severity: Elevated | Anchor: [#reporting-8eb9afe2ab7f](https://sentrydigest.ricomanifesto.com/archive/2026-12-31/#reporting-8eb9afe2ab7f) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-19490
 - Summary: On the morning of December 24, 2026, an operator scanned 9,337 Citrix NetScaler endpoints in 69 countries for CVE-2026-19490, an authentication bypass that Citrix had fixed four months earlier. Less than four minutes after the scan began, 94 of those endpoints (92 unique IP addresses) had issued the operator a valid session without a login…
 - Earlier related coverage (30d): [Suspected AI-driven exploitation of critical Citrix NetScaler vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-45baf99cc495) (14d earlier, 2026-12-16, related: Citrix, NetScaler); [Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack](https://sentrydigest.ricomanifesto.com/archive/2026-12-15/#reporting-0523098e8283) (14d earlier, 2026-12-15, related: Citrix, NetScaler); [Citrix Patches Six Critical NetScaler Flaws That Could Allow RCE and Authentication Bypass](https://sentrydigest.ricomanifesto.com/archive/2026-12-11/#reporting-92816ec7acd8) (18d earlier, 2026-12-11, related: Citrix, NetScaler)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-19490)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T010830Z.html#cve-2026-19490), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-19490)](https://sentryinsight.ricomanifesto.com/reports/2026-12-31T032208Z.html#cve-2026-19490), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 45. [Recent Cyberattacks on Banks: What 232 Incidents Say About 2027](https://socradar.io/blog/2026-cyberattacks-on-banks/)
 
