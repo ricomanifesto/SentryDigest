@@ -273,11 +273,8 @@ var syncCurrentGrcFindingsEffect = import_effect_runtime.Effect.fn("syncCurrentG
 async function syncCurrentGrcFindings(options = {}) {
   return import_effect_runtime.Effect.runPromise(syncCurrentGrcFindingsEffect(options));
 }
-async function main() {
-  await syncCurrentGrcFindings();
-}
 if (require.main === module) {
-  main().catch((error) => {
+  syncCurrentGrcFindings().catch((error) => {
     console.error(`Error syncing GRCInsight findings: ${(0, import_effect_runtime.extractErrorMessage)(error)}`);
     process.exit(1);
   });

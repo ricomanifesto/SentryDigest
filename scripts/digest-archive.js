@@ -354,8 +354,7 @@ function refreshArchivePresentation(outputRoot) {
   }
   return issueDates;
 }
-function writeSitemap(outputRoot, precomputedIssueDates) {
-  const issueDates = precomputedIssueDates ? [...precomputedIssueDates] : listDigestIssueDates(outputRoot);
+function writeSitemap(outputRoot, issueDates) {
   const urls = [
     PUBLIC_ROOT,
     `${PUBLIC_ROOT}archive/`,

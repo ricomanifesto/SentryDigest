@@ -316,7 +316,6 @@ export function validateDigestArchives(
       if (issueFailures.length > 0) {
         failures.push(...issueFailures);
       } else if (cacheKey !== null) {
-        cacheEntries.delete(cacheKey);
         cacheEntries.add(cacheKey);
         cacheDirty = true;
       }

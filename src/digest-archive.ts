@@ -455,8 +455,7 @@ export function refreshArchivePresentation(outputRoot: string): string[] {
   return issueDates;
 }
 
-function writeSitemap(outputRoot: string, precomputedIssueDates?: ReadonlyArray<string>): void {
-  const issueDates = precomputedIssueDates ? [...precomputedIssueDates] : listDigestIssueDates(outputRoot);
+function writeSitemap(outputRoot: string, issueDates: ReadonlyArray<string>): void {
   const urls = [
     PUBLIC_ROOT,
     `${PUBLIC_ROOT}archive/`,

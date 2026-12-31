@@ -63,9 +63,7 @@ export function validateIssueTrailContract(
     : "";
   const previousIssueDate = issueDates.filter((value) => value < currentIssueDate).at(-1);
   const previousIssues = trail.find(`a[href="${ISSUE_TRAIL_CONTRACT.archiveHref}"]`);
-  const previousIssue = previousIssueDate
-    ? trail.find(`a[href="./archive/${previousIssueDate}/"]`)
-    : cheerio.load("<span></span>")("missing");
+  const previousIssue = trail.find(`a[href="./archive/${previousIssueDate}/"]`);
 
   if (
     trail.length === 0

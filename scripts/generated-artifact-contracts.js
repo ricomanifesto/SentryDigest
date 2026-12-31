@@ -20,7 +20,6 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/generated-artifact-contracts.ts
 var generated_artifact_contracts_exports = {};
 __export(generated_artifact_contracts_exports, {
-  ArchiveArticleSchema: () => ArchiveArticleSchema,
   ArchiveDateSchema: () => ArchiveDateSchema,
   ArchiveManifestSchema: () => ArchiveManifestSchema,
   ArchiveManifestV1Schema: () => ArchiveManifestV1Schema,
@@ -236,17 +235,6 @@ var FeedInfoSchema = import_effect_runtime.Schema.Struct({
     import_effect_runtime.Schema.check(import_effect_runtime.Schema.makeFilter((value) => !Number.isNaN(new Date(value).getTime())))
   )
 });
-var ArchiveArticleSchema = import_effect_runtime.Schema.Struct({
-  id: import_effect_runtime.Schema.String.pipe(import_effect_runtime.Schema.check(import_effect_runtime.Schema.isPattern(/^reporting-[0-9a-f]{12}$/))),
-  title: import_effect_runtime.Schema.NonEmptyString,
-  link: import_effect_runtime.Schema.NonEmptyString,
-  date: import_effect_runtime.Schema.String.pipe(
-    import_effect_runtime.Schema.check(import_effect_runtime.Schema.makeFilter((value) => !Number.isNaN(new Date(value).getTime())))
-  ),
-  source: import_effect_runtime.Schema.NonEmptyString,
-  summary: import_effect_runtime.Schema.String,
-  firstSeen: import_effect_runtime.Schema.optionalKey(import_effect_runtime.Schema.String)
-});
 var ArchiveDateSchema = import_effect_runtime.Schema.String.pipe(
   import_effect_runtime.Schema.check(import_effect_runtime.Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/))
 );
@@ -273,7 +261,6 @@ function formatSourceShortcutStatus(label, count) {
 }
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
-  ArchiveArticleSchema,
   ArchiveDateSchema,
   ArchiveManifestSchema,
   ArchiveManifestV1Schema,

@@ -210,18 +210,15 @@ export const FeedInfoSchema = Schema.Struct({
 });
 export type FeedInfo = typeof FeedInfoSchema["Type"];
 
-export const ArchiveArticleSchema = Schema.Struct({
-  id: Schema.String.pipe(Schema.check(Schema.isPattern(/^reporting-[0-9a-f]{12}$/))),
-  title: Schema.NonEmptyString,
-  link: Schema.NonEmptyString,
-  date: Schema.String.pipe(
-    Schema.check(Schema.makeFilter((value) => !Number.isNaN(new Date(value).getTime()))),
-  ),
-  source: Schema.NonEmptyString,
-  summary: Schema.String,
-  firstSeen: Schema.optionalKey(Schema.String),
-});
-export type ArchiveArticle = typeof ArchiveArticleSchema["Type"];
+export interface ArchiveArticle {
+  readonly id: string;
+  readonly title: string;
+  readonly link: string;
+  readonly date: string;
+  readonly source: string;
+  readonly summary: string;
+  readonly firstSeen?: string;
+}
 
 export const ArchiveDateSchema = Schema.String.pipe(
   Schema.check(Schema.isPattern(/^\d{4}-\d{2}-\d{2}$/)),

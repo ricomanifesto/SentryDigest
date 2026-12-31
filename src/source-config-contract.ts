@@ -145,10 +145,6 @@ const ALLOWED_SOURCE_KEYS = new Set(["name", "url", "enabled", "lastContributedA
 const TRIGGER_ONLY_SETTINGS_KEYS = new Set(["testTrigger", "manualTrigger"]);
 const ALLOWED_SETTINGS_KEYS = new Set(["maxNewsItems", "lastUpdated"]);
 
-function fail(failures: string[], message: string): void {
-  failures.push(message);
-}
-
 export function validateSourceConfig(
   config: unknown,
   failures: string[] = [],
@@ -159,17 +155,17 @@ export function validateSourceConfig(
   let maxNewsItems: unknown = DEFAULT_MAX_NEWS_ITEMS;
 
   if (!isPlainObject(config)) {
-    fail(failures, "config/news-sources.json must be an object");
+    failures.push("config/news-sources.json must be an object");
     return { enabledRssSources, failures, maxNewsItems: DEFAULT_MAX_NEWS_ITEMS };
   }
 
   if (!Array.isArray(config.sources) || config.sources.length === 0) {
-    fail(failures, "config/news-sources.json must define at least one source");
+    failures.push("config/news-sources.json must define at least one source");
   } else {
     config.sources.forEach((source: unknown, index: number) => {
       const label = `config source ${index + 1}`;
       if (!isPlainObject(source)) {
-        fail(failures, `${label} must be an object`);
+        failures.push(`${label} must be an object`);
         return;
       }
 
@@ -177,12 +173,12 @@ export function validateSourceConfig(
       for (const key of Object.keys(source)) {
         if (!ALLOWED_SOURCE_KEYS.has(key)) {
           hasUnsupportedKeys = true;
-          fail(failures, `${label} field "${key}" is not supported`);
+          failures.push(`${label} field "${key}" is not supported`);
         }
       }
 
       if (source.enabled !== undefined && !Predicate.isBoolean(source.enabled)) {
-        fail(failures, `${label} enabled must be a boolean`);
+        failures.push(`${label} enabled must be a boolean`);
         return;
       }
 
@@ -191,7 +187,7 @@ export function validateSourceConfig(
         && source.lastContributedAt !== null
         && Result.isFailure(decodeIsoTimestamp(source.lastContributedAt))
       ) {
-        fail(failures, `${label} lastContributedAt must be null or a valid ISO timestamp`);
+        failures.push(`${label} lastContributedAt must be null or a valid ISO timestamp`);
       }
 
       if (source.enabled !== true) {
@@ -201,14 +197,14 @@ export function validateSourceConfig(
       const normalizedName = normalizeSourceName(source.name);
 
       if (!Predicate.isString(source.name)) {
-        fail(failures, `${label} must have a string name`);
+        failures.push(`${label} must have a string name`);
       } else if (!normalizedName) {
-        fail(failures, `${label} must have a non-empty string name`);
+        failures.push(`${label} must have a non-empty string name`);
       }
 
       const hasHttpUrl = Boolean(source.url && isValidHttpUrl(source.url));
       if (!hasHttpUrl) {
-        fail(failures, `${label} must have an http(s) url`);
+        failures.push(`${label} must have an http(s) url`);
       }
 
       let publicFeedUrl = false;
@@ -218,14 +214,14 @@ export function validateSourceConfig(
           publicFeedUrl = true;
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
-          fail(failures, `${label}: ${message}`);
+          failures.push(`${label}: ${message}`);
         }
       }
 
       if (normalizedName) {
         const normalizedNameKey = normalizedName.toLowerCase();
         if (enabledSourceNames.has(normalizedNameKey)) {
-          fail(failures, `${label} duplicates enabled source name "${normalizedName}"`);
+          failures.push(`${label} duplicates enabled source name "${normalizedName}"`);
         } else {
           enabledSourceNames.add(normalizedNameKey);
         }
@@ -234,7 +230,7 @@ export function validateSourceConfig(
       const normalizedUrl = normalizeHttpUrl(source.url);
       if (normalizedUrl) {
         if (enabledSourceUrls.has(normalizedUrl)) {
-          fail(failures, `${label} duplicates enabled source url "${normalizedUrl}"`);
+          failures.push(`${label} duplicates enabled source url "${normalizedUrl}"`);
         } else {
           enabledSourceUrls.add(normalizedUrl);
         }
@@ -248,23 +244,23 @@ export function validateSourceConfig(
 
   if (config.settings !== undefined) {
     if (!isPlainObject(config.settings)) {
-      fail(failures, "settings must be an object");
+      failures.push("settings must be an object");
     } else {
       if (config.settings.maxNewsItems !== undefined) {
         maxNewsItems = config.settings.maxNewsItems;
       }
       for (const key of Object.keys(config.settings)) {
         if (TRIGGER_ONLY_SETTINGS_KEYS.has(key)) {
-          fail(failures, `settings.${key} is a trigger-only field and must not be committed`);
+          failures.push(`settings.${key} is a trigger-only field and must not be committed`);
         } else if (!ALLOWED_SETTINGS_KEYS.has(key)) {
-          fail(failures, `settings.${key} is not supported`);
+          failures.push(`settings.${key} is not supported`);
         }
       }
     }
   }
 
   if (Result.isFailure(decodePositiveInt(maxNewsItems))) {
-    fail(failures, "settings.maxNewsItems must be a positive integer");
+    failures.push("settings.maxNewsItems must be a positive integer");
   }
 
   return {

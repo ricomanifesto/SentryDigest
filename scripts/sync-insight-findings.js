@@ -311,11 +311,8 @@ var syncCurrentInsightFindingsEffect = import_effect_runtime.Effect.fn("syncCurr
 async function syncCurrentInsightFindings(options = {}) {
   return import_effect_runtime.Effect.runPromise(syncCurrentInsightFindingsEffect(options));
 }
-async function main() {
-  await syncCurrentInsightFindings();
-}
 if (require.main === module) {
-  main().catch((error) => {
+  syncCurrentInsightFindings().catch((error) => {
     console.error(`Error syncing SentryInsight findings: ${(0, import_effect_runtime.extractErrorMessage)(error)}`);
     process.exit(1);
   });

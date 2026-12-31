@@ -149,53 +149,50 @@ var decodePositiveInt = import_effect_runtime.Schema.decodeUnknownResult(
 var ALLOWED_SOURCE_KEYS = /* @__PURE__ */ new Set(["name", "url", "enabled", "lastContributedAt"]);
 var TRIGGER_ONLY_SETTINGS_KEYS = /* @__PURE__ */ new Set(["testTrigger", "manualTrigger"]);
 var ALLOWED_SETTINGS_KEYS = /* @__PURE__ */ new Set(["maxNewsItems", "lastUpdated"]);
-function fail(failures, message) {
-  failures.push(message);
-}
 function validateSourceConfig(config, failures = []) {
   const enabledRssSources = [];
   const enabledSourceNames = /* @__PURE__ */ new Set();
   const enabledSourceUrls = /* @__PURE__ */ new Set();
   let maxNewsItems = DEFAULT_MAX_NEWS_ITEMS;
   if (!(0, import_effect_runtime.isPlainObject)(config)) {
-    fail(failures, "config/news-sources.json must be an object");
+    failures.push("config/news-sources.json must be an object");
     return { enabledRssSources, failures, maxNewsItems: DEFAULT_MAX_NEWS_ITEMS };
   }
   if (!Array.isArray(config.sources) || config.sources.length === 0) {
-    fail(failures, "config/news-sources.json must define at least one source");
+    failures.push("config/news-sources.json must define at least one source");
   } else {
     config.sources.forEach((source, index) => {
       const label = `config source ${index + 1}`;
       if (!(0, import_effect_runtime.isPlainObject)(source)) {
-        fail(failures, `${label} must be an object`);
+        failures.push(`${label} must be an object`);
         return;
       }
       let hasUnsupportedKeys = false;
       for (const key of Object.keys(source)) {
         if (!ALLOWED_SOURCE_KEYS.has(key)) {
           hasUnsupportedKeys = true;
-          fail(failures, `${label} field "${key}" is not supported`);
+          failures.push(`${label} field "${key}" is not supported`);
         }
       }
       if (source.enabled !== void 0 && !import_effect_runtime.Predicate.isBoolean(source.enabled)) {
-        fail(failures, `${label} enabled must be a boolean`);
+        failures.push(`${label} enabled must be a boolean`);
         return;
       }
       if (Object.hasOwn(source, "lastContributedAt") && source.lastContributedAt !== null && import_effect_runtime.Result.isFailure(decodeIsoTimestamp(source.lastContributedAt))) {
-        fail(failures, `${label} lastContributedAt must be null or a valid ISO timestamp`);
+        failures.push(`${label} lastContributedAt must be null or a valid ISO timestamp`);
       }
       if (source.enabled !== true) {
         return;
       }
       const normalizedName = normalizeSourceName(source.name);
       if (!import_effect_runtime.Predicate.isString(source.name)) {
-        fail(failures, `${label} must have a string name`);
+        failures.push(`${label} must have a string name`);
       } else if (!normalizedName) {
-        fail(failures, `${label} must have a non-empty string name`);
+        failures.push(`${label} must have a non-empty string name`);
       }
       const hasHttpUrl = Boolean(source.url && isValidHttpUrl(source.url));
       if (!hasHttpUrl) {
-        fail(failures, `${label} must have an http(s) url`);
+        failures.push(`${label} must have an http(s) url`);
       }
       let publicFeedUrl = false;
       if (hasHttpUrl) {
@@ -204,13 +201,13 @@ function validateSourceConfig(config, failures = []) {
           publicFeedUrl = true;
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
-          fail(failures, `${label}: ${message}`);
+          failures.push(`${label}: ${message}`);
         }
       }
       if (normalizedName) {
         const normalizedNameKey = normalizedName.toLowerCase();
         if (enabledSourceNames.has(normalizedNameKey)) {
-          fail(failures, `${label} duplicates enabled source name "${normalizedName}"`);
+          failures.push(`${label} duplicates enabled source name "${normalizedName}"`);
         } else {
           enabledSourceNames.add(normalizedNameKey);
         }
@@ -218,7 +215,7 @@ function validateSourceConfig(config, failures = []) {
       const normalizedUrl = normalizeHttpUrl(source.url);
       if (normalizedUrl) {
         if (enabledSourceUrls.has(normalizedUrl)) {
-          fail(failures, `${label} duplicates enabled source url "${normalizedUrl}"`);
+          failures.push(`${label} duplicates enabled source url "${normalizedUrl}"`);
         } else {
           enabledSourceUrls.add(normalizedUrl);
         }
@@ -230,22 +227,22 @@ function validateSourceConfig(config, failures = []) {
   }
   if (config.settings !== void 0) {
     if (!(0, import_effect_runtime.isPlainObject)(config.settings)) {
-      fail(failures, "settings must be an object");
+      failures.push("settings must be an object");
     } else {
       if (config.settings.maxNewsItems !== void 0) {
         maxNewsItems = config.settings.maxNewsItems;
       }
       for (const key of Object.keys(config.settings)) {
         if (TRIGGER_ONLY_SETTINGS_KEYS.has(key)) {
-          fail(failures, `settings.${key} is a trigger-only field and must not be committed`);
+          failures.push(`settings.${key} is a trigger-only field and must not be committed`);
         } else if (!ALLOWED_SETTINGS_KEYS.has(key)) {
-          fail(failures, `settings.${key} is not supported`);
+          failures.push(`settings.${key} is not supported`);
         }
       }
     }
   }
   if (import_effect_runtime.Result.isFailure(decodePositiveInt(maxNewsItems))) {
-    fail(failures, "settings.maxNewsItems must be a positive integer");
+    failures.push("settings.maxNewsItems must be a positive integer");
   }
   return {
     enabledRssSources,

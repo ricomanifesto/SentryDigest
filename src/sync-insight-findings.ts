@@ -405,12 +405,8 @@ export async function syncCurrentInsightFindings(
   return Effect.runPromise(syncCurrentInsightFindingsEffect(options));
 }
 
-async function main(): Promise<void> {
-  await syncCurrentInsightFindings();
-}
-
 if (require.main === module) {
-  main().catch((error: unknown) => {
+  syncCurrentInsightFindings().catch((error: unknown) => {
     console.error(`Error syncing SentryInsight findings: ${extractErrorMessage(error)}`);
     process.exit(1);
   });

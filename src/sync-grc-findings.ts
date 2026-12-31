@@ -355,12 +355,8 @@ export async function syncCurrentGrcFindings(
   return Effect.runPromise(syncCurrentGrcFindingsEffect(options));
 }
 
-async function main(): Promise<void> {
-  await syncCurrentGrcFindings();
-}
-
 if (require.main === module) {
-  main().catch((error: unknown) => {
+  syncCurrentGrcFindings().catch((error: unknown) => {
     console.error(`Error syncing GRCInsight findings: ${extractErrorMessage(error)}`);
     process.exit(1);
   });
