@@ -7,7 +7,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2027-01-01
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2027-01-01/
-- Last Updated: 2027-01-01T15:07:46.402Z
+- Last Updated: 2027-01-01T18:09:15.640Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -51,10 +51,10 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - watchTowr Labs: stale (quiet for 56d, last contributed 2026-11-05T21:19:58.000Z)
 - VulnCheck: quiet (quiet for 4d, last contributed 2026-12-28T00:00:00.000Z)
 - SOCRadar: active (1 items)
-- Rapid7: quiet (quiet for 9d, last contributed 2026-12-22T17:17:56.000Z)
+- Rapid7: quiet (quiet for 10d, last contributed 2026-12-22T17:17:56.000Z)
 - GreyNoise: quiet (quiet for 11d, last contributed 2026-12-21T00:00:00.000Z)
 - Unit 42: active (2 items)
-- Wiz Research: quiet (quiet for 8d, last contributed 2026-12-23T16:46:14.000Z)
+- Wiz Research: quiet (quiet for 9d, last contributed 2026-12-23T16:46:14.000Z)
 - Field Effect: active (2 items)
 - Google Security Blog: stale (quiet for 252d, last contributed 2026-04-23T21:38:00.001Z)
 - Google Safety & Security: quiet (quiet for 3d, last contributed 2026-12-29T14:00:00.000Z)
@@ -65,8 +65,8 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2027-01-01`, generated `2027-01-01T12:22:25Z`, checked `2027-01-01T15:07:39.962Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2027-01-01`, generated `2027-01-01T12:18:43.523706Z`, checked `2027-01-01T15:07:40.797Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2027-01-01`, generated `2027-01-01T15:21:23Z`, checked `2027-01-01T18:09:09.099Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2027-01-01`, generated `2027-01-01T15:15:01.145445Z`, checked `2027-01-01T18:09:10.365Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -120,7 +120,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2027-01-01T05:47:13.000Z | Severity: Critical | Anchor: [#reporting-be7ca6734dad](https://sentrydigest.ricomanifesto.com/archive/2027-01-01/#reporting-be7ca6734dad) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-160777
 - Summary: The U.S. Cybersecurity and Infrastructure Security Agency (CISA) has confirmed that threat actors are actively exploiting a newly patched security flaw in the HaloPSA platform. The agency, on Thursday, added CVE-2026-160777 (CVSS v4 score: 9.3), referred to as Halo2Shell, to its Known Exploited Vulnerabilities (KEV) catalog, requiring federal agencies to apply the fixes by January 3, 2027. "…
 - Earlier related coverage (30d): [Halo Confirms Hackers Are Exploiting Halo2Shell on Unpatched Self-Hosted HaloPSA Servers](https://sentrydigest.ricomanifesto.com/archive/2026-12-29/#reporting-456897b9712a) (3d earlier, 2026-12-29, related: Halo2Shell, HaloPSA); [Public "Halo2Shell" Exploit Gives Unauthenticated Attackers SYSTEM Access on HaloPSA Servers](https://sentrydigest.ricomanifesto.com/archive/2026-12-29/#reporting-2026589bc42a) (4d earlier, 2026-12-29, related: Halo2Shell, HaloPSA); [HaloPSA urges self-hosted users to go offline amid zero-day attacks](https://sentrydigest.ricomanifesto.com/archive/2026-12-28/#reporting-88d1867898fb) (4d earlier, 2026-12-28, related: HaloPSA)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-160777)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T122225Z.html#cve-2026-160777), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-160777)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T152123Z.html#cve-2026-160777), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 9. [Becoming an AI Hacker and Breaking the Frontier](https://embracethered.com/blog/posts/2026/becoming-an-ai-hacker-and-breaking-the-frontier/)
 
@@ -212,7 +212,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: CISA Cybersecurity Advisories | Published: 2026-12-31T12:00:00.000Z | Severity: Critical | Anchor: [#reporting-c0218c200557](https://sentrydigest.ricomanifesto.com/archive/2027-01-01/#reporting-c0218c200557) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-160777
 - Summary: CISA has added one new vulnerability to its Known Exploited Vulnerabilities (KEV) Catalog, based on evidence of active exploitation. CVE-2026-160777 Halo Service Solutions HaloPSA Authentication Bypass Using an Alternate Path or Channel Vulnerability This type of vulnerability is a frequent attack vector for malicious cyber actors and poses significant risks to the federal enterprise. Binding Operational Directive (BOD) 26-04: Prioritizing Security Updates Based on Risk establishes vulnerability management requirements for Federal Civilian Executive Branch (FCEB) agencies. BOD 26-04 reinforces the importance of the KEV Catalog and requires federal agencies to prioritize rapid remediation of high-risk vulnerabilities, specifically those identified by Common Vulnerabilities and Exposures (CVEs) listed in CISA’s KEV Catalog on publicly exposed assets that grant total control of the asset post-exploitation, while deferring action for lower-risk vulnerabilities. BOD 26-04 further establishes basic expectations for when agencies must check whether threat actors compromised the system before the patch was applied. While BOD 26-04 applies only to FCEB agencies, CISA encourages all organizations to adopt risk-based vulnerability management and prioritize remediation of KEV Catalog vulnerabilities. CISA will continue to add vulnerabilities to the catalog that meet the specified criteria. Aware of an exploited vulnerability not currently listed in the KEV Catalog? Submit it for potential addition through CISA’s KEV Nomination Form. Potential KEV additions must have a CVE ID, evidence of exploitation, and clear mitigation guidance.
 - Earlier related coverage (30d): [Halo Confirms Hackers Are Exploiting Halo2Shell on Unpatched Self-Hosted HaloPSA Servers](https://sentrydigest.ricomanifesto.com/archive/2026-12-29/#reporting-456897b9712a) (2d earlier, 2026-12-29, related: Halo, HaloPSA); [SOCRadar Halo Integration: Turn Alarms Into HaloPSA and HaloITSM Tickets](https://sentrydigest.ricomanifesto.com/archive/2026-12-11/#reporting-db927f8e3566) (20d earlier, 2026-12-11, related: Halo, HaloPSA)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-160777)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T122225Z.html#cve-2026-160777), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-160777)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T152123Z.html#cve-2026-160777), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 24. [GitHub Rushes to Fix Flaw That Could Compromise CI/CD Workflows, Temporarily Disrupting Actions](https://thehackernews.com/2026/12/github-rushes-to-fix-flaw-that-could.html)
 
@@ -232,7 +232,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-31T08:48:35.000Z | Severity: Critical | Anchor: [#reporting-31ef4a9a04c1](https://sentrydigest.ricomanifesto.com/archive/2027-01-01/#reporting-31ef4a9a04c1) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-107101
 - Summary: The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added eight security flaws impacting Trellix HX Console, Broadcom VMware vCenter, and PaperCut NG and MF to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation. The Trellix HX Console flaws added to the KEV catalog are listed below - CVE-2026-107101 (CVSS score: 9.2) - An…
 - Earlier related coverage (30d): [CISA Adds Eight Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-30/#reporting-7a6fc9134672) (1d earlier, 2026-12-30, same CVE: CVE-2026-107101); [Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw](https://sentrydigest.ricomanifesto.com/archive/2026-12-24/#reporting-ce0a01345b9e) (7d earlier, 2026-12-24, same CVE: CVE-2026-107101); [CISA Adds Two Known Exploited Vulnerabilities to Catalog](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-4c54a2c7e850) (16d earlier, 2026-12-16, related: Broadcom, VMware, vCenter)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-107101)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T122225Z.html#cve-2026-107101), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-107101)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T152123Z.html#cve-2026-107101), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 27. [Google Rolls Out Post-Quantum TLS Protection for Supported Android 12 and Newer Devices](https://thehackernews.com/2026/12/google-rolls-out-post-quantum-tls.html)
 
@@ -313,13 +313,13 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Source: The Hacker News | Published: 2026-12-30T15:18:58.000Z | Severity: Elevated | Anchor: [#reporting-730228ec4da3](https://sentrydigest.ricomanifesto.com/archive/2027-01-01/#reporting-730228ec4da3) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-19490
 - Summary: A mass exploitation campaign has targeted thousands of Citrix NetScaler endpoints using a now-patched authentication bypass vulnerability, according to new findings from SOCRadar. The activity, which took place on December 24, 2026, scanned 9,337 Citrix NetScaler endpoints located in 69 countries for CVE-2026-19490 (CVSS score: 9.3), an authentication bypass vulnerability that was patched by…
 - Earlier related coverage (30d): [CVE-2026-19490 Mass Exploitation Hits 94 NetScaler Endpoints](https://sentrydigest.ricomanifesto.com/archive/2026-12-29/#reporting-8eb9afe2ab7f) (1d earlier, 2026-12-29, same CVE: CVE-2026-19490); [Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack](https://sentrydigest.ricomanifesto.com/archive/2026-12-15/#reporting-0523098e8283) (15d earlier, 2026-12-15, related: Citrix, NetScaler); [Suspected AI-driven exploitation of critical Citrix NetScaler vulnerability](https://sentrydigest.ricomanifesto.com/archive/2026-12-16/#reporting-45baf99cc495) (15d earlier, 2026-12-16, related: Citrix, NetScaler)
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-19490)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T122225Z.html#cve-2026-19490), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-19490)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T152123Z.html#cve-2026-19490), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 40. [Ubiquiti Patches Critical Authentication Bypass Flaw in UniFi Routers, Gateways, and Firewalls](https://thehackernews.com/2026/12/ubiquiti-patches-critical.html)
 
 - Source: The Hacker News | Published: 2026-12-30T15:07:26.000Z | Severity: Elevated | Anchor: [#reporting-ba716f0bd7e7](https://sentrydigest.ricomanifesto.com/archive/2027-01-01/#reporting-ba716f0bd7e7) | Categories: Exploitation, Vulnerability | CVEs: CVE-2026-162355
 - Summary: UniFi has released security updates to address 10 security flaws in UniFi OS, including critical bugs that could be exploited to expose sensitive information and bypass authentication. The list of critical- and high-severity flaws is below - CVE-2026-162355 (CVSS score: 9.6) - An external control of file name or path vulnerability that could be exploited by an attacker with access to the…
-- Handoffs: [SentryInsight (CVE analysis: CVE-2026-162355)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T122225Z.html#cve-2026-162355), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
+- Handoffs: [SentryInsight (CVE analysis: CVE-2026-162355)](https://sentryinsight.ricomanifesto.com/reports/2027-01-01T152123Z.html#cve-2026-162355), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 41. [Africa, Latin America Face Cyber-Risks as Digital Transformation Accelerates](https://www.darkreading.com/cyber-risk/africa-latin-america-cyber-risks-digital-transformation)
 
