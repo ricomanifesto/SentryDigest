@@ -7,7 +7,7 @@ Clean Markdown twin of the current SentryDigest cybersecurity briefing.
 - Canonical URL: https://sentrydigest.ricomanifesto.com/
 - Issue Date: 2027-01-02
 - Issue URL: https://sentrydigest.ricomanifesto.com/archive/2027-01-02/
-- Last Updated: 2027-01-02T09:07:40.272Z
+- Last Updated: 2027-01-02T12:09:57.985Z
 - Items: 45
 - Machine Snapshot: https://sentrydigest.ricomanifesto.com/digest-bundle.json
 - Prior Coverage (30d): https://sentrydigest.ricomanifesto.com/connections-30d.json
@@ -44,7 +44,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 - Google Project Zero: quiet (quiet for 15d, last contributed 2026-12-18T08:00:00.000Z)
 - Microsoft Security: active (2 items)
 - Cloudflare Security: quiet (quiet for 10d, last contributed 2026-12-22T20:50:57.000Z)
-- Trail of Bits: quiet (quiet for 9d, last contributed 2026-12-23T12:00:00.000Z)
+- Trail of Bits: quiet (quiet for 10d, last contributed 2026-12-23T12:00:00.000Z)
 - SANS Internet Storm Center: active (3 items)
 - SentinelOne Labs: quiet (quiet for 16d, last contributed 2026-12-16T14:00:00.000Z)
 - Huntress: active (1 items)
@@ -65,8 +65,8 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 
 ## Cross-Report Context
 
-- SentryInsight: mode `current`, report date `2027-01-02`, generated `2027-01-02T03:19:26Z`, checked `2027-01-02T09:07:34.501Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
-- GRCInsight: mode `current`, report date `2027-01-02`, generated `2027-01-02T03:16:15.001474Z`, checked `2027-01-02T09:07:34.948Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
+- SentryInsight: mode `current`, report date `2027-01-02`, generated `2027-01-02T03:19:26Z`, checked `2027-01-02T12:09:50.508Z` ([https://sentryinsight.ricomanifesto.com/](https://sentryinsight.ricomanifesto.com/))
+- GRCInsight: mode `current`, report date `2027-01-02`, generated `2027-01-02T03:16:15.001474Z`, checked `2027-01-02T12:09:51.251Z` ([https://grcinsight.ricomanifesto.com/](https://grcinsight.ricomanifesto.com/))
 - SentrySearch: search and verification workspace ([https://sentrysearch.ricomanifesto.com/](https://sentrysearch.ricomanifesto.com/))
 - Security & GRC Notes: email briefings combining active exploitation, governance shifts, and security radar ([https://newsletter.ricomanifesto.com/](https://newsletter.ricomanifesto.com/))
 
@@ -112,7 +112,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 ### 7. [Foxit Confirms Admin Console Breach, Urges Microsoft Entra Users to Revoke App Secrets](https://thehackernews.com/2027/01/foxit-confirms-admin-console-breach.html)
 
 - Source: The Hacker News | Published: 2027-01-01T07:02:29.000Z | Severity: Critical | Anchor: [#reporting-98d3e29258be](https://sentrydigest.ricomanifesto.com/archive/2027-01-02/#reporting-98d3e29258be) | Categories: Data Breach, Exploitation, Identity, Vulnerability
-- Summary: Foxit has disclosed that it has been the target of a coordinated cyber attack targeting its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications. "Attackers exploited a cross-tenant authorization vulnerability in Foxit Admin Console and accessed certain customer integration settings and credentials," the company said in an advisory.
+- Summary: Foxit has disclosed that it has been the target of a coordinated cyber attack aimed at its systems, including Foxit Admin Console, following reports of mass malicious sign-ins to FoxIT PDF SSO applications. "Attackers exploited a cross-tenant authorization vulnerability in Foxit Admin Console and accessed certain customer integration settings and credentials," the company said in an advisory.
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [GRCInsight (cited in current report)](https://grcinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 8. [Zapier Breach Exposes Customer Records and May Have Compromised API Keys and Access Tokens](https://thehackernews.com/2027/01/zapier-breach-exposes-customer-records.html)
@@ -336,7 +336,7 @@ Signals fuse deterministic public catalogs (CISA KEV, ENISA EUVD, FIRST EPSS) wi
 ### 43. [Apache Software Foundation discloses breach, resets credentials](https://www.bleepingcomputer.com/news/security/apache-software-foundation-discloses-breach-resets-credentials/)
 
 - Source: Bleeping Computer | Published: 2026-12-30T13:58:29.000Z | Severity: Critical | Anchor: [#reporting-051b920a557d](https://sentrydigest.ricomanifesto.com/archive/2027-01-02/#reporting-051b920a557d) | Categories: Data Breach, Identity
-- Summary: The Apache Software Foundation (ASF) disclosed a security breach after attackers gained access to internal systems and backups in an early December incident…
+- Summary: The Apache Software Foundation (ASF) disclosed a security breach after attackers gained access to internal systems and backups in early December…
 - Handoffs: [SentryInsight (general report)](https://sentryinsight.ricomanifesto.com/), [SentrySearch](https://sentrysearch.ricomanifesto.com/)
 
 ### 44. [Webinar: Why protecting passwords is no longer enough](https://www.bleepingcomputer.com/news/security/webinar-why-protecting-passwords-is-no-longer-enough/)
